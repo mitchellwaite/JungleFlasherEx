@@ -201,6 +201,10 @@ rebuild hasn't been run (see the README warning).
 
 ## 8. The VS .NET 2003 pilot (`pilot/`, `tools/match_il.py`)
 
+> `pilot/` became `src/` in DECOMPILATION phase A: `pilot.cpp` was split into `ata.cpp`, `portio.cpp` and
+> `main.cpp`, `cbtproc.cpp` is `hooks.cpp`, `fixserial.cpp` is `FixSerial.cpp` and `FixSerial.h`, and the
+> generated includes are inline in the form headers. This section describes the pilot as it was.
+
 Can MC++ source compiled by the original compiler reproduce JungleFlasher's IL exactly? The pilot wrote
 pieces of the program as source in `pilot/`, compiled them with `cl` 13.10.3077 in the XP VM
 (`pilot/build.cmd`, run through `vm/`) and compared the result with the reference using

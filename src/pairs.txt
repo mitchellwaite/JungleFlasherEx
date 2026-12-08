@@ -1,0 +1,70 @@
+# Which definition of our source (the candidate) is which in the reference, for tools\match_il.py.
+# A paired type pairs its members of equal names; match_il.py pairs the rest through calls, field accesses
+# and signatures. <candidate name> = <reference name>
+#
+# The global functions: unwritten ones are stubs with the reference's names (smethod_N), paired by name;
+# written ones get readable names, paired below.
+<Module> = <Module>
+<Module>::WinMain = <Module>::smethod_89
+# ata.cpp
+<Module>::UsbReadBlock2 = <Module>::smethod_4
+<Module>::UsbWriteBlock = <Module>::smethod_5
+<Module>::GetTime = <Module>::smethod_6
+# usbdev.cpp: the Xecuter X360USB PRO over libusb-win32
+<Module>::UsbReadReg8 = <Module>::smethod_22
+<Module>::UsbReadReg16 = <Module>::smethod_23
+<Module>::UsbReadBlock = <Module>::smethod_24
+<Module>::UsbWriteBlockEmpty = <Module>::smethod_25
+<Module>::UsbWriteReg8 = <Module>::smethod_26
+<Module>::UsbWriteReg16 = <Module>::smethod_27
+<Module>::UsbCommand = <Module>::smethod_28
+<Module>::UsbOpenDevice = <Module>::smethod_29
+<Module>::UsbTransfer = <Module>::smethod_30
+# hooks.cpp
+<Module>::CBTProc = <Module>::smethod_33
+# setupdi.cpp
+<Module>::FindPciAtaChannels = <Module>::smethod_85
+# md5.cpp, md5wrapper.cpp: MD5 (RFC 1321 as class MD5) and the md5wrapper helper
+<Module>::MD5.MD5Init = <Module>::smethod_100
+<Module>::MD5.MD5Update = <Module>::smethod_101
+<Module>::MD5.MD5Final = <Module>::smethod_102
+<Module>::MD5.MD5Transform = <Module>::smethod_103
+<Module>::MD5.Encode = <Module>::smethod_104
+<Module>::MD5.Decode = <Module>::smethod_105
+<Module>::MD5.MD5_memcpy = <Module>::smethod_106
+<Module>::MD5.MD5_memset = <Module>::smethod_107
+<Module>::MD5.__ctor = <Module>::smethod_108
+<Module>::md5wrapper.hashit = <Module>::smethod_109
+<Module>::md5wrapper.convToString = <Module>::smethod_110
+<Module>::md5wrapper.__ctor = <Module>::smethod_111
+<Module>::md5wrapper.__dtor = <Module>::smethod_112
+<Module>::md5wrapper.getHashFromString = <Module>::smethod_113
+<Module>::md5wrapper.getHashFromFile = <Module>::smethod_114
+<Module>::md5wrapper.getHashFromBuffer = <Module>::smethod_115
+<Module>::md5wrapper.getHashFromFile#2 = <Module>::smethod_116
+# devinst.cpp
+<Module>::GetDrivesDevInstByDeviceNumber = <Module>::smethod_123
+# portio.cpp
+<Module>::PortioReadByte = <Module>::smethod_133
+<Module>::GetExeFolder = <Module>::smethod_146
+<Module>::InstallDriver = <Module>::smethod_147
+<Module>::OpenPortio = <Module>::smethod_149
+#
+# The classes: generated with the reference's member names (tools\gen_class.py --all), so they pair by name;
+# members renamed when written are paired below.
+JungleFlasher.Form1 = ns0.Form1
+JungleFlasher.FreeKey = ns0.FreeKey
+JungleFlasher.FreeKey::UpdateButton = ns0.FreeKey::method_0
+JungleFlasher.FixSerial = ns0.FixSerial
+JungleFlasher.Common_Barcode = ns0.Common_Barcode
+JungleFlasher.DataBaseView = ns0.DataBaseView
+JungleFlasher.Donate = ns0.Donate
+JungleFlasher.DumpFile = ns0.DumpFile
+JungleFlasher.Welcome = ns0.Welcome
+JungleFlasher.ProjectName = ns0.ProjectName
+JungleFlasher.WorkingFolder = ns0.WorkingFolder
+JungleFlasher.KeyCR = ns0.KeyCR
+JungleFlasher.Job_history = ns0.Job_history
+JungleFlasher.Class0 = ns0.Class0
+# the compiler-generated __dtor (GC::SuppressFinalize, then Finalize) of a __gc class with a destructor
+JungleFlasher.Class0::__dtor = ns0.Class0::method_1

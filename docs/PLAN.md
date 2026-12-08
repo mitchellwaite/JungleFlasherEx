@@ -165,6 +165,7 @@ customer's drive.
 | 1 | Small to medium | Setting up the VMs and a spare PC; writing `jfshim` (the reference and its rebuild are done) |
 | 2 | Medium, open-ended | Naming 160 global functions, about 700 form-class methods and 255 structs. Can stop at "enough". |
 | 3 pilot | Done | `vm/`, `pilot/`, `tools/match_il.py`, `gen_arrays.py`, `gen_class.py`, `designer_to_mcpp.py`; 77/77 bodies match |
-| 3A | Large: about 20–30 sessions (DECOMPILATION.md) | Writing about 700 functions by hand to match; the designer code and byte blocks are generated, the device code is the bulk |
+| 3A phase A | Done | `src/`: the whole program builds, every method written or stubbed; 114/114 written bodies match, 74.7% of the IL (`reports/src_match.txt`) |
+| 3A | Large: about 15–25 sessions (DECOMPILATION.md) | Writing about 700 functions (352 KB of IL) by hand to match; the device code is the bulk |
 | 3B | Large | Transforms 1–3. Once they work, the rest is mechanical. |
 | 4 | Medium | The emulated-drive harness. DvdPairTool's off-console fake drive is a precedent. |

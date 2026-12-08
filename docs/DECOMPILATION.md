@@ -1,32 +1,35 @@
 # Full decompilation: plan and playbook
 
-How to get from the pilot to MC++ source for all of JungleFlasher 0.1.96 whose compiled IL is the
+How to get from the pilot, via `src/`, to MC++ source for all of JungleFlasher 0.1.96 whose compiled IL is the
 reference's, function by function and then as a whole program. Written for picking the work up session
 after session: start here, run the build and the matcher to see where things stand, take the next batch.
 
-## Where it stands (2026-12-08)
+## Where it stands (2026-12-08, end of phase A)
 
-`pilot/` builds in the XP VM, and `tools/match_il.py` finds **77 of 77 written bodies identical to the
-reference** apart from token numbers: 522,151 of 1,392,191 bytes of IL (37.5%), every body on its first or
-second compile. A further 147 Form1 methods exist as stubs (event handlers that the designer code needs).
+`src/` is the whole program: every one of the reference's 870 method bodies exists in it, written or as a
+stub with the reference's signature, and it builds in the XP VM. `tools/match_il.py` finds **114 of 114
+written bodies identical to the reference** apart from token numbers: 1,039,991 of 1,392,191 bytes of IL
+(74.7%). The 728 stubs all have the reference's signature and flags; 28 STL instantiations aren't emitted
+yet (they come with the code that uses them).
 
 | Type | Bodies | IL bytes | MATCH | IL matched |
 | --- | ---: | ---: | ---: | ---: |
-| `FreeKey` | 26 | 910,019 | 2 | 49.6% |
+| `FreeKey` | 26 | 910,019 | 6 | 99.6% |
 | `Form1` | 574 | 375,688 | 5 | 16.8% |
-| `<Module>` (global functions) | 159 | 70,825 | 64 | 9.3% |
-| 10 other forms and `Class0` | 111 | 35,659 | 6 | 2.6% |
-| **Total** | **870** | **1,392,191** | **77** | **37.5%** |
+| `<Module>` (global functions) | 159 | 70,825 | 65 | 69.6% |
+| 10 other forms and `Class0` | 111 | 35,659 | 38 | 58.0% |
+| **Total** | **870** | **1,392,191** | **114** | **74.7%** |
 
-Constructs proven so far: designer code (`Job_history` by hand, `Form1`'s 61,888-byte `InitializeComponent`
-generated), STL `std::string` code with destructor unwinding, C++ `catch (...)` filters, managed
-`try`/`catch` (including `continue` out of a catch), `sprintf`/CRT calls, byte-packed native structs
-(libusb, SetupAPI), native callbacks (`__unep`), byte-store blocks, sparse and dense `switch`, native
-string literals, GUID globals, and all 417 of `Form1`'s fields with their exact types and access.
+Constructs proven so far: designer code (all 12 forms' constructors, `Dispose` and `InitializeComponent`,
+the largest 61,888 bytes), STL `std::string` code with destructor unwinding, C++ `catch (...)` filters,
+managed `try`/`catch` (including `continue` out of a catch), `sprintf`/CRT calls, byte-packed native
+structs (libusb, SetupAPI), native callbacks (`__unep`), byte-store blocks, sparse and dense `switch`,
+native string literals, GUID globals, a `__gc` class with a destructor, a static constructor, and the
+fields of every class with their exact types and access.
 
-The remaining 793 bodies by size: 363 are 100 bytes or less, 298 are 101–500, 177 are 501–2,000, and 32
-are larger. Three of the large ones are mechanical (below), which leaves about 400 KB of IL to write by
-hand.
+What remains is about 352 KB of IL in 756 bodies, nearly all of it ordinary code to write by hand:
+`Form1`'s 569 methods (370 KB with the designer code done, 314 KB without), 66 global functions and the
+other forms' 58 event handlers and helpers.
 
 ## Definition of done
 
@@ -40,48 +43,53 @@ hand.
 
 ## Phases
 
-### Phase A: the whole program compiles (1–2 sessions)
+### Phase A: the whole program compiles (done, 2026-12-08)
 
-Turn `pilot/` into `src/`, a source tree for the whole program in which every method exists, written or
+`pilot/` became `src/`, a source tree for the whole program in which every method exists, written or
 stubbed, so that every later session only replaces stubs.
 
-1. Lay out the translation units (TUs). The global functions' method order is their source order, and it
-   falls into clear groups; a first layout (to be confirmed in phase C):
+1. The translation units, one per group of global functions (their method order is their source order),
+   plus one per form. To be confirmed in phase C:
 
    | Methods (`<Module>::smethod_N`) | What | File |
    | --- | --- | --- |
-   | 0–21 | drive register access through the X360USB or the portio driver, ATA command helpers with timeouts, logging (`fprintf`) | `ata.cpp` |
-   | 22–30 | Xecuter X360USB PRO over libusb-win32 (done) | `usbdev.cpp` |
-   | 31–35 | per-form MessageBox-centering CBT hooks (33 done) | `hooks.cpp` |
+   | 0–21 | drive register access through the X360USB or the portio driver, ATA command helpers with timeouts, logging (`fprintf`); 4–6 written | `ata.cpp` |
+   | 22–30 | Xecuter X360USB PRO over libusb-win32 (written) | `usbdev.cpp` |
+   | 31–35 | per-form MessageBox-centering CBT hooks (33 written) | `hooks.cpp` |
    | 36–80, 90–99 | STL instantiations (`std::string`, allocator, char traits) | none: they come from `<string>` when the callers use it the same way |
-   | 81–87 | SetupAPI device enumeration (85 is a 3,733-store byte block) | `setupdi.cpp` |
-   | 89 | `WinMain` | `main.cpp` |
-   | 100–117 | MD5 and its wrapper (done) | `md5.cpp`, `md5wrapper.cpp` |
-   | 118–126 | device instances, eject and re-enumeration (123 done) | `devinst.cpp` |
+   | 81–87 | the search for the drive's ATA channel: SetupAPI, and a PCI bus scan (85 written) | `setupdi.cpp` |
+   | 89 | `WinMain`, and `Class0` (a named mutex) | `main.cpp` |
+   | 100–117 | MD5 and its wrapper (written) | `md5.cpp`, `md5wrapper.cpp` |
+   | 118–126 | device instances, eject and re-enumeration (123 written) | `devinst.cpp` |
    | 127–131 | storage queries over `DeviceIoControl` | `storage.cpp` |
-   | 132–141, 146–158 | portio kernel driver: install/remove, port I/O IOCTLs (133, 146, 147, 149 done) | `portio.cpp` |
+   | 132–141, 146–158 | portio kernel driver: install/remove, port I/O IOCTLs (133, 146, 147, 149 written) | `portio.cpp` |
    | 142–145 | `_lrotl`/`_lrotr` crypto (key handling) | `crypto.cpp` |
 
-   The forms keep the designer's layout: one header per form with the whole class in it, and a TU that
-   includes it.
-2. Generate each class's members with `tools/gen_class.py`. It needs an `--all` option that stubs every
-   method not written yet (today it stubs only the methods the written ones use). Native structs that only
-   have obfuscated names (`GStructN`) get their C++ names through `--map`; most are Windows SDK structs
-   that the SDK headers declare (`HWND__`, `SP_DEVINFO_DATA`, `STORAGE_DEVICE_NUMBER`...).
-3. Generate all 12 forms' `InitializeComponent` with `tools/designer_to_mcpp.py`. `Form1`'s worked; the
-   other forms may show a few new statement shapes (it writes an `#error` for any it doesn't know).
-4. Generate the byte blocks with `tools/gen_arrays.py`: `FreeKey::comboBox1_SelectedIndexChanged` has the
-   same 132 arrays and 42,201 stores as `FreeKey_Load` (check whether the data is identical: then one
-   include file serves both), and `<Module>::smethod_85` has 16 arrays and 3,733 stores. These two are 35%
-   of all IL.
-5. Declare the native globals that written code uses. String literals need nothing (the compiler makes
-   them, pooled per TU); tables and initialized data need declarations with their initializers, which a
-   generator can write from the reference's FieldRVA data (`gen_globals.py`, like `gen_arrays.py`).
-6. A `src\build.cmd` for the VM (from `pilot\build.cmd`) and a pairs file that pairs every class, so
-   `match_il.py` reports on the whole program.
+   The forms keep the designer's layout: one header per form with the whole class in it (`Form1.h` ...),
+   and a translation unit that includes it (`Form1.cpp` ...), which also defines the form's hook `HHOOK`
+   where it has one.
+2. `tools/gen_class.py --all` wrote each form's header once: the fields in metadata order with their
+   access, every method in metadata order, the designer's constructor and `Dispose`, and
+   `InitializeComponent` from `tools/designer_to_mcpp.py`. `--globals` wrote the global functions' stubs.
+   Both print the exact signature: `long`/`unsigned long` for `IsLongModifier`, `__stdcall` for
+   `CallConvStdcall`, `T&` for `IsCXXReferenceModifier`, `T*` for a managed byref of a value type
+   (`WndProc(Message*)`), and the `FullTrust` demand on `WndProc`. The headers are edited by hand since.
+3. The program's own native structs that aren't identified yet are placeholders of the right size in
+   `src/structs.h` (`GStruct3`, `GStruct4`...): replace one with its real layout when a function that
+   uses it is written (`GStruct86` already has its first fields).
+4. The byte blocks: `FreeKey::comboBox1_SelectedIndexChanged` initializes exactly `FreeKey_Load`'s 132
+   arrays, so one generated include serves both; `<Module>::smethod_85` is a PCI scan around a 3,678-byte
+   table of IDE controllers. Both matched, which with the designer code brings the total to 74.7%.
+5. `src\build.cmd` builds it all in the VM (or one unit: `src\build.cmd FreeKey`), and `src\pairs.txt`
+   pairs every class and `<Module>` by name, so that stubs keep their reference names (`smethod_N`,
+   `method_N`) and a written function with a new name gets one pair line.
 
-Exit: `src\` builds; `match_il.py` reports no DIFFERENT bodies, and STUB for everything not written. With
-the generated parts, about 75% of the IL should then match.
+Found on the way (also in the playbook below): every form's constructor, `Dispose` and designer code
+matched on the first build; one label in the `FreeKey` handler is a native literal (`"..."`, where the
+others are `S"..."`), which ILSpy's C# hides; `Class0::method_1` is the `__dtor` the compiler adds to a
+`__gc` class with a destructor; `Welcome`'s `.cctor` is a static constructor. Native globals used only
+by unwritten code are left to phase B (step 5 of the original plan): written code so far needed none
+beyond string literals and a few `HHOOK`s.
 
 ### Phase B: function by function (most of the work)
 
@@ -103,10 +111,14 @@ Per function:
    `work\cs\ns0\` (good for structure, wrong about native code: `Unsafe.AsPointer(ref global::...)` is a
    native global, often a string literal whose text `show_il.py` doesn't show but `work\il\jf.il`'s `.data`
    does).
-2. Write the MC++ in its TU, replacing the stub, following the playbook below.
-3. Build in the VM. A full build takes about a minute; for a quick compile check, compile only the TU you
-   changed.
-4. Run `match_il.py`. For a difference, its diff shows both sides; the playbook explains most of them.
+2. Write the MC++ in its TU, replacing the stub in place (a class method keeps its place in the header,
+   which is its declaration order), following the playbook below. A global function gets a readable name
+   and a line in `src\pairs.txt`; a class method may keep its reference name (it then pairs by name) or
+   get a new one and a pair line.
+3. Build in the VM: `.\vm\vm.ps1 'src\build.cmd' -TimeoutSec 900` (about two minutes); for a quick
+   compile check, `.\vm\vm.ps1 'src\build.cmd <unit>'` compiles one TU.
+4. Run `match_il.py` (README, "The XP VM"). For a difference, its diff shows both sides; the playbook
+   explains most of them.
 
 A useful tool to write early in phase B: a draft generator that extends `designer_to_mcpp.py`'s expression
 translator to ordinary method bodies (string concatenation to `String::Concat`, `this.` to `this->`,
@@ -181,26 +193,36 @@ declared: the designer declares controls private, and the author made a few publ
 `ISupportInitialize`, delegates as `new System::EventHandler(this, &Form::handler)`. `designer_to_mcpp.py`
 does this from ILSpy's C#.
 
+**ILSpy hides native literals.** A `String*` built from a native literal (`ldsflda` of a `StructN` global,
+then `newobj String(int8*)`) shows in ILSpy's C# as an `Unsafe.AsPointer(...)` expression, or not at all
+when a filter drops those lines: check the IL. The text is the global's initial data (`match_il.py`'s
+`Matcher.read` reads it). `FreeKey`'s handler sets one label from `"..."` where every other one is `S"..."`.
+
+**Compiler-made members.** A `__gc` class with a destructor gets `Finalize` (the destructor's body) and a
+public `__dtor` (`GC::SuppressFinalize`, then `Finalize`), which the reference calls `method_N`: pair it in
+`src\pairs.txt`. A `.cctor` is a `static X()` constructor. `WndProc` overrides carry
+`[PermissionSet(SecurityAction::Demand, Name="FullTrust")]`.
+
 **JungleFlasher's bugs are part of the original.** Keep them: `method_361` `sprintf`s 3 bytes into a
 1-byte buffer and calls `CloseHandle(INVALID_HANDLE_VALUE)`, and its `continue` skips the drive-mask shift;
 `smethod_25` sends a write command without copying the data; the hook procedures unhook an `HHOOK` they
-never set. A fix belongs in the later C++/CLI port, after the matched source exists.
+never set; `smethod_85` fills a channel record for a VIA controller's BAR 0 without counting it. A fix
+belongs in the later C++/CLI port, after the matched source exists.
 
 ## Working across sessions
 
 - Start each session by building and running `match_il.py`; the progress table at the top of the report
   is the state. `docs/DECOMPILATION.md` (this file) and ANALYSIS §8 are the knowledge; add new playbook
   rules here when a function teaches one.
-- Put the workbench under version control first (it isn't yet; `.gitignore` already keeps `work/` out) and
-  commit after each batch, with the progress line in the message. Keep the repository private: `src/`
-  becomes a full reconstruction of JungleFlasher's source.
+- Commit only at the end of a major phase or when the user says to (CLAUDE.md), with the progress line
+  in the message. Keep the repository private: `src/` is a reconstruction of JungleFlasher's source.
 - Never run the original or the rebuilt exe on the main PC (README).
 
 ## Rough size
 
 | Phase | Sessions | What dominates |
 | --- | --- | --- |
-| A | 1–2 | `gen_class.py --all`, the other forms' designer code, the byte blocks, globals |
-| B | 15–25 | about 700 functions written by hand; the drive code first |
+| A | 1 (done) | `gen_class.py --all`, the other forms' designer code, the byte blocks |
+| B | 15–25 | about 700 functions written by hand (352 KB of IL); the drive code first |
 | C | 2–4 | definition order, data layout, resources |
 | D | see PLAN | C++/CLI conversion, recording/fake-drive harness |

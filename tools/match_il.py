@@ -3,11 +3,14 @@
 
 usage: match_il.py <reference.exe> <candidate.exe> <pairs.txt> <report.txt>
 
-<candidate.exe> is built from our MC++ source with VS .NET 2003 (pilot\\build.cmd). <pairs.txt> says which
+<candidate.exe> is built from our MC++ source with VS .NET 2003 (src\\build.cmd). <pairs.txt> says which
 definition of the candidate is which in the reference, one per line:
 
     <Module>::GetTime = <Module>::smethod_6
     JungleFlasher.Job_history = ns0.Job_history
+    <Module> = <Module>
+
+(the last pairs the global functions and globals of equal names, e.g. stubs that keep the reference's).
 
 Names are as this tool prints them (Namespace.Type, Type::member; overloads get #2, #3 in declaration
 order). A paired type pairs its members with equal names. From there the pairing grows the way
@@ -432,8 +435,12 @@ def main():
                 if row.Rva and not row.ImplFlags.miNative)
     out.append('method bodies compared: %d   MATCH (byte-identical apart from token numbers): %d   different: %d'
                % (len(managed), len(match), len(managed) - len(match)))
+    # A stub's signature, flags and parameters are compared like any method's: a stub is only replaced by its
+    # body later, so they have to be right already.
+    bad_stubs = sum(1 for x in m.results if x[2] == 'STUB' and m.issues.get(('MethodDef', x[0])))
     out.append('IL of the MATCH bodies: %d of %d bytes (%.1f%%)   stubs (written only so the code compiles, '
-               'not compared): %d' % (il, total, 100.0 * il / total, stubs))
+               'body not compared): %d, of which with a different signature or flags: %d'
+               % (il, total, 100.0 * il / total, stubs, bad_stubs))
     natives = [a for a in m.pairs['MethodDef'] if r.row('MethodDef', a).ImplFlags.miNative]
     out.append('native methods paired by name: %d   types paired: %d   fields paired: %d'
                % (len(natives), len(m.pairs['TypeDef']), len(m.pairs['Field'])))
@@ -485,8 +492,15 @@ def main():
     out.append('')
     out.append('Reference members of paired types not written yet:')
     for ir, ic in m.anchored_types:
-        left = [r.name(t, x) for t, mm in (('MethodDef', r.type_methods), ('Field', r.type_fields))
-                for x in mm[ir] if x not in m.pairs[t]]
+        if ir == 1:
+            # <Module>: its methods with a body (not the CRT and Windows functions it imports); its globals
+            # are the native data, which pairs through the code that uses it.
+            left = [r.name('MethodDef', x) for x in r.type_methods[ir]
+                    if x not in m.pairs['MethodDef'] and r.row('MethodDef', x).Rva
+                    and not r.row('MethodDef', x).ImplFlags.miNative]
+        else:
+            left = [r.name(t, x) for t, mm in (('MethodDef', r.type_methods), ('Field', r.type_fields))
+                    for x in mm[ir] if x not in m.pairs[t]]
         out.append('  %s: %s' % (r.name('TypeDef', ir), ', '.join(left) if left else 'none'))
     out.append('')
     out.append('Paired types (reference = candidate):')
@@ -499,7 +513,7 @@ def main():
     with open(sys.argv[4], 'w', encoding='utf-8') as f:
         f.write('\n'.join(out) + '\n')
     print('\n'.join(out[:7]))
-    bad = len(managed) - len(match) + other
+    bad = len(managed) - len(match) + other + bad_stubs
     sys.exit(1 if bad else 0)
 
 

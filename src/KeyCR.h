@@ -1,0 +1,164 @@
+#pragma once
+// JungleFlasher's KeyCR (reference: ns0.KeyCR), laid out as the VS .NET 2003 designer writes a form: the whole
+// class in this header, its methods defined in the class body in the reference's method order. Generated
+// by tools/gen_class.py --all; a stub (calls PilotStub()) is replaced by the method when it is written.
+
+#using <mscorlib.dll>
+#using <System.dll>
+#using <System.Data.dll>
+#using <System.Drawing.dll>
+#using <System.Windows.Forms.dll>
+#using <System.Xml.dll>
+
+void PilotStub();
+
+namespace JungleFlasher
+{
+	using namespace System;
+	using namespace System::ComponentModel;
+	using namespace System::Collections;
+	using namespace System::Windows::Forms;
+	using namespace System::Data;
+	using namespace System::Drawing;
+
+	public __gc class KeyCR : public System::Windows::Forms::Form
+	{
+	public:
+		KeyCR(void)
+		{
+			InitializeComponent();
+		}
+
+	protected:
+		void Dispose(Boolean disposing)
+		{
+			if (disposing && container_0)
+			{
+				container_0->Dispose();
+			}
+			__super::Dispose(disposing);
+		}
+
+	private: System::Windows::Forms::Label* label1;
+	private: System::Windows::Forms::Label* label15;
+	private: System::Windows::Forms::Button* button3;
+	private: System::Windows::Forms::Button* button1;
+	private: System::Windows::Forms::TextBox* textBox8;
+	private: System::Windows::Forms::TextBox* textBox5;
+	private: System::Windows::Forms::Button* button4;
+	private: System::Windows::Forms::Button* button5;
+	private: System::ComponentModel::Container* container_0;
+	public: unsigned char* pByte_0;
+	public: unsigned char* pByte_1;
+	public: bool bool_0;
+	public: bool bool_1;
+	public: bool bool_2;
+	public: bool bool_3;
+	public: bool bool_4;
+	public: System::String* string_0;
+
+	private:
+		void InitializeComponent(void)
+		{
+			this->label1 = new System::Windows::Forms::Label();
+			this->label15 = new System::Windows::Forms::Label();
+			this->button3 = new System::Windows::Forms::Button();
+			this->button1 = new System::Windows::Forms::Button();
+			this->textBox8 = new System::Windows::Forms::TextBox();
+			this->textBox5 = new System::Windows::Forms::TextBox();
+			this->button4 = new System::Windows::Forms::Button();
+			this->button5 = new System::Windows::Forms::Button();
+			this->SuspendLayout();
+			this->label1->Location = System::Drawing::Point(64, 73);
+			this->label1->Name = S"label1";
+			this->label1->Size = System::Drawing::Size(88, 16);
+			this->label1->TabIndex = 48;
+			this->label1->Text = S"C-R.bin";
+			this->label1->Click += new System::EventHandler(this, &KeyCR::label1_Click);
+			this->label15->Location = System::Drawing::Point(64, 25);
+			this->label15->Name = S"label15";
+			this->label15->Size = System::Drawing::Size(88, 16);
+			this->label15->TabIndex = 47;
+			this->label15->Text = S"Key.bin";
+			this->button3->DialogResult = System::Windows::Forms::DialogResult::Cancel;
+			this->button3->FlatStyle = System::Windows::Forms::FlatStyle::System;
+			this->button3->Location = System::Drawing::Point(136, 128);
+			this->button3->Name = S"button3";
+			this->button3->Size = System::Drawing::Size(80, 24);
+			this->button3->TabIndex = 46;
+			this->button3->Text = S"Cancel";
+			this->button1->DialogResult = System::Windows::Forms::DialogResult::OK;
+			this->button1->Enabled = false;
+			this->button1->FlatStyle = System::Windows::Forms::FlatStyle::System;
+			this->button1->Location = System::Drawing::Point(288, 128);
+			this->button1->Name = S"button1";
+			this->button1->Size = System::Drawing::Size(80, 24);
+			this->button1->TabIndex = 45;
+			this->button1->Text = S"OK";
+			this->textBox8->AllowDrop = true;
+			this->textBox8->Location = System::Drawing::Point(64, 41);
+			this->textBox8->Name = S"textBox8";
+			this->textBox8->ReadOnly = true;
+			this->textBox8->Size = System::Drawing::Size(424, 20);
+			this->textBox8->TabIndex = 42;
+			this->textBox8->Text = S"";
+			this->textBox8->DragDrop += new System::Windows::Forms::DragEventHandler(this, &KeyCR::textBox8_DragDrop);
+			this->textBox8->TextChanged += new System::EventHandler(this, &KeyCR::textBox8_TextChanged);
+			this->textBox8->DragEnter += new System::Windows::Forms::DragEventHandler(this, &KeyCR::textBox8_DragEnter);
+			this->textBox5->AllowDrop = true;
+			this->textBox5->Location = System::Drawing::Point(64, 89);
+			this->textBox5->Name = S"textBox5";
+			this->textBox5->ReadOnly = true;
+			this->textBox5->Size = System::Drawing::Size(424, 20);
+			this->textBox5->TabIndex = 39;
+			this->textBox5->Text = S"";
+			this->textBox5->DragDrop += new System::Windows::Forms::DragEventHandler(this, &KeyCR::textBox5_DragDrop);
+			this->textBox5->TextChanged += new System::EventHandler(this, &KeyCR::textBox5_TextChanged);
+			this->textBox5->DragEnter += new System::Windows::Forms::DragEventHandler(this, &KeyCR::textBox5_DragEnter);
+			this->button4->FlatStyle = System::Windows::Forms::FlatStyle::System;
+			this->button4->Location = System::Drawing::Point(16, 41);
+			this->button4->Name = S"button4";
+			this->button4->Size = System::Drawing::Size(36, 20);
+			this->button4->TabIndex = 41;
+			this->button4->Text = S"...";
+			this->button4->Click += new System::EventHandler(this, &KeyCR::button4_Click);
+			this->button5->FlatStyle = System::Windows::Forms::FlatStyle::System;
+			this->button5->Location = System::Drawing::Point(16, 89);
+			this->button5->Name = S"button5";
+			this->button5->Size = System::Drawing::Size(36, 20);
+			this->button5->TabIndex = 40;
+			this->button5->Text = S"...";
+			this->button5->Click += new System::EventHandler(this, &KeyCR::button5_Click);
+			this->AutoScaleBaseSize = System::Drawing::Size(5, 13);
+			this->ClientSize = System::Drawing::Size(504, 166);
+			this->ControlBox = false;
+			this->Controls->Add(this->label1);
+			this->Controls->Add(this->label15);
+			this->Controls->Add(this->button3);
+			this->Controls->Add(this->button1);
+			this->Controls->Add(this->textBox8);
+			this->Controls->Add(this->textBox5);
+			this->Controls->Add(this->button4);
+			this->Controls->Add(this->button5);
+			this->MaximizeBox = false;
+			this->MinimizeBox = false;
+			this->Name = S"KeyCR";
+			this->ShowInTaskbar = false;
+			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterParent;
+			this->Text = S"Load RGH Exports";
+			this->Load += new System::EventHandler(this, &KeyCR::KeyCR_Load);
+			this->ResumeLayout(false);
+		}
+
+	private: void label1_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
+	private: void button4_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
+	private: void button5_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
+	private: void textBox8_TextChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
+	private: void textBox5_TextChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
+	private: void KeyCR_Load(System::Object* sender, System::EventArgs* e) { PilotStub(); }
+	private: void textBox8_DragEnter(System::Object* sender, System::Windows::Forms::DragEventArgs* e) { PilotStub(); }
+	private: void textBox5_DragEnter(System::Object* sender, System::Windows::Forms::DragEventArgs* e) { PilotStub(); }
+	private: void textBox8_DragDrop(System::Object* sender, System::Windows::Forms::DragEventArgs* e) { PilotStub(); }
+	private: void textBox5_DragDrop(System::Object* sender, System::Windows::Forms::DragEventArgs* e) { PilotStub(); }
+	};
+}
