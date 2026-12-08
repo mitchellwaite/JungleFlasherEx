@@ -96,7 +96,20 @@ namespace JungleFlasher
 			this->ResumeLayout(false);
 		}
 
-	private: void button4_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void WorkingFolder_Load(System::Object* sender, System::EventArgs* e) { PilotStub(); }
+	private: void button4_Click(System::Object* sender, System::EventArgs* e)
+	{
+		FolderBrowserDialog* dlg;
+		String* path;
+		dlg = new FolderBrowserDialog();
+		dlg->SelectedPath = textBox8->Text;
+		if (dlg->ShowDialog() == DialogResult::OK)
+		{
+			path = System::IO::Path::GetFullPath(dlg->SelectedPath);
+			textBox8->Text = String::Concat(path, S"\\");
+		}
+	}
+	private: void WorkingFolder_Load(System::Object* sender, System::EventArgs* e)
+	{
+	}
 	};
 }

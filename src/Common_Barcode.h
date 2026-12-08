@@ -115,9 +115,81 @@ namespace JungleFlasher
 			this->ResumeLayout(false);
 		}
 
-	public: void method_0() { PilotStub(); }
-	public: void method_1() { PilotStub(); }
-	public: System::String* method_2(unsigned char* pByte_1, unsigned int uint_0) { PilotStub(); return 0; }
-	public: int method_3(unsigned char* pByte_1, unsigned int uint_0) { PilotStub(); return 0; }
+	public: void method_0()
+	{
+		unsigned char* p;
+		String* text;
+		unsigned char barcode[17];
+		bool_0 = false;
+		text = Convert::ToString(textBox3->Text);
+		if (textBox3->TextLength != 17)
+		{
+			hBarcodeHook = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Cover Barcode must be 17 chars", S"\n", S"e.g. [D608CG833907010F0]"), S"Case Barcode",
+				MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hBarcodeHook);
+			return;
+		}
+		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(text);
+		memset(barcode, 0, 17);
+		if (method_3(p, 17))
+		{
+			hBarcodeHook = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Cover Barcode must be 17 chars", S"\n", S"e.g. [D608CG833907010F0]"), S"Case Barcode",
+				MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hBarcodeHook);
+			return;
+		}
+		memcpy(pByte_0, p, 17);
+		button1->Enabled = false;
+		textBox3->Clear();
+		textBox3->Text = method_2(pByte_0, 20);
+		bool_0 = true;
+		method_1();
+	}
+	public: void method_1()
+	{
+		if (bool_0)
+			button1->Enabled = true;
+		else
+			button1->Enabled = false;
+	}
+	public: System::String* method_2(unsigned char* pByte_1, unsigned int uint_0)
+	{
+		String* hex;
+		String* text;
+		char buf[1];
+		for (unsigned int i = 0; i < uint_0; i++)
+		{
+			if (pByte_1[i] >= 32 && pByte_1[i] <= 126)
+			{
+				if (pByte_1[i] >= 97 && pByte_1[i] <= 122)
+					pByte_1[i] = pByte_1[i] - 32;
+				sprintf(buf, "%c", pByte_1[i]);
+				hex = "";
+				hex = String::Concat(hex, new String(buf));
+				text = String::Concat(text, hex);
+			}
+			else
+				text = String::Concat(text, S"?");
+		}
+		return text;
+	}
+	public: int method_3(unsigned char* pByte_1, unsigned int uint_0)
+	{
+		for (unsigned int i = 0; i < uint_0; i++)
+		{
+			if (pByte_1[i] == 32)
+				continue;
+			if (pByte_1[i] >= 48 && pByte_1[i] <= 57)
+				continue;
+			if (pByte_1[i] >= 97 && pByte_1[i] <= 122)
+				continue;
+			if (pByte_1[i] >= 65 && pByte_1[i] <= 90)
+				continue;
+			return 1;
+		}
+		return 0;
+	}
 	};
 }

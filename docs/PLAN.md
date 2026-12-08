@@ -166,6 +166,7 @@ customer's drive.
 | 2 | Medium, open-ended | Naming 160 global functions, about 700 form-class methods and 255 structs. Can stop at "enough". |
 | 3 pilot | Done | `vm/`, `pilot/`, `tools/match_il.py`, `gen_arrays.py`, `gen_class.py`, `designer_to_mcpp.py`; 77/77 bodies match |
 | 3A phase A | Done | `src/`: the whole program builds, every method written or stubbed; 114/114 written bodies match, 74.7% of the IL (`reports/src_match.txt`) |
-| 3A | Large: about 15–25 sessions (DECOMPILATION.md) | Writing about 700 functions (352 KB of IL) by hand to match; the device code is the bulk |
+| 3A phase B | Done | Every method written: 870/870 bodies match, 100% of the IL (`reports/src_match.txt`) |
+| 3A phase C | Small to medium: 2–4 sessions (DECOMPILATION.md) | The whole program: definition order, data layout, resources |
 | 3B | Large | Transforms 1–3. Once they work, the rest is mechanical. |
 | 4 | Medium | The emulated-drive harness. DvdPairTool's off-console fake drive is a precedent. |

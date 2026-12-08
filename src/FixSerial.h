@@ -243,26 +243,333 @@ namespace JungleFlasher
 			this->ResumeLayout(false);
 		}
 
-	public: System::String* method_0(unsigned char* pByte_2, unsigned int uint_3) { PilotStub(); return 0; }
-	public: int method_1(unsigned char* pByte_2, unsigned int uint_3) { PilotStub(); return 0; }
-	private: void FixSerial_Load(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_2() { PilotStub(); }
-	private: void method_3() { PilotStub(); }
-	private: void method_4() { PilotStub(); }
-	private: void method_5() { PilotStub(); }
-	private: void method_6() { PilotStub(); }
-	private: void method_7() { PilotStub(); }
-	private: void method_8(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void textBox1_Leave(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void textBox2_Leave(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void textBox4_Leave(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void textBox5_Leave(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button1_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void textBox3_TextChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void textBox2_TextChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void textBox4_TextChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void textBox5_TextChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void textBox1_TextChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
+	public: System::String* method_0(unsigned char* pByte_2, unsigned int uint_3)
+	{
+		String* hex;
+		String* text;
+		char buf[1];
+		for (unsigned int i = 0; i < uint_3; i++)
+		{
+			if (pByte_2[i] >= 32 && pByte_2[i] <= 126)
+			{
+				if (pByte_2[i] >= 97 && pByte_2[i] <= 122)
+					pByte_2[i] = pByte_2[i] - 32;
+				sprintf(buf, "%c", pByte_2[i]);
+				hex = "";
+				hex = String::Concat(hex, new String(buf));
+				text = String::Concat(text, hex);
+			}
+			else
+				text = String::Concat(text, S"?");
+		}
+		return text;
+	}
+	public: int method_1(unsigned char* pByte_2, unsigned int uint_3)
+	{
+		for (unsigned int i = 0; i < uint_3; i++)
+		{
+			if (pByte_2[i] == 32)
+				continue;
+			if (pByte_2[i] >= 48 && pByte_2[i] <= 57)
+				continue;
+			if (pByte_2[i] >= 97 && pByte_2[i] <= 122)
+				continue;
+			if (pByte_2[i] >= 65 && pByte_2[i] <= 90)
+				continue;
+			return 1;
+		}
+		return 0;
+	}
+	private: void FixSerial_Load(System::Object* sender, System::EventArgs* e)
+	{
+		unsigned char ff[18] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+			0xFF, 0xFF};
+		if (uint_1 == 5 && uint_2 == 1)
+		{
+			memset(pByte_0 + 17, 32, 3);
+			memset(pByte_1 + 0x1FF11, 32, 3);
+		}
+		textBox3->Text = method_0(pByte_0, 20);
+		bool_0 = true;
+		textBox1->Text = method_0(pByte_0 + 24, 16);
+		if (memcmp(pByte_0 + 24, ff, 18))
+			bool_1 = true;
+		else
+			bool_1 = false;
+		textBox2->Text = method_0(pByte_0 + 44, 10);
+		if (memcmp(pByte_0 + 24, ff, 10))
+			bool_2 = true;
+		else
+			bool_2 = false;
+		textBox4->Text = method_0(pByte_0 + 54, 8);
+		if (memcmp(pByte_0 + 54, ff, 8))
+			bool_3 = true;
+		else
+			bool_3 = false;
+		textBox5->Text = String::Concat(method_0(pByte_0 + 40, 2), method_0(pByte_0 + 76, 2));
+		bool_4 = true;
+		method_7();
+	}
+	private: void method_2()
+	{
+		unsigned char* p;
+		String* text;
+		unsigned char barcode[20];
+		bool_0 = false;
+		text = Convert::ToString(textBox3->Text);
+		if (textBox3->TextLength != 20)
+		{
+			hMsgHook = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Cover Barcode must be 20 chars ( 17 alpha-numeric and 3 spaces)", S"\n",
+				S"e.g. [D608CG833907010F0___]"), S"Case Barcode", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hMsgHook);
+			return;
+		}
+		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(text);
+		memset(barcode, 0, 20);
+		if (method_1(p, 20))
+		{
+			hMsgHook = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Cover Barcode must be 20 chars.. ( 17 alpha-numeric and 3 spaces)", S"\n",
+				S"e.g. [D608CG833907010F0___]"), S"Case Barcode", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hMsgHook);
+			return;
+		}
+		memcpy(pByte_0, p, 20);
+		memcpy(pByte_1 + 0x1FF00, p, 20);
+		if (uint_0 == 0xA030)
+		{
+			memcpy(pByte_1 + 0x2E2A, p, 20);
+			memcpy(pByte_1 + 0x2C14, p, 20);
+		}
+		button1->Enabled = false;
+		textBox3->Clear();
+		textBox3->Text = method_0(pByte_0, 20);
+		bool_0 = true;
+		method_7();
+	}
+	private: void method_3()
+	{
+		unsigned char* p;
+		String* text;
+		bool_4 = false;
+		text = Convert::ToString(textBox5->Text);
+		if (textBox5->TextLength != 4)
+		{
+			hMsgHook = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Rev must be 4 chars", S"\n", S"e.g. [A0A1]"), S"H/W Rev", MessageBoxButtons::OK,
+				MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hMsgHook);
+			return;
+		}
+		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(text);
+		if (method_1(p, 4))
+		{
+			hMsgHook = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Rev must be 4 chars", S"\n", S"e.g. [A0A1]"), S"H/W Rev", MessageBoxButtons::OK,
+				MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hMsgHook);
+			return;
+		}
+		memcpy(pByte_0 + 40, p, 2);
+		memcpy(pByte_0 + 76, p + 2, 2);
+		memcpy(pByte_1 + 0x1FF28, p, 2);
+		memcpy(pByte_1 + 0x1FF4C, p + 2, 2);
+		if (uint_0 == 0xA030)
+		{
+			memcpy(pByte_1 + 0x2E26, p, 2);
+			memcpy(pByte_1 + 0x2E28, p + 2, 2);
+		}
+		button1->Enabled = false;
+		textBox5->Clear();
+		textBox5->Text = String::Concat(method_0(pByte_0 + 40, 2), method_0(pByte_0 + 76, 2));
+		bool_4 = true;
+		method_7();
+	}
+	private: void method_4()
+	{
+		unsigned char* p;
+		String* text;
+		bool_1 = false;
+		text = Convert::ToString(textBox1->Text);
+		if (textBox1->TextLength != 16)
+		{
+			hMsgHook = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Laser Barcode must be 16 chars 4 lines of", S"\n", S"e.g. [8G241076170514XX]"),
+				S"Laser Barcode", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hMsgHook);
+			return;
+		}
+		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(text);
+		if (method_1(p, 16))
+		{
+			hMsgHook = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Laser Barcode must be 16 chars 4 lines of", S"\n", S"e.g. [8G241076170514XX]"),
+				S"Laser Barcode", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hMsgHook);
+			return;
+		}
+		memcpy(pByte_0 + 24, p, 16);
+		memcpy(pByte_1 + 0x1FF18, p, 16);
+		button1->Enabled = false;
+		textBox1->Clear();
+		textBox1->Text = method_0(pByte_0 + 24, 16);
+		bool_1 = true;
+		method_7();
+	}
+	private: void method_5()
+	{
+		unsigned char* p;
+		String* text;
+		bool_2 = false;
+		text = Convert::ToString(textBox2->Text);
+		if (textBox2->TextLength != 10)
+		{
+			hMsgHook = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"PCB barcode first line must be 10 chars", S"\n", S"e.g. [S4P8731000]"),
+				S"PCB barcode", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hMsgHook);
+			return;
+		}
+		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(text);
+		if (method_1(p, 10))
+		{
+			hMsgHook = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"PCB barcode first line must be 10 chars", S"\n", S"e.g. [S4P8731000]"),
+				S"PCB barcode", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hMsgHook);
+			return;
+		}
+		memcpy(pByte_0 + 44, p, 10);
+		memcpy(pByte_1 + 0x1FF2C, p, 10);
+		button1->Enabled = false;
+		textBox2->Clear();
+		textBox2->Text = method_0(pByte_0 + 44, 10);
+		bool_2 = true;
+		method_7();
+	}
+	private: void method_6()
+	{
+		unsigned char* p;
+		String* text;
+		bool_3 = false;
+		text = Convert::ToString(textBox4->Text);
+		if (textBox4->TextLength != 8)
+		{
+			hMsgHook = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"PCB barcode second line must be 8 chars", S"\n", S"e.g. [00240924]"),
+				S"PCB barcode", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hMsgHook);
+			return;
+		}
+		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(text);
+		if (method_1(p, 8))
+		{
+			hMsgHook = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"PCB barcode second line must be 8 chars", S"\n", S"e.g. [00240924]"),
+				S"PCB barcode", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hMsgHook);
+			return;
+		}
+		memcpy(pByte_0 + 54, p, 8);
+		pByte_0[62] = 0;
+		pByte_0[63] = 0;
+		memcpy(pByte_1 + 0x1FF36, p, 8);
+		pByte_1[0x1FF3E] = 0;
+		pByte_1[0x1FF3F] = 0;
+		button1->Enabled = false;
+		textBox4->Clear();
+		textBox4->Text = method_0(pByte_0 + 54, 8);
+		bool_3 = true;
+		method_7();
+	}
+	private: void method_7()
+	{
+		if (bool_0 & bool_1 & bool_2 & bool_3 & bool_4)
+			button1->Enabled = true;
+		else
+			button1->Enabled = false;
+	}
+	private: void method_8(System::Object* sender, System::EventArgs* e)
+	{
+		method_2();
+	}
+	private: void textBox1_Leave(System::Object* sender, System::EventArgs* e)
+	{
+		method_4();
+	}
+	private: void textBox2_Leave(System::Object* sender, System::EventArgs* e)
+	{
+		method_5();
+	}
+	private: void textBox4_Leave(System::Object* sender, System::EventArgs* e)
+	{
+		method_6();
+	}
+	private: void textBox5_Leave(System::Object* sender, System::EventArgs* e)
+	{
+		method_3();
+	}
+	private: void button1_Click(System::Object* sender, System::EventArgs* e)
+	{
+		SaveFileDialog* dlg;
+		FILE* file;
+		String* path;
+		char* name;
+		method_2();
+		method_3();
+		method_4();
+		method_5();
+		method_6();
+		if (uint_1 == 5 && uint_2 == 1)
+		{
+			memset(pByte_0 + 17, 0, 3);
+			memset(pByte_1 + 0x1FF11, 0, 3);
+		}
+		dlg = new SaveFileDialog();
+		dlg->Filter = S"Firmware Images (*.bin)|*.bin|All Files (*.*)|*.*";
+		dlg->DefaultExt = S".bin";
+		dlg->FileName = S"dummy_fixed.bin";
+		dlg->RestoreDirectory = false;
+		if (dlg->ShowDialog() == DialogResult::OK)
+		{
+			path = System::IO::Path::GetFullPath(dlg->FileName);
+			name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+			string_0 = dlg->FileName;
+			file = fopen(name, "wb");
+			if (!file)
+			{
+				hMsgHook = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
+				MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hMsgHook);
+				return;
+			}
+			fwrite(pByte_1, 0x40000, 1, file);
+			fclose(file);
+		}
+		else
+			this->DialogResult = System::Windows::Forms::DialogResult::Cancel;
+	}
+	private: void textBox3_TextChanged(System::Object* sender, System::EventArgs* e)
+	{
+		button1->Enabled = false;
+	}
+	private: void textBox2_TextChanged(System::Object* sender, System::EventArgs* e)
+	{
+		button1->Enabled = false;
+	}
+	private: void textBox4_TextChanged(System::Object* sender, System::EventArgs* e)
+	{
+		button1->Enabled = false;
+	}
+	private: void textBox5_TextChanged(System::Object* sender, System::EventArgs* e)
+	{
+		button1->Enabled = false;
+	}
+	private: void textBox1_TextChanged(System::Object* sender, System::EventArgs* e)
+	{
+		button1->Enabled = false;
+	}
 	private: System::Void pictureBox2_Click(System::Object *  sender, System::EventArgs *  e)
 			 {
 				 try
@@ -289,9 +596,21 @@ namespace JungleFlasher
 					 UnhookWindowsHookEx(hMsgHook);
 				 }
 			 }
-	private: void pictureBox2_MouseEnter(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void pictureBox2_MouseLeave(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void pictureBox1_MouseEnter(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void pictureBox1_MouseLeave(System::Object* sender, System::EventArgs* e) { PilotStub(); }
+	private: void pictureBox2_MouseEnter(System::Object* sender, System::EventArgs* e)
+	{
+		Cursor = Cursors::Hand;
+	}
+	private: void pictureBox2_MouseLeave(System::Object* sender, System::EventArgs* e)
+	{
+		Cursor = Cursors::Arrow;
+	}
+	private: void pictureBox1_MouseEnter(System::Object* sender, System::EventArgs* e)
+	{
+		Cursor = Cursors::Hand;
+	}
+	private: void pictureBox1_MouseLeave(System::Object* sender, System::EventArgs* e)
+	{
+		Cursor = Cursors::Arrow;
+	}
 	};
 }

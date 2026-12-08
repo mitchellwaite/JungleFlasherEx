@@ -208,15 +208,404 @@ namespace JungleFlasher
 			this->ResumeLayout(false);
 		}
 
-	private: void DumpFile_Load(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button4_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button5_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button7_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button2_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void textBox8_TextChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void textBox5_TextChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void textBox1_TextChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button1_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void DumpFile_Closed(System::Object* sender, System::EventArgs* e) { PilotStub(); }
+	private: void DumpFile_Load(System::Object* sender, System::EventArgs* e)
+	{
+		String* msg;
+		int result;
+		msg = String::Concat(S"You are about to generate a Dummy.bin from previously     ", S"\n");
+		msg = String::Concat(msg, S"dumped files. This is intended for Legacy support only ", S"\n");
+		msg = String::Concat(msg, S"and creating a Dummy.bin in this way will mean ", S"\n");
+		msg = String::Concat(msg, S"certain drive specific info will be missing!", S"\n");
+		msg = String::Concat(msg, S"Only use this method if the drive is no longer available.", S"\n\n");
+		msg = String::Concat(msg, S"If possible you should re-extract your drive info with the", S"\n");
+		msg = String::Concat(msg, S"latest tools..", "\n");
+		msg = String::Concat(msg, S"        1. JungleFlasher, this tool - DVDKey32 Tab", S"\n");
+		msg = String::Concat(msg, S"        2. Dosflash 1.7+", S"\n");
+		msg = String::Concat(msg, S"        3. DVDKey32 0.7+", S"\n");
+		msg = String::Concat(msg, S"Do you wish to proceed anyway ?", S"\n");
+		hDumpFileHook = SetWindowsHookExA(WH_CBT, &CBTProcDvdKey, 0, GetCurrentThreadId());
+		result = MessageBox::Show(msg, S"Load from dump files", MessageBoxButtons::YesNo, MessageBoxIcon::Hand,
+			MessageBoxDefaultButton::Button2);
+		UnhookWindowsHookEx(hDumpFileHook);
+		if (result == DialogResult::No)
+			Close();
+		bool_0 = false;
+		bool_1 = false;
+		bool_2 = false;
+		bool_3 = false;
+	}
+	private: void button4_Click(System::Object* sender, System::EventArgs* e)
+	{
+		OpenFileDialog* dlg;
+		FILE* file;
+		String* path;
+		int size;
+		char* name;
+		unsigned char key[16];
+		bool_0 = false;
+		dlg = new OpenFileDialog();
+		dlg->Filter = S"Key file (*.bin)|*.bin|All Files (*.*)|*.*";
+		dlg->FileName = S"Key.bin";
+		dlg->DefaultExt = S".bin";
+		dlg->CheckFileExists = true;
+		dlg->CheckPathExists = true;
+		dlg->RestoreDirectory = false;
+		if (bool_4)
+			dlg->InitialDirectory = string_1;
+		if (dlg->ShowDialog() == DialogResult::OK)
+		{
+			path = System::IO::Path::GetFullPath(dlg->FileName);
+			name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+			file = fopen(name, "rb");
+			if (!file)
+			{
+				hDumpFileHook = SetWindowsHookExA(WH_CBT, &CBTProcDvdKey, 0, GetCurrentThreadId());
+				MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hDumpFileHook);
+				textBox8->Text = "";
+				bool_0 = false;
+				return;
+			}
+			fseek(file, 0, SEEK_END);
+			size = ftell(file);
+			rewind(file);
+			if (size != 16)
+			{
+				hDumpFileHook = SetWindowsHookExA(WH_CBT, &CBTProcDvdKey, 0, GetCurrentThreadId());
+				MessageBox::Show(S"Key file should be 16 bytes", S"Loading File", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hDumpFileHook);
+				fclose(file);
+				textBox8->Text = "";
+				bool_0 = false;
+				return;
+			}
+			if (fread(key, 16, 1, file) != 1)
+			{
+				hDumpFileHook = SetWindowsHookExA(WH_CBT, &CBTProcDvdKey, 0, GetCurrentThreadId());
+				MessageBox::Show(S"Key file should be 16 bytes", S"Loading File", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hDumpFileHook);
+				fclose(file);
+				textBox8->Text = "";
+				bool_0 = false;
+				return;
+			}
+			bool_0 = true;
+			textBox8->Text = dlg->FileName;
+			if (!pByte_2)
+				pByte_2 = (unsigned char*)malloc(16);
+			memcpy(pByte_2, key, 16);
+			fclose(file);
+		}
+	}
+	private: void button5_Click(System::Object* sender, System::EventArgs* e)
+	{
+		OpenFileDialog* dlg;
+		FILE* file;
+		String* path;
+		int size;
+		char* name;
+		unsigned char inquiry[96];
+		bool_1 = false;
+		dlg = new OpenFileDialog();
+		dlg->Filter = S"Inquiry file (*.bin)|*.bin|All Files (*.*)|*.*";
+		dlg->FileName = S"Inquiry.bin";
+		dlg->DefaultExt = S".bin";
+		dlg->CheckFileExists = true;
+		dlg->CheckPathExists = true;
+		dlg->RestoreDirectory = false;
+		if (bool_4)
+			dlg->InitialDirectory = string_1;
+		if (dlg->ShowDialog() == DialogResult::OK)
+		{
+			path = System::IO::Path::GetFullPath(dlg->FileName);
+			name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+			file = fopen(name, "rb");
+			if (!file)
+			{
+				hDumpFileHook = SetWindowsHookExA(WH_CBT, &CBTProcDvdKey, 0, GetCurrentThreadId());
+				MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hDumpFileHook);
+				textBox5->Text = "";
+				bool_1 = false;
+				return;
+			}
+			fseek(file, 0, SEEK_END);
+			size = ftell(file);
+			rewind(file);
+			if (size != 96)
+			{
+				hDumpFileHook = SetWindowsHookExA(WH_CBT, &CBTProcDvdKey, 0, GetCurrentThreadId());
+				MessageBox::Show(this, S"Inquiry file should be 96 bytes", S"Loading File", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hDumpFileHook);
+				fclose(file);
+				textBox5->Text = "";
+				bool_1 = false;
+				return;
+			}
+			if (fread(inquiry, 96, 1, file) != 1)
+			{
+				hDumpFileHook = SetWindowsHookExA(WH_CBT, &CBTProcDvdKey, 0, GetCurrentThreadId());
+				MessageBox::Show(S"Inquiry file should be 96 bytes", S"Loading File", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hDumpFileHook);
+				fclose(file);
+				textBox5->Text = "";
+				bool_1 = false;
+				return;
+			}
+			if (inquiry[0] == 5 && inquiry[1] == 0x80 && inquiry[2] == 0 && inquiry[3] == 50 && inquiry[5] == 0 && inquiry[6] == 0)
+			{
+				bool_1 = true;
+				textBox5->Text = dlg->FileName;
+				if (!pByte_1)
+					pByte_1 = (unsigned char*)malloc(96);
+				memcpy(pByte_1, inquiry, 96);
+				fclose(file);
+			}
+			else
+			{
+				hDumpFileHook = SetWindowsHookExA(WH_CBT, &CBTProcDvdKey, 0, GetCurrentThreadId());
+				MessageBox::Show(S"Inquiry file is invalid!", S"Loading File", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hDumpFileHook);
+				fclose(file);
+				textBox5->Text = "";
+				bool_1 = false;
+			}
+		}
+	}
+	private: void button7_Click(System::Object* sender, System::EventArgs* e)
+	{
+		OpenFileDialog* dlg;
+		FILE* file;
+		String* path;
+		int size;
+		char* name;
+		unsigned char identify[512];
+		bool_2 = false;
+		dlg = new OpenFileDialog();
+		dlg->Filter = S"Identify file (*.bin)|*.bin|All Files (*.*)|*.*";
+		dlg->FileName = S"Identify.bin";
+		dlg->DefaultExt = S".bin";
+		dlg->CheckFileExists = true;
+		dlg->CheckPathExists = true;
+		dlg->RestoreDirectory = false;
+		if (bool_4)
+			dlg->InitialDirectory = string_1;
+		if (dlg->ShowDialog() == DialogResult::OK)
+		{
+			path = System::IO::Path::GetFullPath(dlg->FileName);
+			name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+			file = fopen(name, "rb");
+			if (!file)
+			{
+				hDumpFileHook = SetWindowsHookExA(WH_CBT, &CBTProcDvdKey, 0, GetCurrentThreadId());
+				MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hDumpFileHook);
+				textBox1->Text = "";
+				bool_2 = false;
+				return;
+			}
+			fseek(file, 0, SEEK_END);
+			size = ftell(file);
+			rewind(file);
+			if (size != 512)
+			{
+				hDumpFileHook = SetWindowsHookExA(WH_CBT, &CBTProcDvdKey, 0, GetCurrentThreadId());
+				MessageBox::Show(S"Identify file should be 512 bytes", S"Loading File", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hDumpFileHook);
+				fclose(file);
+				textBox1->Text = "";
+				bool_2 = false;
+				return;
+			}
+			if (fread(identify, 512, 1, file) != 1)
+			{
+				hDumpFileHook = SetWindowsHookExA(WH_CBT, &CBTProcDvdKey, 0, GetCurrentThreadId());
+				MessageBox::Show(S"Identify file should be 512 bytes", S"Loading File", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hDumpFileHook);
+				fclose(file);
+				textBox1->Text = "";
+				bool_2 = false;
+				return;
+			}
+			if (identify[0] == 0xC0 && identify[1] == 0x85 && identify[2] == 0 && identify[3] == 0 && identify[4] == 0
+				&& identify[5] == 0)
+			{
+				bool_2 = true;
+				textBox1->Text = dlg->FileName;
+				if (!pByte_0)
+					pByte_0 = (unsigned char*)malloc(512);
+				memcpy(pByte_0, identify, 512);
+			}
+			else
+			{
+				hDumpFileHook = SetWindowsHookExA(WH_CBT, &CBTProcDvdKey, 0, GetCurrentThreadId());
+				MessageBox::Show(S"Identify file is invalid!", S"Loading File", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hDumpFileHook);
+				fclose(file);
+				textBox1->Text = "";
+				bool_2 = false;
+			}
+		}
+	}
+	private: void button2_Click(System::Object* sender, System::EventArgs* e)
+	{
+		OpenFileDialog* dlg;
+		FILE* file;
+		String* path;
+		int size;
+		char* name;
+		unsigned char serial[80];
+		bool_3 = false;
+		dlg = new OpenFileDialog();
+		dlg->Filter = S"Serial file (*.bin)|*.bin|All Files (*.*)|*.*";
+		dlg->FileName = S"Serial.bin";
+		dlg->DefaultExt = S".bin";
+		dlg->CheckFileExists = true;
+		dlg->CheckPathExists = true;
+		dlg->RestoreDirectory = false;
+		if (bool_4)
+			dlg->InitialDirectory = string_1;
+		if (dlg->ShowDialog() == DialogResult::OK)
+		{
+			path = System::IO::Path::GetFullPath(dlg->FileName);
+			name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+			file = fopen(name, "rb");
+			if (!file)
+			{
+				hDumpFileHook = SetWindowsHookExA(WH_CBT, &CBTProcDvdKey, 0, GetCurrentThreadId());
+				MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hDumpFileHook);
+				textBox2->Text = "";
+				bool_3 = false;
+				return;
+			}
+			fseek(file, 0, SEEK_END);
+			size = ftell(file);
+			rewind(file);
+			if (size != 80)
+			{
+				hDumpFileHook = SetWindowsHookExA(WH_CBT, &CBTProcDvdKey, 0, GetCurrentThreadId());
+				MessageBox::Show(this, S"Serial file should be 80 bytes", S"Loading File", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hDumpFileHook);
+				fclose(file);
+				textBox2->Text = "";
+				bool_3 = false;
+				return;
+			}
+			if (fread(serial, 80, 1, file) != 1)
+			{
+				hDumpFileHook = SetWindowsHookExA(WH_CBT, &CBTProcDvdKey, 0, GetCurrentThreadId());
+				MessageBox::Show(S"Serial file should be 80 bytes", S"Loading File", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hDumpFileHook);
+				fclose(file);
+				textBox2->Text = "";
+				bool_3 = false;
+				return;
+			}
+			bool_3 = true;
+			textBox2->Text = dlg->FileName;
+			if (!pByte_3)
+				pByte_3 = (unsigned char*)malloc(80);
+			memcpy(pByte_3, serial, 80);
+			fclose(file);
+		}
+	}
+	private: void textBox8_TextChanged(System::Object* sender, System::EventArgs* e)
+	{
+		if (bool_0 && bool_1 && bool_2)
+			button1->Enabled = true;
+		else
+			button1->Enabled = false;
+	}
+	private: void textBox5_TextChanged(System::Object* sender, System::EventArgs* e)
+	{
+		if (bool_0 && bool_1 && bool_2)
+			button1->Enabled = true;
+		else
+			button1->Enabled = false;
+	}
+	private: void textBox1_TextChanged(System::Object* sender, System::EventArgs* e)
+	{
+		if (bool_0 && bool_1 && bool_2)
+			button1->Enabled = true;
+		else
+			button1->Enabled = false;
+	}
+	private: void button1_Click(System::Object* sender, System::EventArgs* e)
+	{
+		unsigned char* dst;
+		unsigned char* src;
+		int i;
+		if (bool_0 && bool_1 && bool_2)
+		{
+			unsigned char header[48] = {0x7F, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+				0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x11,
+				0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFA};
+			unsigned char tag[16] = {'D', 'V', 'D', 'K', 'e', 'y', '3', '2', ' ', 'e', 'x', 't', 'r', 'a', 'c', 't'};
+			unsigned char identify[512];
+			unsigned char image[0x40000];
+			unsigned char ff[0x1000];
+			memcpy(identify, pByte_0, 512);
+			for (i = 46; i < 93; i += 2)
+			{
+				identify[i] = pByte_0[i + 1];
+				identify[i + 1] = pByte_0[i];
+			}
+			memset(image, 0, 0x40000);
+			memset(ff, 0xFF, 0x1000);
+			dst = image + 0x2C00;
+			memcpy(dst, identify, 512);
+			dst = image + 0x2E00;
+			memcpy(dst, pByte_1, 96);
+			dst = image + 0x5FC0;
+			memcpy(dst, tag, 16);
+			dst = image + 0xA000;
+			memcpy(dst, ff, 0x1000);
+			dst = image + 0xA000;
+			memcpy(dst, header, 48);
+			dst = image + 0xA030;
+			memcpy(dst, pByte_2, 16);
+			dst = image + 0x1FF00;
+			memset(dst, 0xFF, 80);
+			dst = image + 0x1FF00;
+			src = pByte_1 + 42;
+			memcpy(dst, src, 20);
+			dst = image + 0x1FF28;
+			src = pByte_1 + 38;
+			memcpy(dst, src, 2);
+			dst = image + 0x1FF4C;
+			src = pByte_1 + 40;
+			memcpy(dst, src, 2);
+			if (bool_3)
+			{
+				dst = image + 0x1FF00;
+				src = pByte_3;
+				memcpy(dst, src, 80);
+				dst = image + 0x2C14;
+				memcpy(dst, src, 20);
+				dst = image + 0x2E2A;
+				memcpy(dst, src, 20);
+				dst = image + 0x2E26;
+				src = pByte_3 + 40;
+				memcpy(dst, src, 2);
+				dst = image + 0x2E28;
+				src = pByte_3 + 76;
+				memcpy(dst, src, 2);
+			}
+			if (pByte_4)
+				free(pByte_4);
+			pByte_4 = (unsigned char*)malloc(0x40000);
+			memcpy(pByte_4, image, 0x40000);
+		}
+	}
+	private: void DumpFile_Closed(System::Object* sender, System::EventArgs* e)
+	{
+		if (pByte_0)
+			free(pByte_0);
+		if (pByte_1)
+			free(pByte_1);
+		if (pByte_1)
+			free(pByte_2);
+	}
 	};
 }

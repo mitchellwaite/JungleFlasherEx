@@ -3,7 +3,9 @@
 // work/src_gen/freekey_arrays.inc (JungleFlasher's data, git-ignored).
 
 #include <windows.h>
+#include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 #undef GetObject
 #undef MessageBox
 
@@ -16,7 +18,7 @@
 
 #pragma comment(lib, "user32.lib")
 
-LRESULT CALLBACK smethod_34(int nCode, WPARAM wParam, LPARAM lParam);   // hooks.cpp: FreeKey's CBT hook
+LRESULT CALLBACK CBTProcSpoof(int nCode, WPARAM wParam, LPARAM lParam);   // hooks.cpp: the "Manual Spoof" window's CBT hook
 
 HHOOK hFreeKeyHook;                                             // pGstruct14_12
 

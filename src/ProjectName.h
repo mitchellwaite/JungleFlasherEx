@@ -88,6 +88,8 @@ namespace JungleFlasher
 			this->ResumeLayout(false);
 		}
 
-	private: void ProjectName_Load(System::Object* sender, System::EventArgs* e) { PilotStub(); }
+	private: void ProjectName_Load(System::Object* sender, System::EventArgs* e)
+	{
+	}
 	};
 }

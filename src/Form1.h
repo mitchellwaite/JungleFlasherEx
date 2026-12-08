@@ -8,8 +8,42 @@
 #include <stdio.h>
 #include <string.h>
 #include "scsi.h"
+#include "drive.h"
+#include "usb.h"
+#include <assert.h>
+#include <time.h>
+#include "md5wrapper.h"                        // method_212
 #undef GetObject
 #undef MessageBox
+#undef CreateDirectory
+#undef SetCurrentDirectory
+#include <stdlib.h>
+// The other forms' message box hooks: their HHOOKs and CBT procedures (hooks.cpp), declared before their
+// headers, which Form1's translation unit compiles too.
+LRESULT CALLBACK CBTProc(int nCode, WPARAM wParam, LPARAM lParam);         // smethod_33 (Common_Barcode)
+LRESULT CALLBACK CBTProcDvdKey(int nCode, WPARAM wParam, LPARAM lParam);   // smethod_32 (DumpFile)
+LRESULT CALLBACK CBTProcRgh(int nCode, WPARAM wParam, LPARAM lParam);      // smethod_35 (KeyCR)
+extern HHOOK hBarcodeHook;                      // pGstruct14_5 (Common_Barcode.cpp)
+extern HHOOK hDumpFileHook;                     // pGstruct14_6 (DumpFile.cpp)
+extern HHOOK hKeyCRHook;                        // pGstruct14_11 (Form1.cpp)
+#include "Common_Barcode.h"
+#include "DataBaseView.h"
+#include "Donate.h"
+#include "DumpFile.h"
+#include "Welcome.h"
+#include "ProjectName.h"
+#include "WorkingFolder.h"
+#include "KeyCR.h"
+#include "Job_history.h"
+extern HHOOK hMsgHook;                          // pGstruct14_7 (FixSerial.cpp): FixSerial's message boxes
+#include "FixSerial.h"                         // method_52 opens it
+LRESULT CALLBACK CBTProcSpoof(int nCode, WPARAM wParam, LPARAM lParam);   // hooks.cpp (FreeKey)
+extern HHOOK hFreeKeyHook;                     // pGstruct14_12 (FreeKey.cpp)
+#include "FreeKey.h"                           // method_364 opens it
+
+// JungleFlasher's two asserts (method_122, method_161) carry its own Form1.h path and line numbers.
+#define JF_FORM1_H "c:\\documents and settings\\administrator\\my documents\\visual studio projects\\podges\\jungleflasher\\jungleflasher\\Form1.h"
+#define JF_ASSERT(e, line) (void)((e) || (_assert(#e, JF_FORM1_H, line), 0))
 
 #using <mscorlib.dll>
 #using <System.dll>
@@ -22,6 +56,84 @@
 
 void PilotStub();
 
+extern GStruct86 channels[20];                  // struct38_0: the ATA channels found (Form1.cpp)
+extern GStruct90* slotInfo[3];                  // struct123_0: the three firmware slots (Form1.cpp)
+extern GStruct90 slots[3];                      // struct121_0: the slot records; JungleFlasher also reads a fourth
+                                                // one past the end (slots[3].image) (Form1.cpp)
+extern unsigned char uploadBufScsi[392];        // struct119_1: MODE SELECT 'HL' + the read routine (method_401) (Form1.cpp)
+extern unsigned char uploadBufAta[392];         // struct119_0: the same over ATA (method_402) (Form1.cpp)
+extern unsigned char uploadChunk[2048];         // struct120_0: MODE SELECT 'HL' + a chunk of a flash upload (method_408)
+extern unsigned char uploadChunkAta[2048];      // struct120_1: the same for method_409 (ATA)
+extern HHOOK hForm1Hook;                        // pGstruct14_10: the MessageBox hooks' HHOOK (Form1.cpp)
+extern HHOOK hKeyHook;                          // pGstruct14_9: the HHOOK of the message boxes that warn about a
+                                                // key (textBox11_TextChanged, method_26, method_119) (Form1.cpp)
+// Form1.cpp, from work/src_gen/form1_data.inc: the GDR3120L code JungleFlasher uploads to drive RAM
+extern unsigned char hitachiRead32[384];        // struct45_3: the flash read routine for 0032 (method_396 on)
+extern unsigned char hitachiRead36[384];        // struct45_1: for 0036
+extern unsigned char hitachiRead47[384];        // struct45_4: for 0047
+extern unsigned char hitachiRead59[384];        // struct45_2: for 0059
+extern unsigned char hitachiRead79[384];        // struct45_0: for 0079
+extern unsigned char hitachiUnlock59[12];       // struct52_1: the bytes poked to 0x80000000 to unlock 0059
+extern unsigned char hitachiUnlock47[12];       // struct52_0: the same for 0047 (struct52_2 is never used)
+extern unsigned char hitachiFlashHeader[74];    // struct54_0: a sector flash upload's header: address at +8 and +30,
+                                                // length at +48, a revision byte at +64 (patched; method_404 on)
+extern unsigned char hitachiFlashCode1[1136];   // struct44_0: the code after it (+74)
+extern unsigned char hitachiFlashCode2[972];    // struct57_0: and after that (+0x4BA); the sector follows at +0x886
+extern unsigned char portio32Sys[2560];        // struct50_0: portio32.sys, written to a temp file (method_2)
+extern unsigned char portio64Sys[4608];        // struct53_0: portio64.sys
+extern unsigned char benqMagicKeys[784];       // struct51_0: the 49 blocks method_186 sends (encrypted) to unlock a BenQ
+// Form1.cpp, the firmware templates (src/form1_data.txt names them): INQUIRY and IDENTIFY templates, Lite-On
+// firmware fingerprints, the spoof blocks, and the block method_213 writes
+extern unsigned char inq0272[96]; extern unsigned char inqGdr0046[96]; extern unsigned char inqGdr0040[96];
+extern unsigned char inqGdr0078[96]; extern unsigned char liteonInq1071[96]; extern unsigned char inq9345[96];
+extern unsigned char inq1532[96]; extern unsigned char inq0401[96]; extern unsigned char inqMs25[96];
+extern unsigned char inqDl10n0500[96]; extern unsigned char inqGdr0059[96]; extern unsigned char inqMs28[96];
+extern unsigned char liteonInq1175[96]; extern unsigned char liteonInq0251[96];
+extern unsigned char liteonInq1532[96]; extern unsigned char inqGdr0036[96];
+extern unsigned char inqDl10n0502[96]; extern unsigned char liteonInq9302[96];
+extern unsigned char liteonInq0225[96]; extern unsigned char inq1071[96];
+extern unsigned char liteonInq9504[96]; extern unsigned char inqGdr0079[96];
+extern unsigned char liteonInq0401[96]; extern unsigned char liteonInq0272[96];
+extern unsigned char inq0251[96]; extern unsigned char inqVad6038[96]; extern unsigned char liteonInq8505[96];
+extern unsigned char inqGdr0058[96]; extern unsigned char inq1175[96]; extern unsigned char inqGdr0047[96];
+extern unsigned char inq8385[96]; extern unsigned char inq9504[96]; extern unsigned char liteonInq7491[96];
+extern unsigned char inq0225[96]; extern unsigned char inqSata6243[96]; extern unsigned char inq7485[96];
+extern unsigned char inqGdr0032[96]; extern unsigned char idMs25[180]; extern unsigned char idMs28[180];
+extern unsigned char id0225[180]; extern unsigned char id8385[180]; extern unsigned char idDl10n0500[180];
+extern unsigned char id7485[180]; extern unsigned char id0401[180]; extern unsigned char idGdr0058[180];
+extern unsigned char idDl10n0502[180]; extern unsigned char idVad6038[180];
+extern unsigned char idGdr0047[180]; extern unsigned char idGdr0079[180]; extern unsigned char idGdr0078[180];
+extern unsigned char id0272[180]; extern unsigned char id0251[180]; extern unsigned char id9504[180];
+extern unsigned char id1071[180]; extern unsigned char idGdr0036[180]; extern unsigned char id1175[180];
+extern unsigned char idGdr0059[180]; extern unsigned char idGdr0040[180]; extern unsigned char id1532[180];
+extern unsigned char idSata6243[180]; extern unsigned char idGdr0032[180]; extern unsigned char id9345[180];
+extern unsigned char idGdr0046[180]; extern unsigned char ltu2Sig1071[256];
+extern unsigned char fwSig0272[256]; extern unsigned char ltu2Sig1175[256];
+extern unsigned char ltuSig1071[256]; extern unsigned char ltu2Sig0401[256];
+extern unsigned char ltuSig0401[256]; extern unsigned char ltu2Sig0272[256];
+extern unsigned char fwSig8385b[256]; extern unsigned char fwSig9504[256];
+extern unsigned char fwSig0401[256]; extern unsigned char ltu2Sig1532[256];
+extern unsigned char ltuSig1175[256]; extern unsigned char ltuSigDl10n[256];
+extern unsigned char fwSig9302[256]; extern unsigned char fwSig9302b[256];
+extern unsigned char fwSig0251[256]; extern unsigned char fwSig7485[256];
+extern unsigned char ltu2Sig0225[256]; extern unsigned char fwSig1071[256];
+extern unsigned char ltuSig0225[256]; extern unsigned char fwSig0225[256];
+extern unsigned char fwSig9345[256]; extern unsigned char ltuSig1532[256];
+extern unsigned char fwSig8385[256]; extern unsigned char spoofGdr0036[276];
+extern unsigned char spoofSata6243[276]; extern unsigned char spoofGdr0032[276];
+extern unsigned char spoofGdr0047[276]; extern unsigned char spoofGdr0046[276];
+extern unsigned char spoofVad6038[276]; extern unsigned char spoofMs28[276];
+extern unsigned char spoofBlockLt[276]; extern unsigned char spoofMs25[276];
+extern unsigned char spoofGdr0078[276]; extern unsigned char spoofGdr0040[276];
+extern unsigned char spoofGdr0059[276]; extern unsigned char spoofGdr0058[276];
+extern unsigned char spoofGdr0079[276]; extern unsigned char sector3EBlock0[84]; extern unsigned char sector3EBlock1[84];
+// method_212 and method_364: the XOR pads for bytes 0x600-0xC1F and 0x810-0x85F of flash sector 0x3E000, and
+// the pattern the flash stability test writes at image+0x3F030
+extern unsigned char xorPad600[1568]; extern unsigned char xorPad810[80]; extern unsigned char flashTestPattern[48];
+// method_46, menuItem_37_Click: the XOR masks between the DG-16D5S and LTU2 layouts of three image blocks
+extern unsigned char ltu2Xor1[3059]; extern unsigned char ltu2Xor2[3572]; extern unsigned char ltu2Xor3[2907];
+LRESULT CALLBACK CBTProcMain(int nCode, WPARAM wParam, LPARAM lParam);   // hooks.cpp
+
 namespace JungleFlasher
 {
 	using namespace System;
@@ -30,6 +142,8 @@ namespace JungleFlasher
 	using namespace System::Windows::Forms;
 	using namespace System::Data;
 	using namespace System::Drawing;
+	using namespace Microsoft::Win32;
+	using namespace System::IO;
 
 	public __gc class Form1 : public System::Windows::Forms::Form
 	{
@@ -469,7 +583,77 @@ namespace JungleFlasher
 	public: System::String* string_23;
 	public: System::String* string_24;
 	protected: [System::Security::Permissions::PermissionSet(System::Security::Permissions::SecurityAction::Demand, Name="FullTrust")]
-		void WndProc(System::Windows::Forms::Message* m) { PilotStub(); }
+		void WndProc(System::Windows::Forms::Message* m)
+	{
+		int type;
+		switch (m->Msg)
+		{
+		case 0x219:     // WM_DEVICECHANGE
+			if (bool_5 == true)
+				bool_6 = true;
+			else
+				bool_6 = false;
+			method_410();
+			if (bool_6 != bool_5)
+			{
+				if (bool_5 == true)
+				{
+					textBox6->AppendText(String::Concat(S"XECUTER X360USB PRO attached.", S"\r\n\r\n"));
+					method_170();
+				}
+				else
+				{
+					textBox6->AppendText(String::Concat(S"XECUTER X360USB PRO removed.", S"\r\n\r\n"));
+					method_422();
+					method_170();
+				}
+			}
+			if (bool_7 == true)
+				bool_8 = true;
+			else
+				bool_8 = false;
+			method_411();
+			if (bool_8 != bool_7)
+			{
+				if (bool_7 == true)
+				{
+					textBox6->AppendText(String::Concat(S"XECUTER X360USB BAD ASS attached.", S"\r\n\r\n"));
+					method_170();
+				}
+				else
+				{
+					textBox6->AppendText(String::Concat(S"XECUTER X360USB BAD ASS removed.", S"\r\n\r\n"));
+					method_423();
+					method_170();
+				}
+			}
+			if (m->WParam == IntPtr(0x8000))       // DBT_DEVICEARRIVAL
+			{
+				type = System::Runtime::InteropServices::Marshal::ReadInt32(m->LParam, 4);
+				if (type == 2)                      // DBT_DEVTYP_VOLUME
+				{
+					int_11 = int_10;
+					method_360();
+					if (int_11 < int_10)
+					{
+						textBox6->AppendText(String::Concat(S"New CD/DVD detected.", S"\r\n"));
+						method_361();
+					}
+				}
+			}
+			if (m->WParam == IntPtr(0x8004))       // DBT_DEVICEREMOVECOMPLETE
+			{
+				type = System::Runtime::InteropServices::Marshal::ReadInt32(m->LParam, 4);
+				if (type == 2)
+				{
+					method_360();
+					int_11 = int_10;
+				}
+			}
+			break;
+		}
+		Form::WndProc(m);
+	}
 
 	private:
 		void InitializeComponent(void)
@@ -3398,483 +3582,24039 @@ namespace JungleFlasher
 				return 0;
 		}
 
-	private: void method_1(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void Form1_Closed(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void Form1_Closing(System::Object* sender, System::ComponentModel::CancelEventArgs* e) { PilotStub(); }
-	private: void Form1_Load(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_2() { PilotStub(); }
-	private: void method_3() { PilotStub(); }
-	private: void checkBox3_CheckedChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_4() { PilotStub(); }
-	private: void method_5(unsigned char* pByte_0, unsigned int uint_0, unsigned int uint_1) { PilotStub(); }
-	private: void method_6(unsigned char* pByte_0, unsigned int uint_0, unsigned int uint_1) { PilotStub(); }
-	private: void method_7(unsigned char* pByte_0) { PilotStub(); }
-	private: void method_8(unsigned char* pByte_0) { PilotStub(); }
-	private: void method_9(unsigned char* pByte_0, unsigned int uint_0) { PilotStub(); }
-	private: int method_10(void* pVoid_3, char* pSbyte_0, int int_16) { PilotStub(); return 0; }
-	private: void linkLabel1_LinkClicked(System::Object* sender, System::Windows::Forms::LinkLabelLinkClickedEventArgs* e) { PilotStub(); }
-	private: void linkLabel2_LinkClicked(System::Object* sender, System::Windows::Forms::LinkLabelLinkClickedEventArgs* e) { PilotStub(); }
-	private: void linkLabel3_LinkClicked(System::Object* sender, System::Windows::Forms::LinkLabelLinkClickedEventArgs* e) { PilotStub(); }
-	private: void linkLabel4_LinkClicked(System::Object* sender, System::Windows::Forms::LinkLabelLinkClickedEventArgs* e) { PilotStub(); }
-	private: void pictureBox4_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void pictureBox3_MouseEnter(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void pictureBox3_MouseLeave(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void Form1_KeyDown(System::Object* sender, System::Windows::Forms::KeyEventArgs* e) { PilotStub(); }
-	private: void method_11() { PilotStub(); }
-	private: void axWebBrowser_0_NavigateError(System::Object* object_0, AxSHDocVw::DWebBrowserEvents2_NavigateErrorEvent* dwebBrowserEvents2_NavigateErrorEvent_0) { PilotStub(); }
-	private: void axWebBrowser_0_NavigateComplete2(System::Object* object_0, AxSHDocVw::DWebBrowserEvents2_NavigateComplete2Event* dwebBrowserEvents2_NavigateComplete2Event_0) { PilotStub(); }
-	private: void axWebBrowser_0_NewWindow3(System::Object* object_0, AxSHDocVw::DWebBrowserEvents2_NewWindow3Event* dwebBrowserEvents2_NewWindow3Event_0) { PilotStub(); }
-	private: void pictureBox3_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void textBox6_DoubleClick(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_12() { PilotStub(); }
-	private: void method_13() { PilotStub(); }
-	private: void method_14() { PilotStub(); }
-	private: void method_15() { PilotStub(); }
-	private: void method_16() { PilotStub(); }
-	private: void method_17() { PilotStub(); }
-	private: void radioButton19_CheckedChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_18() { PilotStub(); }
-	private: void method_19() { PilotStub(); }
-	private: void button30_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button31_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_20() { PilotStub(); }
-	private: void axWebBrowser_1_NavigateError(System::Object* object_0, AxSHDocVw::DWebBrowserEvents2_NavigateErrorEvent* dwebBrowserEvents2_NavigateErrorEvent_0) { PilotStub(); }
-	private: void axWebBrowser_1_NewWindow3(System::Object* object_0, AxSHDocVw::DWebBrowserEvents2_NewWindow3Event* dwebBrowserEvents2_NewWindow3Event_0) { PilotStub(); }
-	private: int method_21() { PilotStub(); return 0; }
-	private: int method_22(System::String* string_25) { PilotStub(); return 0; }
-	private: void method_23(int int_16) { PilotStub(); }
-	private: void method_24() { PilotStub(); }
-	private: void method_25() { PilotStub(); }
-	private: void method_26() { PilotStub(); }
-	private: void method_27() { PilotStub(); }
-	private: void method_28() { PilotStub(); }
-	private: void method_29() { PilotStub(); }
-	private: int method_30(int int_16) { PilotStub(); return 0; }
-	private: int method_31(int int_16) { PilotStub(); return 0; }
-	private: unsigned int method_32(unsigned int uint_0, int* pInt_0) { PilotStub(); return 0; }
-	private: unsigned char method_33(unsigned char byte_0, int* pInt_0) { PilotStub(); return 0; }
-	private: void method_34(unsigned char* pByte_0, unsigned char* pByte_1) { PilotStub(); }
-	private: void method_35(unsigned char* pByte_0, unsigned char* pByte_1) { PilotStub(); }
-	private: int method_36(System::String* string_25, int int_16) { PilotStub(); return 0; }
-	private: int method_37(System::String* string_25, int int_16, unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: void method_38() { PilotStub(); }
-	private: void method_39() { PilotStub(); }
-	private: void method_40() { PilotStub(); }
-	private: void method_41() { PilotStub(); }
-	private: void method_42() { PilotStub(); }
-	private: void method_43() { PilotStub(); }
-	private: int method_44(char* pSbyte_0, int int_16) { PilotStub(); return 0; }
-	private: int method_45(System::String* string_25) { PilotStub(); return 0; }
-	private: int method_46() { PilotStub(); return 0; }
-	private: int method_47() { PilotStub(); return 0; }
-	private: void method_48() { PilotStub(); }
-	private: int method_49() { PilotStub(); return 0; }
-	private: void OpenSource_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_50(int int_16) { PilotStub(); }
-	private: void tabPage12_DragDrop(System::Object* sender, System::Windows::Forms::DragEventArgs* e) { PilotStub(); }
-	private: void textBox19_TextChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void textBox20_TextChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void tabPage12_DragEnter(System::Object* sender, System::Windows::Forms::DragEventArgs* e) { PilotStub(); }
-	private: void menuItem_5_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_6_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_7_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_12_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_13_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_19_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_33_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button41_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void DumpDrive_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button2_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_51() { PilotStub(); }
-	private: void textBox12_DoubleClick(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_52() { PilotStub(); }
-	private: void method_53() { PilotStub(); }
-	private: void method_54() { PilotStub(); }
-	private: void OpeniXtreme_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_55() { PilotStub(); }
-	private: void method_56() { PilotStub(); }
-	private: void textBox5_TextChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void tabPage13_DragDrop(System::Object* sender, System::Windows::Forms::DragEventArgs* e) { PilotStub(); }
-	private: void menuItem_2_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_3_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_4_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_11_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_20_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_32_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_37_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: int method_57(unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: void tabPage13_DragEnter(System::Object* sender, System::Windows::Forms::DragEventArgs* e) { PilotStub(); }
-	private: void SaveTarget_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_58() { PilotStub(); }
-	private: void method_59() { PilotStub(); }
-	private: void button6_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button29_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button5_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_60() { PilotStub(); }
-	private: void method_61() { PilotStub(); }
-	private: int method_62() { PilotStub(); return 0; }
-	private: int method_63() { PilotStub(); return 0; }
-	private: int method_64() { PilotStub(); return 0; }
-	private: int method_65() { PilotStub(); return 0; }
-	private: int method_66() { PilotStub(); return 0; }
-	private: int method_67() { PilotStub(); return 0; }
-	private: int method_68() { PilotStub(); return 0; }
-	private: int method_69() { PilotStub(); return 0; }
-	private: int method_70() { PilotStub(); return 0; }
-	private: int method_71() { PilotStub(); return 0; }
-	private: int method_72() { PilotStub(); return 0; }
-	private: int method_73() { PilotStub(); return 0; }
-	private: int method_74() { PilotStub(); return 0; }
-	private: int method_75() { PilotStub(); return 0; }
-	private: int method_76() { PilotStub(); return 0; }
-	private: int method_77() { PilotStub(); return 0; }
-	private: int method_78() { PilotStub(); return 0; }
-	private: int method_79(int int_16) { PilotStub(); return 0; }
-	private: int method_80(int int_16) { PilotStub(); return 0; }
-	private: int method_81(int int_16) { PilotStub(); return 0; }
-	private: int method_82() { PilotStub(); return 0; }
-	private: int method_83(unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_84() { PilotStub(); return 0; }
-	private: int method_85(unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_86(unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_87(unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_88(unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: void method_89(unsigned char* pByte_0, unsigned char* pByte_1, unsigned char* pByte_2, unsigned char* pByte_3) { PilotStub(); }
-	private: void method_90(unsigned char* pByte_0, unsigned char* pByte_1, unsigned char* pByte_2, unsigned char* pByte_3) { PilotStub(); }
-	private: int method_91(unsigned char byte_0, unsigned char byte_1, unsigned char byte_2, unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_92(unsigned char byte_0, unsigned char byte_1, unsigned char byte_2, unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_93(unsigned char byte_0, unsigned char byte_1, unsigned char byte_2, unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_94(unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: void button38_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_95() { PilotStub(); }
-	private: unsigned int method_96() { PilotStub(); return 0; }
-	private: void button39_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_97() { PilotStub(); }
-	private: void menuItem_14_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_15_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_16_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_17_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_18_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button28_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_98() { PilotStub(); }
-	private: int method_99() { PilotStub(); return 0; }
-	private: void method_100() { PilotStub(); }
-	private: void button1_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button4_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_101() { PilotStub(); }
-	private: void button32_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_102() { PilotStub(); }
-	private: int method_103() { PilotStub(); return 0; }
-	private: int method_104() { PilotStub(); return 0; }
-	private: int method_105() { PilotStub(); return 0; }
-	private: int method_106(unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_107(unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_108(unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_109(unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_110(unsigned char* pByte_0, unsigned char* pByte_1, unsigned char* pByte_2) { PilotStub(); return 0; }
-	private: int method_111(unsigned char* pByte_0, unsigned char* pByte_1) { PilotStub(); return 0; }
-	private: void method_112(unsigned char* pByte_0, unsigned char* pByte_1, unsigned char* pByte_2) { PilotStub(); }
-	private: void method_113(unsigned char* pByte_0) { PilotStub(); }
-	private: int method_114(unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_115() { PilotStub(); return 0; }
-	private: void menuItem_21_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_22_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_23_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_24_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_116() { PilotStub(); }
-	private: void method_117() { PilotStub(); }
-	private: void method_118() { PilotStub(); }
-	private: void textBox11_TextChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_119() { PilotStub(); }
-	private: void method_120() { PilotStub(); }
-	private: void method_121() { PilotStub(); }
-	private: void method_122() { PilotStub(); }
-	private: void method_123() { PilotStub(); }
-	private: void method_124() { PilotStub(); }
-	private: void tabControl5_SelectedIndexChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: int method_125(unsigned char byte_0) { PilotStub(); return 0; }
-	private: void menuItem_25_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_26_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_27_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_28_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_30_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_31_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button43_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button44_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button45_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button46_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button47_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button48_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_35_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_36_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: int method_126() { PilotStub(); return 0; }
-	private: int method_127() { PilotStub(); return 0; }
-	private: int method_128() { PilotStub(); return 0; }
-	private: int method_129() { PilotStub(); return 0; }
-	private: int method_130() { PilotStub(); return 0; }
-	private: int method_131() { PilotStub(); return 0; }
-	private: void method_132() { PilotStub(); }
-	private: void method_133() { PilotStub(); }
-	private: int method_134() { PilotStub(); return 0; }
-	private: int method_135() { PilotStub(); return 0; }
-	private: void method_136() { PilotStub(); }
-	private: void method_137() { PilotStub(); }
-	private: void method_138() { PilotStub(); }
-	private: void method_139() { PilotStub(); }
-	private: void method_140() { PilotStub(); }
-	private: void method_141() { PilotStub(); }
-	private: void method_142() { PilotStub(); }
-	private: void method_143() { PilotStub(); }
-	private: void method_144() { PilotStub(); }
-	private: int method_145() { PilotStub(); return 0; }
-	private: int method_146() { PilotStub(); return 0; }
-	private: int method_147() { PilotStub(); return 0; }
-	private: void comboBox10_SelectedIndexChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_148() { PilotStub(); }
-	private: void button8_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_149(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void checkBox9_CheckedChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void checkBox9_EnabledChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_150() { PilotStub(); }
-	private: void method_151() { PilotStub(); }
-	private: void method_152() { PilotStub(); }
-	private: void method_153() { PilotStub(); }
-	private: int method_154() { PilotStub(); return 0; }
-	private: void method_155() { PilotStub(); }
-	private: void method_156() { PilotStub(); }
-	private: void method_157() { PilotStub(); }
-	private: void method_158() { PilotStub(); }
-	private: void method_159(unsigned int uint_0) { PilotStub(); }
-	private: void method_160(unsigned int uint_0) { PilotStub(); }
-	private: void method_161() { PilotStub(); }
-	private: void method_162() { PilotStub(); }
-	private: void method_163() { PilotStub(); }
-	private: void method_164(unsigned int uint_0) { PilotStub(); }
-	private: void method_165() { PilotStub(); }
-	private: void method_166(unsigned int uint_0) { PilotStub(); }
-	private: void method_167(unsigned int uint_0) { PilotStub(); }
-	private: void checkBox2_CheckedChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void checkBox4_CheckedChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void checkBox15_CheckedChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void checkBox16_CheckedChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void checkBox10_CheckedChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void checkBox11_CheckedChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_168() { PilotStub(); }
-	private: void method_169() { PilotStub(); }
-	private: int method_170() { PilotStub(); return 0; }
-	private: System::String* method_171(unsigned char* pByte_0, unsigned int uint_0, unsigned int uint_1) { PilotStub(); return 0; }
-	private: int method_172() { PilotStub(); return 0; }
-	private: int method_173() { PilotStub(); return 0; }
-	private: int method_174() { PilotStub(); return 0; }
-	private: int method_175() { PilotStub(); return 0; }
-	private: System::String* method_176(unsigned char* pByte_0, unsigned int uint_0) { PilotStub(); return 0; }
-	private: void comboBox1_SelectedIndexChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void comboBox7_SelectedIndexChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void comboBox13_SelectedIndexChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_177() { PilotStub(); }
-	private: void button9_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button10_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button25_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_178() { PilotStub(); }
-	private: int method_179() { PilotStub(); return 0; }
-	private: int method_180() { PilotStub(); return 0; }
-	private: int method_181() { PilotStub(); return 0; }
-	private: int method_182() { PilotStub(); return 0; }
-	private: int method_183() { PilotStub(); return 0; }
-	private: int method_184() { PilotStub(); return 0; }
-	private: int method_185() { PilotStub(); return 0; }
-	private: void button18_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_186() { PilotStub(); }
-	private: void method_187() { PilotStub(); }
-	private: void method_188() { PilotStub(); }
-	private: void button40_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: int method_189() { PilotStub(); return 0; }
-	private: int method_190() { PilotStub(); return 0; }
-	private: void button21_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_191() { PilotStub(); }
-	private: void method_192() { PilotStub(); }
-	private: void method_193() { PilotStub(); }
-	private: void method_194() { PilotStub(); }
-	private: void method_195() { PilotStub(); }
-	private: void method_196() { PilotStub(); }
-	private: void button17_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_197() { PilotStub(); }
-	private: void method_198() { PilotStub(); }
-	private: void method_199() { PilotStub(); }
-	private: int method_200() { PilotStub(); return 0; }
-	private: int method_201() { PilotStub(); return 0; }
-	private: void method_202() { PilotStub(); }
-	private: int method_203() { PilotStub(); return 0; }
-	private: int method_204() { PilotStub(); return 0; }
-	private: void method_205() { PilotStub(); }
-	private: int method_206(unsigned int uint_0) { PilotStub(); return 0; }
-	private: void button7_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_207() { PilotStub(); }
-	private: void method_208() { PilotStub(); }
-	private: void button16_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_209() { PilotStub(); }
-	private: void button15_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_210() { PilotStub(); }
-	private: void method_211() { PilotStub(); }
-	private: void method_212() { PilotStub(); }
-	private: void method_213() { PilotStub(); }
-	private: int method_214(unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_215() { PilotStub(); return 0; }
-	private: void button14_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_216() { PilotStub(); }
-	private: void method_217() { PilotStub(); }
-	private: void method_218() { PilotStub(); }
-	private: void method_219() { PilotStub(); }
-	private: void button42_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_220() { PilotStub(); }
-	private: void method_221() { PilotStub(); }
-	private: void button13_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_222() { PilotStub(); }
-	private: void method_223() { PilotStub(); }
-	private: void method_224() { PilotStub(); }
-	private: void method_225() { PilotStub(); }
-	private: void method_226() { PilotStub(); }
-	private: int method_227() { PilotStub(); return 0; }
-	private: int method_228(unsigned short ushort_0, unsigned char byte_0, unsigned char byte_1, unsigned short ushort_1, unsigned char byte_2) { PilotStub(); return 0; }
-	private: int method_229(unsigned short ushort_0, unsigned char byte_0, unsigned char byte_1, unsigned short ushort_1, unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_230(unsigned short ushort_0, unsigned char byte_0, unsigned char byte_1, unsigned short ushort_1, unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_231(unsigned short ushort_0, unsigned char byte_0, unsigned char byte_1, unsigned char byte_2, unsigned char byte_3, unsigned char byte_4, unsigned char byte_5) { PilotStub(); return 0; }
-	private: int method_232(unsigned short ushort_0, unsigned char byte_0, unsigned char byte_1, unsigned char byte_2) { PilotStub(); return 0; }
-	private: unsigned char method_233(unsigned short ushort_0, unsigned char byte_0, unsigned char byte_1, unsigned short ushort_1) { PilotStub(); return 0; }
-	private: int method_234(unsigned short ushort_0, unsigned char byte_0, unsigned char byte_1, unsigned short ushort_1, unsigned char byte_2) { PilotStub(); return 0; }
-	private: int method_235(unsigned short ushort_0, unsigned char byte_0, unsigned char byte_1, unsigned short ushort_1, unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_236(unsigned short ushort_0, unsigned char byte_0, unsigned char byte_1, unsigned char byte_2, unsigned char byte_3, unsigned char byte_4, unsigned char byte_5) { PilotStub(); return 0; }
-	private: int method_237(unsigned short ushort_0, unsigned char byte_0, unsigned char byte_1, unsigned char byte_2) { PilotStub(); return 0; }
-	private: void method_238() { PilotStub(); }
-	private: void method_239() { PilotStub(); }
-	private: void method_240() { PilotStub(); }
-	private: void method_241() { PilotStub(); }
-	private: int method_242(unsigned short ushort_0, unsigned char byte_0, unsigned char byte_1, unsigned short ushort_1, unsigned char byte_2) { PilotStub(); return 0; }
-	private: int method_243(unsigned short ushort_0, unsigned char byte_0, unsigned char byte_1, unsigned short ushort_1, unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_244(unsigned short ushort_0, unsigned char byte_0, unsigned char byte_1, unsigned char byte_2, unsigned char byte_3, unsigned char byte_4, unsigned char byte_5) { PilotStub(); return 0; }
-	private: int method_245(unsigned short ushort_0, unsigned char byte_0, unsigned char byte_1, unsigned char byte_2) { PilotStub(); return 0; }
-	private: int method_246(unsigned short ushort_0, unsigned char byte_0, unsigned char byte_1, unsigned int uint_0, unsigned char byte_2) { PilotStub(); return 0; }
-	private: int method_247(unsigned short ushort_0, unsigned char byte_0, unsigned char byte_1, unsigned int uint_0, unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_248(unsigned short ushort_0, unsigned char byte_0, unsigned char byte_1) { PilotStub(); return 0; }
-	private: unsigned char method_249(unsigned short ushort_0, unsigned char byte_0, unsigned char byte_1, unsigned int uint_0) { PilotStub(); return 0; }
-	private: unsigned int method_250() { PilotStub(); return 0; }
-	private: unsigned int method_251() { PilotStub(); return 0; }
-	private: unsigned int method_252() { PilotStub(); return 0; }
-	private: unsigned int method_253() { PilotStub(); return 0; }
-	private: unsigned int method_254() { PilotStub(); return 0; }
-	private: unsigned int method_255(unsigned char byte_0, unsigned char byte_1) { PilotStub(); return 0; }
-	private: unsigned int method_256() { PilotStub(); return 0; }
-	private: unsigned int method_257() { PilotStub(); return 0; }
-	private: unsigned int method_258() { PilotStub(); return 0; }
-	private: unsigned int method_259() { PilotStub(); return 0; }
-	private: unsigned int method_260() { PilotStub(); return 0; }
-	private: int method_261() { PilotStub(); return 0; }
-	private: void method_262() { PilotStub(); }
-	private: void method_263() { PilotStub(); }
-	private: void method_264() { PilotStub(); }
-	private: int method_265(unsigned char byte_0, unsigned short ushort_0, unsigned char byte_1, unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_266(unsigned char byte_0, unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_267(unsigned char byte_0, unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_268(unsigned char byte_0, unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_269(unsigned char byte_0, unsigned short ushort_0, unsigned char byte_1, unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_270(unsigned char byte_0, unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_271(unsigned char byte_0, unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_272(unsigned char byte_0, unsigned char byte_1, unsigned char byte_2, unsigned char byte_3, unsigned char byte_4) { PilotStub(); return 0; }
-	private: int method_273(unsigned char byte_0, unsigned short ushort_0, unsigned char byte_1, unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_274(unsigned char byte_0, unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_275(unsigned char byte_0, unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_276(unsigned char byte_0, unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_277(unsigned char byte_0, unsigned short ushort_0, unsigned char byte_1, unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_278(unsigned char byte_0, unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_279(unsigned char byte_0, unsigned char byte_1, unsigned char byte_2, unsigned char byte_3, unsigned char byte_4) { PilotStub(); return 0; }
-	private: int method_280(unsigned char byte_0, unsigned short ushort_0, unsigned char byte_1, unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_281(unsigned char byte_0, unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_282(unsigned char byte_0, unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_283(unsigned char byte_0, unsigned short ushort_0, unsigned char byte_1, unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_284(unsigned char byte_0, unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_285(unsigned char byte_0, unsigned char byte_1, unsigned char byte_2, unsigned char byte_3, unsigned char byte_4) { PilotStub(); return 0; }
-	private: int method_286(unsigned char byte_0, unsigned char byte_1, unsigned char byte_2, unsigned char byte_3, unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_287(unsigned char byte_0, unsigned char byte_1, unsigned char byte_2, unsigned char byte_3, unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_288(unsigned char byte_0, unsigned char byte_1, unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_289(unsigned char byte_0, unsigned char byte_1, unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_290() { PilotStub(); return 0; }
-	private: int method_291() { PilotStub(); return 0; }
-	private: void method_292() { PilotStub(); }
-	private: int method_293() { PilotStub(); return 0; }
-	private: void method_294(int int_16) { PilotStub(); }
-	private: int method_295(int int_16) { PilotStub(); return 0; }
-	private: int method_296() { PilotStub(); return 0; }
-	private: int method_297() { PilotStub(); return 0; }
-	private: int method_298() { PilotStub(); return 0; }
-	private: int method_299() { PilotStub(); return 0; }
-	private: void method_300() { PilotStub(); }
-	private: void method_301() { PilotStub(); }
-	private: int method_302() { PilotStub(); return 0; }
-	private: int method_303() { PilotStub(); return 0; }
-	private: int method_304() { PilotStub(); return 0; }
-	private: int method_305() { PilotStub(); return 0; }
-	private: int method_306() { PilotStub(); return 0; }
-	private: int method_307() { PilotStub(); return 0; }
-	private: int method_308() { PilotStub(); return 0; }
-	private: int method_309() { PilotStub(); return 0; }
-	private: int method_310() { PilotStub(); return 0; }
-	private: int method_311() { PilotStub(); return 0; }
-	private: int method_312() { PilotStub(); return 0; }
-	private: int method_313() { PilotStub(); return 0; }
-	private: int method_314() { PilotStub(); return 0; }
-	private: int method_315() { PilotStub(); return 0; }
-	private: void method_316() { PilotStub(); }
-	private: int method_317() { PilotStub(); return 0; }
-	private: int method_318() { PilotStub(); return 0; }
-	private: int method_319() { PilotStub(); return 0; }
-	private: int method_320() { PilotStub(); return 0; }
-	private: int method_321() { PilotStub(); return 0; }
-	private: int method_322() { PilotStub(); return 0; }
-	private: int method_323() { PilotStub(); return 0; }
-	private: int method_324() { PilotStub(); return 0; }
-	private: int method_325() { PilotStub(); return 0; }
-	private: int method_326() { PilotStub(); return 0; }
-	private: int method_327() { PilotStub(); return 0; }
-	private: int method_328() { PilotStub(); return 0; }
-	private: int method_329() { PilotStub(); return 0; }
-	private: int method_330(unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_331() { PilotStub(); return 0; }
-	private: void button27_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_332() { PilotStub(); }
-	private: void method_333() { PilotStub(); }
-	private: void method_334() { PilotStub(); }
-	private: void method_335(System::String* string_25) { PilotStub(); }
-	private: void button11_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_336() { PilotStub(); }
-	private: void button23_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_337() { PilotStub(); }
-	private: void method_338() { PilotStub(); }
-	private: int method_339() { PilotStub(); return 0; }
-	private: void method_340() { PilotStub(); }
-	private: void method_341() { PilotStub(); }
-	private: void method_342() { PilotStub(); }
-	private: void method_343() { PilotStub(); }
-	private: void method_344() { PilotStub(); }
-	private: void method_345() { PilotStub(); }
-	private: void method_346() { PilotStub(); }
-	private: void method_347() { PilotStub(); }
-	private: void method_348() { PilotStub(); }
-	private: void method_349() { PilotStub(); }
-	private: void method_350() { PilotStub(); }
-	private: void method_351() { PilotStub(); }
-	private: void method_352() { PilotStub(); }
-	private: void method_353() { PilotStub(); }
-	private: void method_354() { PilotStub(); }
-	private: void method_355() { PilotStub(); }
-	private: void button19_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button20_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button3_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button22_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_356() { PilotStub(); }
-	private: void method_357() { PilotStub(); }
-	private: void method_358(int int_16) { PilotStub(); }
-	private: void method_359() { PilotStub(); }
-	private: void method_360() { PilotStub(); }
+	private: void method_1(System::Object* sender, System::EventArgs* e)
+	{
+		hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+			GetCurrentThreadId());
+		if (MessageBox::Show(S"Do you want to exit?", S"Jungle Flasher", MessageBoxButtons::YesNo, MessageBoxIcon::Question) == DialogResult::Yes)
+		{
+			method_4();
+			Application::Exit();
+		}
+		UnhookWindowsHookEx(hForm1Hook);
+	}
+	private: void Form1_Closed(System::Object* sender, System::EventArgs* e)
+	{
+		bool_1 = false;
+		method_4();
+	}
+	private: void Form1_Closing(System::Object* sender, System::ComponentModel::CancelEventArgs* e)
+	{
+		while (pVoid_0)
+		{
+			Sleep(100);
+			SetCommMask(pVoid_0, EV_BREAK);
+		}
+		ClosePortio(portDriver.handle);
+		RemoveDriver("PORTIO64");
+		if (usbState.flag12 == 1 && method_424(1) == 1)
+		{
+			Sleep(250);
+			method_422();
+		}
+	}
+	private: void Form1_Load(System::Object* sender, System::EventArgs* e)
+	{
+		Cursor = Cursors::AppStarting;
+		bool_1 = false;
+		String* doCom = S"1";
+		String* doIO = S"1";
+		String* doDrives = S"1";
+		String* doDevID = S"1";
+		pGstruct11_0 = FindWindow(NULL, "JungleFlasher 0.1.96 Beta");
+		int screenWidth = 0;
+		int screenHeight = 0;
+		int dpi = 0;
+		int vertRes = 0;
+		String* leftPos = S"0";
+		String* topPos = S"0";
+		RegistryKey* key = Registry::CurrentUser->CreateSubKey(S"JungleFlasher");
+		String* ioPort;
+		String* advView;
+		String* scsiPorts;
+		String* viaPortsOnly;
+		String* onlyDummy;
+		String* xswitch;
+		String* hitRev;
+		String* hitAPi;
+		String* permPortIO;
+		String* hackerMode;
+		String* noKeepDB;
+		String* sponsor;
+		String* hitTran;
+		String* delay32;
+		String* netBook;
+		String* args[];
+		Welcome* welcome;
+		ProjectName* project;
+		System::Threading::Thread* thread;
+		System::Threading::Thread* thread2;
+		int i;
+		int cpus;
+		HDC hdc;
+		time_t now;
+		tm* local;
+		BOOL isWow64;
+		BOOL (WINAPI* isWow64Process)(HANDLE, PBOOL);
+		HMODULE kernel;
+		void (WINAPI* getNativeSystemInfo)(LPSYSTEM_INFO);
+		SYSTEM_INFO info;
+		int_7 = 0;
+		int_8 = 0;
+		if (key->GetValue(S"Left"))
+			leftPos = key->GetValue(S"Left")->ToString();
+		else
+		{
+			leftPos = "-1";
+			key->SetValue(S"Left", S"0");
+		}
+		if (key->GetValue(S"Top"))
+			topPos = key->GetValue(S"Top")->ToString();
+		else
+		{
+			topPos = "-1";
+			key->SetValue(S"Top", S"0");
+		}
+		if (key->GetValue(S"IOPort"))
+			ioPort = key->GetValue(S"IOPort")->ToString();
+		else
+		{
+			ioPort = "0";
+			key->SetValue(S"IOPort", S"0");
+		}
+		if (key->GetValue(S"COMPort"))
+			string_12 = key->GetValue(S"COMPort")->ToString();
+		else
+		{
+			string_12 = "-1";
+			key->SetValue(S"COMPort", S"-1");
+		}
+		if (key->GetValue(S"AdvView"))
+			advView = key->GetValue(S"AdvView")->ToString();
+		else
+		{
+			advView = "0";
+			key->SetValue(S"AdvView", S"0");
+		}
+		if (key->GetValue(S"ScsiPorts"))
+			scsiPorts = key->GetValue(S"ScsiPorts")->ToString();
+		else
+		{
+			scsiPorts = "0";
+			key->SetValue(S"ScsiPorts", S"0");
+		}
+		if (key->GetValue(S"ViaPortsOnly"))
+			viaPortsOnly = key->GetValue(S"ViaPortsOnly")->ToString();
+		else
+		{
+			viaPortsOnly = "1";
+			key->SetValue(S"ViaPortsOnly", S"0");
+		}
+		if (key->GetValue(S"OnlyDummy"))
+			onlyDummy = key->GetValue(S"OnlyDummy")->ToString();
+		else
+		{
+			onlyDummy = "0";
+			key->SetValue(S"OnlyDummy", S"0");
+		}
+		if (key->GetValue(S"Xswitch"))
+			xswitch = key->GetValue(S"Xswitch")->ToString();
+		else
+		{
+			xswitch = "0";
+			key->SetValue(S"Xswitch", S"0");
+		}
+		if (key->GetValue(S"HitRev"))
+			hitRev = key->GetValue(S"HitRev")->ToString();
+		else
+		{
+			hitRev = "47";
+			key->SetValue(S"HitRev", S"47");
+		}
+		if (key->GetValue(S"HitAPi"))
+			hitAPi = key->GetValue(S"HitAPi")->ToString();
+		else
+		{
+			hitAPi = "1";
+			key->SetValue(S"HitAPi", S"1");
+		}
+		if (key->GetValue(S"PermPortIO"))
+			permPortIO = key->GetValue(S"PermPortIO")->ToString();
+		if (key->GetValue(S"HackerMode"))
+			hackerMode = key->GetValue(S"HackerMode")->ToString();
+		if (key->GetValue(S"NoKeepDB"))
+			noKeepDB = key->GetValue(S"NoKeepDB")->ToString();
+		if (key->GetValue(S"Sponsor"))
+			sponsor = key->GetValue(S"Sponsor")->ToString();
+		if (key->GetValue(S"HitTran"))
+			hitTran = key->GetValue(S"HitTran")->ToString();
+		else
+		{
+			hitTran = "1";
+			key->SetValue(S"HitTran", S"1");
+		}
+		if (key->GetValue(S"BackupFolder"))
+		{
+			string_8 = key->GetValue(S"BackupFolder")->ToString();
+			bool_2 = true;
+		}
+		else
+			bool_2 = false;
+		if (key->GetValue(S"DoCom"))
+			doCom = key->GetValue(S"DoCom")->ToString();
+		else
+		{
+			doCom = S"1";
+			key->SetValue(S"DoCom", S"1");
+		}
+		if (key->GetValue(S"DoIO"))
+			doIO = key->GetValue(S"DoIO")->ToString();
+		else
+		{
+			doIO = S"1";
+			key->SetValue(S"DoIO", S"1");
+		}
+		if (key->GetValue(S"DoDrives"))
+			doDrives = key->GetValue(S"DoDrives")->ToString();
+		else
+		{
+			doDrives = S"1";
+			key->SetValue(S"DoDrives", S"1");
+		}
+		if (key->GetValue(S"DoDevID"))
+			doDevID = key->GetValue(S"DoDevID")->ToString();
+		else
+		{
+			doDevID = S"0";
+			key->SetValue(S"DoDevID", S"0");
+		}
+		if (key->GetValue(S"DoUSBOnly"))
+			string_18 = key->GetValue(S"DoUSBOnly")->ToString();
+		else
+		{
+			string_18 = S"0";
+			key->SetValue(S"DoUSBOnly", S"0");
+		}
+		if (key->GetValue(S"Delay32"))
+			delay32 = key->GetValue(S"Delay32")->ToString();
+		if (key->GetValue(S"Mods"))
+			string_11 = key->GetValue(S"Mods")->ToString();
+		else
+		{
+			string_11 = S"0";
+			key->SetValue(S"Mods", S"0");
+		}
+		if (key->GetValue(S"NetBook"))
+			netBook = S"1";
+		else
+			netBook = S"0";
+		if (key->GetValue(S"WriteKey"))
+			menuItem_32->Visible = true;
+		key->Close();
+		screenWidth = GetSystemMetrics(SM_CXSCREEN);
+		screenHeight = GetSystemMetrics(SM_CYSCREEN);
+		hdc = CreateDC("DISPLAY", 0, 0, 0);
+		dpi = GetDeviceCaps(hdc, LOGPIXELSX);
+		vertRes = GetDeviceCaps(hdc, VERTRES);
+		if (static_cast<IConvertible*>(leftPos)->ToInt32(0) + Width > screenWidth)
+			Left = (screenWidth - Width) / 2;
+		else if (static_cast<IConvertible*>(leftPos)->ToInt32(0) < 0)
+			Left = (screenWidth - Width) / 2;
+		else
+			Left = static_cast<IConvertible*>(leftPos)->ToInt32(0);
+		if (static_cast<IConvertible*>(topPos)->ToInt32(0) + Height > screenHeight)
+			Top = (screenHeight - Height) / 2;
+		else if (static_cast<IConvertible*>(topPos)->ToInt32(0) < 0)
+			Top = (screenHeight - Height) / 2;
+		else
+			Top = static_cast<IConvertible*>(topPos)->ToInt32(0);
+		if (String::Compare(advView, S"1") == 0)
+			checkBox3->CheckState = CheckState::Checked;
+		else
+			checkBox3->CheckState = CheckState::Unchecked;
+		if (String::Compare(scsiPorts, S"1") == 0)
+		{
+			checkBox2->CheckState = CheckState::Checked;
+			checkBox11->CheckState = CheckState::Checked;
+		}
+		else
+		{
+			checkBox2->CheckState = CheckState::Unchecked;
+			checkBox11->CheckState = CheckState::Unchecked;
+		}
+		if (String::Compare(viaPortsOnly, S"0") == 0)
+		{
+			checkBox4->CheckState = CheckState::Unchecked;
+			checkBox10->CheckState = CheckState::Unchecked;
+			checkBox2->Enabled = true;
+			checkBox11->Enabled = true;
+			radioButton18->Enabled = false;
+			radioButton17->Checked = true;
+		}
+		else
+		{
+			checkBox4->CheckState = CheckState::Checked;
+			checkBox10->CheckState = CheckState::Checked;
+			checkBox2->Enabled = false;
+			checkBox11->Enabled = false;
+			radioButton18->Enabled = true;
+		}
+		if (String::Compare(onlyDummy, S"0") == 0)
+			checkBox8->CheckState = CheckState::Unchecked;
+		else
+			checkBox8->CheckState = CheckState::Checked;
+		if (String::Compare(xswitch, S"0") == 0)
+			checkBox9->CheckState = CheckState::Unchecked;
+		else
+			checkBox9->CheckState = CheckState::Checked;
+		if (String::Compare(doDevID, S"1") == 0)
+			checkBox5->CheckState = CheckState::Checked;
+		else
+			checkBox5->CheckState = CheckState::Unchecked;
+		if (String::Compare(string_18, S"1") == 0)
+		{
+			checkBox15->CheckState = CheckState::Checked;
+			checkBox16->CheckState = CheckState::Checked;
+			checkBox2->Enabled = false;
+			checkBox11->Enabled = false;
+			checkBox4->Enabled = false;
+			checkBox10->Enabled = false;
+			radioButton18->Enabled = true;
+			radioButton17->Checked = true;
+		}
+		else
+		{
+			checkBox15->CheckState = CheckState::Unchecked;
+			checkBox16->CheckState = CheckState::Unchecked;
+			checkBox2->Enabled = true;
+			checkBox11->Enabled = true;
+			checkBox4->Enabled = true;
+			checkBox10->Enabled = true;
+			radioButton18->Enabled = false;
+			radioButton17->Checked = true;
+		}
+		int_14 = 0;
+		string_21 = S"Dump";
+		radioButton11->Checked = true;
+		if (String::Compare(hitRev, S"32") == 0)
+		{
+			radioButton1->Checked = true;
+			int_12 = 32;
+			string_19 = S"0032/0040";
+		}
+		else if (String::Compare(hitRev, S"36") == 0)
+		{
+			radioButton2->Checked = true;
+			int_12 = 36;
+			string_19 = S"0036";
+		}
+		else if (String::Compare(hitRev, S"47") == 0)
+		{
+			radioButton3->Checked = true;
+			int_12 = 47;
+			string_19 = S"0046/0047";
+		}
+		else if (String::Compare(hitRev, S"59") == 0)
+		{
+			radioButton4->Checked = true;
+			int_12 = 59;
+			string_19 = S"0058/0059";
+		}
+		else if (String::Compare(hitRev, S"79") == 0)
+		{
+			radioButton5->Checked = true;
+			int_12 = 79;
+			string_19 = S"0078/0079";
+		}
+		if (String::Compare(hitAPi, S"1") == 0)
+			radioButton17->Checked = true;
+		else
+			radioButton18->Checked = true;
+		if (String::Compare(hitTran, S"0") == 0)
+		{
+			radioButton15->Checked = true;
+			int_13 = 0;
+			string_20 = S"Classic Ram Peek";
+		}
+		else if (String::Compare(hitTran, S"1") == 0)
+		{
+			radioButton14->Checked = true;
+			int_13 = 1;
+			string_20 = S"Ram Upload";
+		}
+		else if (String::Compare(hitTran, S"2") == 0)
+		{
+			radioButton13->Checked = true;
+			int_13 = 2;
+			string_20 = S"Mode Select";
+		}
+		else if (String::Compare(hitTran, S"3") == 0)
+		{
+			radioButton12->Checked = true;
+			int_13 = 3;
+			string_20 = S"Ram Poke";
+		}
+		method_378();
+		textBox6->AppendText(String::Concat(S"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+			S"\r\n", S"JungleFlasher 0.1.96 Beta (323)", S"\r\n"));
+		time(&now);
+		local = localtime(&now);
+		textBox6->AppendText(String::Concat(S"Session Started ",
+			Convert::ToString(new String(asctime(local)))->Substring(0, 24), S"\r\n\r\n"));
+		isWow64 = FALSE;
+		isWow64Process = (BOOL (WINAPI*)(HANDLE, PBOOL))GetProcAddress(GetModuleHandle("kernel32"), "IsWow64Process");
+		if (NULL != isWow64Process)
+			isWow64Process(GetCurrentProcess(), &isWow64);
+		if (isWow64)
+			textBox6->AppendText(S"This is a Wow 64 process ");
+		else
+			textBox6->AppendText(S"This is a 32 bit process ");
+		kernel = GetModuleHandle("kernel32.dll");
+		getNativeSystemInfo = (void (WINAPI*)(LPSYSTEM_INFO))GetProcAddress(kernel, "GetNativeSystemInfo");
+		if (getNativeSystemInfo)
+			getNativeSystemInfo(&info);
+		else
+			GetSystemInfo(&info);
+		cpus = info.dwNumberOfProcessors;
+		if (info.wProcessorArchitecture == PROCESSOR_ARCHITECTURE_INTEL)
+		{
+			if (cpus != 1)
+				textBox6->AppendText(String::Concat(S"running on ", Convert::ToString(cpus), S" x 32 bit CPUs ", S"\r\n"));
+			else
+				textBox6->AppendText(String::Concat(S"running on ", S"a 32 bit CPU ", S"\r\n"));
+		}
+		else if (info.wProcessorArchitecture == PROCESSOR_ARCHITECTURE_AMD64)
+		{
+			if (cpus != 1)
+				textBox6->AppendText(String::Concat(S"running on ", Convert::ToString(cpus), S" x 64 bit CPUs ", S"\r\n"));
+			else
+				textBox6->AppendText(String::Concat(S"running on ", S"a 64 bit CPU ", S"\r\n"));
+		}
+		else
+			textBox6->AppendText(String::Concat(Convert::ToString(cpus), S" x unknown CPU ", S"\r\n"));
+		if (method_410() == 1)
+		{
+			textBox6->AppendText(S"X360USB PRO detected, ");
+			usbState.altProduct = 0;
+			method_420();
+			method_412();
+			method_422();
+			textBox6->AppendText(S"\r\n");
+		}
+		if (method_411() == 1)
+		{
+			textBox6->AppendText(S"X360USB BAD ASS detected, ");
+			if (usbState.flag12 == 1)
+				usbState.altProduct = 0;
+			else
+				usbState.altProduct = 1;
+			method_421();
+			method_413();
+			method_423();
+			textBox6->AppendText(S"\r\n");
+		}
+		if (String::Compare(string_18, S"1") == 0 && usbState.flag13 == 1)
+		{
+		}
+		else if (String::Compare(string_18, S"1") == 0 && usbState.flag12 == 1)
+		{
+		}
+		else
+			method_2();
+		if (String::Compare(doIO, S"1") == 0)
+		{
+			if (method_170())
+			{
+				textBox6->AppendText(String::Concat(S"Found ", Convert::ToString(comboBox1->Items->Count), S" I/O Ports.", S"\r\n"));
+				if (Convert::ToInt16(ioPort) > comboBox1->Items->Count - 1)
+					comboBox1->SelectedIndex = comboBox1->Items->Count - 1;
+				else
+				{
+					comboBox1->SelectedIndex = 0;
+					Sleep(200);
+					comboBox1->SelectedIndex = Convert::ToInt16(ioPort);
+				}
+				method_177();
+				if (String::Compare(string_18, S"1") != 0)
+					method_169();
+			}
+			else
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(S"No I/O ports were found during Enumeration!", S"JungleFlasher", MessageBoxButtons::OK,
+					MessageBoxIcon::Exclamation);
+				UnhookWindowsHookEx(hForm1Hook);
+				textBox6->AppendText(String::Concat(S"Found 0 I/O Ports.", S"\r\n"));
+			}
+		}
+		if (String::Compare(doCom, S"1") == 0)
+		{
+			if (method_145())
+			{
+				textBox6->AppendText(String::Concat(S"Found ", Convert::ToString(comboBox10->Items->Count), S" Com Ports."));
+				if (Convert::ToInt16(string_12) == -1 && comboBox10->Items->Count > 0)
+				{
+					comboBox10->SelectedIndex = 0;
+					method_148();
+				}
+				else if (Convert::ToInt16(string_12) > comboBox10->Items->Count - 1)
+				{
+					comboBox10->SelectedIndex = 0;
+					method_148();
+				}
+				else
+				{
+					comboBox10->SelectedIndex = 0;
+					comboBox10->SelectedIndex = Convert::ToInt16(string_12);
+				}
+				for (i = 0; i < comboBox10->Items->Count; i++)
+				{
+					if (usbDevices[i].type == 7)
+					{
+						int_0 = 1;
+						string_1 = Convert::ToString(new String(usbDevices[i].portName));
+						textBox6->AppendText(String::Concat(S"\r\n", S"CK3-CP Found on ",
+							Convert::ToString(new String(usbDevices[i].portName)), S": Connecting..."));
+						method_151();
+					}
+				}
+				textBox6->AppendText(S"\r\n");
+				if (usbDevices[comboBox10->SelectedIndex].type == 6 && checkBox9->CheckState == CheckState::Checked)
+					method_166(17);
+				if (usbDevices[comboBox10->SelectedIndex].type == 8 && checkBox9->CheckState == CheckState::Checked)
+					label135->Text = S"xt2: Enabled";
+				if (checkBox9->Enabled == true && checkBox9->CheckState == CheckState::Checked)
+					method_150();
+			}
+			else
+				textBox6->AppendText(String::Concat(S"Found 0 Com Ports.", S"\r\n"));
+		}
+		if (String::Compare(doDrives, S"1") == 0)
+		{
+			method_359();
+			int_11 = int_10;
+		}
+		args = Environment::GetCommandLineArgs();
+		method_29();
+		if (args->Length == 3)
+		{
+			if (String::Compare(args[2], S"Target") == 0)
+				method_36(args[1], 1);
+			else if (String::Compare(args[2], S"Source") == 0)
+				method_36(args[1], 0);
+		}
+		else if (args->Length == 2)
+			method_36(args[1], 0);
+		else
+		{
+			welcome = new Welcome();
+			welcome->ShowDialog(this);
+		}
+		if (bool_2)
+		{
+			string_9 = S"";
+			string_10 = string_8;
+			project = new ProjectName();
+			if (project->ShowDialog(this) == DialogResult::OK)
+			{
+				string_9 = project->textBox1->Text;
+				string_10 = String::Concat(string_8, string_9);
+				if (project->textBox1->Text != S"")
+				{
+					if (Directory::Exists(string_10))
+					{
+						hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+							GetCurrentThreadId());
+						MessageBox::Show(String::Concat(S"The folder ", string_10, S" already exists!"), S"Enter Job Name",
+							MessageBoxButtons::OK);
+						UnhookWindowsHookEx(hForm1Hook);
+						textBox6->AppendText(String::Concat(S"Working folder '", string_10, S"' re-opened.", S"\r\n"));
+					}
+					else
+					{
+						Directory::CreateDirectory(string_10);
+						textBox6->AppendText(String::Concat(S"Working folder '", string_10, S"' created.", S"\r\n"));
+					}
+				}
+				Directory::SetCurrentDirectory(string_10);
+			}
+		}
+		if (String::Compare(hitAPi, S"1") == 0)
+			radioButton17->Checked = true;
+		else
+			radioButton18->Checked = true;
+		if (!radioButton18->Enabled)
+			radioButton17->Checked = true;
+		if (String::Compare(permPortIO, S"1") == 0)
+		{
+			radioButton18->Checked = true;
+			radioButton18->Enabled = true;
+		}
+		if (String::Compare(string_18, S"1") == 0)
+		{
+			radioButton18->Enabled = true;
+			radioButton17->Checked = true;
+		}
+		if (String::Compare(hackerMode, S"1") == 0)
+			bool_3 = true;
+		else
+			bool_3 = false;
+		if (String::Compare(noKeepDB, S"1") == 0)
+		{
+			bool_4 = true;
+			menuItem_7->Visible = false;
+			menuItem_12->Visible = false;
+		}
+		if (String::Compare(sponsor, S"1") != 0)
+		{
+			axWebBrowser_0->Width = dpi * 160 / 96 + 4;
+			axWebBrowser_0->Height = dpi * 560 / 96 + 4;
+			pictureBox3->Width = dpi * 160 / 96;
+			pictureBox3->Height = dpi * 560 / 96;
+			if (vertRes == 600)
+			{
+				MaximumSize = System::Drawing::Size(856, 565);
+				MinimumSize = System::Drawing::Size(856, 565);
+				textBox6->Height = 109;
+			}
+			thread = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::method_11));
+			thread->Start();
+		}
+		else
+		{
+			MaximumSize = System::Drawing::Size(688, 608);
+			MinimumSize = System::Drawing::Size(688, 608);
+		}
+		bool_1 = true;
+		thread2 = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::method_20));
+		thread2->Start();
+		if (String::Compare(delay32, S"0") == 0)
+			menuItem_14->Enabled = false;
+		else if (String::Compare(delay32, S"5") == 0)
+			menuItem_15->Enabled = false;
+		else if (String::Compare(delay32, S"10") == 0)
+			menuItem_16->Enabled = false;
+		else if (String::Compare(delay32, S"15") == 0)
+			menuItem_17->Enabled = false;
+		else if (String::Compare(delay32, S"20") == 0)
+			menuItem_18->Enabled = false;
+		radioButton21->Visible = true;
+		Cursor = Cursors::Arrow;
+	}
+	private: void method_2()
+	{
+		String* name;
+		FILE* file;
+		int n;
+		int u;
+		void (__stdcall* getInfo)(LPSYSTEM_INFO);
+		HMODULE kernel;
+		char tempFile[MAX_PATH];
+		char tempPath[MAX_PATH];
+		SYSTEM_INFO info;
+		char path[MAX_PATH];
+
+		memset(path, 0, MAX_PATH);
+		GetExeFolder(path);
+		kernel = GetModuleHandle("kernel32.dll");
+		getInfo = (void (__stdcall*)(LPSYSTEM_INFO))GetProcAddress(kernel, "GetNativeSystemInfo");
+		if (getInfo)
+			getInfo(&info);
+		else
+			GetSystemInfo(&info);
+		if (info.wProcessorArchitecture == PROCESSOR_ARCHITECTURE_INTEL)
+		{
+			strcat(path, "\\portio32.sys");
+			name = S"portio32.sys";
+			if (!File::Exists(Convert::ToString(new String(path))))
+			{
+				n = GetTempPath(MAX_PATH, tempPath);
+				if (n > MAX_PATH || n == 0)
+					return;
+				u = GetTempFileName(tempPath, "PIO", 0, tempFile);
+				if (u == 0)
+					return;
+				file = fopen(tempFile, "wb");
+				if (file)
+				{
+					fwrite(portio32Sys, 0xA00, 1, file);
+					strcpy(path, tempFile);
+					fclose(file);
+				}
+				else
+				{
+					DeleteFile(tempFile);
+					return;
+				}
+			}
+		}
+		else if (info.wProcessorArchitecture == PROCESSOR_ARCHITECTURE_AMD64)
+		{
+			strcat(path, "\\portio64.sys");
+			name = S"portio64.sys";
+			if (!File::Exists(Convert::ToString(new String(path))))
+			{
+				n = GetTempPath(MAX_PATH, tempPath);
+				if (n > MAX_PATH || n == 0)
+					return;
+				u = GetTempFileName(tempPath, "PIO", 0, tempFile);
+				if (u == 0)
+					return;
+				file = fopen(tempFile, "wb");
+				if (file)
+				{
+					fwrite(portio64Sys, 0x1200, 1, file);
+					strcpy(path, tempFile);
+					fclose(file);
+				}
+				else
+				{
+					DeleteFile(tempFile);
+					return;
+				}
+			}
+		}
+		else
+			MessageBox::Show(S"Processor architecture is not supported!", S"Error", MessageBoxButtons::OK,
+				MessageBoxIcon::Hand);
+		RemoveDriver("PORTIO64");
+		RemoveDriver("PORTIO");
+		if (InstallDriver(path, "PORTIO64"))
+		{
+			if (String::Compare(name, S"portio64.sys") == 0)
+			{
+				MessageBox::Show(String::Concat(S"Can't install ", name, S" driver!", S"\r\n", S"Press F8 at boot to 'Disable Driver Signature Enforcement'", S"\r\n",
+					S"OR Test sign the driver an run in 'Test Mode'", S"\r\n\r\n", S"And Be Sure to 'Run as Administrator' !"),
+					S"PortIO Error", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+				textBox6->AppendText(String::Concat(name, S" Driver not Installed ", S"\r\n"));
+				DeleteFile(tempFile);
+				return;
+			}
+			if (String::Compare(name, S"portio32.sys") == 0)
+			{
+				MessageBox::Show(String::Concat(S"Can't install ", name, S" driver!", S"\r\n", S"Be Sure to 'Run as Administrator' !"),
+					S"PortIO Error", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+				textBox6->AppendText(String::Concat(name, S" Driver not Installed ", S"\r\n"));
+				DeleteFile(tempFile);
+				return;
+			}
+		}
+		else
+			textBox6->AppendText(String::Concat(name, S" Driver Installed ", S"\r\n"));
+		if (OpenPortio(portDriver.handle))
+			MessageBox::Show(String::Concat(S"Can't start ", name, S" driver!", S"\r\n", S"Be Sure to 'Run as Administrator' !"),
+				S"PortIO Error", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+		else
+			textBox6->AppendText(String::Concat(name, S" Driver Started, thanks Schtrom ! ", S"\r\n"));
+		DeleteFile(tempFile);
+	}
+	private: void method_3()
+	{
+		Welcome* welcome = new Welcome();
+		welcome->ShowDialog(this);
+	}
+	private: void checkBox3_CheckedChanged(System::Object* sender, System::EventArgs* e)
+	{
+		if (checkBox3->CheckState == CheckState::Unchecked)
+		{
+			tabControl1->Visible = true;
+			tabControl2->Visible = true;
+			tabControl3->Visible = false;
+			tabControl4->Visible = false;
+		}
+		else
+		{
+			tabControl1->Visible = false;
+			tabControl2->Visible = false;
+			tabControl3->Visible = true;
+			tabControl4->Visible = true;
+		}
+	}
+	private: void method_4()
+	{
+		RegistryKey* key;
+		String* logPath;
+		SaveFileDialog* dlg;
+		String* path;
+		String* fileName;
+		FILE* file;
+		int sel;
+		char* name1;
+		char* text1;
+		char* name2;
+		char* text2;
+		key = Registry::CurrentUser->CreateSubKey(S"JungleFlasher");
+		key->SetValue(S"Left", Convert::ToString(Left));
+		key->SetValue(S"Top", Convert::ToString(Top));
+		if (checkBox3->CheckState == CheckState::Checked)
+			key->SetValue(S"AdvView", S"1");
+		else
+			key->SetValue(S"AdvView", S"0");
+		if (checkBox2->CheckState == CheckState::Checked)
+			key->SetValue(S"ScsiPorts", S"1");
+		else
+			key->SetValue(S"ScsiPorts", S"0");
+		if (checkBox4->CheckState == CheckState::Checked)
+			key->SetValue(S"ViaPortsOnly", S"1");
+		else
+			key->SetValue(S"ViaPortsOnly", S"0");
+		if (checkBox8->CheckState == CheckState::Checked)
+			key->SetValue(S"OnlyDummy", S"1");
+		else
+			key->SetValue(S"OnlyDummy", S"0");
+		if (checkBox9->CheckState == CheckState::Checked)
+			key->SetValue(S"Xswitch", S"1");
+		else
+			key->SetValue(S"Xswitch", S"0");
+		if (checkBox15->CheckState == CheckState::Checked)
+			key->SetValue(S"DoUSBOnly", S"1");
+		else
+			key->SetValue(S"DoUSBOnly", S"0");
+		if (radioButton1->Checked == true)
+			key->SetValue(S"HitRev", S"32");
+		else if (radioButton2->Checked == true)
+			key->SetValue(S"HitRev", S"36");
+		else if (radioButton3->Checked == true)
+			key->SetValue(S"HitRev", S"47");
+		else if (radioButton4->Checked == true)
+			key->SetValue(S"HitRev", S"59");
+		else if (radioButton5->Checked == true)
+			key->SetValue(S"HitRev", S"79");
+		if (radioButton17->Checked == true)
+			key->SetValue(S"HitAPi", S"1");
+		else
+			key->SetValue(S"HitAPi", S"0");
+		if (radioButton15->Checked == true)
+			key->SetValue(S"HitTran", S"0");
+		else if (radioButton13->Checked == true)
+			key->SetValue(S"HitTran", S"2");
+		else if (radioButton14->Checked == true)
+			key->SetValue(S"HitTran", S"1");
+		else if (radioButton12->Checked == true)
+			key->SetValue(S"HitTran", S"3");
+		key->SetValue(S"ioport", Convert::ToString(comboBox1->SelectedIndex));
+		key->SetValue(S"COMPort", Convert::ToString(comboBox10->SelectedIndex));
+		key->Close();
+		if (int_7 == 1 || int_8 != 0)
+			method_152();
+		sel = comboBox10->SelectedIndex;
+		if (usbDevices[sel].type == 9 && checkBox9->CheckState == CheckState::Checked)
+		{
+			method_135();
+			method_137();
+			method_138();
+		}
+		if (bool_2)
+		{
+			logPath = String::Concat(string_10, S"\\jf.log");
+			name1 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(logPath);
+			file = fopen(name1, "a+");
+			if (!file)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(logPath, S"Can't open log file", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hForm1Hook);
+				return;
+			}
+			text1 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(textBox6->Text);
+			fputs("\r\n\r\n", file);
+			fputs(text1, file);
+			fclose(file);
+		}
+		else
+		{
+			dlg = new SaveFileDialog();
+			dlg->Filter = S"Session Log file (*.log)|*.log|All Files (*.*)|*.*";
+			dlg->DefaultExt = S".log";
+			dlg->FileName = S"jf.log";
+			dlg->OverwritePrompt = false;
+			if (dlg->ShowDialog() == DialogResult::OK)
+			{
+				path = Path::GetFullPath(dlg->FileName);
+				name2 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+				fileName = dlg->FileName;
+				file = fopen(name2, "a+");
+				if (!file)
+				{
+					hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+						GetCurrentThreadId());
+					MessageBox::Show(dlg->FileName->ToString(), S"Can't open log file", MessageBoxButtons::OK);
+					UnhookWindowsHookEx(hForm1Hook);
+					return;
+				}
+				text2 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(textBox6->Text);
+				fputs("\r\n\r\n", file);
+				fputs(text2, file);
+				fclose(file);
+			}
+		}
+	}
+	private: void method_5(unsigned char* pByte_0, unsigned int uint_0, unsigned int uint_1)
+	{
+		String* cr;
+		String* hex;
+		String* text;
+		unsigned int i;
+		unsigned int j;
+		unsigned int col;
+		char byteHex[3];
+		char addr[6];
+		char line[16];
+		char buf[1];
+		sprintf(buf, "%c", 13);
+		cr = String::Concat(cr, new String(buf));
+		for (i = 0; i < uint_0; i++)
+		{
+			col = i % 16;
+			if (col == 0)
+			{
+				if (i != 0)
+				{
+					for (j = 0; j < 16; j++)
+					{
+						if (line[j] >= 32 && line[j] <= 126)
+						{
+							sprintf(buf, "%c", line[j]);
+							hex = "";
+							hex = String::Concat(hex, new String(buf));
+							text = String::Concat(text, hex);
+						}
+						else
+							text = String::Concat(text, S".");
+					}
+					text = String::Concat(text, S"\r\n");
+				}
+				sprintf(addr, "%04X: ", uint_1 + i);
+				hex = "";
+				hex = String::Concat(hex, new String(addr));
+				text = String::Concat(text, hex);
+			}
+			else if (i != 0 && i % 8 == 0)
+				text = String::Concat(text, S"- ");
+			line[col] = pByte_0[i];
+			sprintf(byteHex, "%02X ", pByte_0[i]);
+			hex = "";
+			hex = String::Concat(hex, new String(byteHex));
+			text = String::Concat(text, hex);
+		}
+		if (uint_0 == 0)
+			text = String::Concat(text, S"\r\n");
+		else
+		{
+			uint_0 = 16 - uint_0 % 16;
+			if (uint_0 != 16)
+			{
+				if (uint_0 >= 8)
+					text = String::Concat(text, S"  ");
+				col++;
+				for (i = 0; i < uint_0; i++)
+				{
+					line[col + i] = 32;
+					text = String::Concat(text, S"   ");
+				}
+			}
+			for (j = 0; j < 16; j++)
+			{
+				if (line[j] >= 32 && line[j] <= 126)
+				{
+					sprintf(buf, "%c", line[j]);
+					hex = "";
+					hex = String::Concat(hex, new String(buf));
+					text = String::Concat(text, hex);
+				}
+				else
+					text = String::Concat(text, S".");
+			}
+			text = String::Concat(text, S"\r\n");
+		}
+		string_0 = text;
+	}
+	private: void method_6(unsigned char* pByte_0, unsigned int uint_0, unsigned int uint_1)
+	{
+		String* hex;
+		String* text;
+		char buf[2];
+		for (unsigned int i = 0; i < uint_0; i++)
+		{
+			sprintf(buf, "%02X", pByte_0[i]);
+			hex = "";
+			hex = String::Concat(hex, new String(buf));
+			text = String::Concat(text, hex);
+		}
+		string_0 = text;
+	}
+	private: void method_7(unsigned char* pByte_0)
+	{
+		String* hex;
+		String* text;
+		char buf[1];
+		for (unsigned int i = 0; i < 32; i++)
+		{
+			if (pByte_0[i] >= 32 && pByte_0[i] <= 126)
+			{
+				sprintf(buf, "%c", pByte_0[i]);
+				hex = "";
+				hex = String::Concat(hex, new String(buf));
+				text = String::Concat(text, hex);
+			}
+			else
+				text = String::Concat(text, S" ");
+		}
+		string_0 = text;
+	}
+	private: void method_8(unsigned char* pByte_0)
+	{
+		String* hex;
+		String* text;
+		char buf[1];
+		for (unsigned int i = 0; i < 28; i++)
+		{
+			if (pByte_0[i] >= 32 && pByte_0[i] <= 126)
+			{
+				sprintf(buf, "%c", pByte_0[i]);
+				hex = "";
+				hex = String::Concat(hex, new String(buf));
+				text = String::Concat(text, hex);
+			}
+			else
+				text = String::Concat(text, " ");
+		}
+		string_0 = text;
+	}
+	private: void method_9(unsigned char* pByte_0, unsigned int uint_0)
+	{
+		String* hex;
+		String* text;
+		char buf[1];
+		for (unsigned int i = 0; i < uint_0; i++)
+		{
+			if (pByte_0[i] >= 32 && pByte_0[i] <= 126)
+			{
+				sprintf(buf, "%c", pByte_0[i]);
+				hex = "";
+				hex = String::Concat(hex, new String(buf));
+				text = String::Concat(text, hex);
+			}
+			else
+				text = String::Concat(text, S" ");
+		}
+		string_0 = text;
+	}
+	private: int method_10(void* pVoid_3, char* pSbyte_0, int int_16)
+	{
+		int i;
+		int n;
+		unsigned char val;
+		int last;
+		memset(pVoid_3, 0, int_16);
+		last = strlen(pSbyte_0) - 1;
+		for (i = last; i >= 0; i--)
+		{
+			if (pSbyte_0[i] >= 48 && pSbyte_0[i] <= 57)
+				val = pSbyte_0[i] - 48;
+			else if (pSbyte_0[i] >= 97 && pSbyte_0[i] <= 102)
+				val = pSbyte_0[i] - 96 + 9;
+			else if (pSbyte_0[i] >= 65 && pSbyte_0[i] <= 70)
+				val = pSbyte_0[i] - 64 + 9;
+			else
+				return 1;
+			n = last - i;
+			if (n & 1)
+				val = val << 4;
+			n = n >> 1;
+			if (n >= int_16 || n < 0)
+				break;
+			((unsigned char*)pVoid_3)[n] = ((unsigned char*)pVoid_3)[n] | val;
+		}
+		return 0;
+	}
+	private: void linkLabel1_LinkClicked(System::Object* sender, System::Windows::Forms::LinkLabelLinkClickedEventArgs* e)
+	{
+		linkLabel1->LinkVisited = true;
+		try
+		{
+			System::Diagnostics::Process::Start(S"http://www.jungleflasher.net/files/JungleFlasher.pdf");
+		}
+		catch (Exception* ex)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(ex->Message, Text, MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+		}
+	}
+	private: void linkLabel2_LinkClicked(System::Object* sender, System::Windows::Forms::LinkLabelLinkClickedEventArgs* e)
+	{
+		linkLabel2->LinkVisited = true;
+		try
+		{
+			System::Diagnostics::Process::Start(S"http://www.jungleflasher.net/files/activate.rar");
+		}
+		catch (Exception* ex)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(ex->Message, Text, MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+		}
+	}
+	private: void linkLabel3_LinkClicked(System::Object* sender, System::Windows::Forms::LinkLabelLinkClickedEventArgs* e)
+	{
+		linkLabel3->LinkVisited = true;
+		try
+		{
+			System::Diagnostics::Process::Start(S"http://www.jungleflasher.net/files/79_Unlock.rar");
+		}
+		catch (Exception* ex)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(ex->Message, Text, MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+		}
+	}
+	private: void linkLabel4_LinkClicked(System::Object* sender, System::Windows::Forms::LinkLabelLinkClickedEventArgs* e)
+	{
+		linkLabel4->LinkVisited = true;
+		try
+		{
+			System::Diagnostics::Process::Start(S"http://JungleFlasher.net/donate.html");
+		}
+		catch (Exception* ex)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(ex->Message, Text, MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+		}
+	}
+	private: void pictureBox4_Click(System::Object* sender, System::EventArgs* e)
+	{
+		try
+		{
+			System::Diagnostics::Process::Start(S"http://JungleFlasher.net/donate.html");
+		}
+		catch (Exception* ex)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(ex->Message, Text, MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+		}
+	}
+	private: void pictureBox3_MouseEnter(System::Object* sender, System::EventArgs* e)
+	{
+		Cursor = Cursors::Hand;
+	}
+	private: void pictureBox3_MouseLeave(System::Object* sender, System::EventArgs* e)
+	{
+		Cursor = Cursors::Arrow;
+	}
+	private: void Form1_KeyDown(System::Object* sender, System::Windows::Forms::KeyEventArgs* e)
+	{
+		unsigned int sel10 = comboBox10->SelectedIndex;
+		unsigned char blank[16] = {0};
+		// four keys nothing reads
+		unsigned char key1[16] = {0xC3, 0xB1, 0x2A, 0x42, 0xA0, 0x8E, 0x7C, 0xE4, 0x76, 0x7E, 0x54, 0x57, 0xF0, 0x28, 0xB6, 0xDE};
+		unsigned char zeds1[16] = {'Z', 'Z', 'Z', 'Z', 'Z', 'Z', 'Z', 'Z', 'Z', 'Z', 'Z', 'Z', 'Z', 'Z', 'Z', 'Z'};
+		unsigned char key2[16] = {0x9B, 0x6A, 0x48, 0xBD, 0xE1, 0x65, 0x5F, 0xB8, 0x98, 0xF0, 0xB7, 0xBB, 0xED, 0x3C, 0xC2, 0x42};
+		unsigned char zeds2[16] = {'Z', 'Z', 'Z', 'Z', 'Z', 'Z', 'Z', 'Z', 'Z', 'Z', 'Z', 'Z', 'Z', 'Z', 'Z', 'Z'};
+
+		if (e->Modifiers == Keys::Control && e->KeyCode == Keys::F1)
+			method_12();
+		if (e->Modifiers == Keys::Control && e->KeyCode == Keys::F2)
+			method_13();
+		if (e->Modifiers == Keys::Control && e->KeyCode == Keys::F3)
+		{
+			tabControl5->SelectedTab = Benq;
+			method_202();
+		}
+		if (e->Modifiers == Keys::Control && e->KeyCode == Keys::F4)
+			method_56();
+		if (e->Modifiers == Keys::Control && e->KeyCode == Keys::F5)
+		{
+			WorkingFolder* folder = new WorkingFolder();
+			if (bool_2)
+				folder->textBox8->Text = string_8;
+			if (folder->ShowDialog(this) == DialogResult::OK)
+			{
+				string_8 = folder->textBox8->Text;
+				if (folder->textBox8->Text != S"")
+				{
+					textBox6->AppendText(String::Concat(S"Backup Dir set as '", string_8, S"\r\n"));
+					RegistryKey* key = Registry::CurrentUser->CreateSubKey(S"JungleFlasher");
+					key->SetValue(S"BackupFolder", string_8);
+					bool_2 = true;
+					key->Close();
+					ProjectName* project = new ProjectName();
+					if (project->ShowDialog(this) == DialogResult::OK)
+					{
+						string_10 = String::Concat(string_8, project->textBox1->Text);
+						string_9 = project->textBox1->Text;
+						if (project->textBox1->Text == S"")
+							return;
+						if (Directory::Exists(string_10))
+						{
+							hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+								GetCurrentThreadId());
+							MessageBox::Show(String::Concat(S"The folder ", string_10, S" already exists!"), S"Enter Job Name", MessageBoxButtons::OK);
+							UnhookWindowsHookEx(hForm1Hook);
+							textBox6->AppendText(String::Concat(S"Working folder '", string_10, S"' re-opened.", S"\r\n"));
+						}
+						else
+						{
+							Directory::CreateDirectory(string_10);
+							textBox6->AppendText(String::Concat(S"Working folder '", string_10, S"' created.", S"\r\n"));
+						}
+						Directory::SetCurrentDirectory(string_10);
+					}
+				}
+				else
+				{
+					textBox6->AppendText(String::Concat(S"Removing Backup Dir from Registry", S"\r\n"));
+					RegistryKey* key = Registry::CurrentUser->CreateSubKey(S"JungleFlasher");
+					key->DeleteValue(S"BackupFolder");
+					bool_2 = false;
+					key->Close();
+				}
+			}
+		}
+		if (e->Modifiers == Keys::Control && e->KeyCode == Keys::F6)
+		{
+			if (checkBox7->CheckState == CheckState::Unchecked)
+				checkBox7->CheckState = CheckState::Checked;
+			else
+				checkBox7->CheckState = CheckState::Unchecked;
+		}
+		if (e->Modifiers == Keys::Control && e->KeyCode == Keys::F7)
+		{
+			memset(slotInfo[0], 0, 0x958);
+			memset(slotInfo[1], 0, 0x958);
+			method_40();
+			method_43();
+			method_177();
+			label87->Text = S"";
+			label88->Text = S"";
+			if (bool_2)
+			{
+				int mods = Convert::ToInt32(string_11);
+				mods++;
+				string_11 = Convert::ToString(mods);
+				RegistryKey* key = Registry::CurrentUser->CreateSubKey(S"JungleFlasher");
+				key->SetValue(S"Mods", Convert::ToString(mods));
+				key->Close();
+				if (mods % 10 == 0)
+				{
+					Donate* donate = new Donate();
+					if (donate->ShowDialog(this) == DialogResult::OK)
+					{
+						try
+						{
+							System::Diagnostics::Process::Start(S"http://JungleFlasher.net/donate.html");
+						}
+						catch (Exception* ex)
+						{
+							hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+								GetCurrentThreadId());
+							MessageBox::Show(ex->Message, Text, MessageBoxButtons::OK, MessageBoxIcon::Hand);
+							UnhookWindowsHookEx(hForm1Hook);
+						}
+					}
+				}
+				String* path = String::Concat(string_10, S"\\jf.log");
+				char* name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+				FILE* log = fopen(name, "a+");
+				if (log == NULL)
+				{
+					hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+						GetCurrentThreadId());
+					MessageBox::Show(path, S"Can't open log file", MessageBoxButtons::OK);
+					UnhookWindowsHookEx(hForm1Hook);
+					return;
+				}
+				char* textLog = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(textBox6->Text);
+				fputs("\r\n\r\n", log);
+				fputs(textLog, log);
+				fclose(log);
+				textBox6->Clear();
+				textBox6->AppendText(String::Concat(S"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+					S"\r\n", S"JungleFlasher 0.1.96 Beta", S"\r\n"));
+				time_t now;
+				time(&now);
+				tm* local = localtime(&now);
+				textBox6->AppendText(String::Concat(S"Session Started ",
+					Convert::ToString(new String(asctime(local)))->Substring(0, 24), S"\r\n\r\n"));
+				ProjectName* project = new ProjectName();
+				if (project->ShowDialog(this) == DialogResult::OK)
+				{
+					string_10 = String::Concat(string_8, project->textBox1->Text);
+					string_9 = project->textBox1->Text;
+					if (project->textBox1->Text == S"")
+						return;
+					if (Directory::Exists(string_10))
+					{
+						hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+							GetCurrentThreadId());
+						MessageBox::Show(String::Concat(S"The folder ", string_10, S" already exists!"), S"Enter Job Name", MessageBoxButtons::OK);
+						UnhookWindowsHookEx(hForm1Hook);
+						textBox6->AppendText(String::Concat(S"Working folder '", string_10, S"' re-opened.", S"\r\n"));
+					}
+					else
+					{
+						Directory::CreateDirectory(string_10);
+						textBox6->AppendText(String::Concat(S"Working folder '", string_10, S"' created.", S"\r\n"));
+					}
+					Directory::SetCurrentDirectory(string_10);
+				}
+			}
+		}
+		if (e->Modifiers == Keys::Control && e->KeyCode == Keys::F8)
+		{
+			radioButton16->Enabled = true;
+			if (radioButton13->Enabled == true)
+				radioButton12->Enabled = true;
+			else
+				radioButton12->Enabled = false;
+		}
+		if (e->Modifiers == Keys::Control && e->KeyCode == Keys::F9)
+			LastPciBus();
+		if (e->Modifiers == Keys::Control && e->KeyCode == Keys::F10 && bool_4 != true)
+			method_27();
+		if (e->Modifiers == Keys::Control && e->KeyCode == Keys::F12)
+			method_24();
+		if (e->Shift && e->Control && e->KeyCode == Keys::F1)
+			method_192();
+		if (e->Shift && e->Control && e->KeyCode == Keys::F9)
+			method_215();
+		if (e->Shift && e->Control && e->KeyCode == Keys::F10)
+		{
+			if (slotInfo[0]->type != 1)
+				return;
+			if (memcmp(slotInfo[0]->key, blank, 16) == 0)
+			{
+				method_53();
+				method_54();
+			}
+			else if (String::Compare(textBox9->Text, S"") == 0)
+			{
+				method_53();
+				method_54();
+			}
+			else
+				method_53();
+		}
+		if (e->Shift && e->Control && e->KeyCode == Keys::F12)
+			radioButton18->Enabled = true;
+		if (e->Shift && e->Control && e->KeyCode == Keys::F11)
+			method_322();
+	}
+	private: void method_11()
+	{
+		int dpi = 0;
+		HDC hdc = CreateDC("DISPLAY", 0, 0, 0);
+		dpi = GetDeviceCaps(hdc, LOGPIXELSX);
+		pictureBox3->Visible = false;
+		axWebBrowser_0->Visible = true;
+		if (dpi == 120)
+			axWebBrowser_0->Navigate(S"http://jungleflasher.net/flash/loader1.html");
+		else
+			axWebBrowser_0->Navigate(S"http://jungleflasher.net/flash/loader.html");
+		while (axWebBrowser_0->Busy == true)
+			Application::DoEvents();
+	}
+	private: void axWebBrowser_0_NavigateError(System::Object* object_0, AxSHDocVw::DWebBrowserEvents2_NavigateErrorEvent* dwebBrowserEvents2_NavigateErrorEvent_0)
+	{
+		pictureBox3->Visible = true;
+		axWebBrowser_0->Visible = false;
+		axWebBrowser_0->Stop();
+	}
+	private: void axWebBrowser_0_NavigateComplete2(System::Object* object_0, AxSHDocVw::DWebBrowserEvents2_NavigateComplete2Event* dwebBrowserEvents2_NavigateComplete2Event_0)
+	{
+	}
+	private: void axWebBrowser_0_NewWindow3(System::Object* object_0, AxSHDocVw::DWebBrowserEvents2_NewWindow3Event* dwebBrowserEvents2_NewWindow3Event_0)
+	{
+		String* url = Convert::ToString(dwebBrowserEvents2_NewWindow3Event_0->bstrUrl);
+		if (String::Compare(url, S"http://jungleflasher.net/flash/loader.html") != 0
+			&& String::Compare(url, S"http://jungleflasher.net/flash/loader1.html") != 0)
+		{
+			dwebBrowserEvents2_NewWindow3Event_0->cancel = true;
+			System::Diagnostics::Process::Start(url);
+		}
+	}
+	private: void pictureBox3_Click(System::Object* sender, System::EventArgs* e)
+	{
+		try
+		{
+			System::Diagnostics::Process::Start(S"http://www.modtraders.co.uk");
+		}
+		catch (Exception* ex)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(ex->Message, Text, MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+		}
+	}
+	private: void textBox6_DoubleClick(System::Object* sender, System::EventArgs* e)
+	{
+		System::Diagnostics::Process* notepad;
+		HWND hwnd;
+		String* title;
+		String* log;
+		char* titleText;
+		LPCSTR editClass;
+		HWND edit;
+		int logText;
+		notepad = new System::Diagnostics::Process();
+		notepad->StartInfo->FileName = "notepad.exe";
+		notepad->Start();
+		notepad->WaitForInputIdle();
+		hwnd = FindWindow("Notepad", NULL);
+		title = String::Concat("JungleFlasher log - ", string_9);
+		titleText = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(title);
+		if (hwnd != (HWND)-1)
+		{
+			SendMessage(hwnd, WM_SETTEXT, 0, (LPARAM)titleText);
+			editClass = "Edit";
+			edit = FindWindowEx(hwnd, NULL, "Edit", NULL);
+			log = textBox6->Text;
+			logText = (int)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(log);
+			SendMessage(edit, WM_SETTEXT, 0, logText);
+		}
+	}
+	private: void method_12()
+	{
+		String* args[];
+		String* source;
+		String* target;
+		String* update;
+		String* open;
+		RegistryKey* key;
+		args = Environment::GetCommandLineArgs();
+		source = String::Concat(args[0], S" \"%1\" Source");
+		target = String::Concat(args[0], S" \"%1\" Target");
+		update = String::Concat(args[0], S" \"%1\" DBupdate");
+		open = String::Concat(args[0], S" \"%1\"");
+		key = Registry::ClassesRoot->CreateSubKey(S".bin\\Shell\\JF Source\\Command");
+		key->SetValue("", source);
+		key->Close();
+		key = Registry::ClassesRoot->CreateSubKey(S".bin\\Shell\\JF Target\\Command");
+		key->SetValue("", target);
+		key->Close();
+		if (bool_4 != true)
+		{
+			key = Registry::ClassesRoot->CreateSubKey(S".bin\\Shell\\JF Update DB\\Command");
+			key->SetValue("", update);
+			key->Close();
+		}
+		key = Registry::ClassesRoot->CreateSubKey(S".bin\\Shell\\Open\\Command");
+		key->SetValue("", open);
+		key->Close();
+		key = Registry::ClassesRoot->CreateSubKey(S".bin");
+		if (key->GetValue(S"NoOpen"))
+			key->DeleteValue(S"NoOpen");
+		key->SetValue("", S"Open");
+		key->Close();
+	}
+	private: void method_13()
+	{
+		Registry::ClassesRoot->DeleteSubKey(S".bin\\Shell\\JF Target\\Command", false);
+		Registry::ClassesRoot->DeleteSubKey(S".bin\\Shell\\JF Target", false);
+		Registry::ClassesRoot->DeleteSubKey(S".bin\\Shell\\JF Source\\Command", false);
+		Registry::ClassesRoot->DeleteSubKey(S".bin\\Shell\\JF Source", false);
+		Registry::ClassesRoot->DeleteSubKey(S".bin\\Shell\\JF Update DB\\Command", false);
+		Registry::ClassesRoot->DeleteSubKey(S".bin\\Shell\\JF Update DB", false);
+		Registry::ClassesRoot->DeleteSubKey(S".bin\\Shell\\Open\\Command", false);
+		Registry::ClassesRoot->DeleteSubKey(S".bin\\Shell\\Open", false);
+	}
+	private: void method_14()
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		if (channels[index].port == 0 && channels[index].flag3 == 0)
+			method_424(2);
+		button7->Enabled = false;
+		button13->Enabled = false;
+		button14->Enabled = false;
+		button15->Enabled = false;
+		button16->Enabled = false;
+		button17->Enabled = false;
+		button18->Enabled = false;
+		button21->Enabled = false;
+		button40->Enabled = false;
+		button42->Enabled = false;
+	}
+	private: void method_15()
+	{
+		button7->Enabled = true;
+		button16->Enabled = true;
+		button17->Enabled = true;
+		button18->Enabled = true;
+		button21->Enabled = true;
+		button40->Enabled = true;
+		button14->Enabled = true;
+		button13->Enabled = true;
+		button15->Enabled = true;
+		if (String::Compare(button42->Text, S"") != 0)
+			button42->Enabled = true;
+	}
+	private: void method_16()
+	{
+		groupBox11->Enabled = true;
+		groupBox13->Enabled = true;
+		groupBox14->Enabled = true;
+	}
+	private: void method_17()
+	{
+		groupBox11->Enabled = false;
+		groupBox13->Enabled = false;
+		groupBox14->Enabled = false;
+	}
+	private: void radioButton19_CheckedChanged(System::Object* sender, System::EventArgs* e)
+	{
+		if (String::Compare(button42->Text, S"") != 0)
+			button42->Enabled = true;
+	}
+	private: void method_18()
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		if (channels[index].port == 0 && channels[index].flag3 == 0)
+			method_424(2);
+		button1->Enabled = false;
+		button2->Enabled = false;
+		button4->Enabled = false;
+		button5->Enabled = false;
+		button28->Enabled = false;
+		button32->Enabled = false;
+		button38->Enabled = false;
+		button39->Enabled = false;
+		Application::DoEvents();
+	}
+	private: void method_19()
+	{
+		button1->Enabled = true;
+		button2->Enabled = true;
+		button4->Enabled = true;
+		button5->Enabled = true;
+		button28->Enabled = true;
+		button32->Enabled = true;
+		button38->Enabled = true;
+		button39->Enabled = true;
+	}
+	private: void button30_Click(System::Object* sender, System::EventArgs* e)
+	{
+		axWebBrowser_1->Navigate(S"http://jungleflasher.net/chat/support.html");
+	}
+	private: void button31_Click(System::Object* sender, System::EventArgs* e)
+	{
+		axWebBrowser_1->Navigate(S"http://jungleflasher.net/chat/leave.html");
+	}
+	private: void method_20()
+	{
+		if (usbState.flag12 == 1)
+			axWebBrowser_1->Navigate(S"http://jungleflasher.net/chat/jf196u.html");
+		else
+			axWebBrowser_1->Navigate(S"http://jungleflasher.net/chat/jf196.html");
+	}
+	private: void axWebBrowser_1_NavigateError(System::Object* object_0, AxSHDocVw::DWebBrowserEvents2_NavigateErrorEvent* dwebBrowserEvents2_NavigateErrorEvent_0)
+	{
+		String* args[];
+		String* dir;
+		String* path;
+		String* html;
+		FILE* file;
+		char* name;
+		char* text;
+		args = Environment::GetCommandLineArgs();
+		dir = Path::GetDirectoryName(args[0]);
+		path = String::Concat(dir, S"\\Blank.html");
+		name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+		file = fopen(name, "w+");
+		if (file)
+		{
+			html = String::Concat(html, S"<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.1//EN\" \"http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd\">", S"\r\n");
+			html = String::Concat(html, S"<html xmlns=\"www.Jungleflasher.net\" xml:lang=\"en\">", S"\r\n");
+			html = String::Concat(html, S"   <body>", S"\r\n", S"      <div id=\"main\">", S"\r\n", S"      </div>", S"\r\n",
+				S"   </body>", S"\r\n", S"</html>", S"\r\n");
+			text = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(html);
+			fputs(text, file);
+			fclose(file);
+		}
+		axWebBrowser_1->Navigate(path);
+	}
+	private: void axWebBrowser_1_NewWindow3(System::Object* object_0, AxSHDocVw::DWebBrowserEvents2_NewWindow3Event* dwebBrowserEvents2_NewWindow3Event_0)
+	{
+		String* url = Convert::ToString(dwebBrowserEvents2_NewWindow3Event_0->bstrUrl);
+		if (String::Compare(url, S"http://jungleflasher.net/chat/jf196.html") != 0)
+		{
+			dwebBrowserEvents2_NewWindow3Event_0->cancel = true;
+			System::Diagnostics::Process::Start(url);
+		}
+	}
+	private: int method_21()
+	{
+		RegistryKey* key = Registry::CurrentUser->CreateSubKey(S"JF_KeyDB");
+		String* value;
+		int index;
+		if (key->GetValue(S"Index"))
+		{
+			value = key->GetValue(S"Index")->ToString();
+			index = Convert::ToInt32(value) + 1;
+			value = Convert::ToString(index);
+			key->SetValue(S"Index", value);
+		}
+		else
+		{
+			index = 1;
+			key->SetValue(S"Index", S"1");
+		}
+		key->Close();
+		return index;
+	}
+	private: int method_22(System::String* string_25)
+	{
+		RegistryKey* key;
+		String* value;
+		String* serial;
+		Common_Barcode* barcode;
+		int job = 0;
+		char liteonSerial[20];
+		char buf[260] = {0};
+		int result;
+		key = Registry::CurrentUser->CreateSubKey(S"JF_KeyDB\\KeyList");
+		if (key->GetValue(string_25))
+		{
+			value = key->GetValue(string_25)->ToString();
+			job = Convert::ToInt32(value);
+		}
+		else
+		{
+			job = method_21();
+			value = Convert::ToString(job);
+			key->SetValue(string_25, value);
+		}
+		key = Registry::CurrentUser->CreateSubKey(S"JF_KeyDB\\SerList");
+		if (slotInfo[0]->type == 4 && slotInfo[0]->serial[0] != 0 && slotInfo[0]->serial[0] != 0xFF)
+		{
+			serial = S"";
+			sprintf(buf, "");
+			sprintf(buf, "%s", slotInfo[0]->serial);
+			serial = String::Concat(serial, new String(buf));
+			key->SetValue(serial->Substring(0, 17), value);
+			if (String::Compare(serial, S"D608CG73880800348") == 0 && bool_1 == true)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				result = MessageBox::Show(String::Concat(S"Barcode is common to all Lite-On DG-16D2S following the 13146 System update", S"\n",
+					S"Do you wish to enter the actual barcode as a second Key DB Barcode entry", S"\n",
+					S"Click YES to manually enter and include the Case Barcode."), S"PhatKey", MessageBoxButtons::YesNo,
+					MessageBoxIcon::Question, MessageBoxDefaultButton::Button1);
+				UnhookWindowsHookEx(hForm1Hook);
+				if (result == DialogResult::Yes)
+				{
+					barcode = new Common_Barcode();
+					if (barcode->ShowDialog(this) == DialogResult::OK)
+					{
+						serial = barcode->textBox3->Text;
+						serial = serial->Substring(0, 17);
+						key->SetValue(serial->Substring(0, 17), value);
+					}
+				}
+			}
+		}
+		if (slotInfo[0]->type != 4 && slotInfo[0]->spoofType == 4 && slotInfo[0]->serial[0] != 0 && slotInfo[0]->serial[0] != 0xFF)
+		{
+			memcpy(liteonSerial, slotInfo[0]->inquiry + 42, 20);
+			serial = S"";
+			sprintf(buf, "");
+			sprintf(buf, "%s", liteonSerial);
+			serial = String::Concat(serial, new String(buf));
+			key->SetValue(serial->Substring(0, 17), value);
+		}
+		if (slotInfo[0]->type == 5 && slotInfo[0]->serial[0] != 0 && slotInfo[0]->serial[0] != 0xFF)
+		{
+			serial = S"";
+			sprintf(buf, "");
+			sprintf(buf, "%s", slotInfo[0]->serial);
+			serial = String::Concat(serial, new String(buf));
+			key->SetValue(serial->Substring(0, 17), value);
+		}
+		if (slotInfo[0]->type == 6 && slotInfo[0]->serial[0] != 0 && slotInfo[0]->serial[0] != 0xFF)
+		{
+			serial = S"";
+			sprintf(buf, "");
+			sprintf(buf, "%s", slotInfo[0]->serial);
+			serial = String::Concat(serial, new String(buf));
+			key->SetValue(serial->Substring(0, 17), value);
+		}
+		key->Close();
+		return job;
+	}
+	private: void method_23(int int_16)
+	{
+		String* keyText;
+		String* keyLoc;
+		String* vendor;
+		String* model;
+		String* rev;
+		String* type;
+		String* osig;
+		String* spoof;
+		String* lastFile;
+		String* index;
+		RegistryKey* key;
+		String* jobName;
+		String* workDir;
+		char buf[260] = {0};
+		int n;
+		time_t created;
+		time_t updated;
+		tm* updatedTm;
+		tm* createdTm;
+		keyText = textBox9->Text;
+		keyLoc = label37->Text;
+		vendor = label6->Text;
+		model = label7->Text;
+		rev = label8->Text;
+		type = label16->Text;
+		osig = label44->Text;
+		spoof = label40->Text;
+		lastFile = textBox15->Text;
+		n = 0;
+		index = Convert::ToString(int_16);
+		key = Registry::CurrentUser->CreateSubKey(String::Concat(S"JF_KeyDB\\", index));
+		if (key->GetValue(S"Key"))
+		{
+			if (key->GetValue(S"Date1") == 0 && key->GetValue(S"Updated"))
+				key->SetValue(S"Date1", key->GetValue(S"Updated"));
+			time(&updated);
+			updatedTm = localtime(&updated);
+			key->SetValue(S"Updated", Convert::ToString(new String(asctime(updatedTm)))->Substring(0, 24));
+			textBox6->AppendText(String::Concat(S"Key database updated", S"\r\n\r\n"));
+			label21->Text = S"DVD Key @";
+			while (true)
+			{
+				n++;
+				if (key->GetValue(String::Concat(S"Date", Convert::ToString(n))) == 0)
+				{
+					key->SetValue(String::Concat(S"Date", Convert::ToString(n)),
+						Convert::ToString(new String(asctime(updatedTm)))->Substring(0, 24));
+					break;
+				}
+			}
+			key->SetValue(S"LastFile", lastFile);
+		}
+		else
+		{
+			key->SetValue(S"Index", index);
+			key->SetValue(S"Key", keyText);
+			key->SetValue(S"KeyLoc", keyLoc);
+			key->SetValue(S"Vendor", vendor);
+			key->SetValue("Model", model);
+			key->SetValue(S"Rev", rev);
+			key->SetValue(S"Type", type);
+			key->SetValue(S"Osig", osig);
+			key->SetValue(S"LastFile", lastFile);
+			if (String::Compare(osig, spoof))
+				key->SetValue(S"Spoof", spoof);
+			time(&created);
+			createdTm = localtime(&created);
+			key->SetValue("Created", Convert::ToString(new String(asctime(createdTm)))->Substring(0, 24));
+			textBox6->AppendText(String::Concat(S"Key added to database", S"\r\n\r\n"));
+			label21->Text = S"DVD Key *";
+		}
+		if (bool_2)
+		{
+			if (string_9 == S"")
+			{
+				jobName = S"N/A";
+				workDir = S"N/A";
+				if (textBox15->TextLength)
+				{
+					workDir = Path::GetDirectoryName(textBox15->Text);
+					jobName = Path::GetFileName(workDir);
+				}
+			}
+			else
+			{
+				jobName = string_9;
+				workDir = string_10;
+			}
+		}
+		else
+		{
+			if (textBox15->TextLength)
+			{
+				workDir = Path::GetDirectoryName(textBox15->Text);
+				jobName = Path::GetFileName(workDir);
+			}
+			else
+			{
+				workDir = S"N/A";
+				jobName = S"N/A";
+			}
+		}
+		key->SetValue(S"JobName", jobName);
+		key->SetValue(S"WorkingDir", workDir);
+		key->Close();
+	}
+	private: void method_24()
+	{
+		RegistryKey* rootKey;
+		String* indexText;
+		String* report;
+		RegistryKey* key;
+		String* keyText;
+		String* keyLoc;
+		String* vendor;
+		String* model;
+		String* rev;
+		String* type;
+		String* jobName;
+		String* created;
+		String* spoof;
+		String* updated;
+		String* osig;
+		String* workingDir;
+		String* line;
+		System::Diagnostics::Process* notepad;
+		String* title;
+		String* text;
+		int count;
+		int i;
+		time_t now;
+		tm* local;
+		HWND hwnd;
+		HWND edit;
+		char* titlePtr;
+		int textPtr;
+		rootKey = Registry::CurrentUser->CreateSubKey(S"JF_KeyDB");
+		if (rootKey->GetValue(S"Index"))
+		{
+			indexText = rootKey->GetValue(S"Index")->ToString();
+			count = Convert::ToInt32(indexText) + 1;
+		}
+		rootKey->Close();
+		report = S"JungleFlasher Key Database - dumped at ";
+		time(&now);
+		local = localtime(&now);
+		report = String::Concat(report, Convert::ToString(new String(asctime(local)))->Substring(0, 24), S"\r\n");
+		report = String::Concat(report, indexText, S" keys present!", S"\r\n");
+		for (i = 1; i < count; i++)
+		{
+			key = Registry::CurrentUser->CreateSubKey(String::Concat(S"JF_KeyDB\\", Convert::ToString(i)));
+			if (key->GetValue(S"Key"))
+			{
+				keyText = key->GetValue(S"Key")->ToString();
+				keyLoc = key->GetValue(S"KeyLoc")->ToString();
+				vendor = key->GetValue(S"Vendor")->ToString();
+				model = key->GetValue("Model")->ToString();
+				rev = key->GetValue(S"Rev")->ToString();
+				type = key->GetValue(S"Type")->ToString();
+				jobName = key->GetValue(S"JobName")->ToString();
+				created = key->GetValue("Created")->ToString();
+				if (key->GetValue(S"Spoof"))
+					spoof = key->GetValue(S"Spoof")->ToString();
+				else
+					spoof = S"";
+				if (key->GetValue(S"Updated"))
+					updated = key->GetValue(S"Updated")->ToString();
+				else
+					updated = S"";
+				osig = key->GetValue(S"Osig")->ToString();
+				workingDir = key->GetValue(S"WorkingDir")->ToString();
+				key->Close();
+				report = String::Concat(report, S"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", S"\r\n\r\n");
+				report = String::Concat(report, S"  ", Convert::ToString(i), S"\t", S"Job: ", jobName, S"\t", S" Created: ", created,
+					S"\r\n\r\n");
+				report = String::Concat(report, S"  ", workingDir, S"\r\n\r\n");
+				report = String::Concat(report, S"  Osig:  [", osig, S"]", S"\r\n");
+				if (String::Compare(spoof, S"") != 0)
+					report = String::Concat(report, S"  Spoof: [", spoof, S"]", S"\r\n");
+				report = String::Concat(report, S"\r\n");
+				line = S"                                                          ";
+				line = line->Insert(0, vendor);
+				line = line->Insert(9, model);
+				line = line->Insert(19, rev);
+				line = line->Insert(27, type);
+				report = String::Concat(report, S"  ", line, S"\r\n\r\n");
+				report = String::Concat(report, S"  Key: ", keyText, S" @ ", keyLoc, S"\r\n\r\n");
+				if (String::Compare(updated, S"") != 0)
+					report = String::Concat(report, S"  Last Updated: ", updated, S"\r\n\r\n");
+			}
+		}
+		report = String::Concat(report, S"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", S"\r\n");
+		notepad = new System::Diagnostics::Process();
+		notepad->StartInfo->FileName = "notepad.exe";
+		notepad->Start();
+		notepad->WaitForInputIdle();
+		hwnd = FindWindow("Notepad", 0);
+		title = S"JungleFlasher Key Database";
+		titlePtr = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(title);
+		if (hwnd != (HWND)-1)
+		{
+			SendMessage(hwnd, WM_SETTEXT, 0, (LPARAM)titlePtr);
+			const char* editClass = "Edit";
+			edit = FindWindowEx(hwnd, 0, "Edit", 0);
+			text = report;
+			textPtr = (int)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(text);
+			SendMessage(edit, WM_SETTEXT, 0, textPtr);
+		}
+	}
+	private: void method_25()
+	{
+		RegistryKey* rootKey;
+		String* indexText;
+		RegistryKey* serKey;
+		String* countText;
+		String* names[];
+		String* csv;
+		RegistryKey* key;
+		String* keyText;
+		String* keyLoc;
+		String* vendor;
+		String* model;
+		String* rev;
+		String* type;
+		String* jobName;
+		String* created;
+		String* spoof;
+		String* updated;
+		String* osig;
+		String* workingDir;
+		String* lastFile;
+		String* serial;
+		SaveFileDialog* dlg;
+		String* path;
+		int count;
+		int i;
+		int j;
+		time_t now;
+		tm* local;
+		FILE* file;
+		char* name;
+		char* text;
+		rootKey = Registry::CurrentUser->CreateSubKey(S"JF_KeyDB");
+		if (rootKey->GetValue(S"Index"))
+		{
+			indexText = rootKey->GetValue(S"Index")->ToString();
+			count = Convert::ToInt32(indexText) + 1;
+		}
+		rootKey->Close();
+		serKey = Registry::CurrentUser->CreateSubKey(S"JF_KeyDB\\SerList");
+		countText = serKey->ValueCount.ToString();
+		names = serKey->GetValueNames();
+		csv = S",,JungleFlasher Key Database,";
+		time(&now);
+		local = localtime(&now);
+		csv = String::Concat(csv, Convert::ToString(new String(asctime(local)))->Substring(0, 24));
+		csv = String::Concat(csv, S",", indexText, S" keys present!", S"\n");
+		for (i = 1; i < count; i++)
+		{
+			key = Registry::CurrentUser->CreateSubKey(String::Concat(S"JF_KeyDB\\", Convert::ToString(i)));
+			if (key->GetValue(S"Key"))
+			{
+				keyText = key->GetValue(S"Key")->ToString();
+				keyLoc = key->GetValue(S"KeyLoc")->ToString();
+				vendor = key->GetValue(S"Vendor")->ToString();
+				model = key->GetValue("Model")->ToString();
+				rev = key->GetValue(S"Rev")->ToString();
+				type = key->GetValue(S"Type")->ToString();
+				jobName = key->GetValue(S"JobName")->ToString();
+				created = key->GetValue("Created")->ToString();
+				if (key->GetValue(S"Spoof"))
+					spoof = key->GetValue(S"Spoof")->ToString();
+				else
+					spoof = S"";
+				if (key->GetValue(S"Updated"))
+					updated = key->GetValue(S"Updated")->ToString();
+				else
+					updated = S"";
+				osig = key->GetValue(S"Osig")->ToString();
+				workingDir = key->GetValue(S"WorkingDir")->ToString();
+				if (key->GetValue(S"LastFile"))
+					lastFile = key->GetValue(S"LastFile")->ToString();
+				else
+					lastFile = S"";
+				key->Close();
+				serial = S"";
+				for (j = 0; j < Convert::ToInt32(countText); j++)
+				{
+					if (String::Compare(serKey->GetValue(names[j])->ToString(), Convert::ToString(i)) == 0)
+					{
+						serial = names[j];
+						break;
+					}
+				}
+				csv = String::Concat(csv, Convert::ToString(i), S",");
+				csv = String::Concat(csv, jobName, S",");
+				csv = String::Concat(csv, created, S",");
+				csv = String::Concat(csv, workingDir, S",");
+				csv = String::Concat(csv, osig, S",");
+				if (String::Compare(spoof, S"") != 0)
+					csv = String::Concat(csv, spoof, S",");
+				else
+					csv = String::Concat(csv, S",");
+				csv = String::Concat(csv, vendor, S",");
+				csv = String::Concat(csv, model, S",");
+				csv = String::Concat(csv, rev, S",");
+				csv = String::Concat(csv, type, S",");
+				csv = String::Concat(csv, keyText, S",");
+				csv = String::Concat(csv, keyLoc, S",");
+				if (String::Compare(updated, S"") != 0)
+					csv = String::Concat(csv, updated, S",");
+				else
+					csv = String::Concat(csv, S"n/a,");
+				if (String::Compare(lastFile, S"") != 0)
+					csv = String::Concat(csv, lastFile, S",");
+				else
+					csv = String::Concat(csv, S"n/a,");
+				if (String::Compare(serial, S"") != 0)
+					csv = String::Concat(csv, serial, S"\n");
+				else
+					csv = String::Concat(csv, S"n/a\n");
+			}
+		}
+		serKey->Close();
+		dlg = new SaveFileDialog();
+		dlg->Filter = S"KeyDb CSV file (*.csv)|*.csv|All Files (*.*)|*.*";
+		dlg->DefaultExt = S".csv";
+		dlg->FileName = S"JF_Key_db.csv";
+		dlg->OverwritePrompt = false;
+		if (dlg->ShowDialog() == DialogResult::OK)
+		{
+			path = Path::GetFullPath(dlg->FileName);
+			name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+			string_13 = dlg->FileName;
+			file = fopen(name, "w+");
+			if (!file)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(dlg->FileName->ToString(), S"Can't open log file", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hForm1Hook);
+				return;
+			}
+			text = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(csv);
+			fputs(text, file);
+			fclose(file);
+		}
+	}
+	private: void method_26()
+	{
+		OpenFileDialog* dlg;
+		String* path;
+		String* count;
+		String* table[,];
+		String* field;
+		RegistryKey* key;
+		FILE* file;
+		char* tok;
+		char* num;
+		char* name;
+		int i;
+		int j;
+		char line[1024];
+		dlg = new OpenFileDialog();
+		dlg->Filter = S"KeyDB Backup file (*.csv)|*.csv|All Files (*.*)|*.*";
+		dlg->FileName = S"KeyDB.csv";
+		dlg->DefaultExt = S".csv";
+		dlg->CheckFileExists = true;
+		dlg->CheckPathExists = true;
+		dlg->RestoreDirectory = false;
+		if (dlg->ShowDialog() == DialogResult::OK)
+		{
+			path = Path::GetFullPath(dlg->FileName);
+			name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+			file = fopen(name, "r");
+			if (!file)
+			{
+				hKeyHook = SetWindowsHookEx(WH_CBT, &CBTProcMain, 0, GetCurrentThreadId());
+				MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hKeyHook);
+				return;
+			}
+			fgets(line, 0x400, file);
+			tok = strtok(line, ",");
+			tok = strtok(0, ",");
+			tok = strtok(0, ",");
+			num = strtok(tok, " ");
+			count = String::Concat(S"", new String(num));
+			table = new String*[Convert::ToInt32(count), 15];
+			for (i = 0; i < Convert::ToInt32(count); i++)
+			{
+				fgets(line, 0x400, file);
+				tok = strtok(line, ",");
+				field = String::Concat(S"", new String(tok));
+				table[i, 0] = field;
+				for (j = 1; j < 15; j++)
+				{
+					tok = strtok(0, ",\n");
+					field = String::Concat(S"", new String(tok));
+					table[i, j] = field;
+				}
+			}
+		}
+		key = Registry::CurrentUser->CreateSubKey(S"JF_KeyDB_Import");
+		key->SetValue(S"Index", Convert::ToString(count));
+		key->Close();
+		for (i = 0; i < Convert::ToInt32(count); i++)
+		{
+			key = Registry::CurrentUser->CreateSubKey(String::Concat("JF_KeyDB_Import\\", Convert::ToString(i + 1)));
+			key->SetValue(S"Index", Convert::ToString(i + 1));
+			key->SetValue(S"JobName", table[i, 1]);
+			key->SetValue(S"Created", table[i, 2]);
+			key->SetValue(S"Working", table[i, 3]);
+			key->SetValue(S"Osig", table[i, 4]);
+			key->SetValue(S"Spoof", table[i, 5]);
+			key->SetValue(S"Vendor", table[i, 6]);
+			key->SetValue(S"Model", table[i, 7]);
+			key->SetValue(S"Rev", table[i, 8]);
+			key->SetValue(S"Type", table[i, 9]);
+			key->SetValue(S"Key", table[i, 10]);
+			key->SetValue(S"KeyLoc", table[i, 11]);
+			key->SetValue(S"Updated", table[i, 12]);
+			key->SetValue(S"Lastfile", table[i, 13]);
+			key->Close();
+		}
+		for (i = 0; i < Convert::ToInt32(count); i++)
+		{
+			key = Registry::CurrentUser->CreateSubKey("JF_KeyDB_Import\\KeyList");
+			key->SetValue(table[i, 10], Convert::ToString(i + 1));
+			key->Close();
+		}
+		for (i = 0; i < Convert::ToInt32(count); i++)
+		{
+			key = Registry::CurrentUser->CreateSubKey("JF_KeyDB_Import\\SerList");
+			key->SetValue(table[i, 14], Convert::ToString(i + 1));
+			key->Close();
+		}
+	}
+	private: void method_27()
+	{
+		Donate* donate;
+		int job;
+		if (String::Compare(textBox9->Text, S"4DCB62B1031A08033818E62E95EE11EF") == 0)
+		{
+			donate = new Donate();
+			try
+			{
+				System::Diagnostics::Process::Start(S"http://JungleFlasher.net/donate.html");
+			}
+			catch (Exception* ex)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(ex->Message, Text, MessageBoxButtons::OK, MessageBoxIcon::Hand);
+				UnhookWindowsHookEx(hForm1Hook);
+			}
+			Application::Exit();
+		}
+		if (bool_4 == true)
+			return;
+		if (textBox9->TextLength == 0)
+			return;
+		job = method_22(textBox9->Text);
+		method_23(job);
+	}
+	private: void method_28()
+	{
+		Job_history* history;
+		int job;
+		if (String::Compare(textBox9->Text, S"") == 0)
+			return;
+		job = method_22(textBox9->Text);
+		history = new Job_history();
+		history->KeyNumber = job;
+		history->ShowDialog(this);
+	}
+	private: void method_29()
+	{
+		for (int i = 0; i < 4; i++)
+		{
+			slotInfo[i] = (GStruct90*)malloc(0x958);
+			if (!slotInfo[i])
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(String::Concat(S"Malloc Failed Struct:", Convert::ToString(i)), S"SetupFI", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+				UnhookWindowsHookEx(hForm1Hook);
+			}
+			memset(slotInfo[i], 0, 0x958);
+			if (slots[i].image)
+				free(slots[i].image);
+			slots[i].image = (unsigned char*)malloc(0x40000);
+			if (!slots[i].image)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(String::Concat(S"Malloc Failed Buffer:", Convert::ToString(i)), S"SetupFI", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+				UnhookWindowsHookEx(hForm1Hook);
+			}
+		}
+	}
+	private: int method_30(int int_16)
+	{
+		unsigned char* image = slots[int_16].image;
+		unsigned int word = 0;
+		unsigned int sum = 0;
+		unsigned int i;
+		unsigned int type;
+		for (i = 0xB000; i < 0x1B000; i += 4)
+		{
+			sum += word;
+			word = (image[i + 3] << 24) | (image[i + 2] << 16) | (image[i + 1] << 8) | image[i];
+		}
+		sum = 0 - sum;
+		if (sum == 0x2F0D9D76)
+			type = 1;
+		else if (sum == 0x1F90D17E)
+			type = 2;
+		else if (sum == 0x673151C9)
+			type = 3;
+		else if (sum == 0xFC84038C)
+			type = 4;
+		else if (sum == 0x010C5FD1)
+			type = 5;
+		else if (sum == 0xB2CE9A7E)
+			type = 6;
+		else if (sum == 0x0F14E0C6)
+			type = 7;
+		else if (sum == 0x2DF679D5)
+			type = 8;
+		else if (sum == 0x9FC72E42)
+			type = 9;
+		else if (sum == 0xC098682C)
+			type = 10;
+		else if (sum == 0x5857B477)
+			type = 11;
+		else if (sum == 0xA068C006)
+			type = 12;
+		else if (sum == 0x30579292)
+			type = 13;
+		else if (sum == 0x3C24A460)
+			type = 14;
+		else if (sum == 0xCAC9FAA7)
+			type = 15;
+		else
+			return 0;
+		return type;
+	}
+	private: int method_31(int int_16)
+	{
+		String* offset;
+		String* keyText;
+		String* osigText;
+		String* spoofText;
+		unsigned char unusedA[260] = {0};
+		unsigned char unusedB[260] = {0};
+		unsigned char blank[16] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+		unsigned char keyMarker[20] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+			0xFF, 0xFF, 0xFF, 0xFF};
+		unsigned char unusedSig1[16] = {0xF8, 0x79, 0x37, 0xE1, 0x12, 0x90, 0xA1, 0x52, 0x04, 0x2E, 0x03, 0x09, 0x91, 0x6D, 0x02, 0x51};
+		unsigned char unusedSig2[16] = {0x76, 0x24, 0xCF, 0x1A, 0x80, 0x40, 0x3B, 0xBB, 0x78, 0x2A, 0x69, 0x08, 0x01, 0x66, 0xF0, 0x18};
+		unsigned char ix151[18] = {0x1B, 0x29, 0xD1, 0xA1, 0x9D, 0x0C, 0x9C, 0xE8, 0x84, 0xDC, 0x15, 0xE5, 0x99, 0x08, 0xFD, 0xE5,
+			0x11, 0x7E};
+		unsigned char ix150[18] = {0x1B, 0x29, 0xD1, 0xA1, 0x9D, 0x0C, 0x9C, 0xE8, 0x84, 0xDC, 0x15, 0xE5, 0x9D, 0x08, 0xFD, 0xE5,
+			0x11, 0x7E};
+		unsigned char ix160[18] = {0x1B, 0x29, 0xD1, 0xA1, 0x9D, 0x0C, 0x9C, 0xE8, 0x84, 0xDC, 0x15, 0xE9, 0x9D, 0x08, 0xFD, 0xE5,
+			0x11, 0x7E};
+		unsigned char ix161[18] = {0x1B, 0x29, 0xD1, 0xA1, 0x9D, 0x0C, 0x9C, 0xE8, 0x84, 0xDC, 0x15, 0xE9, 0x99, 0x08, 0xFD, 0xE5,
+			0x11, 0x7E};
+		unsigned char liteonAp25[18] = {0x5D, 0x2C, 0xD3, 0xEE, 0x17, 0x02, 0x0C, 0xFE, 0xCE, 0xD0, 0x98, 0xFB, 0x91, 0x04, 0xF9, 0xEC,
+			0x80, 0xBA};
+		unsigned char stockLiteon1[18] = {0x48, 0x46, 0xBF, 0xA9, 0xC0, 0xDC, 0x0A, 0x85, 0x10, 0x17, 0xED, 0x11, 0xF5, 0xE0, 0x64, 0x17,
+			0xF5, 0x91};
+		unsigned char stockLiteon2[18] = {0xCB, 0xF1, 0xB5, 0x37, 0x12, 0x00, 0x03, 0x07, 0xD5, 0x37, 0x8C, 0xD7, 0x55, 0x27, 0x5D, 0xAC,
+			0x34, 0xB1};
+		unsigned char stockLiteon3[18] = {0x7C, 0x08, 0x16, 0x66, 0xE3, 0x09, 0x18, 0xDE, 0xE9, 0x50, 0x18, 0xA8, 0xBE, 0x52, 0xDA, 0xF1,
+			0x7E, 0x50};
+		unsigned char stockLiteon4[18] = {0x57, 0xEE, 0x27, 0x08, 0x40, 0xC8, 0xFF, 0x3D, 0x8D, 0xAD, 0x75, 0x02, 0x21, 0xF9, 0xCD, 0x9B,
+			0x8A, 0xD1};
+		unsigned char stockLiteon5[18] = {0x40, 0xF6, 0x93, 0x46, 0x76, 0xC0, 0x3C, 0xDF, 0xB2, 0x31, 0x03, 0x85, 0x40, 0x85, 0xD5, 0x0D,
+			0x65, 0xE2};
+		unsigned char stockLiteon6[18] = {0xBB, 0x11, 0xB4, 0x14, 0x31, 0xD1, 0x91, 0xBE, 0x5A, 0xE8, 0x19, 0x85, 0x15, 0x71, 0x2D, 0x89,
+			0xDC, 0x13};
+		unsigned char stockLiteon7[18] = {0xDC, 0x29, 0x72, 0xAC, 0xE0, 0xF4, 0x21, 0xD2, 0x16, 0xB9, 0xA1, 0x93, 0x0E, 0x14, 0x39, 0x9D,
+			0x29, 0x4E};
+		unsigned char vadLt[16] = {0xC0, 0xE0, 0x7E, 0x09, 0x7F, 0xEA, 0x12, 0x46, 0x11, 0xEF, 0x54, 0x01, 0xFF, 0xD0, 0xE0, 0x22};
+		unsigned char vadUnused[16] = {0x02, 0xD0, 0x80, 0xE4, 0xF5, 0x3A, 0xF5, 0x3B, 0x05, 0x3B, 0xE5, 0x3B, 0xAE, 0x3A, 0x70, 0x02};
+		unsigned char vadIxLt[16] = {0x02, 0xD5, 0x00, 0xE4, 0xF5, 0x3A, 0xF5, 0x3B, 0x05, 0x3B, 0xE5, 0x3B, 0xAE, 0x3A, 0x70, 0x02};
+		unsigned char vadLtPlus[16] = {0x02, 0xD0, 0x80, 0xE4, 0xF5, 0x3A, 0xF5, 0x3B, 0x05, 0x3B, 0xE5, 0x3B, 0xAE, 0x3A, 0x70, 0x02};
+		unsigned char vadLtPlus11[16] = {0x02, 0xD5, 0x80, 0xE4, 0xF5, 0x3A, 0xF5, 0x3B, 0x05, 0x3B, 0xE5, 0x3B, 0xAE, 0x3A, 0x70, 0x02};
+		unsigned char vad0442Lt19[16] = {0xEF, 0xC0, 0xE0, 0x7E, 0x09, 0x7F, 0xEA, 0x12, 0x40, 0x02, 0xEF, 0x54, 0x01, 0xFF, 0xD0, 0xE0};
+		unsigned char vad0442Lt191[16] = {0x7B, 0x0C, 0xE4, 0xFD, 0xFF, 0xFE, 0x12, 0x3E, 0x2F, 0x8F, 0x35, 0x8E, 0x34, 0x8D, 0x33, 0x8C};
+		unsigned char vad0442Lt20[16] = {0x02, 0x57, 0x00, 0x7E, 0x21, 0x7F, 0x43, 0x12, 0x40, 0x02, 0xEF, 0x64, 0x20, 0x60, 0x01, 0x22};
+		unsigned char liteonLt19[16] = {0x80, 0xE3, 0x81, 0xC4, 0x07, 0x0C, 0x4E, 0x74, 0x4E, 0x8A, 0x79, 0xAB, 0x62, 0x05, 0x1F, 0x74};
+		unsigned char samsungIxLt[16] = {0x74, 0x37, 0xF0, 0x74, 0xF3, 0xF0, 0xD2, 0x51, 0xE4, 0xF5, 0x1E, 0x78, 0x7F, 0xF6, 0x78, 0x89};
+		unsigned char samsungLt19[16] = {0x74, 0xA4, 0xF0, 0x74, 0x40, 0xF0, 0xD2, 0x51, 0xE4, 0xF5, 0x1E, 0x78, 0x7F, 0xF6, 0x78, 0x89};
+		unsigned char liteonLt[16] = {0xD1, 0x3E, 0xB6, 0xC4, 0x8C, 0xAC, 0x1A, 0xCC, 0xC4, 0xB0, 0x52, 0xF3, 0xCF, 0x0A, 0x2C, 0xF9};
+		unsigned char liteonIxLt[16] = {0xD2, 0xE1, 0xF1, 0xE1, 0x02, 0x67, 0x00, 0x1D, 0x52, 0xE6, 0x24, 0xDC, 0xA1, 0xA1, 0x8F, 0x40};
+		unsigned char liteonIxLt11[16] = {0x0D, 0xE1, 0xB7, 0xE0, 0x02, 0xFD, 0xF1, 0x2A, 0x05, 0x2A, 0xEA, 0xF7, 0xEB, 0xFA, 0x22, 0x60};
+		unsigned char liteonLtPlus[16] = {0x0F, 0x3E, 0xFF, 0xE9, 0x0A, 0xDA, 0x0F, 0x78, 0x0A, 0x38, 0xE6, 0xFF, 0xDA, 0xDA, 0xF9, 0x62};
+		unsigned char liteonLtPlus2[16] = {0x4C, 0x30, 0x53, 0x20, 0xBF, 0xD7, 0x67, 0x2C, 0x66, 0x01, 0x6A, 0xE4, 0x6E, 0xC9, 0x81, 0xF8};
+		unsigned char liteonStock[16] = {0x4C, 0x30, 0x53, 0x21, 0x04, 0xC2, 0x67, 0x2C, 0x66, 0x01, 0x6A, 0xE4, 0x6E, 0xC9, 0x81, 0xF8};
+		unsigned char keyAt1C000[6] = {0xD9, 0x6C, 0x0A, 0x27, 0x5F, 0x52};
+		unsigned char keyAt1E000[6] = {0xD6, 0x04, 0x68, 0x38, 0xD0, 0x63};
+		unsigned char keyAt1A000[6] = {0xF1, 0x4C, 0xB6, 0x79, 0x4B, 0xAB};
+		unsigned char keyAt1B000[6] = {0x9C, 0x4D, 0xC9, 0x5A, 0x23, 0xD0};
+		unsigned char zeroKey[16] = {0};
+		char buf[16] = {0};
+		unsigned char encHitachi[32] = {0xD5, 0x6E, 0xB9, 0x12, 0x15, 0xD2, 0x28, 0x22, 0x1C, 0x91, 0xEE, 0x78, 0xF7, 0x09, 0xF9, 0x00,
+			0x50, 0xF8, 0xA3, 0xFE, 0x94, 0x6A, 0xAC, 0x36, 0xB4, 0x9B, 0x24, 0x3E, 0x3F, 0xAE, 0xA1, 0x41};
+		unsigned char ident[180];
+		unsigned char* img;
+		unsigned char* img2;
+		int k;
+		int i;
+		int j;
+		unsigned int n;
+		unsigned int block;
+		unsigned int model;
+		unsigned int checksum;
+		img = slots[int_16].image;
+		img2 = slots[2].image;
+		for (i = 0x2000; i < 0x3000; i++)
+		{
+			if (img[i] == 5 && img[i + 1] == 0x80 && img[i + 2] == 0 && img[i + 3] == 0x32 && img[i + 5] == 0 && img[i + 7] == 0)
+				break;
+		}
+		if (i != 0x3000)
+		{
+			memcpy(slotInfo[int_16]->inquiry, img + i, 96);
+			memcpy(slotInfo[int_16]->spoofOsig, img + (i + 8), 28);
+			slotInfo[int_16]->inquiryOffset = i;
+			textBox6->AppendText(String::Concat(S"Inquiry string found", S"\r\n"));
+		}
+		for (j = 0x2000; j < 0x3000; j++)
+		{
+			if (img[j] == 0xC0 && img[j + 1] == 0x85 && img[j + 2] == 0 && img[j + 3] == 0 && img[j + 4] == 0 && img[j + 5] == 0)
+				break;
+		}
+		if (j != 0x3000)
+		{
+			memcpy(slotInfo[int_16]->identify, img + j, 180);
+			slotInfo[int_16]->identifyOffset = j;
+			textBox6->AppendText(String::Concat(S"Identify string found", S"\r\n"));
+		}
+		if (i == 0x20B4)
+		{
+			slotInfo[int_16]->type = 1;
+			if (img[0x868] == 0xE6 && img[0x869] == 0xA0 && img[0x86E] == 0xBD)
+			{
+				slotInfo[int_16]->subtype = 1;
+				memcpy(slotInfo[int_16]->osig, "TSSTcorpDVD-ROM TS-H943Ams25", 28);
+			}
+			else
+			{
+				slotInfo[int_16]->subtype = 2;
+				memcpy(slotInfo[int_16]->osig, "TSSTcorpDVD-ROM TS-H943Ams28", 28);
+			}
+			if (img[0xFFE0] != 0 && img[0xFFE0] != 0xFF)
+				memcpy(slotInfo[int_16]->field92C, img + 0xFFE0, 32);
+			else if (memcmp(samsungIxLt, img + 0x2380, 16) == 0)
+				memcpy(slotInfo[int_16]->field92C, "iXtreme LT", 10);
+			else if (memcmp(samsungLt19, img + 0x2380, 16) == 0)
+			{
+				memcpy(slotInfo[int_16]->field92C, "LT v1.9   ", 10);
+				if (img[0x5000] == 2)
+					memcpy(slotInfo[int_16]->field92C, "LT v2.0   ", 10);
+				if (img[0x5D4B] == 22)
+					memcpy(slotInfo[int_16]->field92C, "LT v2.01  ", 10);
+			}
+			else
+				memcpy(slotInfo[int_16]->field92C, "Stock", 5);
+			for (n = 0x4016; n < 0x5000; n += 42)
+			{
+				if (memcmp(img + n, keyMarker, 20) == 0)
+				{
+					slotInfo[int_16]->keyOffset = n - 42 + 4;
+					memcpy(slotInfo[int_16]->key, img + (n - 42 + 4), 16);
+					break;
+				}
+			}
+			if (n > 0x49E0)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(S"Drive Key not found", S"Parse Firmware", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+				UnhookWindowsHookEx(hForm1Hook);
+				return 0;
+			}
+			if (int_16 == 0 && memcmp(slotInfo[int_16]->key, zeroKey, 16) == 0)
+			{
+				method_53();
+				method_54();
+			}
+		}
+		else if (i == 0x20B2)
+		{
+			slotInfo[int_16]->type = 2;
+			for (i = 0x3C000; i < 0x3E000; i++)
+			{
+				if (img[i] == 5 && img[i + 1] == 0x80 && img[i + 2] == 0 && img[i + 3] == 0x32 && img[i + 5] == 0 && img[i + 7] == 0)
+					break;
+			}
+			if (i == 0x3E000)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(S"Inquiry string not found", S"Parse Firmware", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+				UnhookWindowsHookEx(hForm1Hook);
+				return 0;
+			}
+			slotInfo[int_16]->inquiryOffset = i;
+			for (j = 0x3C000; j < 0x3E000; j++)
+			{
+				if (img[j] == 0xC0 && img[j + 1] == 0x85 && img[j + 2] == 0 && img[j + 3] == 0 && img[j + 4] == 0 && img[j + 5] == 0)
+					break;
+			}
+			if (j == 0x3E000)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(S"Identify string not found", S"Parse Firmware", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+				UnhookWindowsHookEx(hForm1Hook);
+				return 0;
+			}
+			slotInfo[int_16]->identifyOffset = j;
+			memcpy(slotInfo[int_16]->inquiry, img + i, 96);
+			memcpy(slotInfo[int_16]->spoofOsig, img + (i + 8), 28);
+			memcpy(slotInfo[int_16]->identify, img + j, 180);
+			model = method_30(int_16);
+			if (model == 0)
+				return 0;
+			slotInfo[int_16]->subtype = model;
+			slotInfo[int_16]->keyOffset = 0x4F00;
+			memcpy(slotInfo[int_16]->key, img + 0x4F00, 16);
+			if (model == 1)
+				memcpy(slotInfo[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0032", 28);
+			else if (model == 2)
+				memcpy(slotInfo[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0036", 28);
+			else if (model == 3)
+				memcpy(slotInfo[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0040", 28);
+			else if (model == 4)
+				memcpy(slotInfo[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0046", 28);
+			else if (model == 5)
+				memcpy(slotInfo[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0047", 28);
+			else if (model == 6)
+				memcpy(slotInfo[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0058", 28);
+			else if (model == 7)
+				memcpy(slotInfo[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0059", 28);
+			else if (model == 8)
+			{
+				memcpy(slotInfo[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0078", 28);
+				slotInfo[int_16]->keyOffset = 0x4B00;
+				memcpy(slotInfo[int_16]->key, img + 0x4B00, 16);
+			}
+			else if (model == 9)
+			{
+				memcpy(slotInfo[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0078", 28);
+				slotInfo[int_16]->keyOffset = 0x4C30;
+				memcpy(slotInfo[int_16]->key, img + 0x4C30, 16);
+			}
+			else if (model == 10)
+			{
+				memcpy(slotInfo[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0078", 28);
+				slotInfo[int_16]->keyOffset = 0x4D20;
+				memcpy(slotInfo[int_16]->key, img + 0x4D20, 16);
+			}
+			else if (model == 11)
+			{
+				memcpy(slotInfo[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0078", 28);
+				slotInfo[int_16]->keyOffset = 0x4E10;
+				memcpy(slotInfo[int_16]->key, img + 0x4E10, 16);
+			}
+			else if (model == 12)
+			{
+				memcpy(slotInfo[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0079", 28);
+				slotInfo[int_16]->keyOffset = 0x4B00;
+				memcpy(slotInfo[int_16]->key, img + 0x4B00, 16);
+			}
+			else if (model == 13)
+			{
+				memcpy(slotInfo[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0079", 28);
+				slotInfo[int_16]->keyOffset = 0x4C30;
+				memcpy(slotInfo[int_16]->key, img + 0x4C30, 16);
+			}
+			else if (model == 14)
+			{
+				memcpy(slotInfo[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0079", 28);
+				slotInfo[int_16]->keyOffset = 0x4D20;
+				memcpy(slotInfo[int_16]->key, img + 0x4D20, 16);
+			}
+			else if (model == 15)
+			{
+				memcpy(slotInfo[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0079", 28);
+				slotInfo[int_16]->keyOffset = 0x4E10;
+				memcpy(slotInfo[int_16]->key, img + 0x4E10, 16);
+			}
+			memcpy(slotInfo[int_16]->serial, img + 0x4F80, 20);
+			slotInfo[int_16]->serialOffset = 0x4F80;
+			checksum = (img[0x3E7FF] << 24) | (img[0x3E7FE] << 16) | (img[0x3E7FD] << 8) | img[0x3E7FC];
+			slotInfo[int_16]->fwChecksum = checksum;
+			if (img[0x37F0] != 0xFF)
+				memcpy(slotInfo[int_16]->field92C, img + 0x37F0, 32);
+			else if (img[0x3474] == 0xFF)
+				memcpy(slotInfo[int_16]->field92C, "Stock", 5);
+			else if (img[0x3474] == 0)
+				memcpy(slotInfo[int_16]->field92C, "LT-Plus 3.0 ", 12);
+			else if (img[0x3445] == 0xFC)
+				memcpy(slotInfo[int_16]->field92C, "LT-Plus 2.0 ", 12);
+			else if (img[0x36B0] != 0xFF)
+				memcpy(slotInfo[int_16]->field92C, "LT-Plus 1.91", 12);
+			else if (img[0x3800] != 0xFF)
+				memcpy(slotInfo[int_16]->field92C, "LT-Plus 1.1 ", 12);
+			else if (img[0x3474] != 0)
+				memcpy(slotInfo[int_16]->field92C, "LT-Plus 1.1 ", 12);
+			else
+				memcpy(slotInfo[int_16]->field92C, "Stock", 5);
+		}
+		else if (i == 0x2E00)
+		{
+			slotInfo[int_16]->type = 4;
+			if (memcmp(img + 0x2E00, inq7485, 36) == 0)
+			{
+				slotInfo[int_16]->subtype = 1;
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D2S        7485", 28);
+			}
+			else if (memcmp(img + 0x2E00, inq8385, 36) == 0)
+			{
+				slotInfo[int_16]->subtype = 2;
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D2S        8385", 28);
+				if (memcmp(img + 0x2F00, liteonInq9302, 36) == 0)
+					slotInfo[int_16]->subtype = 3;
+			}
+			else if (memcmp(img + 0x2E00, inq9345, 36) == 0)
+			{
+				slotInfo[int_16]->subtype = 4;
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D2S        9345", 28);
+			}
+			else if (memcmp(img + 0x2E00, inq0251, 36) == 0)
+			{
+				slotInfo[int_16]->subtype = 5;
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D2S        0251", 28);
+			}
+			else if (memcmp(img + 0x2E00, inq9504, 36) == 0)
+			{
+				slotInfo[int_16]->type = 5;
+				slotInfo[int_16]->subtype = 1;
+				if (method_72() == 0)
+				{
+					hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+						GetCurrentThreadId());
+					MessageBox::Show(S"Key sector area is incomplete or invalid !", S"Parse Firmware", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+					UnhookWindowsHookEx(hForm1Hook);
+					return 0;
+				}
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D4S        9504", 28);
+			}
+			else if (memcmp(img + 0x2E00, inq0225, 36) == 0)
+			{
+				slotInfo[int_16]->type = 5;
+				slotInfo[int_16]->subtype = 2;
+				if (method_74() == 0)
+				{
+					hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+						GetCurrentThreadId());
+					MessageBox::Show(S"Key sector area is incomplete or invalid !", S"Parse Firmware", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+					UnhookWindowsHookEx(hForm1Hook);
+					return 0;
+				}
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D4S        0225", 28);
+			}
+			else if (memcmp(img + 0x2E00, inq0401, 36) == 0)
+			{
+				slotInfo[int_16]->type = 5;
+				slotInfo[int_16]->subtype = 3;
+				if (method_76() == 0)
+				{
+					hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+						GetCurrentThreadId());
+					MessageBox::Show(S"Key sector area is incomplete or invalid !", S"Parse Firmware", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+					UnhookWindowsHookEx(hForm1Hook);
+					return 0;
+				}
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D4S        0401", 28);
+			}
+			else if (memcmp(img + 0x2E00, inq0272, 36) == 0)
+			{
+				slotInfo[int_16]->type = 5;
+				slotInfo[int_16]->subtype = 4;
+				if (method_72() == 0)
+				{
+					hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+						GetCurrentThreadId());
+					MessageBox::Show(S"Key sector area is incomplete or invalid !", S"Parse Firmware", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+					UnhookWindowsHookEx(hForm1Hook);
+					return 0;
+				}
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D4S        0272", 28);
+			}
+			else if (memcmp(img + 0x2E00, inq1071, 36) == 0)
+			{
+				slotInfo[int_16]->type = 5;
+				slotInfo[int_16]->subtype = 5;
+				if (method_78() == 0)
+				{
+					hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+						GetCurrentThreadId());
+					MessageBox::Show(S"Key sector area is incomplete or invalid !", S"Parse Firmware", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+					UnhookWindowsHookEx(hForm1Hook);
+					return 0;
+				}
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D4S        1071", 28);
+			}
+			else if (memcmp(img + 0x2E00, inqMs25, 36) == 0)
+			{
+				slotInfo[int_16]->subtype = 1;
+				slotInfo[int_16]->spoofType = 1;
+				slotInfo[int_16]->spoofSubtype = 1;
+				memcpy(slotInfo[int_16]->osig, "TSSTcorpDVD-ROM TS-H943Ams25", 28);
+			}
+			else if (memcmp(img + 0x2E00, inqMs28, 36) == 0)
+			{
+				slotInfo[int_16]->subtype = 1;
+				slotInfo[int_16]->spoofType = 1;
+				slotInfo[int_16]->spoofSubtype = 2;
+				memcpy(slotInfo[int_16]->osig, "TSSTcorpDVD-ROM TS-H943Ams28", 28);
+			}
+			else if (memcmp(img + 0x2E00, inqGdr0032, 36) == 0)
+			{
+				slotInfo[int_16]->subtype = 1;
+				slotInfo[int_16]->spoofType = 2;
+				slotInfo[int_16]->spoofSubtype = 1;
+				memcpy(slotInfo[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0032", 28);
+			}
+			else if (memcmp(img + 0x2E00, inqGdr0036, 36) == 0)
+			{
+				slotInfo[int_16]->subtype = 1;
+				slotInfo[int_16]->spoofType = 2;
+				slotInfo[int_16]->spoofSubtype = 2;
+				memcpy(slotInfo[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0036", 28);
+			}
+			else if (memcmp(img + 0x2E00, inqGdr0040, 36) == 0)
+			{
+				slotInfo[int_16]->subtype = 1;
+				slotInfo[int_16]->spoofType = 2;
+				slotInfo[int_16]->spoofSubtype = 3;
+				memcpy(slotInfo[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0040", 28);
+			}
+			else if (memcmp(img + 0x2E00, inqGdr0046, 36) == 0)
+			{
+				slotInfo[int_16]->subtype = 1;
+				slotInfo[int_16]->spoofType = 2;
+				slotInfo[int_16]->spoofSubtype = 4;
+				memcpy(slotInfo[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0046", 28);
+			}
+			else if (memcmp(img + 0x2E00, inqGdr0047, 36) == 0)
+			{
+				slotInfo[int_16]->subtype = 1;
+				slotInfo[int_16]->spoofType = 2;
+				slotInfo[int_16]->spoofSubtype = 5;
+				memcpy(slotInfo[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0047", 28);
+			}
+			else if (memcmp(img + 0x2E00, inqGdr0058, 36) == 0)
+			{
+				slotInfo[int_16]->subtype = 1;
+				slotInfo[int_16]->spoofType = 2;
+				slotInfo[int_16]->spoofSubtype = 6;
+				memcpy(slotInfo[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0058", 28);
+			}
+			else if (memcmp(img + 0x2E00, inqGdr0059, 36) == 0)
+			{
+				slotInfo[int_16]->subtype = 1;
+				slotInfo[int_16]->spoofType = 2;
+				slotInfo[int_16]->spoofSubtype = 7;
+				memcpy(slotInfo[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0059", 28);
+			}
+			else if (memcmp(img + 0x2E00, inqGdr0078, 36) == 0)
+			{
+				slotInfo[int_16]->subtype = 1;
+				slotInfo[int_16]->spoofType = 2;
+				slotInfo[int_16]->spoofSubtype = 8;
+				memcpy(slotInfo[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0078", 28);
+			}
+			else if (memcmp(img + 0x2E00, inqGdr0079, 36) == 0)
+			{
+				slotInfo[int_16]->subtype = 1;
+				slotInfo[int_16]->spoofType = 2;
+				slotInfo[int_16]->spoofSubtype = 12;
+				memcpy(slotInfo[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0079", 28);
+			}
+			else if (memcmp(img + 0x2E00, inqSata6243, 36) == 0)
+			{
+				slotInfo[int_16]->subtype = 1;
+				slotInfo[int_16]->spoofType = 3;
+				slotInfo[int_16]->spoofSubtype = 1;
+				memcpy(slotInfo[int_16]->osig, "SATA    DVD-ROM         6243", 28);
+			}
+			else if (memcmp(img + 0x2E00, inqVad6038, 36) == 0)
+			{
+				slotInfo[int_16]->subtype = 1;
+				slotInfo[int_16]->spoofType = 3;
+				slotInfo[int_16]->spoofSubtype = 2;
+				memcpy(slotInfo[int_16]->osig, "PBDS    VAD6038-64930C      ", 28);
+			}
+			else
+				return 0;
+			memcpy(slotInfo[int_16]->field92C, img + 0x5FC0, 32);
+			slotInfo[int_16]->keyOffset = 0xA030;
+			memcpy(slotInfo[int_16]->key, img + 0xA030, 16);
+			memcpy(ident, slotInfo[int_16]->identify, 180);
+			for (k = 46; k < 93; k += 2)
+			{
+				slotInfo[int_16]->identify[k] = ident[k + 1];
+				slotInfo[int_16]->identify[k + 1] = ident[k];
+			}
+			if ((slotInfo[int_16]->identify[20] = '6') && (slotInfo[int_16]->identify[21] = 'D'))
+			{
+				for (k = 20; k < 40; k += 2)
+				{
+					slotInfo[int_16]->identify[k] = ident[k + 1];
+					slotInfo[int_16]->identify[k + 1] = ident[k];
+				}
+			}
+			memcpy(slotInfo[int_16]->serial, img + 0x1FF00, 224);
+			slotInfo[int_16]->serialOffset = 0x1FF00;
+			if (int_16 == 1)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(S"Dummy files are not suitable for flashing.", S"Parse Firmware", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+				UnhookWindowsHookEx(hForm1Hook);
+				return 0;
+			}
+		}
+		else if (i == 0x253A || i == 0x2D57 || i == 0x26A0)
+		{
+			slotInfo[int_16]->type = 3;
+			slotInfo[int_16]->subtype = 1;
+			memcpy(slotInfo[int_16]->osig, "SATA    DVD-ROM         6243", 28);
+			if (img[0x5FE0] != 0)
+				memcpy(slotInfo[int_16]->field92C, img + 0x5FE0, 32);
+			else if (memcmp(vadLt, img + 0xFAB0, 16) == 0)
+			{
+				if (memcmp(vadIxLt, img + 0x16580, 16) == 0)
+				{
+					memcpy(slotInfo[int_16]->field92C, "iXtreme LT", 10);
+					if (img[0x1D006] == 'C')
+						memcpy(slotInfo[int_16]->field92C, "iXtreme LT 1.2", 14);
+					else if (img[0xF678] == 'T')
+						memcpy(slotInfo[int_16]->field92C, "iXtreme LT 1.1", 14);
+				}
+				if (memcmp(vadLtPlus, img + 0x16580, 16) == 0)
+					memcpy(slotInfo[int_16]->field92C, "LT-Plus", 7);
+				if (memcmp(vadLtPlus11, img + 0x16580, 16) == 0)
+					memcpy(slotInfo[int_16]->field92C, "LT-Plus 1.1", 11);
+			}
+			else
+				memcpy(slotInfo[int_16]->field92C, "Stock", 5);
+			for (block = 0xA000; block < 0xF000; block += 0x1000)
+			{
+				if (block == 0xD000)
+					continue;
+				if (memcmp(img + (block + 0xFF0), blank, 16) != 0)
+					continue;
+				for (n = 32; n < 0x1000; n += 16)
+				{
+					if (memcmp(img + (block + n + 16), blank, 16) == 0)
+					{
+						slotInfo[int_16]->keyOffset = block + n;
+						memcpy(slotInfo[int_16]->key, img + (block + n), 16);
+						break;
+					}
+				}
+				if (n < 0x1000)
+					break;
+			}
+			if (block == 0xF000)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(S"Drive Key not found", S"Parse Firmware", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+				UnhookWindowsHookEx(hForm1Hook);
+				return 0;
+			}
+			memcpy(ident, slotInfo[int_16]->identify, 180);
+			for (k = 20; k < 93; k += 2)
+			{
+				slotInfo[int_16]->identify[k] = ident[k + 1];
+				slotInfo[int_16]->identify[k + 1] = ident[k];
+			}
+			memcpy(slotInfo[int_16]->serial, img + 0xFF00, 80);
+			slotInfo[int_16]->serialOffset = 0xFF00;
+		}
+		else if (i == 0x26A5 || i == 0x2D5C)
+		{
+			slotInfo[int_16]->type = 3;
+			slotInfo[int_16]->subtype = 2;
+			memcpy(slotInfo[int_16]->osig, "PBDS    VAD6038-64930C      ", 28);
+			if (img[0x5FE0] != 0)
+				memcpy(slotInfo[int_16]->field92C, img + 0x5FE0, 32);
+			else if (memcmp(vadLt, img + 0xFAB0, 16) == 0)
+			{
+				if (memcmp(vadIxLt, img + 0x16580, 16) == 0)
+				{
+					memcpy(slotInfo[int_16]->field92C, "iXtreme LT", 10);
+					if (img[0x1D006] == 'C')
+						memcpy(slotInfo[int_16]->field92C, "iXtreme LT 1.2", 14);
+					else if (img[0xF678] == 'T')
+						memcpy(slotInfo[int_16]->field92C, "iXtreme LT 1.1", 14);
+				}
+				if (memcmp(vadLtPlus, img + 0x16580, 16) == 0)
+					memcpy(slotInfo[int_16]->field92C, "LT-Plus", 7);
+				if (memcmp(vadLtPlus11, img + 0x16580, 16) == 0)
+					memcpy(slotInfo[int_16]->field92C, "LT-Plus 1.1", 11);
+			}
+			else
+				memcpy(slotInfo[int_16]->field92C, "Stock", 5);
+			for (block = 0xA000; block < 0xF000; block += 0x1000)
+			{
+				if (block == 0xD000)
+					continue;
+				if (memcmp(img + (block + 0xFF0), blank, 16) != 0)
+					continue;
+				for (n = 32; n < 0x1000; n += 16)
+				{
+					if (memcmp(img + (block + n + 16), blank, 16) == 0)
+					{
+						slotInfo[int_16]->keyOffset = n + block;
+						memcpy(slotInfo[int_16]->key, img + (block + n), 16);
+						break;
+					}
+				}
+				if (n < 0x1000)
+					break;
+			}
+			if (block == 0xF000)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(S"Drive Key not found", S"Parse Firmware", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+				UnhookWindowsHookEx(hForm1Hook);
+				return 0;
+			}
+			memcpy(ident, slotInfo[int_16]->identify, 180);
+			for (k = 20; k < 93; k += 2)
+			{
+				slotInfo[int_16]->identify[k] = ident[k + 1];
+				slotInfo[int_16]->identify[k + 1] = ident[k];
+			}
+			memcpy(slotInfo[int_16]->serial, img + 0xFF00, 80);
+			slotInfo[int_16]->serialOffset = 0xFF00;
+		}
+		else if (i == 0x26DC)
+		{
+			slotInfo[int_16]->type = 3;
+			slotInfo[int_16]->subtype = 3;
+			memcpy(slotInfo[int_16]->osig, "PBDS    VAD6038         0442", 28);
+			if (img[0x5FE0] != 0)
+				memcpy(slotInfo[int_16]->field92C, img + 0x5FE0, 32);
+			else if (img[0xD200] == '~')
+				memcpy(slotInfo[int_16]->field92C, "LT-Plus 3.0", 11);
+			else if (memcmp(vad0442Lt20, img + 0x15000, 16) == 0)
+				memcpy(slotInfo[int_16]->field92C, "LT-Plus 2.0", 11);
+			else if (memcmp(vad0442Lt191, img + 0xD160, 16) == 0)
+				memcpy(slotInfo[int_16]->field92C, "LT-Plus 1.91", 12);
+			else if (memcmp(vad0442Lt19, img + 0xD000, 16) == 0)
+				memcpy(slotInfo[int_16]->field92C, "LT-Plus 1.9", 11);
+			else
+				memcpy(slotInfo[int_16]->field92C, "Stock", 5);
+			for (block = 0xA000; block < 0xF000; block += 0x1000)
+			{
+				if (block == 0xD000)
+					continue;
+				if (memcmp(img + (block + 0xFF0), blank, 16) != 0)
+					continue;
+				for (n = 32; n < 0x1000; n += 16)
+				{
+					if (memcmp(img + (block + n + 16), blank, 16) == 0)
+					{
+						slotInfo[int_16]->keyOffset = n + block;
+						memcpy(slotInfo[int_16]->key, img + (block + n), 16);
+						break;
+					}
+				}
+				if (n < 0x1000)
+					break;
+			}
+			if (block == 0xF000)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(S"Drive Key not found", S"Parse Firmware", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+				UnhookWindowsHookEx(hForm1Hook);
+				return 0;
+			}
+			memcpy(ident, slotInfo[int_16]->identify, 180);
+			for (k = 20; k < 93; k += 2)
+			{
+				slotInfo[int_16]->identify[k] = ident[k + 1];
+				slotInfo[int_16]->identify[k + 1] = ident[k];
+			}
+			memcpy(slotInfo[int_16]->serial, img + 0xFF00, 80);
+			slotInfo[int_16]->serialOffset = 0xFF00;
+		}
+		else if (i == 0x3000)
+		{
+			for (i = 0x11000; i < 0x15000; i++)
+			{
+				if (img[i] == 5 && img[i + 1] == 0x80 && img[i + 2] == 0 && img[i + 3] == 0x32 && img[i + 5] == 0 && img[i + 7] == 0)
+					break;
+			}
+			if ((i == 0x113E4) | (i == 0x11EF8) | (i == 0x14166))
+			{
+				textBox6->AppendText(String::Concat(S"Kreon Inquiry found", S"\r\n"));
+				memcpy(slotInfo[int_16]->inquiry, img + i, 96);
+				memcpy(slotInfo[int_16]->osig, img + (i + 8), 28);
+				slotInfo[int_16]->inquiryOffset = i;
+				for (j = 0x11000; j < 0x155000; j++)
+				{
+					if (img[j] == 0xC0 && img[j + 1] == 0x85 && img[j + 2] == 0 && img[j + 3] == 0 && img[j + 4] == 0 && img[j + 5] == 0)
+						break;
+				}
+				memcpy(slotInfo[int_16]->identify, img + j, 180);
+				slotInfo[int_16]->identifyOffset = j;
+				slotInfo[int_16]->type = 9;
+				return 3;
+			}
+			if (memcmp(encHitachi, img, 32) == 0)
+			{
+				textBox6->AppendText(String::Concat(S"Encrypted Hitachi f/w detected", S"\r\n"));
+				method_392(img, img2, 0x40000);
+				memcpy(img, img2, 0x40000);
+				textBox6->AppendText(String::Concat(S"DeCrypting ", S"\r\n"));
+				return 2;
+			}
+			if (memcmp(img + 0x14100, fwSig7485, 0x100) == 0)
+			{
+				slotInfo[int_16]->type = 4;
+				slotInfo[int_16]->subtype = 1;
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D2S        7485", 28);
+				memcpy(slotInfo[int_16]->inquiry, inq7485, 96);
+				memcpy(slotInfo[int_16]->liteonInquiry, liteonInq7491, 96);
+				memcpy(slotInfo[int_16]->identify, id7485, 180);
+				memcpy(slotInfo[int_16]->field92C, "Stock", 5);
+			}
+			else if (memcmp(img + 0x14100, fwSig8385, 0x100) == 0)
+			{
+				slotInfo[int_16]->type = 4;
+				slotInfo[int_16]->subtype = 2;
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D2S        8385", 28);
+				memcpy(slotInfo[int_16]->inquiry, inq8385, 96);
+				memcpy(slotInfo[int_16]->liteonInquiry, liteonInq8505, 96);
+				memcpy(slotInfo[int_16]->identify, id8385, 180);
+				memcpy(slotInfo[int_16]->field92C, "Stock", 5);
+			}
+			else if (memcmp(img + 0x14100, fwSig9302, 0x100) == 0)
+			{
+				slotInfo[int_16]->type = 4;
+				slotInfo[int_16]->subtype = 3;
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D2S        8385", 28);
+				memcpy(slotInfo[int_16]->inquiry, inq8385, 96);
+				memcpy(slotInfo[int_16]->liteonInquiry, liteonInq9302, 96);
+				memcpy(slotInfo[int_16]->identify, id8385, 180);
+				memcpy(slotInfo[int_16]->field92C, "Stock", 5);
+			}
+			else if (memcmp(img + 0x14100, fwSig9345, 0x100) == 0)
+			{
+				slotInfo[int_16]->type = 4;
+				slotInfo[int_16]->subtype = 4;
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D2S        9345", 28);
+				memcpy(slotInfo[int_16]->inquiry, inq9345, 96);
+				memcpy(slotInfo[int_16]->liteonInquiry, liteonInq7491, 96);
+				memcpy(slotInfo[int_16]->identify, id9345, 180);
+				memcpy(slotInfo[int_16]->field92C, "Stock", 5);
+			}
+			else if (memcmp(img + 0x14100, fwSig0251, 0x100) == 0)
+			{
+				slotInfo[int_16]->type = 4;
+				slotInfo[int_16]->subtype = 5;
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D2S        0251", 28);
+				memcpy(slotInfo[int_16]->inquiry, inq0251, 96);
+				memcpy(slotInfo[int_16]->liteonInquiry, liteonInq0251, 96);
+				memcpy(slotInfo[int_16]->identify, id0251, 180);
+				memcpy(slotInfo[int_16]->field92C, "Stock", 5);
+			}
+			else if (memcmp(img + 0x14100, fwSig8385b, 0x100) == 0)
+			{
+				slotInfo[int_16]->type = 4;
+				slotInfo[int_16]->subtype = 2;
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D2S        8385", 28);
+				memcpy(slotInfo[int_16]->inquiry, inq8385, 96);
+				memcpy(slotInfo[int_16]->liteonInquiry, liteonInq8505, 96);
+				memcpy(slotInfo[int_16]->identify, id8385, 180);
+				memcpy(slotInfo[int_16]->field92C, "Stock", 5);
+			}
+			else if (memcmp(img + 0x14100, fwSig9302b, 0x100) == 0)
+			{
+				slotInfo[int_16]->type = 4;
+				slotInfo[int_16]->subtype = 3;
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D2S        8385", 28);
+				memcpy(slotInfo[int_16]->inquiry, inq8385, 96);
+				memcpy(slotInfo[int_16]->liteonInquiry, liteonInq9302, 96);
+				memcpy(slotInfo[int_16]->identify, id8385, 180);
+				memcpy(slotInfo[int_16]->field92C, "Stock", 5);
+			}
+			else if (memcmp(img + 0x14000, fwSig9504, 0x100) == 0)
+			{
+				slotInfo[int_16]->type = 5;
+				slotInfo[int_16]->subtype = 1;
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D4S        9504", 28);
+				memcpy(slotInfo[int_16]->inquiry, inq9504, 96);
+				memcpy(slotInfo[int_16]->liteonInquiry, liteonInq9504, 96);
+				memcpy(slotInfo[int_16]->identify, id9504, 180);
+				memcpy(slotInfo[int_16]->field92C, "Stock", 5);
+			}
+			else if (memcmp(img + 0x14000, fwSig0225, 0x100) == 0)
+			{
+				slotInfo[int_16]->type = 5;
+				slotInfo[int_16]->subtype = 2;
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D4S        0225", 28);
+				memcpy(slotInfo[int_16]->inquiry, inq0225, 96);
+				memcpy(slotInfo[int_16]->liteonInquiry, liteonInq0225, 96);
+				memcpy(slotInfo[int_16]->identify, id0225, 180);
+				memcpy(slotInfo[int_16]->field92C, "Stock", 5);
+			}
+			else if (memcmp(img + 0x14000, fwSig0401, 0x100) == 0)
+			{
+				slotInfo[int_16]->type = 5;
+				slotInfo[int_16]->subtype = 3;
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D4S        0401", 28);
+				memcpy(slotInfo[int_16]->inquiry, inq0401, 96);
+				memcpy(slotInfo[int_16]->liteonInquiry, liteonInq0401, 96);
+				memcpy(slotInfo[int_16]->identify, id0401, 180);
+				memcpy(slotInfo[int_16]->field92C, "Stock", 5);
+			}
+			else if (memcmp(img + 0x14000, fwSig0272, 0x100) == 0)
+			{
+				slotInfo[int_16]->type = 5;
+				slotInfo[int_16]->subtype = 4;
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D4S        0272", 28);
+				memcpy(slotInfo[int_16]->inquiry, inq0272, 96);
+				memcpy(slotInfo[int_16]->liteonInquiry, liteonInq0272, 96);
+				memcpy(slotInfo[int_16]->identify, id0272, 180);
+				memcpy(slotInfo[int_16]->field92C, "Stock", 5);
+			}
+			else if (memcmp(img + 0x14000, fwSig0401, 0x100) == 0)
+			{
+				slotInfo[int_16]->type = 5;
+				slotInfo[int_16]->subtype = 3;
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D4S        0401", 28);
+				memcpy(slotInfo[int_16]->inquiry, inq0401, 96);
+				memcpy(slotInfo[int_16]->liteonInquiry, liteonInq0401, 96);
+				memcpy(slotInfo[int_16]->identify, id0401, 180);
+				memcpy(slotInfo[int_16]->field92C, "Stock", 5);
+			}
+			else if (memcmp(img + 0x14000, fwSig1071, 0x100) == 0)
+			{
+				slotInfo[int_16]->type = 5;
+				slotInfo[int_16]->subtype = 5;
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D4S        1071", 28);
+				memcpy(slotInfo[int_16]->inquiry, inq1071, 96);
+				memcpy(slotInfo[int_16]->liteonInquiry, liteonInq1071, 96);
+				memcpy(slotInfo[int_16]->identify, id1071, 180);
+				memcpy(slotInfo[int_16]->field92C, "Stock", 5);
+			}
+			else if (memcmp(img + 0x14000, ltuSig1175, 0x100) == 0)
+			{
+				slotInfo[int_16]->type = 6;
+				slotInfo[int_16]->subtype = 1;
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D5S        1175", 28);
+				memcpy(slotInfo[int_16]->inquiry, inq1175, 96);
+				memcpy(slotInfo[int_16]->liteonInquiry, liteonInq1175, 96);
+				memcpy(slotInfo[int_16]->identify, id1175, 180);
+				memcpy(slotInfo[int_16]->field92C, "LTU v1.0", 8);
+			}
+			else if (memcmp(img + 0x14000, ltuSigDl10n, 0x100) == 0)
+			{
+				if (img[0x1E430] == 93)
+				{
+					slotInfo[int_16]->type = 6;
+					slotInfo[int_16]->subtype = 3;
+					memcpy(slotInfo[int_16]->osig, "HL-DT-STDVD-ROM DL10N   0500", 28);
+					memcpy(slotInfo[int_16]->inquiry, inqDl10n0500, 96);
+					memcpy(slotInfo[int_16]->identify, idDl10n0500, 180);
+					memcpy(slotInfo[int_16]->field92C, "LTU v1.0", 8);
+				}
+				else if (img[0x1E430] == 85)
+				{
+					slotInfo[int_16]->type = 6;
+					slotInfo[int_16]->subtype = 4;
+					memcpy(slotInfo[int_16]->osig, "HL-DT-STDVD-ROM DL10N   0502", 28);
+					memcpy(slotInfo[int_16]->inquiry, inqDl10n0500, 96);
+					memcpy(slotInfo[int_16]->identify, idDl10n0500, 180);
+					memcpy(slotInfo[int_16]->field92C, "LTU v1.0", 8);
+				}
+			}
+			else if (memcmp(img + 0x14000, ltuSig0225, 0x100) == 0)
+			{
+				slotInfo[int_16]->type = 6;
+				slotInfo[int_16]->subtype = 5;
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D4S        0225", 28);
+				memcpy(slotInfo[int_16]->inquiry, inq0225, 96);
+				memcpy(slotInfo[int_16]->liteonInquiry, liteonInq0225, 96);
+				memcpy(slotInfo[int_16]->identify, id0225, 180);
+				memcpy(slotInfo[int_16]->field92C, "LTU v1.0", 8);
+			}
+			else if (memcmp(img + 0x14000, ltuSig0401, 0x100) == 0)
+			{
+				slotInfo[int_16]->type = 6;
+				slotInfo[int_16]->subtype = 6;
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D4S        0401", 28);
+				memcpy(slotInfo[int_16]->inquiry, inq0401, 96);
+				memcpy(slotInfo[int_16]->liteonInquiry, liteonInq0401, 96);
+				memcpy(slotInfo[int_16]->identify, id0401, 180);
+				memcpy(slotInfo[int_16]->field92C, "LTU v1.0", 8);
+			}
+			else if (memcmp(img + 0x14000, ltuSig1071, 0x100) == 0)
+			{
+				slotInfo[int_16]->type = 6;
+				slotInfo[int_16]->subtype = 7;
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D4S        1071", 28);
+				memcpy(slotInfo[int_16]->inquiry, inq1071, 96);
+				memcpy(slotInfo[int_16]->liteonInquiry, liteonInq1071, 96);
+				memcpy(slotInfo[int_16]->identify, id1071, 180);
+				memcpy(slotInfo[int_16]->field92C, "LTU v1.0", 8);
+			}
+			else if (memcmp(img + 0x14000, ltuSig1532, 0x100) == 0)
+			{
+				slotInfo[int_16]->type = 6;
+				slotInfo[int_16]->subtype = 2;
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D5S        1532", 28);
+				memcpy(slotInfo[int_16]->inquiry, inq1532, 96);
+				memcpy(slotInfo[int_16]->liteonInquiry, liteonInq1532, 96);
+				memcpy(slotInfo[int_16]->identify, id1532, 180);
+				memcpy(slotInfo[int_16]->field92C, "LTU v1.0", 8);
+			}
+			else if (memcmp(img + 0x14100, ltu2Sig1175, 0x100) == 0)
+			{
+				slotInfo[int_16]->type = 7;
+				slotInfo[int_16]->subtype = 1;
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D5S        1175", 28);
+				memcpy(slotInfo[int_16]->inquiry, inq1175, 96);
+				memcpy(slotInfo[int_16]->liteonInquiry, liteonInq1175, 96);
+				memcpy(slotInfo[int_16]->identify, id1175, 180);
+				memcpy(slotInfo[int_16]->field92C, "LTU2 v1.0", 9);
+				if (img[0x13930] == 3)
+				{
+					memcpy(slotInfo[int_16]->osig, "HL-DT-STDVD-ROM DL10N   0500", 28);
+					memcpy(slotInfo[int_16]->inquiry, inqDl10n0500, 96);
+					memcpy(slotInfo[int_16]->identify, idDl10n0500, 180);
+					slotInfo[int_16]->subtype = 3;
+				}
+				if (img[0x13930] == 11)
+				{
+					memcpy(slotInfo[int_16]->osig, "HL-DT-STDVD-ROM DL10N   0502", 28);
+					memcpy(slotInfo[int_16]->inquiry, inqDl10n0502, 96);
+					memcpy(slotInfo[int_16]->identify, idDl10n0502, 180);
+					slotInfo[int_16]->subtype = 4;
+				}
+			}
+			else if (memcmp(img + 0x14100, ltu2Sig1532, 0x100) == 0)
+			{
+				slotInfo[int_16]->type = 7;
+				slotInfo[int_16]->subtype = 2;
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D5S        1532", 28);
+				memcpy(slotInfo[int_16]->inquiry, inq1532, 96);
+				memcpy(slotInfo[int_16]->liteonInquiry, liteonInq1175, 96);
+				memcpy(slotInfo[int_16]->identify, id1532, 180);
+				memcpy(slotInfo[int_16]->field92C, "LTU2 v1.0", 9);
+			}
+			else if (memcmp(img + 0x14100, ltu2Sig0272, 0x100) == 0)
+			{
+				slotInfo[int_16]->type = 7;
+				slotInfo[int_16]->subtype = 5;
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D4S        0272", 28);
+				memcpy(slotInfo[int_16]->inquiry, inq0272, 96);
+				memcpy(slotInfo[int_16]->liteonInquiry, liteonInq0272, 96);
+				memcpy(slotInfo[int_16]->identify, id0272, 180);
+				memcpy(slotInfo[int_16]->field92C, "LTU2 v1.0", 9);
+			}
+			else if (memcmp(img + 0x14100, ltu2Sig0225, 0x100) == 0)
+			{
+				slotInfo[int_16]->type = 7;
+				slotInfo[int_16]->subtype = 6;
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D4S        0225", 28);
+				memcpy(slotInfo[int_16]->inquiry, inq0225, 96);
+				memcpy(slotInfo[int_16]->liteonInquiry, liteonInq0225, 96);
+				memcpy(slotInfo[int_16]->identify, id0225, 180);
+				memcpy(slotInfo[int_16]->field92C, "LTU2 v1.0", 9);
+			}
+			else if (memcmp(img + 0x14100, ltu2Sig0401, 0x100) == 0)
+			{
+				slotInfo[int_16]->type = 7;
+				slotInfo[int_16]->subtype = 7;
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D4S        0401", 28);
+				memcpy(slotInfo[int_16]->inquiry, inq0401, 96);
+				memcpy(slotInfo[int_16]->liteonInquiry, liteonInq0401, 96);
+				memcpy(slotInfo[int_16]->identify, id0401, 180);
+				memcpy(slotInfo[int_16]->field92C, "LTU2 v1.0", 9);
+			}
+			else if (memcmp(img + 0x14100, ltu2Sig1071, 0x100) == 0)
+			{
+				slotInfo[int_16]->type = 7;
+				slotInfo[int_16]->subtype = 8;
+				memcpy(slotInfo[int_16]->osig, "PLDS    DG-16D4S        1071", 28);
+				memcpy(slotInfo[int_16]->inquiry, inq1071, 96);
+				memcpy(slotInfo[int_16]->liteonInquiry, liteonInq1071, 96);
+				memcpy(slotInfo[int_16]->identify, id1071, 180);
+				memcpy(slotInfo[int_16]->field92C, "LTU2 v1.0", 9);
+			}
+			else
+				return 0;
+			slotInfo[int_16]->keyOffset = 0x1C000;
+			if (memcmp(keyAt1A000, img + 0x1D000, 6) == 0)
+				slotInfo[int_16]->keyOffset = 0x1A000;
+			else if (memcmp(keyAt1C000, img + 0x1D000, 6) == 0)
+				slotInfo[int_16]->keyOffset = 0x1C000;
+			else if (memcmp(keyAt1E000, img + 0x1D000, 6) == 0)
+				slotInfo[int_16]->keyOffset = 0x1E000;
+			else if (memcmp(keyAt1B000, img + 0x1D000, 6) == 0)
+				slotInfo[int_16]->keyOffset = 0x1B000;
+			else if (slotInfo[int_16]->type == 5 && slotInfo[int_16]->subtype == 1)
+				slotInfo[int_16]->keyOffset = 0x2A000;
+			else if (slotInfo[int_16]->type == 5 && slotInfo[int_16]->subtype == 2)
+				slotInfo[int_16]->keyOffset = 0x2A000;
+			else if (slotInfo[int_16]->type == 5 && slotInfo[int_16]->subtype == 3)
+				slotInfo[int_16]->keyOffset = 0x2A000;
+			else if (slotInfo[int_16]->type == 5 && slotInfo[int_16]->subtype == 4)
+				slotInfo[int_16]->keyOffset = 0x2A000;
+			else if (slotInfo[int_16]->type == 5 && slotInfo[int_16]->subtype == 5)
+				slotInfo[int_16]->keyOffset = 0x2A000;
+			else if (slotInfo[int_16]->type == 6 && slotInfo[int_16]->subtype == 1)
+				slotInfo[int_16]->keyOffset = 0x1EFF0;
+			else if (slotInfo[int_16]->type == 6 && slotInfo[int_16]->subtype == 2)
+				slotInfo[int_16]->keyOffset = 0x1EFF0;
+			else if (slotInfo[int_16]->type == 6 && slotInfo[int_16]->subtype == 3)
+				slotInfo[int_16]->keyOffset = 0x1EFF0;
+			else if (slotInfo[int_16]->type == 6 && slotInfo[int_16]->subtype == 4)
+				slotInfo[int_16]->keyOffset = 0x1EFF0;
+			else if (slotInfo[int_16]->type == 6 && slotInfo[int_16]->subtype == 5)
+				slotInfo[int_16]->keyOffset = 0x1EFF0;
+			else if (slotInfo[int_16]->type == 6 && slotInfo[int_16]->subtype == 6)
+				slotInfo[int_16]->keyOffset = 0x1EFF0;
+			else if (slotInfo[int_16]->type == 6 && slotInfo[int_16]->subtype == 7)
+				slotInfo[int_16]->keyOffset = 0x1EFF0;
+			else if (slotInfo[int_16]->type == 7 && slotInfo[int_16]->subtype == 1)
+				slotInfo[int_16]->keyOffset = 0x1C000;
+			else if (slotInfo[int_16]->type == 7 && slotInfo[int_16]->subtype == 2)
+				slotInfo[int_16]->keyOffset = 0x1C000;
+			else if (slotInfo[int_16]->type == 7 && slotInfo[int_16]->subtype == 3)
+				slotInfo[int_16]->keyOffset = 0x1C000;
+			else if (slotInfo[int_16]->type == 7 && slotInfo[int_16]->subtype == 4)
+				slotInfo[int_16]->keyOffset = 0x1C000;
+			else
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(S"Drive Key not found", S"Parse Firmware", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+				UnhookWindowsHookEx(hForm1Hook);
+				return 0;
+			}
+			slotInfo[int_16]->key[0] = img[slotInfo[int_16]->keyOffset + 0x138];
+			slotInfo[int_16]->key[1] = img[slotInfo[int_16]->keyOffset + 0xAEC];
+			slotInfo[int_16]->key[2] = img[slotInfo[int_16]->keyOffset + 0x742];
+			slotInfo[int_16]->key[3] = img[slotInfo[int_16]->keyOffset + 0x680];
+			slotInfo[int_16]->key[4] = img[slotInfo[int_16]->keyOffset + 0xECD];
+			slotInfo[int_16]->key[5] = img[slotInfo[int_16]->keyOffset + 0xB34];
+			slotInfo[int_16]->key[6] = img[slotInfo[int_16]->keyOffset + 0x83F];
+			slotInfo[int_16]->key[7] = img[slotInfo[int_16]->keyOffset + 0x725];
+			slotInfo[int_16]->key[8] = img[slotInfo[int_16]->keyOffset + 0x52A];
+			slotInfo[int_16]->key[9] = img[slotInfo[int_16]->keyOffset + 0x201];
+			slotInfo[int_16]->key[10] = img[slotInfo[int_16]->keyOffset + 0x9DF];
+			slotInfo[int_16]->key[11] = img[slotInfo[int_16]->keyOffset + 0x23];
+			slotInfo[int_16]->key[12] = img[slotInfo[int_16]->keyOffset + 0x4A0];
+			slotInfo[int_16]->key[13] = img[slotInfo[int_16]->keyOffset + 0x59A];
+			slotInfo[int_16]->key[14] = img[slotInfo[int_16]->keyOffset + 0x3FE];
+			slotInfo[int_16]->key[15] = img[slotInfo[int_16]->keyOffset + 0xF49];
+			if (slotInfo[int_16]->type == 5 && slotInfo[int_16]->subtype == 2)
+				method_79(int_16);
+			if (slotInfo[int_16]->type == 5 && slotInfo[int_16]->subtype == 3)
+				method_80(int_16);
+			if (slotInfo[int_16]->type == 5 && slotInfo[int_16]->subtype == 5)
+				method_81(int_16);
+			if (slotInfo[int_16]->type == 6 && slotInfo[int_16]->subtype == 1)
+				method_34(img + 0x1EFF0, slotInfo[int_16]->key);
+			if (slotInfo[int_16]->type == 6 && slotInfo[int_16]->subtype == 2)
+				method_34(img + 0x1EFF0, slotInfo[int_16]->key);
+			if (slotInfo[int_16]->type == 6 && slotInfo[int_16]->subtype == 3)
+				method_34(img + 0x1EFF0, slotInfo[int_16]->key);
+			if (slotInfo[int_16]->type == 6 && slotInfo[int_16]->subtype == 4)
+				method_34(img + 0x1EFF0, slotInfo[int_16]->key);
+			if (slotInfo[int_16]->type == 6 && slotInfo[int_16]->subtype == 5)
+				method_34(img + 0x1EFF0, slotInfo[int_16]->key);
+			if (slotInfo[int_16]->type == 6 && slotInfo[int_16]->subtype == 6)
+				method_34(img + 0x1EFF0, slotInfo[int_16]->key);
+			if (slotInfo[int_16]->type == 6 && slotInfo[int_16]->subtype == 7)
+				method_34(img + 0x1EFF0, slotInfo[int_16]->key);
+			if (memcmp(ix150, img + 0x13FE0, 18) == 0)
+				memcpy(slotInfo[int_16]->field92C, "iXtreme v1.50-12X", 17);
+			else if (memcmp(ix151, img + 0x13FE0, 18) == 0)
+				memcpy(slotInfo[int_16]->field92C, "iXtreme v1.51-12X", 17);
+			else if (memcmp(ix160, img + 0x13FE0, 18) == 0)
+				memcpy(slotInfo[int_16]->field92C, "iXtreme v1.60-12X-FINAL-DG-16D2S", 32);
+			else if (memcmp(liteonAp25, img + 0x13FE0, 18) == 0)
+				memcpy(slotInfo[int_16]->field92C, "LITEON-AP25V3.0         DG-16D2S", 32);
+			else if (memcmp(ix161, img + 0x13FE0, 18) == 0)
+				memcpy(slotInfo[int_16]->field92C, "iXtreme v1.61-12X-FINAL-DG-16D2S", 32);
+			else if (slotInfo[int_16]->type == 7 && slotInfo[int_16]->subtype == 1)
+				memcpy(slotInfo[int_16]->field92C, "LTU2 v1.0", 9);
+			else if (slotInfo[int_16]->type == 7 && slotInfo[int_16]->subtype == 2)
+				memcpy(slotInfo[int_16]->field92C, "LTU2 v1.0", 9);
+			else if (slotInfo[int_16]->type == 7 && slotInfo[int_16]->subtype == 3)
+				memcpy(slotInfo[int_16]->field92C, "LTU2 v1.0", 9);
+			else if (slotInfo[int_16]->type == 7 && slotInfo[int_16]->subtype == 4)
+				memcpy(slotInfo[int_16]->field92C, "LTU2 v1.0", 9);
+			else if (slotInfo[int_16]->type == 7 && slotInfo[int_16]->subtype == 5)
+				memcpy(slotInfo[int_16]->field92C, "LTU2 v1.0", 9);
+			else if (slotInfo[int_16]->type == 7 && slotInfo[int_16]->subtype == 6)
+				memcpy(slotInfo[int_16]->field92C, "LTU2 v1.0", 9);
+			else if (slotInfo[int_16]->type == 7 && slotInfo[int_16]->subtype == 7)
+				memcpy(slotInfo[int_16]->field92C, "LTU2 v1.0", 9);
+			else if (slotInfo[int_16]->type == 7 && slotInfo[int_16]->subtype == 8)
+				memcpy(slotInfo[int_16]->field92C, "LTU2 v1.0", 9);
+			else if (memcmp(liteonLt, img + 0x1F000, 16) == 0)
+			{
+				if (memcmp(liteonIxLt, img + 0x3D4B0, 16) == 0)
+					memcpy(slotInfo[int_16]->field92C, "iXtreme LT", 10);
+				else if (memcmp(liteonIxLt11, img + 0x3D4B0, 16) == 0)
+				{
+					memcpy(slotInfo[int_16]->field92C, "iXtreme LT 1.1", 14);
+					if (img[0x1B733] == 0xB2)
+					{
+						memcpy(slotInfo[int_16]->field92C, "LT-Plus 1.1   ", 14);
+						if (img[0x3D4E0] == 0x69)
+						{
+							memcpy(slotInfo[int_16]->field92C, "LT-Plus 1.9   ", 14);
+							if (img[0x1F39C] == 0x50)
+								memcpy(slotInfo[int_16]->field92C, "LT-Plus 1.91  ", 14);
+						}
+						if (img[0x3D000] == 0x4A)
+							memcpy(slotInfo[int_16]->field92C, "LT-Plus 2.0   ", 14);
+					}
+					if (img[0x1B693] == 0x3A)
+						memcpy(slotInfo[int_16]->field92C, "LT-Plus 3.0   ", 14);
+				}
+				else if (memcmp(liteonLtPlus, img + 0x3D4B0, 16) == 0)
+					memcpy(slotInfo[int_16]->field92C, "LT-Plus", 7);
+			}
+			else if (memcmp(stockLiteon1, img + 0x13FE0, 18) == 0)
+				memcpy(slotInfo[int_16]->field92C, "Stock", 5);
+			else if (memcmp(stockLiteon2, img + 0x13FE0, 18) == 0)
+				memcpy(slotInfo[int_16]->field92C, "Stock", 5);
+			else if (memcmp(stockLiteon3, img + 0x13FE0, 18) == 0)
+				memcpy(slotInfo[int_16]->field92C, "Stock", 5);
+			else if (memcmp(stockLiteon4, img + 0x13FE0, 18) == 0)
+				memcpy(slotInfo[int_16]->field92C, "Stock", 5);
+			else if (memcmp(stockLiteon5, img + 0x13FE0, 18) == 0)
+				memcpy(slotInfo[int_16]->field92C, "Stock", 5);
+			else if (memcmp(stockLiteon6, img + 0x13FE0, 18) == 0)
+				memcpy(slotInfo[int_16]->field92C, "Stock", 5);
+			else if (memcmp(stockLiteon7, img + 0x13FE0, 18) == 0)
+				memcpy(slotInfo[int_16]->field92C, "Stock", 5);
+			else if (memcmp(liteonLtPlus2, img + 0x243E0, 16) == 0)
+				memcpy(slotInfo[int_16]->field92C, "LT-Plus", 7);
+			else if (memcmp(liteonStock, img + 0x243E0, 16) == 0)
+				memcpy(slotInfo[int_16]->field92C, "Stock", 5);
+			else if (memcmp(liteonLt19, img + 0x243E0, 16) == 0)
+			{
+				memcpy(slotInfo[int_16]->field92C, "LT-Plus 1.9", 11);
+				if (img[0x2FD77] == 0xF7 && img[0x2FD78] == 0x53)
+					memcpy(slotInfo[int_16]->field92C, "LT-Plus 1.91", 12);
+				if (img[0x2FDEF] == 0xFF && img[0x2FDF0] == 0xD0)
+					memcpy(slotInfo[int_16]->field92C, "LT-Plus 1.92  ", 14);
+				if (img[0x3F0BB] == 0x12 && img[0x3F0BC] == 0xBE)
+					memcpy(slotInfo[int_16]->field92C, "LT-Plus 2.0   ", 14);
+				if (img[0x2D577] == 0x76 && img[0x2D578] == 0xFB)
+					memcpy(slotInfo[int_16]->field92C, "LT-Plus 3.0   ", 14);
+				if (img[0x2D0DD] == 0x10 && img[0x2D0DE] == 0x89)
+					memcpy(slotInfo[int_16]->field92C, "LT-Plus 3.0   ", 14);
+			}
+			if (memcmp(slotInfo[1]->field92C, "iXtreme LT", 10) == 0 && slotInfo[1]->type == 4)
+			{
+				memcpy(img + 0x13E00, spoofBlockLt, 0x114);
+				memset(slotInfo[int_16]->spoofOsig, 0, 32);
+				for (k = 0; k < 20; k++)
+				{
+					slotInfo[int_16]->inquiry[k + 42] = img[k + 0x1FF00];
+					slotInfo[int_16]->identify[k + 20] = img[k + 0x1FF00];
+				}
+				for (k = 0; k < 2; k++)
+				{
+					slotInfo[int_16]->inquiry[k + 38] = img[k + 0x1FF28];
+					slotInfo[int_16]->inquiry[k + 40] = img[k + 0x1FF4C];
+				}
+			}
+			else if (memcmp(slotInfo[1]->field92C, "LT-Plus", 7) == 0 && slotInfo[1]->type == 4)
+			{
+				memcpy(img + 0x13E00, spoofBlockLt, 0x114);
+				memset(slotInfo[int_16]->spoofOsig, 0, 32);
+				for (k = 0; k < 20; k++)
+				{
+					slotInfo[int_16]->inquiry[k + 42] = img[k + 0x1FF00];
+					slotInfo[int_16]->identify[k + 20] = img[k + 0x1FF00];
+				}
+				for (k = 0; k < 2; k++)
+				{
+					slotInfo[int_16]->inquiry[k + 38] = img[k + 0x1FF28];
+					slotInfo[int_16]->inquiry[k + 40] = img[k + 0x1FF4C];
+				}
+			}
+			else if (memcmp(spoofMs25, img + 0x13E00, 0x114) == 0)
+			{
+				memcpy(slotInfo[int_16]->spoofOsig, "TSSTcorpDVD-ROM TS-H943Ams25", 28);
+				memcpy(slotInfo[int_16]->inquiry, inqMs25, 96);
+				memcpy(slotInfo[int_16]->identify, idMs25, 180);
+			}
+			else if (memcmp(spoofMs28, img + 0x13E00, 0x114) == 0)
+			{
+				memcpy(slotInfo[int_16]->spoofOsig, "TSSTcorpDVD-ROM TS-H943Ams28", 28);
+				memcpy(slotInfo[int_16]->inquiry, inqMs28, 96);
+				memcpy(slotInfo[int_16]->identify, idMs28, 180);
+			}
+			else if (memcmp(spoofSata6243, img + 0x13E00, 0x114) == 0)
+			{
+				memcpy(slotInfo[int_16]->spoofOsig, "SATA    DVD-ROM         6243", 28);
+				memcpy(slotInfo[int_16]->inquiry, inqSata6243, 96);
+				memcpy(slotInfo[int_16]->identify, idSata6243, 180);
+			}
+			else if (memcmp(spoofVad6038, img + 0x13E00, 0x114) == 0)
+			{
+				memcpy(slotInfo[int_16]->spoofOsig, "PBDS    VAD6038-64930C      ", 28);
+				memcpy(slotInfo[int_16]->inquiry, inqVad6038, 96);
+				memcpy(slotInfo[int_16]->identify, idVad6038, 180);
+			}
+			else if (memcmp(spoofGdr0032, img + 0x13E00, 0x114) == 0)
+			{
+				memcpy(slotInfo[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0032", 28);
+				memcpy(slotInfo[int_16]->inquiry, inqGdr0032, 96);
+				memcpy(slotInfo[int_16]->identify, idGdr0032, 180);
+			}
+			else if (memcmp(spoofGdr0036, img + 0x13E00, 0x114) == 0)
+			{
+				memcpy(slotInfo[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0036", 28);
+				memcpy(slotInfo[int_16]->inquiry, inqGdr0036, 96);
+				memcpy(slotInfo[int_16]->identify, idGdr0036, 180);
+			}
+			else if (memcmp(spoofGdr0040, img + 0x13E00, 0x114) == 0)
+			{
+				memcpy(slotInfo[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0040", 28);
+				memcpy(slotInfo[int_16]->inquiry, inqGdr0040, 96);
+				memcpy(slotInfo[int_16]->identify, idGdr0040, 180);
+			}
+			else if (memcmp(spoofGdr0046, img + 0x13E00, 0x114) == 0)
+			{
+				memcpy(slotInfo[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0046", 28);
+				memcpy(slotInfo[int_16]->inquiry, inqGdr0046, 96);
+				memcpy(slotInfo[int_16]->identify, idGdr0046, 180);
+			}
+			else if (memcmp(spoofGdr0047, img + 0x13E00, 0x114) == 0)
+			{
+				memcpy(slotInfo[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0047", 28);
+				memcpy(slotInfo[int_16]->inquiry, inqGdr0047, 96);
+				memcpy(slotInfo[int_16]->identify, idGdr0047, 180);
+			}
+			else if (memcmp(spoofGdr0058, img + 0x13E00, 0x114) == 0)
+			{
+				memcpy(slotInfo[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0058", 28);
+				memcpy(slotInfo[int_16]->inquiry, inqGdr0058, 96);
+				memcpy(slotInfo[int_16]->identify, idGdr0058, 180);
+			}
+			else if (memcmp(spoofGdr0059, img + 0x13E00, 0x114) == 0)
+			{
+				memcpy(slotInfo[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0059", 28);
+				memcpy(slotInfo[int_16]->inquiry, inqGdr0059, 96);
+				memcpy(slotInfo[int_16]->identify, idGdr0059, 180);
+			}
+			else if (memcmp(spoofGdr0078, img + 0x13E00, 0x114) == 0)
+			{
+				memcpy(slotInfo[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0078", 28);
+				memcpy(slotInfo[int_16]->inquiry, inqGdr0078, 96);
+				memcpy(slotInfo[int_16]->identify, idGdr0078, 180);
+			}
+			else if (memcmp(spoofGdr0079, img + 0x13E00, 0x114) == 0)
+			{
+				memcpy(slotInfo[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0079", 28);
+				memcpy(slotInfo[int_16]->inquiry, inqGdr0079, 96);
+				memcpy(slotInfo[int_16]->identify, idGdr0079, 180);
+			}
+			else
+			{
+				memset(slotInfo[int_16]->spoofOsig, 0, 32);
+				if (slotInfo[int_16]->type == 4)
+				{
+					for (k = 0; k < 20; k++)
+					{
+						slotInfo[int_16]->inquiry[k + 42] = img[k + 0x1FF00];
+						slotInfo[int_16]->identify[k + 20] = img[k + 0x1FF00];
+					}
+					for (k = 0; k < 2; k++)
+					{
+						slotInfo[int_16]->inquiry[k + 38] = img[k + 0x1FF28];
+						slotInfo[int_16]->inquiry[k + 40] = img[k + 0x1FF4C];
+					}
+				}
+				else if (slotInfo[int_16]->type == 5)
+				{
+					for (k = 0; k < 20; k++)
+					{
+						slotInfo[int_16]->inquiry[k + 96] = img[k + 0x1FF00];
+						slotInfo[int_16]->identify[k + 20] = img[k + 0x1FF00];
+					}
+					for (k = 0; k < 2; k++)
+					{
+						slotInfo[int_16]->inquiry[k + 52] = img[k + 0x1FF28];
+						slotInfo[int_16]->inquiry[k + 54] = img[k + 0x1FF4C];
+					}
+				}
+				else if (slotInfo[int_16]->type == 6)
+				{
+					if (slotInfo[int_16]->subtype == 1 || slotInfo[int_16]->subtype == 2 || slotInfo[int_16]->subtype == 5 || slotInfo[int_16]->subtype == 6 || slotInfo[int_16]->subtype == 7)
+					{
+						for (k = 0; k < 20; k++)
+							slotInfo[int_16]->inquiry[k + 96] = img[k + 0x3FF00];
+						for (k = 0; k < 20; k += 2)
+						{
+							slotInfo[int_16]->identify[k + 20] = img[k + 0x3FF01];
+							slotInfo[int_16]->identify[k + 21] = img[k + 0x3FF00];
+						}
+						for (k = 0; k < 2; k++)
+						{
+							slotInfo[int_16]->inquiry[k + 52] = img[k + 0x3FF28];
+							slotInfo[int_16]->inquiry[k + 54] = img[k + 0x3FF4C];
+						}
+					}
+					else
+					{
+						for (k = 0; k < 20; k++)
+							slotInfo[int_16]->inquiry[k + 96] = img[k + 0x3FF00];
+					}
+				}
+				else if (slotInfo[int_16]->type == 7)
+				{
+					if (slotInfo[int_16]->subtype == 1 || slotInfo[int_16]->subtype == 2)
+					{
+						for (k = 0; k < 20; k++)
+							slotInfo[int_16]->inquiry[k + 96] = img[k + 0x1FF00];
+						for (k = 0; k < 20; k += 2)
+						{
+							slotInfo[int_16]->identify[k + 20] = img[k + 0x1FF01];
+							slotInfo[int_16]->identify[k + 21] = img[k + 0x1FF00];
+						}
+						for (k = 0; k < 2; k++)
+						{
+							slotInfo[int_16]->inquiry[k + 52] = img[k + 0x1FF28];
+							slotInfo[int_16]->inquiry[k + 54] = img[k + 0x1FF4C];
+						}
+					}
+					else
+					{
+						for (k = 0; k < 20; k++)
+							slotInfo[int_16]->inquiry[k + 96] = img[k + 0x1FF00];
+					}
+				}
+			}
+			memcpy(slotInfo[int_16]->serial, img + 0x1FF00, 224);
+			slotInfo[int_16]->serialOffset = 0x1FF00;
+			if (slotInfo[int_16]->type == 6)
+			{
+				memcpy(slotInfo[int_16]->serial, img + 0x3FF00, 0x100);
+				slotInfo[int_16]->serialOffset = 0x3FF00;
+			}
+			if (slotInfo[int_16]->type == 7)
+			{
+				memcpy(slotInfo[int_16]->serial, img + 0x1FF00, 80);
+				slotInfo[int_16]->serialOffset = 0x1FF00;
+			}
+		}
+		img = (unsigned char*)slotInfo[int_16]->spoofOsig;
+		if (memcmp(slotInfo[int_16]->spoofOsig, "TSSTcorpDVD-ROM TS-H943Ams25", 28) == 0)
+		{
+			slotInfo[int_16]->spoofType = 1;
+			slotInfo[int_16]->spoofSubtype = 1;
+		}
+		else if (memcmp(slotInfo[int_16]->spoofOsig, "TSSTcorpDVD-ROM TS-H943Ams28", 28) == 0)
+		{
+			slotInfo[int_16]->spoofType = 1;
+			slotInfo[int_16]->spoofSubtype = 2;
+		}
+		else if (memcmp(slotInfo[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0032", 28) == 0)
+		{
+			slotInfo[int_16]->spoofType = 2;
+			slotInfo[int_16]->spoofSubtype = 1;
+		}
+		else if (memcmp(slotInfo[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0036", 28) == 0)
+		{
+			slotInfo[int_16]->spoofType = 2;
+			slotInfo[int_16]->spoofSubtype = 2;
+		}
+		else if (memcmp(slotInfo[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0040", 28) == 0)
+		{
+			slotInfo[int_16]->spoofType = 2;
+			slotInfo[int_16]->spoofSubtype = 3;
+		}
+		else if (memcmp(slotInfo[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0046", 28) == 0)
+		{
+			slotInfo[int_16]->spoofType = 2;
+			slotInfo[int_16]->spoofSubtype = 4;
+		}
+		else if (memcmp(slotInfo[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0047", 28) == 0)
+		{
+			slotInfo[int_16]->spoofType = 2;
+			slotInfo[int_16]->spoofSubtype = 5;
+		}
+		else if (memcmp(slotInfo[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0058", 28) == 0)
+		{
+			slotInfo[int_16]->spoofType = 2;
+			slotInfo[int_16]->spoofSubtype = 6;
+		}
+		else if (memcmp(slotInfo[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0059", 28) == 0)
+		{
+			slotInfo[int_16]->spoofType = 2;
+			slotInfo[int_16]->spoofSubtype = 7;
+		}
+		else if (memcmp(slotInfo[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0078", 28) == 0)
+		{
+			slotInfo[int_16]->spoofType = 2;
+			slotInfo[int_16]->spoofSubtype = 8;
+		}
+		else if (memcmp(slotInfo[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0079", 28) == 0)
+		{
+			slotInfo[int_16]->spoofType = 2;
+			slotInfo[int_16]->spoofSubtype = 12;
+		}
+		else if (memcmp(slotInfo[int_16]->spoofOsig, "SATA    DVD-ROM         6243", 28) == 0)
+		{
+			slotInfo[int_16]->spoofType = 3;
+			slotInfo[int_16]->spoofSubtype = 1;
+		}
+		else if (memcmp(slotInfo[int_16]->spoofOsig, "PBDS    VAD6038-64930C      ", 28) == 0)
+		{
+			slotInfo[int_16]->spoofType = 3;
+			slotInfo[int_16]->spoofSubtype = 2;
+		}
+		else if (memcmp(slotInfo[int_16]->spoofOsig, "PLDS    DG-16D2S        7485", 28) == 0)
+		{
+			slotInfo[int_16]->spoofType = 4;
+			slotInfo[int_16]->spoofSubtype = 1;
+		}
+		else if (memcmp(slotInfo[int_16]->spoofOsig, "PLDS    DG-16D2S        8385", 28) == 0)
+		{
+			slotInfo[int_16]->spoofType = 4;
+			slotInfo[int_16]->spoofSubtype = 2;
+		}
+		else if (memcmp(slotInfo[int_16]->spoofOsig, "PLDS    DG-16D2S        9345", 28) == 0)
+		{
+			slotInfo[int_16]->spoofType = 4;
+			slotInfo[int_16]->spoofSubtype = 4;
+		}
+		else if (memcmp(slotInfo[int_16]->spoofOsig, "PLDS    DG-16D2S        0251", 28) == 0)
+		{
+			slotInfo[int_16]->spoofType = 4;
+			slotInfo[int_16]->spoofSubtype = 5;
+		}
+		else if (memcmp(slotInfo[int_16]->spoofOsig, "PLDS    DG-16D4S        9504", 28) == 0)
+		{
+			slotInfo[int_16]->spoofType = 5;
+			slotInfo[int_16]->spoofSubtype = 1;
+		}
+		else if (memcmp(slotInfo[int_16]->spoofOsig, "PLDS    DG-16D4S        0225", 28) == 0)
+		{
+			slotInfo[int_16]->spoofType = 5;
+			slotInfo[int_16]->spoofSubtype = 2;
+		}
+		else if (memcmp(slotInfo[int_16]->spoofOsig, "PLDS    DG-16D4S        0401", 28) == 0)
+		{
+			slotInfo[int_16]->spoofType = 5;
+			slotInfo[int_16]->spoofSubtype = 3;
+		}
+		else if (memcmp(slotInfo[int_16]->spoofOsig, "PLDS    DG-16D4S        0272", 28) == 0)
+		{
+			slotInfo[int_16]->spoofType = 5;
+			slotInfo[int_16]->spoofSubtype = 4;
+		}
+		else if (memcmp(slotInfo[int_16]->spoofOsig, "PLDS    DG-16D5S        1175", 28) == 0)
+		{
+			slotInfo[int_16]->spoofType = 6;
+			slotInfo[int_16]->spoofSubtype = 1;
+		}
+		else if (memcmp(slotInfo[int_16]->spoofOsig, "PLDS    DG-16D5S        1532", 28) == 0)
+		{
+			slotInfo[int_16]->spoofType = 6;
+			slotInfo[int_16]->spoofSubtype = 2;
+		}
+		else if (memcmp(slotInfo[int_16]->spoofOsig, "HL-DT-STDVD-ROM DL10N   0500", 28) == 0)
+		{
+			slotInfo[int_16]->spoofType = 8;
+			slotInfo[int_16]->spoofSubtype = 1;
+		}
+		else if (memcmp(slotInfo[int_16]->spoofOsig, "HL-DT-STDVD-ROM DL10N   0502", 28) == 0)
+		{
+			slotInfo[int_16]->spoofType = 8;
+			slotInfo[int_16]->spoofSubtype = 2;
+		}
+		if (memcmp(slotInfo[int_16]->osig, slotInfo[int_16]->spoofOsig, 28) == 0)
+		{
+			memset(slotInfo[int_16]->spoofOsig, 0, 32);
+			slotInfo[int_16]->spoofType = 0;
+			slotInfo[int_16]->spoofSubtype = 0;
+		}
+		sprintf(buf, "%04X", slotInfo[int_16]->keyOffset);
+		offset = "0x";
+		offset = String::Concat(offset, new String(buf));
+		if (slotInfo[int_16]->keyOffset == 0x1C000 || slotInfo[int_16]->keyOffset == 0x1E000 || slotInfo[int_16]->keyOffset == 0x1B000
+			|| slotInfo[int_16]->keyOffset == 0x1A000 || slotInfo[int_16]->keyOffset == 0x2A000)
+			offset = "n/a";
+		keyText = S"";
+		sprintf(buf, "");
+		for (j = 0; j < 16; j++)
+			sprintf(buf, "%s%.2X", buf, slotInfo[int_16]->key[j]);
+		keyText = String::Concat(keyText, new String(buf));
+		textBox6->AppendText(String::Concat(S"Drive key @ ", offset, S" ", keyText, S"\r\n"));
+		osigText = S"";
+		sprintf(buf, "");
+		sprintf(buf, slotInfo[int_16]->osig);
+		osigText = String::Concat(osigText, new String(buf));
+		textBox6->AppendText(String::Concat(S"Firmware Osig: [", osigText, S"]", S"\r\n"));
+		if (slotInfo[int_16]->spoofType != 0)
+		{
+			spoofText = S"";
+			sprintf(buf, "");
+			sprintf(buf, slotInfo[int_16]->spoofOsig);
+			spoofText = String::Concat(spoofText, new String(buf));
+			textBox6->AppendText(String::Concat(S"Spoofed As:", S"    [", spoofText, S"]", S"\r\n"));
+		}
+		return 1;
+	}
+	private: unsigned int method_32(unsigned int uint_0, int* pInt_0)
+	{
+		unsigned int result = 0;
+		for (int i = 0; i < 32; i++)
+		{
+			unsigned int bit = (uint_0 & (1 << pInt_0[i])) >> pInt_0[i];
+			result = (result << 1) | bit;
+		}
+		return result;
+	}
+	private: unsigned char method_33(unsigned char byte_0, int* pInt_0)
+	{
+		char result = 0;
+		for (int i = 0; i < 8; i++)
+		{
+			char bit = (byte_0 & (1 << pInt_0[i])) >> pInt_0[i];
+			result = (result << 1) | bit;
+		}
+		return result;
+	}
+	private: void method_34(unsigned char* pByte_0, unsigned char* pByte_1)
+	{
+		int perm[8] = {5, 4, 1, 0, 7, 6, 3, 2};
+		unsigned char key[16] = {111, 0x9F, 0xA3, 0xBF, 58, 35, 0xBB, 0xAD, 111, 59, 0xEE, 0xFE, 45, 125, 124, 0xBC};
+		int i;
+		unsigned char in;
+		unsigned char out;
+		for (i = 0; i < 16; i++)
+		{
+			in = pByte_0[i];
+			out = method_33(in, perm);
+			pByte_1[i] = out ^ key[i];
+		}
+	}
+	private: void method_35(unsigned char* pByte_0, unsigned char* pByte_1)
+	{
+		int perm[8] = {3, 2, 7, 6, 1, 0, 5, 4};
+		unsigned char key[16] = {111, 0x9F, 0xA3, 0xBF, 58, 35, 0xBB, 0xAD, 111, 59, 0xEE, 0xFE, 45, 125, 124, 0xBC};
+		int i;
+		unsigned char in;
+		unsigned char out;
+		for (i = 0; i < 16; i++)
+		{
+			in = pByte_0[i] ^ key[i];
+			out = method_33(in, perm);
+			pByte_1[i] = out;
+		}
+	}
+	private: int method_36(System::String* string_25, int int_16)
+	{
+		String* hash = "";
+		int load = 1;
+		String* path;
+		String* msg1;
+		void* p;
+		int parsed;
+		int len;
+		unsigned char digest[16];
+		char buf[260];
+		if (int_16 == 5)
+		{
+			int_16 = 0;
+			load = 0;
+		}
+		memset(slotInfo[int_16], 0, 0x958);
+		memset(buf, 0, 0x104);
+		path = "";
+		path = Path::GetFullPath(string_25);
+		p = 0;
+		p = (void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+		try
+		{
+			memcpy(buf, p, 0x104);
+		}
+		catch (Exception* ex)
+		{
+			msg1 = ex->Message;
+			if (memcmp(buf, p, strlen(buf)))
+			{
+				textBox6->AppendText(String::Concat(S"Debug:: Memcpy failed", S"\r\n"));
+				return 0;
+			}
+		}
+		String* msg2;
+		len = GetLongPathName(buf, slotInfo[int_16]->filePath, 0x104);
+		memcpy(buf, slotInfo[int_16]->filePath, 0x104);
+		path = Path::GetFileName(new String(buf));
+		p = 0;
+		p = (void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+		if (!slotInfo[int_16]->fileName)
+			textBox6->AppendText(String::Concat(S"Debug:: Gotcha 2", path, S"\r\n"));
+		try
+		{
+			memcpy(slotInfo[int_16]->fileName, p, 0x104);
+		}
+		catch (Exception* ex)
+		{
+			msg2 = ex->Message;
+			if (memcmp(slotInfo[int_16]->fileName, p, strlen(slots[int_16].fileName)))
+			{
+				textBox6->AppendText(String::Concat(S"Debug:: Memcpy failed", S"\r\n"));
+				return 0;
+			}
+		}
+		textBox6->AppendText(String::Concat(S"Loading firmware file ", new String(buf), S"\r\n"));
+		md5wrapper md5;
+		std::string md5Text = md5.getHashFromFile(buf);
+		md5.getHashFromFile(buf, digest);
+		memcpy(slotInfo[int_16]->fileMd5, digest, 16);
+		hash = new String(md5Text.c_str());
+		textBox6->AppendText(String::Concat(S"MD5 hash:  ", hash, S"\r\n"));
+		method_45(hash);
+		method_44(slotInfo[int_16]->filePath, int_16);
+		parsed = method_31(int_16);
+		if (parsed == 2)
+			parsed = method_31(int_16);
+		if (parsed == 3)
+		{
+			if (int_16 == 0)
+			{
+				method_40();
+				method_39();
+				tabControl5->SelectedTab = Firmtools;
+				return 0;
+			}
+			if (int_16 == 1)
+			{
+				method_43();
+				method_42();
+				tabControl5->SelectedTab = Firmtools;
+				return 0;
+			}
+		}
+		if (parsed == 0)
+		{
+			if (int_16 == 0)
+				method_40();
+			if (int_16 == 1)
+				method_43();
+			textBox6->AppendText(String::Concat(S"Parse Failed !", S"\r\n\r\n"));
+			return 0;
+		}
+		string_0 = S"";
+		method_7(slotInfo[int_16]->field92C);
+		textBox6->AppendText(String::Concat(S"Firmware is:  ", string_0, S"\r\n"));
+		if (int_16 == 0)
+		{
+			method_40();
+			method_38();
+			if (slotInfo[0]->type == 4 && load == 1)
+				method_48();
+			if (load == 1)
+			{
+				tabControl5->SelectedTab = Firmtools;
+				if (method_49() == 1)
+				{
+					method_46();
+					method_47();
+					method_41();
+				}
+			}
+		}
+		else if (int_16 == 1)
+		{
+			method_43();
+			method_41();
+		}
+		if (slotInfo[0]->type && slotInfo[1]->type)
+			button6->Enabled = true;
+		tabControl5->SelectedTab = Firmtools;
+		return 1;
+	}
+	private: int method_37(System::String* string_25, int int_16, unsigned char* pByte_0)
+	{
+		void* p;
+		String* path;
+		String* msg1;
+		int parsed;
+		int load = 1;
+		char buf[260];
+		if (int_16 == 5)
+		{
+			int_16 = 0;
+			load = 0;
+		}
+		textBox6->AppendText(String::Concat(S"Loading firmware from buffer", S"\r\n"));
+		memset(slotInfo[int_16], 0, 0x958);
+		memset(buf, 0, 0x104);
+		if (String::Compare(string_25, S"") != 0)
+		{
+			path = Path::GetFullPath(string_25);
+			p = 0;
+			p = (void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+			try
+			{
+				memcpy(slotInfo[int_16]->filePath, p, 0x104);
+			}
+			catch (Exception* ex)
+			{
+				msg1 = ex->Message;
+				if (memcmp(slotInfo[int_16]->filePath, p, strlen(buf)))
+				{
+					textBox6->AppendText(String::Concat(S"Debug:: Memcpy failed", S"\r\n"));
+					return 0;
+				}
+			}
+			String* msg2;
+			memcpy(buf, slotInfo[int_16]->filePath, 0x104);
+			path = Path::GetFileName(string_25);
+			p = 0;
+			p = (void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+			if (!slotInfo[int_16]->fileName)
+				textBox6->AppendText(String::Concat(S"Debug:: Gotcha 2", path, S"\r\n"));
+			try
+			{
+				memcpy(slotInfo[int_16]->fileName, p, 0x104);
+			}
+			catch (Exception* ex)
+			{
+				msg2 = ex->Message;
+				if (memcmp(slotInfo[int_16]->fileName, p, strlen(slots[int_16].fileName)))
+				{
+					textBox6->AppendText(String::Concat(S"Debug:: Memcpy failed", S"\r\n"));
+					return 0;
+				}
+			}
+		}
+		memcpy(slots[int_16].image, pByte_0, 0x40000);
+		parsed = method_31(int_16);
+		if (parsed == 3)
+		{
+			if (int_16 == 0)
+			{
+				method_40();
+				method_39();
+				tabControl5->SelectedTab = Firmtools;
+				return 0;
+			}
+			if (int_16 == 1)
+			{
+				method_43();
+				method_42();
+				tabControl5->SelectedTab = Firmtools;
+				return 0;
+			}
+		}
+		if (parsed == 0)
+		{
+			if (int_16 == 0)
+				method_40();
+			if (int_16 == 1)
+				method_43();
+			textBox6->AppendText(String::Concat(S"Parse Failed !", S"\r\n\r\n"));
+			return 0;
+		}
+		string_0 = S"";
+		method_7(slotInfo[int_16]->field92C);
+		textBox6->AppendText(String::Concat(S"Firmware is:  ", string_0, S"\r\n"));
+		if (int_16 == 0)
+		{
+			method_40();
+			method_38();
+			if (bool_4 != true)
+				method_27();
+			if (slotInfo[0]->type == 4)
+				method_48();
+			if (load == 1)
+			{
+				tabControl5->SelectedTab = Firmtools;
+				if (method_49() == 1)
+				{
+					method_46();
+					method_47();
+					method_41();
+				}
+			}
+		}
+		else if (int_16 == 1)
+		{
+			method_43();
+			method_41();
+		}
+		if (slotInfo[0]->type && slotInfo[1]->type)
+			button6->Enabled = true;
+		tabControl5->SelectedTab = Firmtools;
+		return 1;
+	}
+	private: void method_38()
+	{
+		String* text;
+		String* keyText;
+		String* osigText;
+		String* sumText;
+		String* spoofText;
+		String* pathText;
+		char buf[260] = {0};
+		int i;
+		if (slotInfo[0]->type == slotInfo[0]->spoofType && slotInfo[0]->subtype == slotInfo[0]->spoofSubtype)
+		{
+			memset(slotInfo[0]->spoofOsig, 0, 28);
+			slotInfo[0]->spoofType = 0;
+			slotInfo[0]->spoofSubtype = 0;
+		}
+		text = "";
+		sprintf(buf, "");
+		sprintf(buf, "%04X", slotInfo[0]->keyOffset);
+		label37->Text = String::Concat(text, new String(buf));
+		if (slotInfo[0]->keyOffset == 0x1C000 || slotInfo[0]->keyOffset == 0x1E000 || slotInfo[0]->keyOffset == 0x1A000
+			|| slotInfo[0]->keyOffset == 0x1B000 || slotInfo[0]->keyOffset == 0x2A000)
+			label37->Text = S"n/a";
+		label38->Text = label37->Text;
+		keyText = S"";
+		sprintf(buf, "");
+		for (i = 0; i < 16; i++)
+			sprintf(buf, "%s%.2X", buf, slotInfo[0]->key[i]);
+		textBox9->Text = String::Concat(keyText, new String(buf));
+		textBox3->Text = textBox9->Text;
+		osigText = S"";
+		sprintf(buf, "");
+		sprintf(buf, "[%s]", (unsigned char*)slotInfo[0]->osig);
+		label44->Text = String::Concat(osigText, new String(buf));
+		label45->Text = label44->Text;
+		if (slotInfo[0]->type == 2)
+		{
+			sumText = S"";
+			sprintf(buf, "");
+			sprintf(buf, "0x%08X", slotInfo[0]->fwChecksum);
+			label101->Text = String::Concat(sumText, new String(buf));
+			label128->Text = label101->Text;
+		}
+		spoofText = S"";
+		sprintf(buf, "");
+		sprintf(buf, "[%s]", (unsigned char*)slotInfo[0]->spoofOsig);
+		label40->Text = String::Concat(spoofText, new String(buf));
+		label39->Text = label40->Text;
+		if (slotInfo[0]->spoofSubtype == 0)
+		{
+			label42->Visible = false;
+			label41->Visible = false;
+			label40->Visible = false;
+			label39->Visible = false;
+		}
+		else
+		{
+			label42->Visible = true;
+			label41->Visible = true;
+			label40->Visible = true;
+			label39->Visible = true;
+		}
+		pathText = S"";
+		sprintf(buf, "");
+		sprintf(buf, "%s", (unsigned char*)slotInfo[0]->filePath);
+		textBox15->Text = String::Concat(text, new String(buf));
+		textBox16->Text = textBox15->Text;
+		if (slotInfo[0]->type == 1)
+		{
+			label6->Text = S"Samsung";
+			label7->Text = S"TS-H943A";
+			if (slotInfo[0]->subtype == 1)
+				label8->Text = S"MS25";
+			else if (slotInfo[0]->subtype == 2)
+				label8->Text = S"MS28";
+		}
+		else if (slotInfo[0]->type == 2)
+		{
+			label6->Text = S"Hitachi";
+			label7->Text = S"GDR3120L";
+			if (slotInfo[0]->subtype == 1)
+				label8->Text = S"0032";
+			else if (slotInfo[0]->subtype == 2)
+				label8->Text = S"0036";
+			else if (slotInfo[0]->subtype == 3)
+				label8->Text = S"0040";
+			else if (slotInfo[0]->subtype == 4)
+				label8->Text = S"0046";
+			else if (slotInfo[0]->subtype == 5)
+				label8->Text = S"0047";
+			else if (slotInfo[0]->subtype == 6)
+				label8->Text = S"0058";
+			else if (slotInfo[0]->subtype == 7)
+				label8->Text = S"0059";
+			else if (slotInfo[0]->subtype == 8)
+				label8->Text = S"0078";
+			else if (slotInfo[0]->subtype == 9)
+				label8->Text = S"0078";
+			else if (slotInfo[0]->subtype == 10)
+				label8->Text = S"0078";
+			else if (slotInfo[0]->subtype == 11)
+				label8->Text = S"0078";
+			else if (slotInfo[0]->subtype == 12)
+				label8->Text = S"0079";
+			else if (slotInfo[0]->subtype == 13)
+				label8->Text = S"0079";
+			else if (slotInfo[0]->subtype == 14)
+				label8->Text = S"0079";
+			else if (slotInfo[0]->subtype == 15)
+				label8->Text = S"0079";
+		}
+		else if (slotInfo[0]->type == 3)
+		{
+			label6->Text = S"Benq";
+			label7->Text = S"VAD6038";
+			if (slotInfo[0]->subtype == 1)
+				label8->Text = S"62430C";
+			else if (slotInfo[0]->subtype == 2)
+				label8->Text = S"64930C";
+			else if (slotInfo[0]->subtype == 3)
+				label8->Text = S"04421C";
+		}
+		else if (slotInfo[0]->type == 4)
+		{
+			label6->Text = S"Lite-On";
+			label7->Text = S"DG-16D2S";
+			if (slotInfo[0]->subtype == 1)
+				label8->Text = S"74850C";
+			else if (slotInfo[0]->subtype == 2)
+				label8->Text = S"83850C";
+			else if (slotInfo[0]->subtype == 3)
+				label8->Text = S"83850Cv2";
+			else if (slotInfo[0]->subtype == 4)
+				label8->Text = S"93450C";
+			else if (slotInfo[0]->subtype == 5)
+				label8->Text = S"02510C";
+		}
+		else if (slotInfo[0]->type == 5)
+		{
+			label6->Text = S"Lite-On";
+			label7->Text = S"DG-16D4S";
+			if (slotInfo[0]->subtype == 1)
+				label8->Text = S"9504";
+			if (slotInfo[0]->subtype == 2)
+				label8->Text = S"0225";
+			if (slotInfo[0]->subtype == 3)
+				label8->Text = S"0401";
+			if (slotInfo[0]->subtype == 4)
+				label8->Text = S"0272";
+			if (slotInfo[0]->subtype == 5)
+				label8->Text = S"1071";
+		}
+		else if (slotInfo[0]->type == 6)
+		{
+			label6->Text = S"Lite-On";
+			label7->Text = S"DG-16D5S";
+			if (slotInfo[0]->subtype == 1)
+				label8->Text = S"1175";
+			if (slotInfo[0]->subtype == 2)
+				label8->Text = S"1532";
+			if (slotInfo[0]->subtype == 3)
+				label8->Text = S"0500";
+			if (slotInfo[0]->subtype == 4)
+				label8->Text = S"0502";
+			if (slotInfo[0]->subtype == 5)
+				label8->Text = S"0225";
+			if (slotInfo[0]->subtype == 6)
+				label8->Text = S"0401";
+			if (slotInfo[0]->subtype == 7)
+				label8->Text = S"1071";
+		}
+		else if (slotInfo[0]->type == 7)
+		{
+			label6->Text = S"Xecuter";
+			label7->Text = S"LTU2";
+			if (slotInfo[0]->subtype == 1)
+				label8->Text = S"1175";
+			if (slotInfo[0]->subtype == 2)
+				label8->Text = S"1532";
+			if (slotInfo[0]->subtype == 3)
+				label8->Text = S"0500";
+			if (slotInfo[0]->subtype == 4)
+				label8->Text = S"0502";
+			if (slotInfo[0]->subtype == 5)
+				label8->Text = S"0272";
+			if (slotInfo[0]->subtype == 6)
+				label8->Text = S"0225";
+			if (slotInfo[0]->subtype == 7)
+				label8->Text = S"0401";
+			if (slotInfo[0]->subtype == 8)
+				label8->Text = S"1071";
+		}
+		label26->Text = label6->Text;
+		label25->Text = label7->Text;
+		label24->Text = label8->Text;
+		string_0 = S"";
+		method_7(slotInfo[0]->field92C);
+		label16->Text = string_0;
+		label22->Text = label16->Text;
+		string_0 = S"";
+		method_5(slotInfo[0]->inquiry, 96, 0);
+		textBox7->Text = string_0;
+		if (slotInfo[0]->type == 6 || slotInfo[0]->type == 5 || slotInfo[0]->type == 7)
+		{
+			string_0 = S"";
+			method_5(slotInfo[0]->inquiry, 116, 0);
+			textBox7->Text = string_0;
+		}
+		string_0 = S"";
+		method_5(slotInfo[0]->identify, 0xB4, 0);
+		textBox10->Text = string_0;
+		string_0 = S"";
+		if (slotInfo[0]->type == 3 || slotInfo[0]->type == 4)
+			method_5(slotInfo[0]->serial, 80, 0);
+		else if (slotInfo[0]->type == 5)
+			method_5(slotInfo[0]->serial, 0xE0, 0);
+		else if (slotInfo[0]->type == 6)
+			method_5(slotInfo[0]->serial, 96, 0);
+		else if (slotInfo[0]->type == 7)
+			method_5(slotInfo[0]->serial, 96, 0);
+		else if (slotInfo[0]->type == 2)
+			method_5(slotInfo[0]->serial, 20, 0);
+		textBox12->Text = string_0;
+		DumpDrive->Enabled = true;
+		menuItem_6->Enabled = true;
+		menuItem_7->Enabled = true;
+		menuItem_13->Enabled = true;
+		menuItem_19->Enabled = true;
+		menuItem_33->Enabled = true;
+	}
+	private: void method_39()
+	{
+		String* s1;
+		String* s2;
+		String* s3;
+		String* s4;
+		char buf[260] = {0};
+		char model[16] = {0};
+		char fw[16] = {0};
+		s1 = S"";
+		sprintf(buf, "");
+		sprintf(buf, "%s", (unsigned char*)slotInfo[0]->osig);
+		label44->Text = String::Concat(s1, new String(buf));
+		label45->Text = label44->Text;
+		s2 = S"";
+		sprintf(buf, "");
+		sprintf(buf, "%s", (unsigned char*)slotInfo[0]->filePath);
+		textBox15->Text = String::Concat(s2, new String(buf));
+		textBox16->Text = textBox15->Text;
+		label6->Text = S"Samsung";
+		label26->Text = label6->Text;
+		s3 = S"";
+		memcpy(model, &slotInfo[0]->osig[16], 8);
+		sprintf(buf, "");
+		sprintf(buf, "%s", model);
+		label7->Text = String::Concat(s3, new String(buf));
+		label25->Text = label7->Text;
+		s4 = S"";
+		memcpy(fw, &slotInfo[0]->osig[24], 4);
+		sprintf(buf, "");
+		sprintf(buf, "%s", fw);
+		label8->Text = String::Concat(s4, new String(buf));
+		label24->Text = label8->Text;
+		string_0 = S"";
+		method_7(slotInfo[0]->field92C);
+		label16->Text = string_0;
+		label22->Text = label16->Text;
+		string_0 = S"";
+		method_5(slotInfo[0]->inquiry, 96, 0);
+		textBox7->Text = string_0;
+		string_0 = S"";
+		method_5(slotInfo[0]->identify, 0xB4, 0);
+		textBox10->Text = string_0;
+		menuItem_6->Enabled = true;
+	}
+	private: void method_40()
+	{
+		textBox3->Text = S"";
+		textBox7->Text = S"";
+		textBox9->Text = S"";
+		textBox10->Text = S"";
+		textBox12->Text = S"";
+		textBox15->Text = S"";
+		textBox16->Text = S"";
+		label6->Text = S"";
+		label7->Text = S"";
+		label8->Text = S"";
+		label16->Text = S"";
+		label22->Text = S"";
+		label24->Text = S"";
+		label25->Text = S"";
+		label26->Text = S"";
+		label37->Text = S"";
+		label38->Text = S"";
+		label39->Text = S"";
+		label40->Text = S"";
+		label44->Text = S"";
+		label45->Text = S"";
+		label101->Text = S"";
+		label128->Text = S"";
+		button6->Enabled = false;
+		bool_10 = false;
+		DumpDrive->Enabled = false;
+		menuItem_6->Enabled = false;
+		menuItem_7->Enabled = false;
+		menuItem_13->Enabled = false;
+		menuItem_19->Enabled = false;
+		menuItem_33->Enabled = false;
+	}
+	private: void method_41()
+	{
+		String* text;
+		String* keyText;
+		String* osigText;
+		String* sumText;
+		String* spoofText;
+		String* pathText;
+		char buf[260] = {0};
+		int i;
+		if (slotInfo[1]->type == slotInfo[1]->spoofType && slotInfo[1]->subtype == slotInfo[1]->spoofSubtype)
+		{
+			memset(slotInfo[1]->spoofOsig, 0, 28);
+			slotInfo[1]->spoofType = 0;
+			slotInfo[1]->spoofSubtype = 0;
+		}
+		text = "";
+		sprintf(buf, "");
+		sprintf(buf, "%04X", slotInfo[1]->keyOffset);
+		label55->Text = String::Concat(text, new String(buf));
+		if (slotInfo[1]->keyOffset == 0x1C000 || slotInfo[1]->keyOffset == 0x1E000 || slotInfo[1]->keyOffset == 0x1A000
+			|| slotInfo[1]->keyOffset == 0x1B000 || slotInfo[1]->keyOffset == 0x2A000)
+			label55->Text = S"n/a";
+		label56->Text = label55->Text;
+		keyText = S"";
+		sprintf(buf, "");
+		for (i = 0; i < 16; i++)
+			sprintf(buf, "%s%.2X", buf, slotInfo[1]->key[i]);
+		textBox11->Text = String::Concat(keyText, new String(buf));
+		textBox1->Text = textBox11->Text;
+		osigText = S"";
+		sprintf(buf, "");
+		sprintf(buf, "[%s]", (unsigned char*)slotInfo[1]->osig);
+		label48->Text = String::Concat(osigText, new String(buf));
+		label53->Text = label48->Text;
+		if (slotInfo[1]->type == 2)
+		{
+			sumText = S"";
+			sprintf(buf, "");
+			sprintf(buf, "0x%08X", slotInfo[1]->fwChecksum);
+			label71->Text = String::Concat(sumText, new String(buf));
+			label129->Text = label71->Text;
+		}
+		spoofText = S"";
+		sprintf(buf, "");
+		sprintf(buf, "[%s]", (unsigned char*)slotInfo[1]->spoofOsig);
+		label50->Text = String::Concat(spoofText, new String(buf));
+		label54->Text = label50->Text;
+		if (slotInfo[1]->spoofSubtype == 0)
+		{
+			label49->Visible = false;
+			label50->Visible = false;
+			label54->Visible = false;
+			label52->Visible = false;
+		}
+		else
+		{
+			label49->Visible = true;
+			label50->Visible = true;
+			label54->Visible = true;
+			label52->Visible = true;
+		}
+		pathText = S"";
+		sprintf(buf, "");
+		sprintf(buf, "%s", (unsigned char*)slotInfo[1]->filePath);
+		textBox17->Text = String::Concat(text, new String(buf));
+		textBox18->Text = textBox17->Text;
+		if (slotInfo[1]->type == 1)
+		{
+			label11->Text = S"Samsung";
+			label10->Text = S"TS-H943A";
+			if (slotInfo[1]->subtype == 1)
+				label9->Text = S"MS25";
+			else if (slotInfo[1]->subtype == 2)
+				label9->Text = S"MS28";
+		}
+		else if (slotInfo[1]->type == 2)
+		{
+			label11->Text = S"Hitachi";
+			label10->Text = S"GDR3120L";
+			if (slotInfo[1]->subtype == 1)
+				label9->Text = S"0032";
+			else if (slotInfo[1]->subtype == 2)
+				label9->Text = S"0036";
+			else if (slotInfo[1]->subtype == 3)
+				label9->Text = S"0040";
+			else if (slotInfo[1]->subtype == 4)
+				label9->Text = S"0046";
+			else if (slotInfo[1]->subtype == 5)
+				label9->Text = S"0047";
+			else if (slotInfo[1]->subtype == 6)
+				label9->Text = S"0058";
+			else if (slotInfo[1]->subtype == 7)
+				label9->Text = S"0059";
+			else if (slotInfo[1]->subtype == 8)
+				label9->Text = S"0078";
+			else if (slotInfo[1]->subtype == 9)
+				label9->Text = S"0078";
+			else if (slotInfo[1]->subtype == 10)
+				label9->Text = S"0078";
+			else if (slotInfo[1]->subtype == 11)
+				label9->Text = S"0078";
+			else if (slotInfo[1]->subtype == 12)
+				label9->Text = S"0079";
+			else if (slotInfo[1]->subtype == 13)
+				label9->Text = S"0079";
+			else if (slotInfo[1]->subtype == 14)
+				label9->Text = S"0079";
+			else if (slotInfo[1]->subtype == 15)
+				label9->Text = S"0079";
+		}
+		else if (slotInfo[1]->type == 3)
+		{
+			label11->Text = S"Benq";
+			label10->Text = S"VAD6038";
+			if (slotInfo[1]->subtype == 1)
+				label9->Text = S"62430C";
+			else if (slotInfo[1]->subtype == 2)
+				label9->Text = S"64930C";
+			else if (slotInfo[1]->subtype == 3)
+				label9->Text = S"04421C";
+		}
+		else if (slotInfo[1]->type == 4)
+		{
+			label11->Text = S"Lite-On";
+			label10->Text = S"DG-16D2S";
+			if (slotInfo[1]->subtype == 1)
+				label9->Text = S"74850C";
+			else if (slotInfo[1]->subtype == 2)
+				label9->Text = S"83850C";
+			else if (slotInfo[1]->subtype == 3)
+				label9->Text = S"83850Cv2";
+			else if (slotInfo[1]->subtype == 4)
+				label9->Text = S"93450C";
+			else if (slotInfo[1]->subtype == 5)
+				label9->Text = S"02510C";
+		}
+		else if (slotInfo[1]->type == 5)
+		{
+			label11->Text = S"Lite-On";
+			label10->Text = S"DG-16D4S";
+			if (slotInfo[1]->subtype == 1)
+				label9->Text = S"9504";
+			if (slotInfo[1]->subtype == 2)
+				label9->Text = S"0225";
+			if (slotInfo[1]->subtype == 3)
+				label9->Text = S"0401";
+			if (slotInfo[1]->subtype == 4)
+				label9->Text = S"0272";
+			if (slotInfo[1]->subtype == 5)
+				label9->Text = S"1071";
+		}
+		else if (slotInfo[1]->type == 6)
+		{
+			label11->Text = S"Lite-On";
+			label10->Text = S"DG-16D5S";
+			if (slotInfo[1]->subtype == 1)
+				label9->Text = S"1175";
+			if (slotInfo[1]->subtype == 2)
+				label9->Text = S"1532";
+			if (slotInfo[1]->subtype == 3)
+				label9->Text = S"0500";
+			if (slotInfo[1]->subtype == 4)
+				label9->Text = S"0502";
+			if (slotInfo[1]->subtype == 5)
+				label9->Text = S"0225";
+			if (slotInfo[1]->subtype == 6)
+				label9->Text = S"0401";
+			if (slotInfo[1]->subtype == 7)
+				label9->Text = S"1071";
+		}
+		else if (slotInfo[1]->type == 7)
+		{
+			label11->Text = S"Xecuter";
+			label10->Text = S"LTU2";
+			if (slotInfo[1]->subtype == 1)
+				label9->Text = S"1175";
+			if (slotInfo[1]->subtype == 2)
+				label9->Text = S"1532";
+			if (slotInfo[1]->subtype == 3)
+				label9->Text = S"0500";
+			if (slotInfo[1]->subtype == 4)
+				label9->Text = S"0502";
+			if (slotInfo[1]->subtype == 5)
+				label9->Text = S"0272";
+			if (slotInfo[1]->subtype == 6)
+				label9->Text = S"0225";
+			if (slotInfo[1]->subtype == 7)
+				label9->Text = S"0401";
+			if (slotInfo[1]->subtype == 8)
+				label9->Text = S"1071";
+		}
+		label32->Text = label11->Text;
+		label31->Text = label10->Text;
+		label30->Text = label9->Text;
+		string_0 = S"";
+		method_7(slotInfo[1]->field92C);
+		label17->Text = string_0;
+		label1->Text = label17->Text;
+		string_0 = S"";
+		method_5(slotInfo[1]->inquiry, 96, 0);
+		textBox2->Text = string_0;
+		if (slotInfo[1]->type == 6 || slotInfo[1]->type == 5 || slotInfo[1]->type == 7)
+		{
+			string_0 = S"";
+			method_5(slotInfo[1]->inquiry, 116, 0);
+			textBox2->Text = string_0;
+		}
+		string_0 = S"";
+		method_5(slotInfo[1]->identify, 0xB4, 0);
+		textBox4->Text = string_0;
+		string_0 = S"";
+		if (slotInfo[1]->type == 3 || slotInfo[1]->type == 4)
+			method_5(slotInfo[1]->serial, 80, 0);
+		else if (slotInfo[1]->type == 5)
+			method_5(slotInfo[1]->serial, 0xE0, 0);
+		else if (slotInfo[1]->type == 6)
+			method_5(slotInfo[1]->serial, 96, 0);
+		else if (slotInfo[1]->type == 7)
+			method_5(slotInfo[1]->serial, 96, 0);
+		else if (slotInfo[1]->type == 2)
+			method_5(slotInfo[1]->serial, 20, 0);
+		textBox13->Text = string_0;
+		button29->Enabled = true;
+		SaveTarget->Enabled = true;
+		menuItem_4->Enabled = true;
+		if (slotInfo[1]->type == 4)
+			menuItem_11->Enabled = true;
+		menuItem_20->Enabled = true;
+		menuItem_32->Enabled = true;
+		if (slotInfo[1]->type == 6 || slotInfo[1]->type == 7)
+		{
+			menuItem_37->Enabled = true;
+			menuItem_37->Visible = true;
+		}
+	}
+	private: void method_42()
+	{
+		String* s1;
+		String* s2;
+		String* s3;
+		String* s4;
+		char buf[260] = {0};
+		char model[16] = {0};
+		char fw[16] = {0};
+		s1 = S"";
+		sprintf(buf, "");
+		sprintf(buf, "%s", (unsigned char*)slotInfo[1]->osig);
+		label48->Text = String::Concat(s1, new String(buf));
+		label53->Text = label48->Text;
+		s2 = S"";
+		sprintf(buf, "");
+		sprintf(buf, "%s", (unsigned char*)slotInfo[1]->filePath);
+		textBox17->Text = String::Concat(s2, new String(buf));
+		textBox18->Text = textBox17->Text;
+		label11->Text = S"Samsung";
+		label32->Text = label11->Text;
+		s3 = S"";
+		memcpy(model, &slotInfo[1]->osig[16], 8);
+		sprintf(buf, "");
+		sprintf(buf, "%s", model);
+		label10->Text = String::Concat(s3, new String(buf));
+		label31->Text = label10->Text;
+		s4 = S"";
+		memcpy(fw, &slotInfo[1]->osig[24], 4);
+		sprintf(buf, "");
+		sprintf(buf, "%s", fw);
+		label9->Text = String::Concat(s4, new String(buf));
+		label30->Text = label9->Text;
+		string_0 = S"";
+		method_7(slotInfo[1]->field92C);
+		label17->Text = string_0;
+		label1->Text = label17->Text;
+		string_0 = S"";
+		method_5(slotInfo[1]->inquiry, 96, 0);
+		textBox2->Text = string_0;
+		string_0 = S"";
+		method_5(slotInfo[1]->identify, 0xB4, 0);
+		textBox4->Text = string_0;
+		menuItem_4->Enabled = true;
+	}
+	private: void method_43()
+	{
+		textBox1->Text = S"";
+		textBox2->Text = S"";
+		textBox4->Text = S"";
+		textBox11->Text = S"";
+		textBox13->Text = S"";
+		textBox17->Text = S"";
+		textBox18->Text = S"";
+		label1->Text = S"";
+		label9->Text = S"";
+		label10->Text = S"";
+		label11->Text = S"";
+		label17->Text = S"";
+		label30->Text = S"";
+		label31->Text = S"";
+		label32->Text = S"";
+		label48->Text = S"";
+		label50->Text = S"";
+		label53->Text = S"";
+		label54->Text = S"";
+		label55->Text = S"";
+		label56->Text = S"";
+		label71->Text = S"";
+		label129->Text = S"";
+		SaveTarget->Enabled = false;
+		button6->Enabled = false;
+		button29->Enabled = false;
+		menuItem_4->Enabled = false;
+		menuItem_11->Enabled = false;
+		menuItem_20->Enabled = false;
+		menuItem_32->Enabled = false;
+		menuItem_37->Enabled = false;
+		menuItem_37->Visible = false;
+		bool_10 = false;
+		bool_11 = false;
+	}
+	private: int method_44(char* pSbyte_0, int int_16)
+	{
+		FILE* file;
+		unsigned int size;
+		file = fopen(pSbyte_0, "rb");
+		if (!file)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Firmware file not found", S"Parse Firmware", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 0;
+		}
+		fseek(file, 0, SEEK_END);
+		size = ftell(file);
+		rewind(file);
+		if (size != 0x40000)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Firmware file must be 256Kb", S"Parse Firmware", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+			UnhookWindowsHookEx(hForm1Hook);
+			fclose(file);
+			return 0;
+		}
+		if (fread(slots[int_16].image, 0x40000, 1, file) != 1)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Firmware file should be 256Kbytes", S"Loading File", MessageBoxButtons::OK);
+			UnhookWindowsHookEx(hForm1Hook);
+			fclose(file);
+			return 0;
+		}
+		fclose(file);
+		return 1;
+	}
+	private: int method_45(System::String* string_25)
+	{
+		if (String::Compare(string_25, S"84e8290978447d9363762e57e5414054") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine Lite-On iXtreme 1.5 rev 3", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"bc0309442c06e442e89f4c55d2c2859f") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine Lite-On iXtreme 1.5 rev 4", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"d0ff1f977f35d40a57d476ba5957c93b") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine Lite-On iXtreme 1.5 rev 5", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"499c26f34c3093f13e9ef8d0198f80c8") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine Lite-On iXtreme 1.5 rev 6", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"a6d4c666c0014cadd0ca51c98cd3c80b") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine Benq iXtreme 1.5 Final", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"4bc77f39c4cc65d61b7cdc2574119912") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine Sammy iXtreme 1.5 Final", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"d8aaa30797c7680109b395bc3a380d5f") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine Lite-On iXtreme 1.5 Final", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"933ed9c64d5839c69628059fc1e2806d") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine Lite-On iXtreme 1.51", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"23f5a368839dfc10dabb8231ba64567a") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine Samsung iXtreme 1.6", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"c3a17c9726f4be3cc3e597797caba7f9") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine Lite-On iXtreme 1.6", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"bc61fac4efd37b69f88dfabe6e104117") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine Lite-On 83850c iXtreme 1.6", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"f36c85c5bfba325b283417f8643d7c27") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine Benq iXtreme 1.6", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"d9b4a4b8c668e28268066ce639e9866e") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine Lite-On iXtreme 1.61", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"6695c239a716e84de3d6eefe64f9c3a7") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine Lite-On iXtreme 1.61", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"7f2140e6f44b0d5fc59b4cbac0fc7f8a") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine Lite-On iXtreme 1.61", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"2f30e817ad4bd1b85743289738fbc1c3") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine Lite-On iXtreme 1.61", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"b951b7e08650e775886b78a2c1901a08") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine iXtreme Lite-Touch", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"187ee5780d863922d49ec1d2ed0d9f48") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine iXtreme Lite-Touch", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"7381f964ffef44da7bf94aa1dc067fb2") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine iXtreme Lite-Touch", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"a6a01f28f4582afdefb6cf5367912a1d") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine iXtreme Lite-Touch", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"b93c95db4fac3ca37c89c727e61c2453") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine iXtreme Lite-Touch 1.1", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"3de7ccb1e529ce588d66bbaacbdf353a") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine iXtreme Lite-Touch 1.1", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"7eb4e4ceeb720e24e6c1a77e4e2a66ae") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine iXtreme Lite-Touch 1.1", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"483ee55c9bbaf9db83331d8c8f6a551d") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine iXtreme Lite-Touch 1.1", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"c95fc1cf2f6f35bf1b84ae546cf58b97") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT-Plus", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"f5ec9fa4b16d624ca71074ac6e6641d9") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT-Plus", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"4cb38e41d87c204df72a395c6354fc7a") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT-Plus", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"dc6b675de4c58a353d830f99a4a03d2e") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT-Plus", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"53786fac70e9c6b895b2e99144c7fb6d") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v1.1", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"020325ef05290fa80baec9863041a11c") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v1.1", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"acc8ce739377578df2ca33ba3680ff54") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v1.1", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"d1671296ac52b8a67838f637f435fa6a") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v1.1", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"71cfb6569fd42a1d4eb243dbd4d3b159") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v1.9", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"5b94b528591d1028f6b1a9d7884c7a55") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v1.91", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"0264149996f783b54629c1598072e50e") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v2.0", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"d14fe82b96741b7a18e5c1e7adbf0a98") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v3.0", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"693cfff56a632029f008295b06ce1021") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v1.9", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"21ea0e6d5c8f04f21f95bfb40ff1ae1e") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v1.9 (9504 upgrade)", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"bd05e901e072c08a92364ed864395fb3") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v1.9", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"37d3222c404a1f841584b2cd50a308ad") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v1.9", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"5a14a34b933602a94f8375f9ce88f803") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v1.91", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"c51e40b948dfd2591420111c57beca8e") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v1.91 (9504 upgrade)", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"b161fcb485d1aafa9d9986c82c0f5a20") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v1.91", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"02e542648c5d42f291e9c2a206c48770") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v1.91", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"55828ef0e599d07f33698e482c85af19") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v1.91", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"c3f45b669000bb2d178394fa4164896d") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v1.92", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"2b4fce3f4da264939858d428971ce45b") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v1.92 (9504 upgrade)", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"3128442eae48cb5f9ffb0ce9778a3bd0") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v1.92", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"26c9114d31ff459123fa8af7f50b93e3") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v1.92", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"92504d007f30c0e6bceeb12a092600be") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v1.92", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"1012021472620cad9adf1f838497668e") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v2.0", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"a28aa0c2386925550f05b4b5af62d81b") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v2.0 (9504 upgrade)", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"0270d5174a07385eeb313c8371b547f8") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v2.0", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"e89c22ad8eecf634a3b27510901999c8") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v2.0", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"2811f396793a42c2f284c4ac8f9c4dbc") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v2.0", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"1a38d3a2a6519339599fa1866642c513") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v3.0", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"db5c70eaaabb53501c2c4f53dce9abfd") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v3.0 (9504 upgrade)", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"faf085ff40fcbedf6a352318d55879c0") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v3.0 (0401 downgrade)", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"87fba52607d01d3c73722f9f818588c9") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v3.0", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"76b991307ddd5b2af581d0608e671b36") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v3.0", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"3d1243454d9c6c1cd2760b8ea5f5c648") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v3.0", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"be5a7720962eb20340d403004717931a") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine iXtreme Benq LT", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"c89cc7d1740f421d5d48bd002120571b") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine iXtreme Benq LT 1.1", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"26a2add0da187dbf6aebce59fd73a1d2") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine iXtreme Benq LT 1.2", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"ef3a351f05699a3ee0ad86d63375725e") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v1.0", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"c45d60fbd68cc642b2235ba12e5aad7d") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v1.1", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"cf132deb838212288f8b365bd16e9d24") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v1.9", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"6a146d19c9c52c0933ed737305cb8383") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v1.91", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"847700a6b5f12a88c61cfe31a5514772") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v2.0", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"8784e0f4ce27941a2a3293c8a5ac85e4") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT plus v3.0", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"6f7dd0c34da043f4b5d29828b661bba0") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine iXtreme Samsung LT", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"dc3bceed3b58e39133df3e186d1e4271") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT v1.9", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"9e9ecbed96b490375497e9acef8326ac") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT v2.0", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"d66252800c1c072bc612f2f72d1e3c76") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LT v2.01", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"fb7b3d4487cc17c6518b14e57ae82cc2") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine Lite-On Slim 9504 LT", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"24305e18770955635041fd9221de4710") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine Benq iXtreme 1.6 0800", S"\r\n"));
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"0800 f/w should not be used in a console, it is for external use only", S"Warning", MessageBoxButtons::OK);
+			UnhookWindowsHookEx(hForm1Hook);
+			bool_11 = true;
+			return 0;
+		}
+		if (String::Compare(string_25, S"83bd1232eb853b00e3f18c7d24b0e3c7") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine Samsung iXtreme 1.6 0800", S"\r\n"));
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"0800 f/w should not be used in a console, it is for external use only", S"Warning", MessageBoxButtons::OK);
+			UnhookWindowsHookEx(hForm1Hook);
+			bool_11 = true;
+			return 0;
+		}
+		if (String::Compare(string_25, S"bbc6a11e18d0a01842e63bfba6dcba1c") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine Lite-On iXtreme 1.6 0800", S"\r\n"));
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"0800 f/w should not be used in a console, it is for external use only", S"Warning", MessageBoxButtons::OK);
+			UnhookWindowsHookEx(hForm1Hook);
+			bool_11 = true;
+			return 0;
+		}
+		if (String::Compare(string_25, S"777e8c2d89e0f57f891aa6735ed1cc95") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine Lite-On LT 0800 v3", S"\r\n"));
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"0800 f/w should not be used in a console, it is for external use only", S"Warning", MessageBoxButtons::OK);
+			UnhookWindowsHookEx(hForm1Hook);
+			bool_11 = true;
+			return 0;
+		}
+		if (String::Compare(string_25, S"31b7a19fa0e92c27060a77bb0cf37fcf") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine Benq LT 0800 v3", S"\r\n"));
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"0800 f/w should not be used in a console, it is for external use only", S"Warning", MessageBoxButtons::OK);
+			UnhookWindowsHookEx(hForm1Hook);
+			bool_11 = true;
+			return 0;
+		}
+		if (String::Compare(string_25, S"17eb69239a0b09774e8048e65f0fec73") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine SH-D162C Kreon V1.00", S"\r\n"));
+			return 1;
+		}
+		if (String::Compare(string_25, S"6360057764b8c982ddad06de1c657378") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine SH-D162D Kreon V1.00", S"\r\n"));
+			return 1;
+		}
+		if (String::Compare(string_25, S"102564b8bc50918a68a25587e8b281ff") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine SH-D163A Kreon V1.00", S"\r\n"));
+			return 1;
+		}
+		if (String::Compare(string_25, S"356331d88a72bd20937dd8ebd1305f5a") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine SH-D163B Kreon V1.00", S"\r\n"));
+			return 1;
+		}
+		if (String::Compare(string_25, S"acb3a39456d2dd0e9380d365b4e6b122") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine SH-D162C Kreon V0.80", S"\r\n"));
+			return 1;
+		}
+		if (String::Compare(string_25, S"16f38161d1db01ad96da6ec566377d99") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine SH-D162C Kreon V0.81", S"\r\n"));
+			return 1;
+		}
+		if (String::Compare(string_25, S"7722d31323e6d5d70b2f28a6755303f8") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LTU v1.0", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"d354a7c0681302300cfcd7e2e35c0e66") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LTU v1.0", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"7c66816d5e144af6e638cc5e4ff39c55") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LTU v1.0", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"5af581cd3c86022c5d1187a8a5cb51dd") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LTU v1.0", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"b20d3c83f3205c21375d8747d9c40cc8") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LTU v1.0", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"b2912a15a6f571e5b39d758a10cdd791") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LTU v1.0", S"\r\n"));
+			return 0;
+		}
+		if (String::Compare(string_25, S"9ef0587eaf725808ccd251384b89aef8") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Genuine LTU v1.0", S"\r\n"));
+			return 0;
+		}
+		return 0;
+	}
+	private: int method_46()
+	{
+		unsigned char* src;
+		unsigned char* dst;
+		int i;
+		src = slots[0].image;
+		dst = slots[1].image;
+		if (slotInfo[0]->type == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No Source f/w loaded", S"Spoof Target", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 0;
+		}
+		if (slotInfo[1]->type == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No Target f/w loaded", S"Spoof Target", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 0;
+		}
+		textBox6->AppendText(String::Concat(S"Spoofing Target", S"\r\n"));
+		if (memcmp(slotInfo[1]->key, slotInfo[0]->key, 16))
+		{
+			memcpy(slotInfo[1]->key, slotInfo[0]->key, 16);
+			textBox6->AppendText(String::Concat(S"DVD Key copied to target", S"\r\n"));
+		}
+		else
+			textBox6->AppendText(String::Concat(S"DVD Key already matches", S"\r\n"));
+		if (slotInfo[1]->type == 5)
+		{
+			memcpy(slots[1].image + 0x2A000, slots[0].image + 0x2A000, 0x1000);
+			textBox6->AppendText(String::Concat(S"Key Sector copied from Source to Target", S"\r\n"));
+		}
+		if (slotInfo[0]->type == 6)
+		{
+			if (slotInfo[1]->type == 6)
+			{
+				memcpy(slots[1].image + 0xF400, slots[0].image + 0xF400, 0xBF3);
+				memcpy(slots[1].image + 0x1F200, slots[0].image + 0x1F200, 0xDF4);
+				memcpy(slots[1].image + 0x2F200, slots[0].image + 0x2F200, 0xB5B);
+			}
+			if (slotInfo[1]->type == 7)
+			{
+				for (i = 0; i < 0xBF3; i++)
+					slots[1].image[i + 0x2D900] = slots[0].image[i + 0xF400] ^ ltu2Xor1[i];
+				for (i = 0; i < 0xDF4; i++)
+					slots[1].image[i + 0x2E4F3] = slots[0].image[i + 0x1F200] ^ ltu2Xor2[i];
+				for (i = 0; i < 0xB5B; i++)
+					slots[1].image[i + 0x2F2E7] = slots[0].image[i + 0x2F200] ^ ltu2Xor3[i];
+				memcpy(slots[1].image + 0x1FF00, slots[0].image + 0x3FF00, 80);
+				memcpy(slotInfo[1]->serial, slotInfo[0]->serial, 80);
+			}
+		}
+		if (slotInfo[0]->type == 7)
+		{
+			if (slotInfo[1]->type == 7)
+				memcpy(slots[1].image + 0x2D900, slots[0].image + 0x2D900, 0x2542);
+			if (slotInfo[1]->type == 6)
+			{
+				for (i = 0; i < 0xBF3; i++)
+					slots[1].image[i + 0xF400] = slots[0].image[i + 0x2D900] ^ ltu2Xor1[i];
+				for (i = 0; i < 0xDF4; i++)
+					slots[1].image[i + 0x1F200] = slots[0].image[i + 0x2E4F3] ^ ltu2Xor2[i];
+				for (i = 0; i < 0xB5B; i++)
+					slots[1].image[i + 0x2F200] = slots[0].image[i + 0x2F2E7] ^ ltu2Xor3[i];
+				memcpy(slots[1].image + 0x3FF00, slots[0].image + 0x1FF00, 80);
+				memcpy(slotInfo[1]->serial, slotInfo[0]->serial, 80);
+			}
+		}
+		if (slotInfo[0]->spoofType == 0)
+		{
+			memcpy(slotInfo[1]->spoofOsig, slotInfo[0]->osig, 28);
+			slotInfo[1]->spoofType = slotInfo[0]->type;
+			slotInfo[1]->spoofSubtype = slotInfo[0]->subtype;
+		}
+		else
+		{
+			memcpy(slotInfo[1]->spoofOsig, slotInfo[0]->spoofOsig, 28);
+			slotInfo[1]->spoofType = slotInfo[0]->spoofType;
+			slotInfo[1]->spoofSubtype = slotInfo[0]->spoofSubtype;
+		}
+		if (slotInfo[1]->type == 4 && memcmp(slotInfo[1]->field92C, "iXtreme LT", 10) == 0)
+			textBox6->AppendText(String::Concat(S"Target is LT - ID strings not copied to Target", S"\r\n"));
+		else if (slotInfo[1]->type == 4 && memcmp(slotInfo[1]->field92C, "LT-Plus", 7) == 0)
+			textBox6->AppendText(String::Concat(S"Target is LT - ID strings not copied to Target", S"\r\n"));
+		else if (slotInfo[1]->type == 4 && slotInfo[1]->subtype == 5)
+			textBox6->AppendText(String::Concat(S"Target is LT - ID strings not copied to Target", S"\r\n"));
+		else if (slotInfo[1]->type == 5)
+			textBox6->AppendText(String::Concat(S"Target is LT - ID strings not copied to Target", S"\r\n"));
+		else if (slotInfo[1]->type == 3 && slotInfo[1]->subtype == 3)
+			textBox6->AppendText(String::Concat(S"Target is LT - ID strings not copied to Target", S"\r\n"));
+		else if (memcmp(slotInfo[1]->inquiry, slotInfo[0]->inquiry, 96))
+		{
+			memcpy(slotInfo[1]->inquiry, slotInfo[0]->inquiry, 96);
+			textBox6->AppendText(String::Concat(S"Inquiry string copied to Target", S"\r\n"));
+			memcpy(slotInfo[1]->identify, slotInfo[0]->identify, 0xB4);
+			textBox6->AppendText(String::Concat(S"Identify string copied to Target", S"\r\n"));
+		}
+		else if (memcmp(slotInfo[1]->inquiry, slotInfo[0]->inquiry, 116))
+		{
+			memcpy(slotInfo[1]->inquiry, slotInfo[0]->inquiry, 116);
+			textBox6->AppendText(String::Concat(S"Inquiry string copied to Target", S"\r\n"));
+			memcpy(slotInfo[1]->identify, slotInfo[0]->identify, 0xB4);
+			textBox6->AppendText(String::Concat(S"Identify string copied to Target", S"\r\n"));
+		}
+		else
+			textBox6->AppendText(String::Concat(S"ID strings already match", S"\r\n"));
+		if (slotInfo[0]->type == slotInfo[1]->type && memcmp(slotInfo[1]->serial, slotInfo[0]->serial, 80))
+		{
+			if (slotInfo[1]->type == 2)
+				memcpy(slotInfo[1]->serial, slotInfo[0]->serial, 20);
+			else if (slotInfo[1]->type == 3 && slotInfo[1]->subtype != 3)
+				memcpy(slotInfo[1]->serial, slotInfo[0]->serial, 80);
+			else if (slotInfo[1]->type == 4 && slotInfo[1]->subtype != 5)
+				memcpy(slotInfo[1]->serial, slotInfo[0]->serial, 80);
+			else if (slotInfo[1]->type == 5)
+			{
+				memcpy(slotInfo[1]->serial, slotInfo[0]->serial, 80);
+				if (slotInfo[0]->serial[0x80])
+					memcpy(slotInfo[1]->serial, slotInfo[0]->serial, 0x90);
+				if (slotInfo[0]->serial[0x9F])
+					memcpy(slotInfo[1]->serial, slotInfo[0]->serial, 0xE0);
+			}
+			else if (slotInfo[1]->type == 6)
+				memcpy(slotInfo[1]->serial, slotInfo[0]->serial, 0x100);
+			else if (slotInfo[1]->type == 7)
+				memcpy(slotInfo[1]->serial, slotInfo[0]->serial, 80);
+			if (slotInfo[1]->type != 1 && slotInfo[1]->type == 4 && slotInfo[1]->subtype != 5)
+				textBox6->AppendText(String::Concat(S"Serial data copied from Source to Target", S"\r\n"));
+		}
+		else if (memcmp(slotInfo[1]->serial, slotInfo[0]->serial, 80) == 0 && slotInfo[1]->type != 1)
+			textBox6->AppendText(String::Concat(S"Serial data already matches", S"\r\n"));
+		textBox6->AppendText(S"\r\n");
+		if (memcmp(slotInfo[1]->osig, slotInfo[1]->spoofOsig, 28) == 0)
+		{
+			memset(slotInfo[1]->spoofOsig, 0, 32);
+			slotInfo[1]->spoofType = 0;
+			slotInfo[1]->spoofSubtype = 0;
+		}
+		if (slotInfo[1]->type == 4 && slotInfo[1]->spoofType == 4)
+		{
+			memset(slotInfo[1]->spoofOsig, 0, 32);
+			slotInfo[1]->spoofType = 0;
+			slotInfo[1]->spoofSubtype = 0;
+		}
+		if (slotInfo[1]->type == 4 && memcmp(slotInfo[1]->field92C, "iXtreme LT", 10) == 0)
+		{
+			memset(slotInfo[1]->spoofOsig, 0, 32);
+			slotInfo[1]->spoofType = 0;
+			slotInfo[1]->spoofSubtype = 0;
+		}
+		if (slotInfo[1]->type == 4 && memcmp(slotInfo[1]->field92C, "LT-Plus", 7) == 0)
+		{
+			memset(slotInfo[1]->spoofOsig, 0, 32);
+			slotInfo[1]->spoofType = 0;
+			slotInfo[1]->spoofSubtype = 0;
+		}
+		if (slotInfo[1]->type == 5)
+		{
+			memset(slotInfo[1]->spoofOsig, 0, 32);
+			slotInfo[1]->spoofType = 0;
+			slotInfo[1]->spoofSubtype = 0;
+		}
+		if (slotInfo[1]->type == 4 && slotInfo[1]->subtype == 5)
+		{
+			memset(slotInfo[1]->spoofOsig, 0, 32);
+			slotInfo[1]->spoofType = 0;
+			slotInfo[1]->spoofSubtype = 0;
+		}
+		if (slotInfo[1]->type == 3 && slotInfo[1]->subtype == 3)
+		{
+			memset(slotInfo[1]->spoofOsig, 0, 32);
+			slotInfo[1]->spoofType = 0;
+			slotInfo[1]->spoofSubtype = 0;
+		}
+		bool_10 = true;
+		return 1;
+	}
+	private: int method_47()
+	{
+		unsigned char* ptr;
+		int i;
+		unsigned char ident[180];
+		ptr = slots[1].image;
+		if (slotInfo[1]->type == 1)
+		{
+			memcpy(ptr + slotInfo[1]->inquiryOffset, slotInfo[1]->inquiry, 96);
+			memcpy(ptr + slotInfo[1]->identifyOffset, slotInfo[1]->identify, 0xB4);
+			memcpy(ptr + slotInfo[1]->keyOffset, slotInfo[1]->key, 16);
+		}
+		if (slotInfo[1]->type == 2)
+		{
+			memcpy(ptr + slotInfo[1]->inquiryOffset, slotInfo[1]->inquiry, 96);
+			memcpy(ptr + slotInfo[1]->identifyOffset, slotInfo[1]->identify, 0xB4);
+			memcpy(ptr + slotInfo[1]->keyOffset, slotInfo[1]->key, 16);
+			memcpy(ptr + slotInfo[1]->serialOffset, slotInfo[1]->serial, 20);
+			ptr[0x3E7FC] = slotInfo[1]->fwChecksum & 0xFF;
+			ptr[0x3E7FD] = (slotInfo[1]->fwChecksum & 0xFF00) >> 8;
+			ptr[0x3E7FE] = (slotInfo[1]->fwChecksum & 0xFF0000) >> 16;
+			ptr[0x3E7FF] = (slotInfo[1]->fwChecksum & 0xFF000000) >> 24;
+		}
+		if (slotInfo[1]->type == 3)
+		{
+			memcpy(ptr + slotInfo[1]->inquiryOffset, slotInfo[1]->inquiry, 96);
+			memcpy(ptr + (slotInfo[1]->inquiryOffset + 0x10000), slotInfo[1]->inquiry, 96);
+			memcpy(ptr + (slotInfo[1]->inquiryOffset + 0x20000), slotInfo[1]->inquiry, 96);
+			memcpy(ptr + (slotInfo[1]->inquiryOffset + 0x30000), slotInfo[1]->inquiry, 96);
+			memcpy(ident, slotInfo[1]->identify, 0xB4);
+			for (i = 20; i < 93; i += 2)
+			{
+				ident[i + 1] = slotInfo[1]->identify[i];
+				ident[i] = slotInfo[1]->identify[i + 1];
+			}
+			memcpy(ptr + slotInfo[1]->identifyOffset, ident, 0xB4);
+			memcpy(ptr + (slotInfo[1]->identifyOffset + 0x10000), ident, 0xB4);
+			memcpy(ptr + (slotInfo[1]->identifyOffset + 0x20000), ident, 0xB4);
+			memcpy(ptr + (slotInfo[1]->identifyOffset + 0x30000), ident, 0xB4);
+			memcpy(ptr + slotInfo[1]->keyOffset, slotInfo[1]->key, 16);
+			memcpy(ptr + slotInfo[1]->serialOffset, slotInfo[1]->serial, 80);
+		}
+		if (slotInfo[1]->type == 4)
+		{
+			ptr[slotInfo[1]->keyOffset + 0x138] = slotInfo[1]->key[0];
+			ptr[slotInfo[1]->keyOffset + 0xAEC] = slotInfo[1]->key[1];
+			ptr[slotInfo[1]->keyOffset + 0x742] = slotInfo[1]->key[2];
+			ptr[slotInfo[1]->keyOffset + 0x680] = slotInfo[1]->key[3];
+			ptr[slotInfo[1]->keyOffset + 0xECD] = slotInfo[1]->key[4];
+			ptr[slotInfo[1]->keyOffset + 0xB34] = slotInfo[1]->key[5];
+			ptr[slotInfo[1]->keyOffset + 0x83F] = slotInfo[1]->key[6];
+			ptr[slotInfo[1]->keyOffset + 0x725] = slotInfo[1]->key[7];
+			ptr[slotInfo[1]->keyOffset + 0x52A] = slotInfo[1]->key[8];
+			ptr[slotInfo[1]->keyOffset + 0x201] = slotInfo[1]->key[9];
+			ptr[slotInfo[1]->keyOffset + 0x9DF] = slotInfo[1]->key[10];
+			ptr[slotInfo[1]->keyOffset + 35] = slotInfo[1]->key[11];
+			ptr[slotInfo[1]->keyOffset + 0x4A0] = slotInfo[1]->key[12];
+			ptr[slotInfo[1]->keyOffset + 0x59A] = slotInfo[1]->key[13];
+			ptr[slotInfo[1]->keyOffset + 0x3FE] = slotInfo[1]->key[14];
+			ptr[slotInfo[1]->keyOffset + 0xF49] = slotInfo[1]->key[15];
+			if (slotInfo[1]->subtype == 5)
+			{
+				textBox6->AppendText(String::Concat(S"Target rev is LT 02510C, serial info not copied", S"\r\n"));
+				return 1;
+			}
+			memcpy(ptr + slotInfo[1]->serialOffset, slotInfo[1]->serial, 80);
+			if (memcmp(slotInfo[1]->field92C, "iXtreme LT", 10) == 0)
+			{
+				memset(slotInfo[1]->spoofOsig, 0, 32);
+				slotInfo[1]->spoofType = 0;
+				slotInfo[1]->spoofSubtype = 0;
+				for (i = 0; i < 20; i++)
+				{
+					slotInfo[1]->inquiry[i + 42] = ptr[i + 0x1FF00];
+					slotInfo[1]->identify[i + 20] = ptr[i + 0x1FF00];
+				}
+				for (i = 0; i < 2; i++)
+				{
+					slotInfo[1]->inquiry[i + 38] = ptr[i + 0x1FF28];
+					slotInfo[1]->inquiry[i + 40] = ptr[i + 0x1FF4C];
+				}
+			}
+			else if (memcmp(slotInfo[1]->field92C, "LT-Plus", 7) == 0)
+			{
+				memset(slotInfo[1]->spoofOsig, 0, 32);
+				slotInfo[1]->spoofType = 0;
+				slotInfo[1]->spoofSubtype = 0;
+				for (i = 0; i < 20; i++)
+				{
+					slotInfo[1]->inquiry[i + 42] = ptr[i + 0x1FF00];
+					slotInfo[1]->identify[i + 20] = ptr[i + 0x1FF00];
+				}
+				for (i = 0; i < 2; i++)
+				{
+					slotInfo[1]->inquiry[i + 38] = ptr[i + 0x1FF28];
+					slotInfo[1]->inquiry[i + 40] = ptr[i + 0x1FF4C];
+				}
+			}
+			else if (slotInfo[1]->spoofType == 1)
+			{
+				if (slotInfo[1]->spoofSubtype == 1)
+					memcpy(ptr + 0x13E00, spoofMs25, 0x114);
+				else if (slotInfo[1]->spoofSubtype == 2)
+					memcpy(ptr + 0x13E00, spoofMs28, 0x114);
+			}
+			else if (slotInfo[1]->spoofType == 2)
+			{
+				if (slotInfo[1]->spoofSubtype == 1)
+					memcpy(ptr + 0x13E00, spoofGdr0032, 0x114);
+				else if (slotInfo[1]->spoofSubtype == 2)
+					memcpy(ptr + 0x13E00, spoofGdr0036, 0x114);
+				else if (slotInfo[1]->spoofSubtype == 3)
+					memcpy(ptr + 0x13E00, spoofGdr0040, 0x114);
+				else if (slotInfo[1]->spoofSubtype == 4)
+					memcpy(ptr + 0x13E00, spoofGdr0046, 0x114);
+				else if (slotInfo[1]->spoofSubtype == 5)
+					memcpy(ptr + 0x13E00, spoofGdr0047, 0x114);
+				else if (slotInfo[1]->spoofSubtype == 6)
+					memcpy(ptr + 0x13E00, spoofGdr0058, 0x114);
+				else if (slotInfo[1]->spoofSubtype == 7)
+					memcpy(ptr + 0x13E00, spoofGdr0059, 0x114);
+				else if (slotInfo[1]->spoofSubtype == 8)
+					memcpy(ptr + 0x13E00, spoofGdr0078, 0x114);
+				else if (slotInfo[1]->spoofSubtype == 9)
+					memcpy(ptr + 0x13E00, spoofGdr0078, 0x114);
+				else if (slotInfo[1]->spoofSubtype == 10)
+					memcpy(ptr + 0x13E00, spoofGdr0078, 0x114);
+				else if (slotInfo[1]->spoofSubtype == 11)
+					memcpy(ptr + 0x13E00, spoofGdr0078, 0x114);
+				else if (slotInfo[1]->spoofSubtype == 12)
+					memcpy(ptr + 0x13E00, spoofGdr0079, 0x114);
+				else if (slotInfo[1]->spoofSubtype == 13)
+					memcpy(ptr + 0x13E00, spoofGdr0079, 0x114);
+				else if (slotInfo[1]->spoofSubtype == 14)
+					memcpy(ptr + 0x13E00, spoofGdr0079, 0x114);
+				else if (slotInfo[1]->spoofSubtype == 15)
+					memcpy(ptr + 0x13E00, spoofGdr0079, 0x114);
+			}
+			else if (slotInfo[1]->spoofType == 3)
+			{
+				if (slotInfo[1]->spoofSubtype == 1)
+					memcpy(ptr + 0x13E00, spoofSata6243, 0x114);
+				else if (slotInfo[1]->spoofSubtype == 2)
+					memcpy(ptr + 0x13E00, spoofVad6038, 0x114);
+			}
+			else if (slotInfo[1]->spoofType == 0)
+			{
+				for (i = 0; i < 20; i++)
+				{
+					slotInfo[1]->inquiry[i + 42] = ptr[i + 0x1FF00];
+					slotInfo[1]->identify[i + 20] = ptr[i + 0x1FF00];
+				}
+				for (i = 0; i < 2; i++)
+				{
+					slotInfo[1]->inquiry[i + 38] = ptr[i + 0x1FF28];
+					slotInfo[1]->inquiry[i + 40] = ptr[i + 0x1FF4C];
+				}
+			}
+		}
+		if (slotInfo[1]->type == 5)
+		{
+			if (slotInfo[1]->subtype == 1)
+			{
+				slotInfo[1]->serial[0x11] = 0;
+				slotInfo[1]->serial[0x12] = 0;
+				slotInfo[1]->serial[0x13] = 0;
+			}
+			else if (slotInfo[1]->subtype == 2 && ptr[0x1F000] == 96)
+			{
+				slotInfo[1]->serial[0x11] = 0;
+				slotInfo[1]->serial[0x12] = 0;
+				slotInfo[1]->serial[0x13] = 0;
+			}
+			else
+			{
+				slotInfo[1]->serial[0x11] = 32;
+				slotInfo[1]->serial[0x12] = 32;
+				slotInfo[1]->serial[0x13] = 32;
+			}
+			memcpy(ptr + slotInfo[1]->serialOffset, slotInfo[1]->serial, 80);
+			if (slotInfo[1]->serial[0x80])
+				memcpy(ptr + slotInfo[1]->serialOffset, slotInfo[1]->serial, 0x90);
+			if (slotInfo[1]->serial[0x9F])
+				memcpy(ptr + slotInfo[1]->serialOffset, slotInfo[1]->serial, 0xE0);
+			if (slots[0].image[0x3F000])
+			{
+				slots[1].image[0x3F000] = slots[0].image[0x3F000];
+				slots[1].image[0x3F001] = slots[0].image[0x3F001];
+				if (slots[0].image[0x3F002] != 0xE5 && slots[1].image[0x3F002] != 0xE5 && slots[0].image[0x3F002])
+				{
+					slots[1].image[0x3F002] = slots[0].image[0x3F002];
+					slots[1].image[0x3F003] = slots[0].image[0x3F003];
+					if (slots[0].image[0x3F004] != 0xE5 && slots[1].image[0x3F004] != 0xE5 && slots[0].image[0x3F004])
+					{
+						slots[1].image[0x3F004] = slots[0].image[0x3F004];
+						slots[1].image[0x3F005] = slots[0].image[0x3F005];
+					}
+				}
+			}
+		}
+		if (slotInfo[1]->type == 6)
+		{
+			method_35(slotInfo[1]->key, slots[1].image + 0x1EFF0);
+			memcpy(ptr + slotInfo[1]->serialOffset, slotInfo[1]->serial, 0x100);
+			if (slotInfo[1]->subtype == 1 || slotInfo[1]->subtype == 2)
+			{
+				for (i = 0; i < 20; i++)
+					slotInfo[1]->inquiry[i + 96] = slotInfo[1]->serial[i];
+				for (i = 0; i < 20; i += 2)
+				{
+					slotInfo[1]->identify[i + 20] = slotInfo[1]->serial[i + 1];
+					slotInfo[1]->identify[i + 21] = slotInfo[1]->serial[i];
+				}
+				for (i = 0; i < 2; i++)
+				{
+					slotInfo[1]->inquiry[i + 52] = slotInfo[1]->serial[i + 40];
+					slotInfo[1]->inquiry[i + 54] = slotInfo[1]->serial[i + 76];
+				}
+			}
+			else
+			{
+				for (i = 0; i < 20; i++)
+					slotInfo[1]->inquiry[i + 96] = slotInfo[1]->serial[i];
+			}
+		}
+		if (slotInfo[1]->type == 7)
+		{
+			ptr[slotInfo[1]->keyOffset + 0x138] = slotInfo[1]->key[0];
+			ptr[slotInfo[1]->keyOffset + 0xAEC] = slotInfo[1]->key[1];
+			ptr[slotInfo[1]->keyOffset + 0x742] = slotInfo[1]->key[2];
+			ptr[slotInfo[1]->keyOffset + 0x680] = slotInfo[1]->key[3];
+			ptr[slotInfo[1]->keyOffset + 0xECD] = slotInfo[1]->key[4];
+			ptr[slotInfo[1]->keyOffset + 0xB34] = slotInfo[1]->key[5];
+			ptr[slotInfo[1]->keyOffset + 0x83F] = slotInfo[1]->key[6];
+			ptr[slotInfo[1]->keyOffset + 0x725] = slotInfo[1]->key[7];
+			ptr[slotInfo[1]->keyOffset + 0x52A] = slotInfo[1]->key[8];
+			ptr[slotInfo[1]->keyOffset + 0x201] = slotInfo[1]->key[9];
+			ptr[slotInfo[1]->keyOffset + 0x9DF] = slotInfo[1]->key[10];
+			ptr[slotInfo[1]->keyOffset + 35] = slotInfo[1]->key[11];
+			ptr[slotInfo[1]->keyOffset + 0x4A0] = slotInfo[1]->key[12];
+			ptr[slotInfo[1]->keyOffset + 0x59A] = slotInfo[1]->key[13];
+			ptr[slotInfo[1]->keyOffset + 0x3FE] = slotInfo[1]->key[14];
+			ptr[slotInfo[1]->keyOffset + 0xF49] = slotInfo[1]->key[15];
+			memcpy(ptr + slotInfo[1]->serialOffset, slotInfo[1]->serial, 80);
+			if (slotInfo[1]->subtype == 1 || slotInfo[1]->subtype == 2)
+			{
+				for (i = 0; i < 20; i++)
+					slotInfo[1]->inquiry[i + 96] = slotInfo[1]->serial[i];
+				for (i = 0; i < 20; i += 2)
+				{
+					slotInfo[1]->identify[i + 20] = slotInfo[1]->serial[i + 1];
+					slotInfo[1]->identify[i + 21] = slotInfo[1]->serial[i];
+				}
+				for (i = 0; i < 2; i++)
+				{
+					slotInfo[1]->inquiry[i + 52] = slotInfo[1]->serial[i + 40];
+					slotInfo[1]->inquiry[i + 54] = slotInfo[1]->serial[i + 76];
+				}
+			}
+			else
+			{
+				for (i = 0; i < 20; i++)
+					slotInfo[1]->inquiry[i + 96] = slotInfo[1]->serial[i];
+			}
+		}
+		return 1;
+	}
+	private: void method_48()
+	{
+		String* msg;
+		unsigned char* serial;
+		int result;
+		if (slotInfo[0]->type == 4 && slotInfo[0]->subtype == 5)
+			return;
+		serial = slotInfo[0]->serial;
+		if ((serial[24] == serial[25]) & (serial[24] == serial[26]) & (serial[24] == serial[27]) &
+			(serial[44] == serial[45]) & (serial[44] == serial[46]) & (serial[44] == serial[47]))
+		{
+			msg = String::Concat(new String(slotInfo[0]->fileName), S" is missing some drive specific information.     ", S"\n\n");
+			msg = String::Concat(msg, S"If this is an old dummy.bin that predates ix1.5 then", S"\n");
+			msg = String::Concat(msg, S"if possible you should re-extract your drive info again", S"\n");
+			msg = String::Concat(msg, S"with the latest tools..", "\n");
+			msg = String::Concat(msg, S"        1. JungleFlasher, this tool - DVDKey32 Tab", S"\n");
+			msg = String::Concat(msg, S"        2. Dosflash 1.7+", "\n");
+			msg = String::Concat(msg, S"        3. DVDKey32 0.7+", "\n");
+			msg = String::Concat(msg, S"You can rebuild the serial info if you have the original", "\n");
+			msg = String::Concat(msg, S"drive available. Tick advanced view, select the Serial", "\n");
+			msg = String::Concat(msg, S"sub-tab in the Source tab. Double-click the serial data", "\n\n");
+			msg = String::Concat(msg, S"For some newer drives this info is blank by default, if", "\n");
+			msg = String::Concat(msg, S"you are happy that this is the case then there is no", "\n");
+			msg = String::Concat(msg, S"need to repair the serial info.", "\n\n");
+			msg = String::Concat(msg, S"Do you wish to proceed anyway ?", S"\n");
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			result = MessageBox::Show(this, msg, S"Loading Dummy.bin", MessageBoxButtons::YesNo, MessageBoxIcon::Hand, MessageBoxDefaultButton::Button2);
+			UnhookWindowsHookEx(hForm1Hook);
+			if (result == DialogResult::No)
+			{
+				textBox6->AppendText(String::Concat(S"Dummy.bin not loaded", S"\r\n"));
+				method_40();
+				return;
+			}
+			msg = S"";
+			msg = String::Concat(msg, S"Do you wish to repair the serial from drive barcodes ?", S"\n");
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			result = MessageBox::Show(this, msg, S"Loading Dummy.bin", MessageBoxButtons::YesNo, MessageBoxIcon::Hand, MessageBoxDefaultButton::Button2);
+			UnhookWindowsHookEx(hForm1Hook);
+			if (result == DialogResult::Yes)
+				method_52();
+		}
+	}
+	private: int method_49()
+	{
+		String* args[];
+		String* expected;
+		String* args2[];
+		String* path;
+		String* msg;
+		String* actual;
+		int result;
+		char* name;
+		FILE* file;
+		args = Environment::GetCommandLineArgs();
+		expected = S"";
+		while (String::Compare(args[0], S"") == 0)
+			args2 = Environment::GetCommandLineArgs();
+		path = Path::GetDirectoryName(args[0]);
+		if (slotInfo[0]->type == 1)
+		{
+			path = String::Concat(path, S"\\firmware\\LT-sammy-v2.01.bin");
+			expected = S"d66252800c1c072bc612f2f72d1e3c76";
+		}
+		else if (slotInfo[0]->type == 3 && slotInfo[0]->subtype == 1)
+		{
+			path = String::Concat(path, S"\\firmware\\LTPlus-benq-v1.1.bin");
+			expected = S"c45d60fbd68cc642b2235ba12e5aad7d";
+		}
+		else if (slotInfo[0]->type == 3 && slotInfo[0]->subtype == 2)
+		{
+			path = String::Concat(path, S"\\firmware\\LTPlus-benq-v1.1.bin");
+			expected = S"c45d60fbd68cc642b2235ba12e5aad7d";
+		}
+		else if (slotInfo[0]->type == 3 && slotInfo[0]->subtype == 3)
+		{
+			path = String::Concat(path, S"\\firmware\\LTPlus-0442-v3.0.bin");
+			expected = S"8784e0f4ce27941a2a3293c8a5ac85e4";
+		}
+		else if (slotInfo[0]->type == 4 && slotInfo[0]->subtype == 1)
+		{
+			path = String::Concat(path, S"\\firmware\\LTPlus-748v1.1.bin");
+			expected = S"53786fac70e9c6b895b2e99144c7fb6d";
+		}
+		else if (slotInfo[0]->type == 4 && slotInfo[0]->subtype == 2)
+		{
+			path = String::Concat(path, S"\\firmware\\LTPlus-838v1.1.bin");
+			expected = S"020325ef05290fa80baec9863041a11c";
+		}
+		else if (slotInfo[0]->type == 4 && slotInfo[0]->subtype == 3)
+		{
+			path = String::Concat(path, S"\\firmware\\LTPlus-838v2v1.1.bin");
+			expected = S"acc8ce739377578df2ca33ba3680ff54";
+		}
+		else if (slotInfo[0]->type == 4 && slotInfo[0]->subtype == 4)
+		{
+			path = String::Concat(path, S"\\firmware\\LTPlus-934v1.1.bin");
+			expected = S"d1671296ac52b8a67838f637f435fa6a";
+		}
+		else if (slotInfo[0]->type == 4 && slotInfo[0]->subtype == 5)
+		{
+			path = String::Concat(path, S"\\firmware\\LTPlus-0251-v3.0.bin");
+			expected = S"d14fe82b96741b7a18e5c1e7adbf0a98";
+		}
+		else if (slotInfo[0]->type == 5 && slotInfo[0]->subtype == 1)
+		{
+			path = String::Concat(path, S"\\firmware\\LTPlus-9504.bin");
+			expected = S"fb7b3d4487cc17c6518b14e57ae82cc2";
+		}
+		else if (slotInfo[0]->type == 5 && slotInfo[0]->subtype == 2)
+		{
+			if (slots[0].image[0x1F000] == 96)
+			{
+				path = String::Concat(path, S"\\firmware\\LTPlus-0225-v3.0u.bin");
+				expected = S"db5c70eaaabb53501c2c4f53dce9abfd";
+			}
+			else if (slots[0].image[0x1F000] == 125)
+			{
+				path = String::Concat(path, S"\\firmware\\LTPlus-0225-v3.0d.bin");
+				expected = S"faf085ff40fcbedf6a352318d55879c0";
+			}
+			else
+			{
+				path = String::Concat(path, S"\\firmware\\LTPlus-0225-v3.0.bin");
+				expected = S"1a38d3a2a6519339599fa1866642c513";
+			}
+		}
+		else if (slotInfo[0]->type == 5 && slotInfo[0]->subtype == 3)
+		{
+			path = String::Concat(path, S"\\firmware\\LTPlus-0401-v3.0.bin");
+			expected = S"87fba52607d01d3c73722f9f818588c9";
+		}
+		else if (slotInfo[0]->type == 5 && slotInfo[0]->subtype == 4)
+		{
+			path = String::Concat(path, S"\\firmware\\LTPlus-0272-v3.0.bin");
+			expected = S"76b991307ddd5b2af581d0608e671b36";
+		}
+		else if (slotInfo[0]->type == 5 && slotInfo[0]->subtype == 5)
+		{
+			path = String::Concat(path, S"\\firmware\\LTPlus-1071-v3.0.bin");
+			expected = S"3d1243454d9c6c1cd2760b8ea5f5c648";
+		}
+		else
+			return 0;
+		if (!bool_2)
+		{
+			msg = S"";
+			msg = String::Concat(label6->Text, S" firmware loaded to Source buffer!", S"\n", S"Do you wish to auto-load ", label6->Text,
+				S" LT-Plus ?");
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			result = MessageBox::Show(this, msg, S"Loading Source", MessageBoxButtons::YesNo, MessageBoxIcon::Question,
+				MessageBoxDefaultButton::Button1);
+			UnhookWindowsHookEx(hForm1Hook);
+			if (result == DialogResult::No)
+				return 0;
+		}
+		name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+		file = fopen(name, "rb");
+		if (!file)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(this, String::Concat(S"Can't open file", S" ", path), S"Auto-Load iXtreme", MessageBoxButtons::OK);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 0;
+		}
+		md5wrapper md5;
+		std::string hash = md5.getHashFromFile(name);
+		actual = S"";
+		actual = new String(hash.c_str());
+		if (String::Compare(actual, expected) != 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(this, S"iXtreme file failed MD5 hash check!", S"Load iXtreme", MessageBoxButtons::OK);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 0;
+		}
+		textBox6->AppendText(String::Concat(S"Auto-"));
+		method_36(path, 1);
+		return 1;
+	}
+	private: void OpenSource_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_50(0);
+	}
+	private: void method_50(int int_16)
+	{
+		OpenFileDialog* dlg;
+		String* path;
+		method_40();
+		dlg = new OpenFileDialog();
+		dlg->Filter = S"Firmware file (*.bin)|*.bin|All Files (*.*)|*.*";
+		dlg->FileName = S"Orig.bin";
+		dlg->DefaultExt = S".bin";
+		dlg->CheckFileExists = true;
+		dlg->CheckPathExists = true;
+		dlg->RestoreDirectory = false;
+		if (bool_2)
+			dlg->InitialDirectory = string_10;
+		if (dlg->ShowDialog() == DialogResult::OK)
+		{
+			path = Path::GetFullPath(dlg->FileName);
+			method_36(path, int_16);
+		}
+	}
+	private: void tabPage12_DragDrop(System::Object* sender, System::Windows::Forms::DragEventArgs* e)
+	{
+		String* files[];
+		String* file;
+		method_40();
+		files = __try_cast<String*[]>(e->Data->GetData(DataFormats::FileDrop));
+		file = files[0];
+		method_36(file, 0);
+	}
+	private: void textBox19_TextChanged(System::Object* sender, System::EventArgs* e)
+	{
+		if (String::Compare(textBox19->Text, S"EasyToFindSource") != 0)
+		{
+			if (String::Compare(textBox19->Text, S"DoDVDKey") == 0)
+				method_60();
+			else if (String::Compare(textBox19->Text, S"DoBadFlash") == 0)
+				method_198();
+			else
+				method_36(textBox19->Text, 0);
+			textBox19->Text = S"EasyToFindSource";
+		}
+	}
+	private: void textBox20_TextChanged(System::Object* sender, System::EventArgs* e)
+	{
+		if (String::Compare(textBox20->Text, S"EasyToFindUpdate") != 0)
+		{
+			method_43();
+			method_36(textBox20->Text, 5);
+			method_27();
+			textBox20->Text = S"EasyToFindUpdate";
+		}
+	}
+	private: void tabPage12_DragEnter(System::Object* sender, System::Windows::Forms::DragEventArgs* e)
+	{
+		String* files[];
+		if (e->Data->GetDataPresent(DataFormats::FileDrop))
+			e->Effect = DragDropEffects::All;
+		else
+			e->Effect = DragDropEffects::None;
+		files = __try_cast<String*[]>(e->Data->GetData(DataFormats::FileDrop));
+		if (files->Length > 1)
+			e->Effect = DragDropEffects::None;
+	}
+	private: void menuItem_5_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_50(0);
+	}
+	private: void menuItem_6_Click(System::Object* sender, System::EventArgs* e)
+	{
+		memset(slotInfo[0], 0, 0x958);
+		method_40();
+	}
+	private: void menuItem_7_Click(System::Object* sender, System::EventArgs* e)
+	{
+		if (bool_4 != true)
+			method_27();
+	}
+	private: void menuItem_12_Click(System::Object* sender, System::EventArgs* e)
+	{
+		DataBaseView* view = new DataBaseView();
+		view->int_0 = 0;
+		if (view->ShowDialog(this) == DialogResult::OK)
+		{
+			string_10 = Path::GetDirectoryName(view->textBox15->Text);
+			string_9 = view->textBox2->Text;
+		}
+	}
+	private: void menuItem_13_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_28();
+	}
+	private: void menuItem_19_Click(System::Object* sender, System::EventArgs* e)
+	{
+		String* keyText;
+		RegistryKey* key;
+		String* index;
+		String* jobName;
+		String* workDir;
+		String* lastFile;
+		if (method_69() == 0)
+		{
+			textBox6->AppendText(String::Concat(S"No drive present on port ", comboBox7->Text, S"\r\n\r\n"));
+			return;
+		}
+		textBox6->AppendText(String::Concat(S"Attempting to verify Source Key to drive on port ", comboBox7->Text, S"\r\n"));
+		keyText = textBox9->Text;
+		if (method_107(slotInfo[0]->key) == 1)
+		{
+			key = Registry::CurrentUser->CreateSubKey(S"JF_KeyDB\\KeyList");
+			if (key->GetValue(keyText))
+				index = key->GetValue(keyText)->ToString();
+			else
+			{
+				toolTip_0->SetToolTip(pictureBox5, String::Concat(S"Drive Key NOT in KeyDB ", Environment::NewLine, S"Key is: ", keyText));
+				toolTip_0->SetToolTip(pictureBox2, String::Concat(S"Drive Key NOT in KeyDB ", Environment::NewLine, S"Key is: ", keyText));
+				pictureBox5->Visible = true;
+				pictureBox7->Visible = false;
+				pictureBox2->Visible = true;
+				pictureBox6->Visible = false;
+				string_14 = keyText;
+				label133->Text = S"Verified";
+				label131->Text = S"Verified";
+				key->Close();
+				Cursor = Cursors::Arrow;
+				if (bool_1 == true)
+					textBox6->AppendText(String::Concat(S"\r\n", S"Key NOT in KeyDB ", S"\r\n", S"Key is: ", keyText, S"\r\n",
+						S"Key has been tested and verified, thanks C4eva ! ", S"\r\n"));
+				return;
+			}
+			key->Close();
+			key = Registry::CurrentUser->CreateSubKey(String::Concat(S"JF_KeyDB\\", index));
+			if (key->GetValue(S"JobName"))
+				jobName = key->GetValue(S"JobName")->ToString();
+			if (key->GetValue(S"WorkingDir"))
+				workDir = key->GetValue(S"WorkingDir")->ToString();
+			else
+				workDir = S"";
+			if (key->GetValue(S"LastFile"))
+				lastFile = key->GetValue(S"LastFile")->ToString();
+			else
+				lastFile = S"";
+			if (key->GetValue(S"Index"))
+				index = key->GetValue(S"Index")->ToString();
+			toolTip_0->SetToolTip(pictureBox5, String::Concat(S"Drive Key found in KeyDB (", index, S" - ", jobName, S")",
+				Environment::NewLine, S"Key is: ", keyText));
+			toolTip_0->SetToolTip(pictureBox2, String::Concat(S"Drive Key found in KeyDB (", index, S" - ", jobName, S")",
+				Environment::NewLine, S"Key is: ", keyText));
+			pictureBox5->Visible = true;
+			pictureBox7->Visible = false;
+			pictureBox2->Visible = true;
+			pictureBox6->Visible = false;
+			if (String::Compare(lastFile, S"") != 0)
+				menuItem_21->Enabled = true;
+			menuItem_22->Enabled = true;
+			menuItem_23->Enabled = true;
+			menuItem_24->Enabled = true;
+			string_14 = keyText;
+			string_15 = index;
+			string_16 = lastFile;
+			string_17 = workDir;
+			label133->Text = S"Verified";
+			label131->Text = S"Verified";
+			key->Close();
+			Cursor = Cursors::Arrow;
+			textBox6->AppendText(String::Concat(S"\r\n", S"Key found in KeyDB at record (", index, S" - ", jobName, S")", S"\r\n",
+				S"Key is: ", keyText, S"\r\n", S"Key has been tested and verified, thanks C4eva ! ", S"\r\n"));
+		}
+		else
+			textBox6->AppendText(String::Concat(S"\r\n", S"Source Key not verified against drive.", S"\r\n"));
+	}
+	private: void menuItem_33_Click(System::Object* sender, System::EventArgs* e)
+	{
+		bool saved = false;
+		saved = bool_2;
+		bool_2 = true;
+		if (method_49() == 1)
+		{
+			method_46();
+			method_47();
+			method_41();
+		}
+		bool_2 = saved;
+	}
+	private: void button41_Click(System::Object* sender, System::EventArgs* e)
+	{
+		DataBaseView* view = new DataBaseView();
+		view->int_0 = 0;
+		if (view->ShowDialog(this) == DialogResult::OK)
+		{
+			string_10 = Path::GetDirectoryName(view->textBox15->Text);
+			string_9 = view->textBox2->Text;
+		}
+	}
+	private: void DumpDrive_Click(System::Object* sender, System::EventArgs* e)
+	{
+		SaveFileDialog* dlg;
+		String* keyPath;
+		String* inquiryPath;
+		String* identifyPath;
+		FILE* file;
+		char* name1;
+		char* name2;
+		char* name3;
+		dlg = new SaveFileDialog();
+		dlg->Filter = S"Firmware Images (*.bin)|*.bin|All Files (*.*)|*.*";
+		dlg->DefaultExt = S".bin";
+		dlg->FileName = S"Key.bin";
+		dlg->RestoreDirectory = false;
+		if (bool_2)
+			dlg->InitialDirectory = string_10;
+		if (dlg->ShowDialog() == DialogResult::OK)
+		{
+			keyPath = Path::GetFullPath(dlg->FileName);
+			name1 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(keyPath);
+			file = fopen(name1, "wb");
+			if (!file)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hForm1Hook);
+				return;
+			}
+			textBox6->AppendText(String::Concat(S"Key data saved to ", dlg->FileName, S"\r\n\r\n"));
+			fwrite(slotInfo[0]->key, 16, 1, file);
+			fclose(file);
+		}
+		dlg->FileName = S"Inquiry.bin";
+		if (dlg->ShowDialog() == DialogResult::OK)
+		{
+			inquiryPath = Path::GetFullPath(dlg->FileName);
+			name2 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(inquiryPath);
+			file = fopen(name2, "wb");
+			if (!file)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hForm1Hook);
+				return;
+			}
+			textBox6->AppendText(String::Concat(S"Inquiry data saved to ", dlg->FileName, S"\r\n\r\n"));
+			if (slotInfo[0]->type == 7 || slotInfo[0]->type == 6 || slotInfo[0]->type == 5)
+				fwrite(slotInfo[0]->inquiry, 116, 1, file);
+			else
+				fwrite(slotInfo[0]->inquiry, 96, 1, file);
+			fclose(file);
+		}
+		dlg->FileName = S"Identify.bin";
+		if (dlg->ShowDialog() == DialogResult::OK)
+		{
+			identifyPath = Path::GetFullPath(dlg->FileName);
+			name3 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(identifyPath);
+			file = fopen(name3, "wb");
+			if (!file)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hForm1Hook);
+				return;
+			}
+			textBox6->AppendText(String::Concat(S"Identify data saved to ", dlg->FileName, S"\r\n\r\n"));
+			fwrite(slotInfo[0]->identify, 0xB4, 1, file);
+			fclose(file);
+		}
+	}
+	private: void button2_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_18();
+		method_51();
+		method_19();
+	}
+	private: void method_51()
+	{
+		DumpFile* dump;
+		SaveFileDialog* dlg;
+		String* path;
+		String* name;
+		FILE* file;
+		char* fileName;
+		dump = new DumpFile();
+		dump->bool_4 = bool_2;
+		dump->string_1 = string_10;
+		if (dump->ShowDialog(this) == DialogResult::OK)
+		{
+			dlg = new SaveFileDialog();
+			dlg->Filter = S"Firmware Images (*.bin)|*.bin|All Files (*.*)|*.*";
+			dlg->DefaultExt = S".bin";
+			dlg->FileName = S"dummy.bin";
+			dlg->RestoreDirectory = false;
+			if (bool_2)
+				dlg->InitialDirectory = string_10;
+			if (dlg->ShowDialog() == DialogResult::OK)
+			{
+				path = Path::GetFullPath(dlg->FileName);
+				name = Path::GetFileName(dlg->FileName);
+				fileName = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+				file = fopen(fileName, "wb");
+				if (!file)
+				{
+					hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+						GetCurrentThreadId());
+					MessageBox::Show(name, S"Can't open file", MessageBoxButtons::OK);
+					UnhookWindowsHookEx(hForm1Hook);
+				}
+				fwrite(dump->pByte_4, 0x40000, 1, file);
+				fclose(file);
+				textBox6->AppendText(String::Concat(S"\r\n", S"Loading DVDkey source file ", S"\r\n"));
+				method_37(path, 0, dump->pByte_4);
+				tabControl5->SelectedTab = Firmtools;
+			}
+		}
+	}
+	private: void textBox12_DoubleClick(System::Object* sender, System::EventArgs* e)
+	{
+		method_52();
+	}
+	private: void method_52()
+	{
+		FixSerial* fix;
+		if (slotInfo[0]->type != 4 && slotInfo[0]->type != 5)
+			return;
+		if (slotInfo[0]->type == 4)
+		{
+			memset(slots[0].serial + 64, 0xFF, 12);
+			memset(slots[0].image + 0x1FF40, 0xFF, 12);
+		}
+		else if (slotInfo[0]->type == 5)
+		{
+			memset(slots[0].serial + 64, 0, 12);
+			memset(slots[0].image + 0x1FF40, 0, 12);
+		}
+		fix = new FixSerial();
+		if (fix->pByte_0)
+			free(fix->pByte_0);
+		fix->pByte_0 = (unsigned char*)malloc(80);
+		memcpy(fix->pByte_0, slotInfo[0]->serial, 80);
+		if (fix->pByte_1)
+			free(fix->pByte_1);
+		fix->pByte_1 = (unsigned char*)malloc(0x40000);
+		memcpy(fix->pByte_1, slots[0].image, 0x40000);
+		fix->uint_1 = slotInfo[0]->type;
+		fix->uint_2 = slotInfo[0]->subtype;
+		fix->uint_0 = slotInfo[0]->keyOffset;
+		if (fix->ShowDialog(this) == DialogResult::OK)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Loading Fixed Dummy.bin file ", S"\r\n"));
+			method_37(fix->string_0, 0, fix->pByte_1);
+			tabControl5->SelectedTab = Firmtools;
+		}
+		if (fix->pByte_1)
+			free(fix->pByte_1);
+		if (fix->pByte_0)
+			free(fix->pByte_0);
+	}
+	private: void method_53()
+	{
+		unsigned char blank[16] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+		String* addr;
+		int count;
+		int i;
+		unsigned char* key;
+		char buf[4];
+		textBox6->AppendText(String::Concat(S"\r\n", S"Scanning sector 0x4000 for keys", S"\r\n\r\n"));
+		count = 1;
+		for (i = 0x401A; i < 0x5000; i += 42)
+		{
+			key = slots[0].image + i;
+			method_6(key, 16, 0);
+			if (memcmp(key, blank, 16) == 0)
+				break;
+			sprintf(buf, "%04X", i);
+			addr = S"0x";
+			addr = String::Concat(addr, new String(buf));
+			count++;
+			textBox6->AppendText(String::Concat(addr, S"  ", string_0, S"\r\n"));
+		}
+		textBox6->AppendText(String::Concat(Convert::ToString(count), S" keys populated ", S"\r\n\r\n"));
+	}
+	private: void method_54()
+	{
+		String* hex;
+		String* lastHex;
+		SaveFileDialog* dlg;
+		String* path;
+		String* name;
+		unsigned char blankKey[16] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+		unsigned char badKey[16] = {0xBB, 0xBB, 0xBB, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+		unsigned char zeroKey[16] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+		char buf[4];
+		unsigned char image[0x40000];
+		int off;
+		int k;
+		int j;
+		int count;
+		int lastOff;
+		int lastCount;
+		unsigned char* p;
+		unsigned char* q;
+		int result;
+		FILE* file;
+		char* name1;
+		for (off = 0x401A; off < 0x5000; off += 42)
+		{
+			p = slots[0].image + off;
+			count = 1;
+			sprintf(buf, "%04X", off);
+			hex = S"0x";
+			hex = String::Concat(hex, new String(buf));
+			if (memcmp(p, blankKey, 16) == 0)
+				break;
+			if (memcmp(p, badKey, 16) == 0)
+				continue;
+			if (memcmp(p, zeroKey, 16) == 0)
+				continue;
+			lastOff = off;
+			method_6(p, 16, off);
+			for (k = 1; k < 0x100; k++)
+			{
+				q = &slots[0].image[off + 42];
+				if (memcmp(p, q, 16))
+					break;
+				count++;
+				off += 42;
+			}
+			textBox6->AppendText(String::Concat(hex, S"  ", string_0, S" x ", Convert::ToString(count), S"\r\n"));
+			lastHex = hex;
+			lastCount = count;
+		}
+		hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+			GetCurrentThreadId());
+		result = MessageBox::Show(String::Concat(S"Last good key ", string_0, S" found ", Convert::ToString(lastCount),
+			S" times, starting at ", lastHex, S"\n", S"Do you wish to revert to this key ?", S"\n\n", S"Press yes to proceed."),
+			S"Sammy-Un-Lock Repair", MessageBoxButtons::YesNo, MessageBoxIcon::Question, MessageBoxDefaultButton::Button2);
+		UnhookWindowsHookEx(hForm1Hook);
+		if (result == DialogResult::Yes)
+		{
+			textBox6->AppendText(String::Concat(S"Reverting to last good key ", string_0, S" found at ", lastHex, S"\r\n"));
+			memcpy(image, slots[0].image, 0x40000);
+			for (j = lastOff + 16; j < 0x5000; j++)
+				image[j] = 0xFF;
+		}
+		else
+			return;
+		dlg = new SaveFileDialog();
+		dlg->Filter = S"Firmware Images (*.bin)|*.bin|All Files (*.*)|*.*";
+		dlg->DefaultExt = S".bin";
+		dlg->FileName = S"SAM-OFW-Fixed.bin";
+		dlg->RestoreDirectory = false;
+		if (bool_2)
+			dlg->InitialDirectory = string_10;
+		if (dlg->ShowDialog() == DialogResult::OK)
+		{
+			path = Path::GetFullPath(dlg->FileName);
+			name = Path::GetFileName(dlg->FileName);
+			name1 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+			string_13 = dlg->FileName;
+			file = fopen(name1, "wb");
+			if (!file)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(name, S"Can't open file", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hForm1Hook);
+				return;
+			}
+			fwrite(image, 0x40000, 1, file);
+			fclose(file);
+			textBox6->AppendText(String::Concat(S"\r\n", S"F/W file saved to ", name, S"\r\n"));
+			method_37(path, 0, image);
+		}
+	}
+	private: void OpeniXtreme_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_55();
+	}
+	private: void method_55()
+	{
+		OpenFileDialog* dlg;
+		String* path;
+		dlg = new OpenFileDialog();
+		dlg->Filter = S"Firmware file (*.bin)|*.bin|All Files (*.*)|*.*";
+		dlg->FileName = S"ix16.bin";
+		dlg->DefaultExt = S".bin";
+		dlg->CheckFileExists = true;
+		dlg->CheckPathExists = true;
+		dlg->RestoreDirectory = false;
+		if (bool_2)
+			dlg->InitialDirectory = string_10;
+		if (dlg->ShowDialog() == DialogResult::OK)
+		{
+			path = Path::GetFullPath(dlg->FileName);
+			method_36(path, 1);
+		}
+	}
+	private: void method_56()
+	{
+		String* args[];
+		String* dir;
+		OpenFileDialog* dlg;
+		String* path;
+		args = Environment::GetCommandLineArgs();
+		dir = Path::GetDirectoryName(args[0]);
+		dlg = new OpenFileDialog();
+		dlg->Filter = S"LTPlus files |LTPlus-*.bin;LT-*.bin|All Files (*.*)|*.*";
+		dlg->FileName = S"LTPlus.bin";
+		dlg->DefaultExt = S".bin";
+		dlg->CheckFileExists = true;
+		dlg->CheckPathExists = true;
+		dlg->RestoreDirectory = false;
+		dlg->InitialDirectory = String::Concat(dir, S"\\firmware");
+		if (dlg->ShowDialog() == DialogResult::OK)
+		{
+			path = Path::GetFullPath(dlg->FileName);
+			method_36(path, 1);
+		}
+	}
+	private: void textBox5_TextChanged(System::Object* sender, System::EventArgs* e)
+	{
+		if (String::Compare(textBox5->Text, S"EasyToFindTarget") != 0)
+		{
+			method_36(textBox5->Text, 1);
+			textBox5->Text = S"EasyToFindTarget";
+		}
+	}
+	private: void tabPage13_DragDrop(System::Object* sender, System::Windows::Forms::DragEventArgs* e)
+	{
+		String* files[];
+		String* file;
+		files = __try_cast<String*[]>(e->Data->GetData(DataFormats::FileDrop));
+		file = files[0];
+		method_36(file, 1);
+	}
+	private: void menuItem_2_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_55();
+	}
+	private: void menuItem_3_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_56();
+	}
+	private: void menuItem_4_Click(System::Object* sender, System::EventArgs* e)
+	{
+		memset(slotInfo[1], 0, 0x958);
+		method_43();
+	}
+	private: void menuItem_11_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_59();
+	}
+	private: void menuItem_20_Click(System::Object* sender, System::EventArgs* e)
+	{
+		String* keyText;
+		RegistryKey* key;
+		String* index;
+		String* jobName;
+		String* workDir;
+		String* lastFile;
+		if (method_69() == 0)
+		{
+			textBox6->AppendText(String::Concat(S"No drive present on port ", comboBox7->Text, S"\r\n\r\n"));
+			return;
+		}
+		textBox6->AppendText(String::Concat(S"Attempting to verify Target Key to drive on port ", comboBox7->Text, S"\r\n"));
+		keyText = textBox11->Text;
+		if (method_107(slotInfo[1]->key) == 1)
+		{
+			key = Registry::CurrentUser->CreateSubKey(S"JF_KeyDB\\KeyList");
+			if (key->GetValue(keyText))
+				index = key->GetValue(keyText)->ToString();
+			else
+			{
+				toolTip_0->SetToolTip(pictureBox5, String::Concat(S"Drive Key NOT in KeyDB ", Environment::NewLine, S"Key is: ", keyText));
+				toolTip_0->SetToolTip(pictureBox2, String::Concat(S"Drive Key NOT in KeyDB ", Environment::NewLine, S"Key is: ", keyText));
+				pictureBox5->Visible = true;
+				pictureBox7->Visible = false;
+				pictureBox2->Visible = true;
+				pictureBox6->Visible = false;
+				string_14 = keyText;
+				label133->Text = S"Verified";
+				label131->Text = S"Verified";
+				key->Close();
+				Cursor = Cursors::Arrow;
+				if (bool_1 == true)
+					textBox6->AppendText(String::Concat(S"\r\n", S"Key NOT in KeyDB ", S"\r\n", S"Key is: ", keyText, S"\r\n",
+						S"Key has been tested and verified, thanks C4eva ! ", S"\r\n"));
+				return;
+			}
+			key->Close();
+			key = Registry::CurrentUser->CreateSubKey(String::Concat(S"JF_KeyDB\\", index));
+			if (key->GetValue(S"JobName"))
+				jobName = key->GetValue(S"JobName")->ToString();
+			if (key->GetValue(S"WorkingDir"))
+				workDir = key->GetValue(S"WorkingDir")->ToString();
+			else
+				workDir = S"";
+			if (key->GetValue(S"LastFile"))
+				lastFile = key->GetValue(S"LastFile")->ToString();
+			else
+				lastFile = S"";
+			if (key->GetValue(S"Index"))
+				index = key->GetValue(S"Index")->ToString();
+			toolTip_0->SetToolTip(pictureBox5, String::Concat(S"Drive Key found in KeyDB (", index, S" - ", jobName, S")",
+				Environment::NewLine, S"Key is: ", keyText));
+			toolTip_0->SetToolTip(pictureBox2, String::Concat(S"Drive Key found in KeyDB (", index, S" - ", jobName, S")",
+				Environment::NewLine, S"Key is: ", keyText));
+			pictureBox5->Visible = true;
+			pictureBox7->Visible = false;
+			pictureBox2->Visible = true;
+			pictureBox6->Visible = false;
+			if (String::Compare(lastFile, S"") != 0)
+				menuItem_21->Enabled = true;
+			menuItem_22->Enabled = true;
+			menuItem_23->Enabled = true;
+			menuItem_24->Enabled = true;
+			string_14 = keyText;
+			string_15 = index;
+			string_16 = lastFile;
+			string_17 = workDir;
+			label133->Text = S"Verified";
+			label131->Text = S"Verified";
+			key->Close();
+			Cursor = Cursors::Arrow;
+			textBox6->AppendText(String::Concat(S"\r\n", S"Key found in KeyDB at record (", index, S" - ", jobName, S")", S"\r\n",
+				S"Key is: ", keyText, S"\r\n", S"Key has been tested and verified, thanks C4eva ! ", S"\r\n"));
+		}
+		else
+			textBox6->AppendText(String::Concat(S"\r\n", S"Target Key not verified against drive.", S"\r\n"));
+	}
+	private: void menuItem_32_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_194();
+	}
+	private: void menuItem_37_Click(System::Object* sender, System::EventArgs* e)
+	{
+		int i;
+		KeyCR* dlg;
+		unsigned char ram[16];
+		unsigned char key[16];
+		unsigned char ltSector[0x2542];
+		unsigned char orig[0x40000];
+		unsigned char image[0x40000];
+		dlg = new KeyCR();
+		dlg->bool_4 = bool_2;
+		dlg->string_0 = string_10;
+		memcpy(image, slots[1].image, 0x40000);
+		if (dlg->ShowDialog(this) == DialogResult::OK)
+		{
+			memcpy(orig, dlg->pByte_0, 0x40000);
+			if (slotInfo[1]->type == 6)
+			{
+				method_35(orig + 0x1EFF0, image + 0x1EFF0);
+				for (i = 0; i < 0xBF3; i++)
+					ltSector[i] = orig[i + 0x2D900] ^ ltu2Xor1[i];
+				for (i = 0; i < 0xDF4; i++)
+					ltSector[i + 0xBF3] = orig[i + 0x2E4F3] ^ ltu2Xor2[i];
+				for (i = 0; i < 0xB5B; i++)
+					ltSector[i + 0x19E7] = orig[i + 0x2F2E7] ^ ltu2Xor3[i];
+				memcpy(image + 0xF400, ltSector, 0xBF3);
+				memcpy(image + 0x1F200, ltSector + 0xBF3, 0xDF4);
+				memcpy(image + 0x2F200, ltSector + 0x19E7, 0xB5B);
+			}
+			if (slotInfo[1]->type == 7)
+			{
+				memcpy(image + 0x2D900, orig + 0x2D900, 0x2542);
+				image[0x1C138] = orig[0x1EFF0];
+				image[0x1CAEC] = orig[0x1EFF1];
+				image[0x1C742] = orig[0x1EFF2];
+				image[0x1C680] = orig[0x1EFF3];
+				image[0x1CECD] = orig[0x1EFF4];
+				image[0x1CB34] = orig[0x1EFF5];
+				image[0x1C83F] = orig[0x1EFF6];
+				image[0x1C725] = orig[0x1EFF7];
+				image[0x1C52A] = orig[0x1EFF8];
+				image[0x1C201] = orig[0x1EFF9];
+				image[0x1C9DF] = orig[0x1EFFA];
+				image[0x1C023] = orig[0x1EFFB];
+				image[0x1C4A0] = orig[0x1EFFC];
+				image[0x1C59A] = orig[0x1EFFD];
+				image[0x1C3FE] = orig[0x1EFFE];
+				image[0x1CF49] = orig[0x1EFFF];
+			}
+			textBox6->AppendText(String::Concat(S"\r\n", S"re-parseing file ", S"\r\n"));
+			method_37(S"", 1, image);
+			bool_10 = true;
+			tabControl5->SelectedTab = Firmtools;
+			Application::DoEvents();
+		}
+		else
+			return;
+		Cursor = Cursors::WaitCursor;
+		if (slotInfo[1]->type == 6)
+		{
+			if (method_107(slotInfo[1]->key) == 1)
+			{
+				textBox6->AppendText(String::Concat(S"Key Verified ", S"\r\n"));
+				if (method_57(key) == 1)
+				{
+					if (String::Compare(label109->Text, 0, S"DG-16D5S", 0, 8) == 0)
+					{
+						textBox6->AppendText(String::Concat(S"Grabbing RAM data ", S"\r\n"));
+						if (method_91(2, 0xB4, 96, ram) == 0)
+							return;
+						memcpy(image + 0x3FF00, ram, 16);
+						textBox6->AppendText(S".");
+						Application::DoEvents();
+						if (method_91(2, 0xB4, 112, ram) == 0)
+							return;
+						memcpy(image + 0x3FF10, ram, 4);
+						textBox6->AppendText(S".");
+						Application::DoEvents();
+						if (method_91(3, 8, 0xD0, ram) == 0)
+							return;
+						memcpy(image + 0x3FF18, ram + 8, 8);
+						textBox6->AppendText(S".");
+						Application::DoEvents();
+						if (method_91(3, 8, 0xE0, ram) == 0)
+							return;
+						memcpy(image + 0x3FF20, ram, 16);
+						textBox6->AppendText(S".");
+						Application::DoEvents();
+						if (method_91(3, 8, 0xF0, ram) == 0)
+							return;
+						memcpy(image + 0x3FF30, ram, 16);
+						textBox6->AppendText(S".");
+						Application::DoEvents();
+						if (method_91(3, 9, 0, ram) == 0)
+							return;
+						memcpy(image + 0x3FF40, ram, 16);
+						textBox6->AppendText(S".");
+						Application::DoEvents();
+						if (method_91(3, 9, 16, ram) == 0)
+							return;
+						memcpy(image + 0x3FF50, ram, 16);
+						textBox6->AppendText(S".");
+						Application::DoEvents();
+						if (method_91(3, 9, 32, ram) == 0)
+							return;
+						memcpy(image + 0x3FF60, ram, 16);
+						textBox6->AppendText(S".");
+						Application::DoEvents();
+						if (method_91(3, 9, 48, ram) == 0)
+							return;
+						memcpy(image + 0x3FF80, ram, 16);
+						textBox6->AppendText(S".");
+						Application::DoEvents();
+						if (method_91(3, 9, 64, ram) == 0)
+							return;
+						memcpy(image + 0x3FF90, ram, 16);
+						textBox6->AppendText(S".");
+						Application::DoEvents();
+						if (method_91(3, 9, 80, ram) == 0)
+							return;
+						memcpy(image + 0x3FFA0, ram, 16);
+						textBox6->AppendText(S".");
+						Application::DoEvents();
+						if (method_91(3, 9, 96, ram) == 0)
+							return;
+						memcpy(image + 0x3FFB0, ram, 16);
+						textBox6->AppendText(S".");
+						Application::DoEvents();
+						if (method_91(3, 9, 112, ram) == 0)
+							return;
+						memcpy(image + 0x3FFC0, ram, 16);
+						textBox6->AppendText(S".");
+						Application::DoEvents();
+						if (method_91(3, 9, 0x80, ram) == 0)
+							return;
+						memcpy(image + 0x3FFD0, ram, 16);
+						textBox6->AppendText(S".");
+						Application::DoEvents();
+						if (method_91(3, 9, 0x90, ram) == 0)
+							return;
+						memcpy(image + 0x3FFF0, ram, 16);
+						textBox6->AppendText(String::Concat(S".", S"\r\n"));
+						Application::DoEvents();
+					}
+					else if (String::Compare(label109->Text, 0, S"DG-16D4S", 0, 8) == 0)
+					{
+						textBox6->AppendText(String::Concat(S"Grabbing RAM data ", S"\r\n"));
+						if (method_91(2, 0xB5, 96, ram) == 0)
+							return;
+						memcpy(image + 0x1FF00, ram, 16);
+						textBox6->AppendText(S".");
+						Application::DoEvents();
+						if (method_91(2, 0xB5, 112, ram) == 0)
+							return;
+						memcpy(image + 0x1FF10, ram, 4);
+						textBox6->AppendText(S".");
+						Application::DoEvents();
+						memset(image + 0x1FF11, 0, 3);
+						memset(image + 0x1FF14, 0xFF, 4);
+						if (method_91(3, 8, 0xEE, ram) == 0)
+							return;
+						memcpy(image + 0x1FF18, ram, 8);
+						textBox6->AppendText(S".");
+						Application::DoEvents();
+						if (method_91(3, 8, 0xF6, ram) == 0)
+							return;
+						memcpy(image + 0x1FF20, ram, 16);
+						textBox6->AppendText(S".");
+						Application::DoEvents();
+						if (method_91(3, 9, 6, ram) == 0)
+							return;
+						memcpy(image + 0x1FF30, ram, 16);
+						textBox6->AppendText(S".");
+						Application::DoEvents();
+						if (method_91(3, 9, 22, ram) == 0)
+							return;
+						memcpy(image + 0x1FF40, ram, 16);
+						textBox6->AppendText(String::Concat(S".", S"\r\n"));
+						Application::DoEvents();
+					}
+					else if (String::Compare(label109->Text, 0, S"DVD-ROM DL10N", 0, 13) == 0)
+					{
+						memcpy(image + 0x3FFF0, key, 16);
+						method_83(image + 0x3FF00);
+					}
+				}
+				textBox6->AppendText(String::Concat(S"\r\n", S"re-parseing file ", S"\r\n"));
+				method_37(S"", 1, image);
+				bool_10 = true;
+				tabControl5->SelectedTab = Firmtools;
+			}
+			else
+			{
+				textBox6->AppendText(String::Concat(S"Key Verification Failed !! ", S"\r\n"));
+				textBox6->AppendText(String::Concat(S"Additional extracts not completed. ", S"\r\n"));
+			}
+		}
+		if (slotInfo[1]->type == 7)
+		{
+			if (method_107(slotInfo[1]->key) == 1)
+			{
+				if (method_57(key) == 1)
+				{
+					if (String::Compare(label109->Text, 0, S"DG-16D5S", 0, 8) == 0)
+					{
+						textBox6->AppendText(String::Concat(S"Grabbing RAM data ", S"\r\n"));
+						if (method_91(2, 0xB4, 96, ram) == 0)
+							return;
+						memcpy(image + 0x1FF00, ram, 16);
+						textBox6->AppendText(S".");
+						Application::DoEvents();
+						if (method_91(2, 0xB4, 112, ram) == 0)
+							return;
+						memcpy(image + 0x1FF10, ram, 4);
+						textBox6->AppendText(S".");
+						Application::DoEvents();
+						if (method_91(3, 8, 0xD0, ram) == 0)
+							return;
+						memcpy(image + 0x1FF18, ram + 8, 8);
+						textBox6->AppendText(S".");
+						Application::DoEvents();
+						if (method_91(3, 8, 0xE0, ram) == 0)
+							return;
+						memcpy(image + 0x1FF20, ram, 16);
+						textBox6->AppendText(S".");
+						Application::DoEvents();
+						if (method_91(3, 8, 0xF0, ram) == 0)
+							return;
+						memcpy(image + 0x1FF30, ram, 16);
+						textBox6->AppendText(S".");
+						Application::DoEvents();
+						if (method_91(3, 9, 0, ram) == 0)
+							return;
+						memcpy(image + 0x1FF40, ram, 16);
+						textBox6->AppendText(String::Concat(S".", S"\r\n"));
+						Application::DoEvents();
+					}
+					else if (String::Compare(label109->Text, 0, S"DG-16D4S", 0, 8) == 0)
+					{
+						textBox6->AppendText(String::Concat(S"Grabbing RAM data ", S"\r\n"));
+						if (method_91(2, 0xB5, 96, ram) == 0)
+							return;
+						memcpy(image + 0x1FF00, ram, 16);
+						textBox6->AppendText(S".");
+						Application::DoEvents();
+						if (method_91(2, 0xB5, 112, ram) == 0)
+							return;
+						memcpy(image + 0x1FF10, ram, 4);
+						textBox6->AppendText(S".");
+						Application::DoEvents();
+						memset(image + 0x1FF11, 0, 3);
+						memset(image + 0x1FF14, 0xFF, 4);
+						if (method_91(3, 8, 0xEE, ram) == 0)
+							return;
+						memcpy(image + 0x1FF18, ram, 8);
+						textBox6->AppendText(S".");
+						Application::DoEvents();
+						if (method_91(3, 8, 0xF6, ram) == 0)
+							return;
+						memcpy(image + 0x1FF20, ram, 16);
+						textBox6->AppendText(S".");
+						Application::DoEvents();
+						if (method_91(3, 9, 6, ram) == 0)
+							return;
+						memcpy(image + 0x1FF30, ram, 16);
+						textBox6->AppendText(S".");
+						Application::DoEvents();
+						if (method_91(3, 9, 22, ram) == 0)
+							return;
+						memcpy(image + 0x1FF40, ram, 16);
+						textBox6->AppendText(String::Concat(S".", S"\r\n"));
+						Application::DoEvents();
+					}
+					else if (String::Compare(label109->Text, 0, S"DVD-ROM DL10N", 0, 13) == 0)
+						method_83(image + 0x1FF00);
+				}
+				textBox6->AppendText(String::Concat(S"\r\n", S"re-parseing file ", S"\r\n"));
+				method_37(S"", 1, image);
+				bool_10 = true;
+				tabControl5->SelectedTab = Firmtools;
+			}
+			else
+			{
+				textBox6->AppendText(String::Concat(S"Key Verification Failed !! ", S"\r\n"));
+				textBox6->AppendText(String::Concat(S"Additional extracts not completed. ", S"\r\n"));
+			}
+		}
+		Cursor = Cursors::Arrow;
+		method_58();
+	}
+	private: int method_57(unsigned char* key)
+	{
+		unsigned int dev;
+		int index;
+		unsigned int drv;
+		unsigned short port;
+		unsigned int done;
+		unsigned char cdb[12];
+		unsigned char data[26];
+		GStruct3 ctx;
+		unsigned char blank[16];
+
+		memset(blank, 0xFF, 16);
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		drv = channels[index].drive;
+		if (drv == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		memset(data, 0, 42);                // JungleFlasher clears 42 bytes of the 26-byte buffer
+		memset(cdb, 0, 12);
+		cdb[0] = 0x5A;                  // MODE SENSE(10), page 0x25
+		cdb[2] = 0x25;
+		cdb[8] = 26;
+		if (AtapiDataIn(cdb, 12, dev, 0x200, data, &done, 26, 1, &ctx))
+		{
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		if (memcmp(blank, data + 10, 16) == 0)
+		{
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		memcpy(key, data + 10, 16);
+		Cursor = Cursors::Arrow;
+		return 1;
+	}
+	private: void tabPage13_DragEnter(System::Object* sender, System::Windows::Forms::DragEventArgs* e)
+	{
+		String* files[];
+		if (e->Data->GetDataPresent(DataFormats::FileDrop))
+			e->Effect = DragDropEffects::All;
+		else
+			e->Effect = DragDropEffects::None;
+		files = __try_cast<String*[]>(e->Data->GetData(DataFormats::FileDrop));
+		if (files->Length > 1)
+			e->Effect = DragDropEffects::None;
+	}
+	private: void SaveTarget_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_58();
+	}
+	private: void method_58()
+	{
+		SaveFileDialog* dlg;
+		String* path;
+		String* name;
+		SaveFileDialog* dlgEnc;
+		String* encPath;
+		String* encName;
+		String* encFile;
+		FILE* file;
+		char* name1;
+		char* name2;
+		int result;
+		if (!bool_10)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Target hasn't been Spoofed", S"Saving Target", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
+			UnhookWindowsHookEx(hForm1Hook);
+		}
+		dlg = new SaveFileDialog();
+		dlg->Filter = S"Firmware Images (*.bin)|*.bin|All Files (*.*)|*.*";
+		dlg->DefaultExt = S".bin";
+		dlg->RestoreDirectory = false;
+		if (bool_2)
+			dlg->InitialDirectory = string_10;
+		if (slotInfo[1]->type == 2)
+			dlg->FileName = S"Hit_CFW.bin";
+		else if (slotInfo[1]->type == 3)
+			dlg->FileName = S"Benq_CFW.bin";
+		else if (slotInfo[1]->type == 1)
+			dlg->FileName = S"Sam_CFW.bin";
+		else if (slotInfo[1]->type == 4)
+			dlg->FileName = S"Lite_CFW.bin";
+		if (dlg->ShowDialog() == DialogResult::OK)
+		{
+			path = Path::GetFullPath(dlg->FileName);
+			name = Path::GetFileName(dlg->FileName);
+			name1 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+			file = fopen(name1, "wb");
+			if (!file)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(name, S"Can't open file", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hForm1Hook);
+				return;
+			}
+			textBox6->AppendText(String::Concat(S"\r\n", S"Target f/w saved as: ", name, S"\r\n"));
+			fwrite(slots[1].image, 0x40000, 1, file);
+			fclose(file);
+			textBox17->Text = path;
+			textBox18->Text = path;
+		}
+		if (slotInfo[1]->type == 2)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			result = MessageBox::Show(S"Do you wish to save an Encrypted copy?", S"Save Target", MessageBoxButtons::YesNo,
+				MessageBoxIcon::Question, MessageBoxDefaultButton::Button2);
+			UnhookWindowsHookEx(hForm1Hook);
+			if (result == DialogResult::Yes)
+			{
+				dlgEnc = new SaveFileDialog();
+				dlgEnc->Filter = S"Firmware Images (*.bin)|*.bin|All Files (*.*)|*.*";
+				dlgEnc->DefaultExt = S".bin";
+				dlgEnc->FileName = S"Hit_CFW.e.bin";
+				dlgEnc->RestoreDirectory = false;
+				if (bool_2)
+					dlgEnc->InitialDirectory = string_10;
+				if (dlgEnc->ShowDialog() == DialogResult::OK)
+				{
+					encPath = Path::GetFullPath(dlgEnc->FileName);
+					encName = Path::GetFileName(dlgEnc->FileName);
+					name2 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(encPath);
+					encFile = dlgEnc->FileName;
+					file = fopen(name2, "wb");
+					if (!file)
+					{
+						hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+							GetCurrentThreadId());
+						MessageBox::Show(encName, S"Can't open file", MessageBoxButtons::OK);
+						UnhookWindowsHookEx(hForm1Hook);
+						return;
+					}
+					textBox6->AppendText(String::Concat(S"EnCrypted target f/w saved as: ", encName, S"\r\n"));
+					method_391(slots[1].image, slots[3].image, 0x40000);
+					fwrite(slots[3].image, 0x40000, 1, file);
+					fclose(file);
+				}
+			}
+		}
+	}
+	private: void method_59()
+	{
+		SaveFileDialog* dlg;
+		String* path;
+		unsigned char header[48] = {127, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+			0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+			0, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFA};
+		unsigned char name[32] = {'D', 'u', 'm', 'm', 'y', ' ', 'f', 'r', 'o', 'm', ' ', 'E', 'n', 'c', 'r', 't', 'y', 'p', 't', 'e',
+			'd', ' ', 'f', '/', 'w', 0, 0, 0, 0, 0, 0, 0};
+		unsigned char identify[512];
+		unsigned char swapped[512];
+		unsigned char inquiry[96];
+		unsigned char liteonInquiry[96];
+		unsigned char unused[0x2F0];
+		unsigned char image[0x40000];
+		unsigned char blank[0x1000];
+		unsigned char* p;
+		int i;
+		FILE* file;
+		char* fileName;
+		memset(identify, 0, 0x200);
+		memset(swapped, 0, 0x200);
+		memset(inquiry, 0, 96);
+		memset(liteonInquiry, 0, 96);
+		memset(unused, 0, 0x2F0);
+		if (slotInfo[1]->subtype == 1)
+		{
+			memcpy(inquiry, inq7485, 96);
+			memcpy(liteonInquiry, liteonInq7491, 96);
+			memcpy(identify, id7485, 0xB4);
+			memcpy(swapped, id7485, 0xB4);
+		}
+		else if (slotInfo[1]->subtype == 2)
+		{
+			memcpy(inquiry, inq8385, 96);
+			memcpy(liteonInquiry, liteonInq8505, 96);
+			memcpy(identify, id8385, 0xB4);
+			memcpy(swapped, id8385, 0xB4);
+		}
+		else if (slotInfo[1]->subtype == 3)
+		{
+			memcpy(inquiry, inq8385, 96);
+			memcpy(liteonInquiry, liteonInq9302, 96);
+			memcpy(identify, id8385, 0xB4);
+			memcpy(swapped, id8385, 0xB4);
+		}
+		else if (slotInfo[1]->subtype == 4)
+		{
+			memcpy(inquiry, inq9345, 96);
+			memcpy(liteonInquiry, liteonInq7491, 96);
+			memcpy(identify, id9345, 0xB4);
+			memcpy(swapped, id9345, 0xB4);
+		}
+		for (i = 20; i < 93; i += 2)
+		{
+			identify[i] = swapped[i + 1];
+			identify[i + 1] = swapped[i];
+		}
+		memset(image, 0, 0x40000);
+		memset(blank, 0xFF, 0x1000);
+		p = image + 0x2C00;
+		memcpy(p, identify, 0x200);
+		p = image + 0x2E00;
+		memcpy(p, inquiry, 96);
+		p = image + 0x2F00;
+		memcpy(p, liteonInquiry, 96);
+		p = image + 0x5FC0;
+		memcpy(p, name, 32);
+		p = image + 0xA000;
+		memcpy(p, blank, 0x1000);
+		p = image + 0xA000;
+		memcpy(p, header, 48);
+		p = image + 0xA030;
+		memcpy(p, slotInfo[1]->key, 16);
+		p = image + 0x1FF00;
+		memcpy(p, slotInfo[1]->serial, 0xE0);
+		p = image + 0x2C14;
+		memcpy(p, slotInfo[1]->serial, 20);
+		p = image + 0x2E2A;
+		memcpy(p, slotInfo[1]->serial, 20);
+		dlg = new SaveFileDialog();
+		dlg->Filter = S"Firmware Images (*.bin)|*.bin|All Files (*.*)|*.*";
+		dlg->DefaultExt = S".bin";
+		dlg->FileName = S"Dummy.bin";
+		dlg->RestoreDirectory = false;
+		if (bool_2)
+			dlg->InitialDirectory = string_10;
+		if (dlg->ShowDialog() == DialogResult::OK)
+		{
+			path = Path::GetFullPath(dlg->FileName);
+			fileName = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+			string_13 = dlg->FileName;
+			file = fopen(fileName, "wb");
+			if (!file)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hForm1Hook);
+			}
+			else
+			{
+				textBox6->AppendText(String::Concat(S"Dummy from Lite-On f/w saved as: ", dlg->FileName, S"\r\n"));
+				fwrite(image, 0x40000, 1, file);
+				fclose(file);
+			}
+		}
+	}
+	private: void button6_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_46();
+		method_47();
+		method_41();
+		bool_10 = true;
+	}
+	private: void button29_Click(System::Object* sender, System::EventArgs* e)
+	{
+		FreeKey* freeKey;
+		freeKey = new FreeKey();
+		if (bool_2 == true)
+		{
+			freeKey->string_0 = string_10;
+			freeKey->bool_4 = bool_2;
+		}
+		freeKey->keyFamily = slotInfo[1]->type;
+		freeKey->keyModel = slotInfo[1]->subtype;
+		freeKey->driveFamily = slotInfo[1]->spoofType;
+		freeKey->driveModel = slotInfo[1]->spoofSubtype;
+		freeKey->textBox1->Text = textBox11->Text;
+		if (freeKey->pByte_0)
+			free(freeKey->pByte_0);
+		freeKey->pByte_0 = (unsigned char*)malloc(16);
+		memcpy(freeKey->pByte_0, slotInfo[1]->key, 16);
+		if (freeKey->pByte_1)
+			free(freeKey->pByte_1);
+		freeKey->pByte_1 = (unsigned char*)malloc(96);
+		memcpy(freeKey->pByte_1, slotInfo[1]->inquiry, 96);
+		if (freeKey->pByte_2)
+			free(freeKey->pByte_2);
+		freeKey->pByte_2 = (unsigned char*)malloc(0xB4);
+		memcpy(freeKey->pByte_2, slotInfo[1]->identify, 0xB4);
+		if (slotInfo[1]->spoofType == 4)
+		{
+			method_9(slotInfo[1]->inquiry + 42, 20);
+			freeKey->textBox2->Text = string_0;
+			if (freeKey->pByte_4)
+				free(freeKey->pByte_4);
+			freeKey->pByte_4 = (unsigned char*)malloc(20);
+			memset(freeKey->pByte_4, 32, 20);
+			memcpy(freeKey->pByte_4, slotInfo[1]->inquiry + 42, 20);
+		}
+		if (freeKey->ShowDialog(this) == DialogResult::OK)
+		{
+			if (memcmp(slotInfo[1]->key, freeKey->pByte_0, 16))
+			{
+				memcpy(slotInfo[1]->key, freeKey->pByte_0, 16);
+				textBox6->AppendText(String::Concat(S"DVD Key copied to target", S"\r\n"));
+			}
+			else
+				textBox6->AppendText(String::Concat(S"DVD Key already matches", S"\r\n"));
+			if (memcmp(slotInfo[1]->field92C, "iXtreme LT", 10) == 0 && slotInfo[1]->type == 4)
+				textBox6->AppendText(String::Concat(S"Target is LT - ID strings not copied to Target", S"\r\n"));
+			if (memcmp(slotInfo[1]->field92C, "LT-Plus", 7) == 0 && slotInfo[1]->type == 4)
+				textBox6->AppendText(String::Concat(S"Target is LT - ID strings not copied to Target", S"\r\n"));
+			if (memcmp(slotInfo[1]->field92C, "LT-Plus", 7) == 0 && slotInfo[1]->type == 5)
+				textBox6->AppendText(String::Concat(S"Target is LT - ID strings not copied to Target", S"\r\n"));
+			else if (memcmp(slotInfo[1]->inquiry, freeKey->pByte_1, 96))
+			{
+				memcpy(slotInfo[1]->inquiry, freeKey->pByte_1, 96);
+				memcpy(slotInfo[1]->spoofOsig, slotInfo[1]->inquiry + 8, 28);
+				textBox6->AppendText(String::Concat(S"Inquiry string copied to Target", S"\r\n"));
+				memcpy(slotInfo[1]->identify, freeKey->pByte_2, 0xB4);
+				textBox6->AppendText(String::Concat(S"Identify string copied to Target", S"\r\n"));
+			}
+			else
+				textBox6->AppendText(String::Concat(S"ID strings already match", S"\r\n"));
+			if (slotInfo[1]->spoofType == 2)
+			{
+				textBox6->AppendText(String::Concat(S"Setting Master Checksum."));
+				slotInfo[1]->fwChecksum = 0;
+			}
+			slotInfo[1]->spoofType = freeKey->driveFamily;
+			slotInfo[1]->spoofSubtype = freeKey->driveModel;
+			bool_10 = true;
+			method_47();
+			method_41();
+		}
+	}
+	private: void button5_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_18();
+		method_60();
+		Cursor = Cursors::Arrow;
+		method_19();
+	}
+	private: void method_60()
+	{
+		if (pVoid_0)
+			SetCommMask(pVoid_0, 64);
+		method_61();
+		int sel = comboBox10->SelectedIndex;
+		if (checkBox9->CheckState == CheckState::Checked && usbDevices[sel].type == 2 && method_146() == 1)
+			method_123();
+	}
+	private: void method_61()
+	{
+		label88->Text = S"";
+		label87->Text = S"";
+		Application::DoEvents();
+		method_172();
+		if (String::Compare(Convert::ToString(label72->Text), S"No Drive Detected!") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"No Drive Detected! DVDkey files extraction aborted! ", S"\r\n\r\n"));
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"        No Drive Detected!", S"\n", S"DVDkey files extraction aborted! "),
+				S"DVDkey Extract", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (String::Compare(Convert::ToString(label72->Text), S"Drive in Vendor Mode!") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive in Vendor Mode! DVDkey files extraction aborted! ", S"\r\n\r\n"));
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"        Drive in Vendor Mode!", S"\n", S"DVDkey files extraction aborted! "),
+				S"DVDkey Extract", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (method_62() == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"DVDkey files extraction aborted! ", S"\r\n\r\n"));
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (checkBox8->CheckState == CheckState::Unchecked)
+			method_116();
+		if (method_63() == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"DVDkey files extraction aborted! ", S"\r\n\r\n"));
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (method_65() == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"DVDkey files extraction aborted! ", S"\r\n\r\n"));
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (method_66() == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"DVDkey files extraction aborted! ", S"\r\n\r\n"));
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (method_67() == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"DVDkey files extraction aborted! ", S"\r\n\r\n"));
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		method_117();
+		if (bool_2 && method_107(slotInfo[1]->key) == 1)
+		{
+			tabControl5->SelectedTab = Benq;
+			pictureBox5->Visible = true;
+			pictureBox7->Visible = false;
+			pictureBox2->Visible = true;
+			pictureBox6->Visible = false;
+			label133->Text = S"Verified";
+			label131->Text = S"Verified";
+			textBox6->AppendText(String::Concat(S"Target Key verified, thanks C4eva", S"\r\n", S"Proceeding with LO-Erase", S"\r\n"));
+			method_14();
+			method_207();
+			method_15();
+		}
+	}
+	private: int method_62()
+	{
+		unsigned int i;
+		HANDLE h;
+		RegistryKey* key;
+		int delay;
+		String* delayStr;
+		unsigned int mod;
+		int k;
+		unsigned short port;
+		unsigned int drv;
+		unsigned int sel10;
+		unsigned int index;
+		int ticks;
+		unsigned char drvKey[16];
+		unsigned char data[24];
+		DWORD read;
+		COMMTIMEOUTS timeouts;
+		GStruct3 ctx;
+		char serial[24];
+		char path[40];
+		unsigned char packet[12] = {0xA8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+		unsigned char benq[12] = {0xFD, 14, 'B', 'E', 'N', 'Q', 0, 0, 0, 0, 0, 0};
+		unsigned char source[32] = {'D', 'V', 'D', 'K', 'e', 'y', '3', '2', ' ', 'e', 'x', 't', 'r', 'a', 'c', 't', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		drv = channels[index].drive;
+		port = channels[index].port;
+		sel10 = comboBox10->SelectedIndex;
+		sprintf(path, "\\\\.\\%s", Convert::ToString(new String(usbDevices[sel10].portName)));
+		DCB dcb = {0};
+		OVERLAPPED ovRead = {0};
+		OVERLAPPED ovWrite = {0};
+		if (method_128() == 1)
+			Sleep(500);
+		else if (port == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Power on drive with tray half open.", S"DVDKey32", MessageBoxButtons::OK, MessageBoxIcon::Information);
+			UnhookWindowsHookEx(hForm1Hook);
+		}
+		key = Registry::CurrentUser->CreateSubKey(S"JungleFlasher");
+		if (key->GetValue(S"Delay32"))
+			delayStr = key->GetValue(S"Delay32")->ToString();
+		else if (!key->GetValue(S"Delay32"))
+		{
+			key->SetValue(S"Delay32", S"0");
+			delayStr = S"0";
+		}
+		key->Close();
+		delay = Convert::ToInt32(delayStr) * 1000;
+		if (delay > 20000)
+			delay = 20000;
+		if (delay)
+		{
+			ticks = delay / 250;
+			textBox6->AppendText(String::Concat(S"DVDkey delayed by ", delayStr, S" seconds", S"\r\n"));
+			for (k = 0; k < ticks; k++)
+			{
+				textBox6->AppendText(S".");
+				Sleep(250);
+			}
+			textBox6->AppendText(S"\r\n");
+		}
+		textBox6->AppendText(String::Concat(S"Sending DVDKey request to I/O port ", label123->Text));
+		textBox6->AppendText(String::Concat(S" and ", comboBox10->Text, S"\r\n\r\n"));
+		label88->Text = S" ";
+		label87->Text = S" ";
+		memset(serial, 0, 24);
+		Cursor = Cursors::WaitCursor;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		if (port)
+		{
+			WriteReg8(ctx.regs.device, drv);
+			WriteReg8(ctx.regs.command, 8);
+			while (ReadReg8(ctx.regs.status) & 0x80)
+				;
+		}
+		for (i = 0; i < 0x300; i++)
+		{
+			if (ctx.regs.data == 0)
+				method_424(9);
+			else
+			{
+				WriteReg8(ctx.regs.device, drv);
+				while (ReadReg8(ctx.regs.status) & 0x80)
+					;
+				WriteReg8(ctx.regs.command, 0xA0);
+				while (ReadReg8(ctx.regs.status) & 0x80)
+					;
+				WriteReg16(ctx.regs.data, 0xA8);
+				WriteReg16(ctx.regs.data, 0);
+				WriteReg16(ctx.regs.data, 0);
+				WriteReg16(ctx.regs.data, 0);
+				WriteReg16(ctx.regs.data, 0);
+				WriteReg16(ctx.regs.data, 0);
+			}
+			mod = i % 64;
+			if (mod == 0)
+				textBox6->AppendText(S".");
+			Application::DoEvents();
+		}
+		ovRead.hEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
+		ovWrite.hEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
+		h = CreateFile(path, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OVERLAPPED, NULL);
+		if (h == INVALID_HANDLE_VALUE)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Failed to open com port ",
+				Convert::ToString(new String(usbDevices[sel10].portName)), S"\r\n"));
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		dcb.DCBlength = sizeof(DCB);
+		GetCommState(h, &dcb);
+		dcb.BaudRate = CBR_115200;
+		dcb.ByteSize = 8;
+		dcb.Parity = NOPARITY;
+		dcb.StopBits = ONESTOPBIT;
+		dcb.fOutX = 0;
+		dcb.fInX = 0;
+		SetCommState(h, &dcb);
+		timeouts.ReadIntervalTimeout = 20;
+		timeouts.ReadTotalTimeoutConstant = 20;
+		timeouts.ReadTotalTimeoutMultiplier = 20;
+		timeouts.WriteTotalTimeoutConstant = 20;
+		timeouts.WriteTotalTimeoutMultiplier = 20;
+		SetCommTimeouts(h, &timeouts);
+		ReadFile(h, serial, 24, &read, &ovRead);
+		for (i = 0; i < 0x100; i++)
+		{
+			if (ctx.regs.data == 0)
+				method_424(10);
+			else
+			{
+				WriteReg8(ctx.regs.device, drv);
+				while (ReadReg8(ctx.regs.status) & 0x80)
+					;
+				WriteReg8(ctx.regs.command, 0xA0);
+				while (ReadReg8(ctx.regs.status) & 0x80)
+					;
+				WriteReg16(ctx.regs.data, 0xEFD);
+				WriteReg16(ctx.regs.data, 0x4542);
+				WriteReg16(ctx.regs.data, 0x514E);
+				WriteReg16(ctx.regs.data, 0);
+				WriteReg16(ctx.regs.data, 0);
+				WriteReg16(ctx.regs.data, 0);
+			}
+			mod = i % 64;
+			if (mod == 0)
+				textBox6->AppendText(S".");
+			Application::DoEvents();
+		}
+		GetOverlappedResult(h, &ovRead, &read, TRUE);
+		memcpy(data, serial, 24);
+		Cursor = Cursors::Arrow;
+		if (data[0] == 0x83 && data[4] == 0x83 && data[8] == 0x83 && data[12] == 0x83 && data[16] == 0x83 &&
+			data[20] == 0x83 && data[22] == 32 && data[23] == 32)
+			textBox6->AppendText(String::Concat(S" Serial Data looks ok, ", S" "));
+		else
+		{
+			textBox6->AppendText(String::Concat(S" Serial Data is bad, ", S"\r\n"));
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"***WARNING*** Serial Data is bad", S"DVDKey32", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			label88->Text = S"Bad";
+			CloseHandle(h);
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		memcpy(drvKey, serial + 1, 3);
+		memcpy(drvKey + 3, serial + 5, 3);
+		memcpy(drvKey + 6, serial + 9, 3);
+		memcpy(drvKey + 9, serial + 13, 3);
+		memcpy(drvKey + 12, serial + 17, 3);
+		memcpy(drvKey + 15, serial + 21, 1);
+		method_6(drvKey, 16, 0);
+		textBox6->AppendText(String::Concat(S"key returned: ", string_0, S"\r\n"));
+		label87->Text = string_0;
+		label88->Text = S"Good";
+		Cursor = Cursors::Arrow;
+		CloseHandle(h);
+		if (method_107(drvKey) != 1)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Extracted drive key failed Verification !", S"\r\n\r\n"));
+			Cursor = Cursors::Arrow;
+			label87->Text = S"";
+			label88->Text = S"bad";
+			return 0;
+		}
+		textBox6->AppendText(String::Concat(S"\r\n", S"Extracted drive key passed Verification !", S"\r\n\r\n"));
+		memcpy(slotInfo[2]->key, drvKey, 16);
+		memcpy(slotInfo[2]->field92C, source, 32);
+		return 1;
+	}
+	private: int method_63()
+	{
+		String* path;
+		SaveFileDialog* dlg;
+		String* full;
+		FILE* file;
+		unsigned int dev;
+		unsigned int index;
+		char* name2;
+		char* name1;
+		unsigned short port;
+		unsigned int done;
+		unsigned char data[96];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		memset(cdb, 0, 12);
+		cdb[0] = 0x12;
+		cdb[1] = 0;
+		cdb[2] = 0;
+		cdb[3] = 0;
+		cdb[4] = 96;
+		cdb[5] = 0xC0;
+		if (AtapiDataIn(cdb, 12, dev, 0x200, data, &done, 96, 1, &ctx))
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Inquiry command returned an Error", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 0;
+		}
+		method_5(data, 96, 0);
+		textBox6->AppendText(String::Concat(string_0, S"\r\n"));
+		memcpy(slotInfo[2]->inquiry, data, 96);
+		if (checkBox8->CheckState == CheckState::Unchecked)
+		{
+			if (bool_2)
+			{
+				path = String::Concat(string_10, S"\\Inquiry.bin");
+				if (!File::Exists(path))
+				{
+					name1 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+					string_13 = path;
+					file = fopen(name1, "wb");
+					if (!file)
+					{
+						hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+							GetCurrentThreadId());
+						MessageBox::Show(path, S"Can't open file", MessageBoxButtons::OK);
+						UnhookWindowsHookEx(hForm1Hook);
+					}
+					else
+					{
+						fwrite(slotInfo[2]->inquiry, 96, 1, file);
+						fclose(file);
+						textBox6->AppendText(String::Concat(S"\r\n", S"Inquiry String saved to ", path, S"\r\n"));
+						return 1;
+					}
+				}
+			}
+			dlg = new SaveFileDialog();
+			dlg->Filter = S"Firmware Images (*.bin)|*.bin|All Files (*.*)|*.*";
+			dlg->DefaultExt = S".bin";
+			dlg->FileName = S"Inquiry.bin";
+			dlg->RestoreDirectory = false;
+			if (bool_2)
+				dlg->InitialDirectory = string_10;
+			if (dlg->ShowDialog() == DialogResult::OK)
+			{
+				full = Path::GetFullPath(dlg->FileName);
+				name2 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(full);
+				file = fopen(name2, "wb");
+				if (!file)
+				{
+					hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+						GetCurrentThreadId());
+					MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
+					UnhookWindowsHookEx(hForm1Hook);
+					return 0;
+				}
+				textBox6->AppendText(String::Concat(S"Inquiry String saved to ", dlg->FileName, S"\r\n\r\n"));
+				fwrite(slotInfo[2]->inquiry, 96, 1, file);
+				fclose(file);
+			}
+		}
+		return 1;
+	}
+	private: int method_64()
+	{
+		String* path;
+		SaveFileDialog* dlg;
+		String* full;
+		FILE* file;
+		unsigned int dev;
+		unsigned int index;
+		char* name2;
+		char* name1;
+		unsigned short port;
+		unsigned int done;
+		unsigned char data[116];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		memset(cdb, 0, 12);
+		cdb[0] = 0x12;
+		cdb[1] = 0;
+		cdb[2] = 0;
+		cdb[3] = 0;
+		cdb[4] = 116;
+		cdb[5] = 0xC0;
+		if (AtapiDataIn(cdb, 12, dev, 0x200, data, &done, 116, 1, &ctx))
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Inquiry command returned an Error", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 0;
+		}
+		method_5(data, 116, 0);
+		textBox6->AppendText(String::Concat(string_0, S"\r\n"));
+		memcpy(slotInfo[2]->inquiry, data, 116);
+		memcpy(slotInfo[2]->serial, data + 96, 20);
+		if (checkBox8->CheckState == CheckState::Unchecked)
+		{
+			if (bool_2)
+			{
+				path = String::Concat(string_10, S"\\Inquiry.bin");
+				if (!File::Exists(path))
+				{
+					name1 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+					string_13 = path;
+					file = fopen(name1, "wb");
+					if (!file)
+					{
+						hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+							GetCurrentThreadId());
+						MessageBox::Show(path, S"Can't open file", MessageBoxButtons::OK);
+						UnhookWindowsHookEx(hForm1Hook);
+					}
+					else
+					{
+						fwrite(slotInfo[2]->inquiry, 96, 1, file);
+						fclose(file);
+						textBox6->AppendText(String::Concat(S"\r\n", S"Inquiry String saved to ", path, S"\r\n"));
+						return 1;
+					}
+				}
+			}
+			dlg = new SaveFileDialog();
+			dlg->Filter = S"Firmware Images (*.bin)|*.bin|All Files (*.*)|*.*";
+			dlg->DefaultExt = S".bin";
+			dlg->FileName = S"Inquiry.bin";
+			dlg->RestoreDirectory = false;
+			if (bool_2)
+				dlg->InitialDirectory = string_10;
+			if (dlg->ShowDialog() == DialogResult::OK)
+			{
+				full = Path::GetFullPath(dlg->FileName);
+				name2 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(full);
+				file = fopen(name2, "wb");
+				if (!file)
+				{
+					hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+						GetCurrentThreadId());
+					MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
+					UnhookWindowsHookEx(hForm1Hook);
+					return 0;
+				}
+				textBox6->AppendText(String::Concat(S"Inquiry String saved to ", dlg->FileName, S"\r\n\r\n"));
+				fwrite(slotInfo[2]->inquiry, 96, 1, file);
+				fclose(file);
+			}
+		}
+		return 1;
+	}
+	private: int method_65()
+	{
+		unsigned int dev;
+		unsigned int index;
+		unsigned short port;
+		unsigned int done;
+		unsigned char data[96];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		memset(cdb, 0, 12);
+		cdb[0] = 0x12;
+		cdb[1] = 0;
+		cdb[2] = 0;
+		cdb[3] = 0;
+		cdb[4] = 96;
+		cdb[5] = 0xC0;
+		cdb[6] = 0;
+		cdb[7] = 0;
+		cdb[8] = 'P';
+		cdb[9] = 'L';
+		cdb[10] = 'D';
+		cdb[11] = 'S';
+		if (AtapiDataIn(cdb, 12, dev, 0x200, data, &done, 96, 1, &ctx))
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Secret command returned an Error", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 0;
+		}
+		if (data[8] != 'P' || data[9] != 'L' || data[10] != 'D' || data[11] != 'S')
+		{
+			textBox6->AppendText(S"Drive is NOT Lite-On, Aborting ! ");
+			return 0;
+		}
+		method_5(data, 96, 0);
+		textBox6->AppendText(String::Concat(string_0, S"\r\n"));
+		memcpy(slotInfo[2]->liteonInquiry, data, 96);
+		return 1;
+	}
+	private: int method_66()
+	{
+		String* path;
+		SaveFileDialog* dlg;
+		String* full;
+		FILE* file;
+		unsigned int i;
+		unsigned int dev;
+		unsigned int index;
+		char* name2;
+		char* name1;
+		unsigned short port;
+		unsigned int done;
+		unsigned char data[512];
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		if (AtaDataIn(0xA1, dev, NULL, NULL, 64, data, &done, 0x200, 0x200, 1, &ctx))   // IDENTIFY PACKET DEVICE
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Identify command returned an Error", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 0;
+		}
+		method_5(data, 0xB4, 0);
+		textBox6->AppendText(String::Concat(string_0, S"\r\n"));
+		memcpy(slotInfo[2]->identify, data, 0xB4);
+		if (checkBox8->CheckState == CheckState::Unchecked)
+		{
+			if (bool_2)
+			{
+				path = String::Concat(string_10, S"\\Identify.bin");
+				if (!File::Exists(path))
+				{
+					name1 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+					string_13 = path;
+					file = fopen(name1, "wb");
+					if (!file)
+					{
+						hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+							GetCurrentThreadId());
+						MessageBox::Show(path, S"Can't open file", MessageBoxButtons::OK);
+						UnhookWindowsHookEx(hForm1Hook);
+					}
+					else
+					{
+						fwrite(slotInfo[2]->identify, 0xB4, 1, file);
+						for (i = 0; i < 0x14C; i++)
+							fputc(0, file);
+						fclose(file);
+						textBox6->AppendText(String::Concat(S"\r\n", S"Identify String saved to ", path, S"\r\n"));
+						return 1;
+					}
+				}
+			}
+			dlg = new SaveFileDialog();
+			dlg->Filter = S"Firmware Images (*.bin)|*.bin|All Files (*.*)|*.*";
+			dlg->DefaultExt = S".bin";
+			dlg->FileName = S"Identify.bin";
+			dlg->RestoreDirectory = false;
+			if (bool_2)
+				dlg->InitialDirectory = string_10;
+			if (dlg->ShowDialog() == DialogResult::OK)
+			{
+				full = Path::GetFullPath(dlg->FileName);
+				name2 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(full);
+				file = fopen(name2, "wb");
+				if (!file)
+				{
+					hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+						GetCurrentThreadId());
+					MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
+					UnhookWindowsHookEx(hForm1Hook);
+					return 0;
+				}
+				textBox6->AppendText(String::Concat(S"Identify String saved to ", dlg->FileName, S"\r\n\r\n"));
+				fwrite(slotInfo[2]->identify, 0xB4, 1, file);
+				for (i = 0; i < 0x14C; i++)
+					fputc(0, file);
+				fclose(file);
+			}
+		}
+		return 1;
+	}
+	private: int method_67()
+	{
+		String* path;
+		SaveFileDialog* dlg;
+		String* full;
+		FILE* file;
+		unsigned char* dst;
+		unsigned int dev;
+		unsigned int index;
+		char* name2;
+		char* name1;
+		unsigned char* src;
+		unsigned short port;
+		unsigned char serial[80];
+		unsigned char b[2];
+		unsigned char a[2];
+		unsigned char id[20];
+		unsigned char key[16];
+		unsigned int done;
+		unsigned char data[96];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		dev = channels[index].drive;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		memset(cdb, 0, 12);
+		cdb[0] = 0x12;
+		cdb[1] = 0;
+		cdb[2] = 0;
+		cdb[3] = 0;
+		cdb[4] = 96;
+		cdb[5] = 0xC0;
+		if (AtapiDataIn(cdb, 12, dev, 0x200, data, &done, 96, 1, &ctx))
+			return 0;
+		memset(cdb, 0, 12);
+		cdb[0] = 0xFD;
+		cdb[1] = 4;
+		cdb[2] = 'B';
+		cdb[3] = 'E';
+		cdb[4] = 'N';
+		cdb[5] = 'Q';
+		cdb[8] = 16;
+		cdb[10] = 0;
+		if (AtapiDataIn(cdb, 12, dev, 0x200, key, &done, 16, 1, &ctx))
+			return 0;
+		memset(cdb, 0, 12);
+		cdb[0] = 0xFD;
+		cdb[1] = 4;
+		cdb[2] = 'B';
+		cdb[3] = 'E';
+		cdb[4] = 'N';
+		cdb[5] = 'Q';
+		cdb[8] = 20;
+		cdb[10] = 2;
+		if (AtapiDataIn(cdb, 12, dev, 0x200, id, &done, 20, 1, &ctx))
+			return 0;
+		memset(cdb, 0, 12);
+		cdb[0] = 0xFD;
+		cdb[1] = 4;
+		cdb[2] = 'B';
+		cdb[3] = 'E';
+		cdb[4] = 'N';
+		cdb[5] = 'Q';
+		cdb[8] = 2;
+		cdb[10] = 18;
+		if (AtapiDataIn(cdb, 12, dev, 0x200, a, &done, 2, 1, &ctx))
+			return 0;
+		memset(cdb, 0, 12);
+		cdb[0] = 0xFD;
+		cdb[1] = 4;
+		cdb[2] = 'B';
+		cdb[3] = 'E';
+		cdb[4] = 'N';
+		cdb[5] = 'Q';
+		cdb[8] = 2;
+		cdb[10] = 20;
+		if (AtapiDataIn(cdb, 12, dev, 0x200, b, &done, 2, 1, &ctx))
+			return 0;
+		memset(serial, 0xFF, 80);
+		dst = serial;
+		src = data + 42;
+		memcpy(dst, src, 20);
+		dst = serial + 24;
+		memcpy(dst, key, 16);
+		dst = serial + 40;
+		memcpy(dst, a, 2);
+		dst = serial + 44;
+		memcpy(dst, id, 20);
+		dst = serial + 76;
+		memcpy(dst, b, 2);
+		memcpy(slotInfo[2]->serial, serial, 80);
+		method_5(serial, 80, 0);
+		textBox6->AppendText(String::Concat(string_0, S"\r\n"));
+		if (checkBox8->CheckState == CheckState::Unchecked)
+		{
+			if (bool_2)
+			{
+				path = String::Concat(string_10, S"\\Serial.bin");
+				if (!File::Exists(path))
+				{
+					name1 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+					string_13 = path;
+					file = fopen(name1, "wb");
+					if (!file)
+					{
+						hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+							GetCurrentThreadId());
+						MessageBox::Show(path, S"Can't open file", MessageBoxButtons::OK);
+						UnhookWindowsHookEx(hForm1Hook);
+					}
+					else
+					{
+						fwrite(slotInfo[2]->serial, 80, 1, file);
+						fclose(file);
+						textBox6->AppendText(String::Concat(S"\r\n", S"Serial String saved to ", path, S"\r\n"));
+						return 1;
+					}
+				}
+			}
+			dlg = new SaveFileDialog();
+			dlg->Filter = S"Firmware Images (*.bin)|*.bin|All Files (*.*)|*.*";
+			dlg->DefaultExt = S".bin";
+			dlg->FileName = S"Serial.bin";
+			dlg->RestoreDirectory = false;
+			if (bool_2)
+				dlg->InitialDirectory = string_10;
+			if (dlg->ShowDialog() == DialogResult::OK)
+			{
+				full = Path::GetFullPath(dlg->FileName);
+				name2 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(full);
+				file = fopen(name2, "wb");
+				if (!file)
+				{
+					hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+						GetCurrentThreadId());
+					MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
+					UnhookWindowsHookEx(hForm1Hook);
+					return 0;
+				}
+				textBox6->AppendText(String::Concat(S"Serial String saved to ", dlg->FileName, S"\r\n\r\n"));
+				fwrite(slotInfo[2]->serial, 80, 1, file);
+				fclose(file);
+			}
+		}
+		return 1;
+	}
+	private: int method_68()
+	{
+		String* path;
+		SaveFileDialog* dlg;
+		String* full;
+		FILE* file;
+		char* name2;
+		char* name1;
+		unsigned char serial[224];
+		memcpy(serial, slotInfo[2]->serial, 0xE0);
+		serial[20] = 0xFF;
+		serial[21] = 0xFF;
+		serial[22] = 0xFF;
+		serial[23] = 0xFF;
+		memcpy(slotInfo[2]->serial, serial, 80);
+		method_5(serial, 80, 0);
+		textBox6->AppendText(String::Concat(string_0, S"\r\n"));
+		if (checkBox8->CheckState == CheckState::Unchecked)
+		{
+			if (bool_2)
+			{
+				path = String::Concat(string_10, S"\\Serial.bin");
+				if (!File::Exists(path))
+				{
+					name1 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+					string_13 = path;
+					file = fopen(name1, "wb");
+					if (!file)
+					{
+						hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+							GetCurrentThreadId());
+						MessageBox::Show(path, S"Can't open file", MessageBoxButtons::OK);
+						UnhookWindowsHookEx(hForm1Hook);
+					}
+					else
+					{
+						fwrite(slotInfo[2]->serial, 0xE0, 1, file);
+						fclose(file);
+						textBox6->AppendText(String::Concat(S"\r\n", S"Serial String saved to ", path, S"\r\n"));
+						return 1;
+					}
+				}
+			}
+			dlg = new SaveFileDialog();
+			dlg->Filter = S"Firmware Images (*.bin)|*.bin|All Files (*.*)|*.*";
+			dlg->DefaultExt = S".bin";
+			dlg->FileName = S"Serial.bin";
+			dlg->RestoreDirectory = false;
+			if (bool_2)
+				dlg->InitialDirectory = string_10;
+			if (dlg->ShowDialog() == DialogResult::OK)
+			{
+				full = Path::GetFullPath(dlg->FileName);
+				name2 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(full);
+				file = fopen(name2, "wb");
+				if (!file)
+				{
+					hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+						GetCurrentThreadId());
+					MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
+					UnhookWindowsHookEx(hForm1Hook);
+					return 0;
+				}
+				textBox6->AppendText(String::Concat(S"Serial String saved to ", dlg->FileName, S"\r\n\r\n"));
+				fwrite(slotInfo[2]->serial, 0xE0, 1, file);
+				fclose(file);
+			}
+		}
+		return 1;
+	}
+	private: int method_69()
+	{
+		unsigned int dev;
+		unsigned int index;
+		unsigned char* src;
+		unsigned char* dst;
+		unsigned short port;
+		unsigned char info[20];
+		unsigned int done;
+		unsigned char data[96];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		dev = channels[index].drive;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 1000);
+		memset(cdb, 0, 12);
+		cdb[0] = 0x12;
+		cdb[1] = 0;
+		cdb[2] = 0;
+		cdb[3] = 0;
+		cdb[4] = 96;
+		cdb[5] = 0xC0;
+		if (AtapiDataIn(cdb, 12, dev, 0x200, data, &done, 96, 1, &ctx))
+			return 0;
+		memset(info, 0xFF, 20);
+		dst = info;
+		src = data + 42;
+		memcpy(dst, src, 20);
+		memcpy(slotInfo[2]->serial, info, 20);
+		method_5(info, 20, 0);
+		return 1;
+	}
+	private: int method_70()
+	{
+		char keyBuf[260] = {0};
+		String* keyText = S"";
+		sprintf(keyBuf, "");
+		int pos = 0;
+		int rem = 0;
+		unsigned char name[32] = {'S', 'l', 'i', 'm', 'K', 'e', 'y', ' ', 'E', 'x', 't', 'r', 'a', 'c', 't', ' ',
+			0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+		int i;
+		int s;
+		int k;
+		int result;
+		unsigned char sector[0x4000];
+		unsigned char buf[16];
+		unsigned char password[16];
+		Cursor = Cursors::WaitCursor;
+		method_82();
+		method_84();
+		hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+			GetCurrentThreadId());
+		result = MessageBox::Show(S"Do you wish to send Unlock to Slim", S"SlimKey", MessageBoxButtons::YesNoCancel,
+			MessageBoxIcon::Question);
+		UnhookWindowsHookEx(hForm1Hook);
+		if (result == DialogResult::Yes)
+		{
+			method_85(password);
+			if (!method_87(password))
+			{
+				Cursor = Cursors::Arrow;
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				result = MessageBox::Show(S"Unlock failed", S"SlimKey", MessageBoxButtons::OK, MessageBoxIcon::Information);
+				UnhookWindowsHookEx(hForm1Hook);
+				return 0;
+			}
+		}
+		else if (result == DialogResult::Cancel)
+		{
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		if (!method_200())
+		{
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		Application::DoEvents();
+		if (!method_256())
+		{
+			method_259();
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		for (i = 0; i < 16; i++)
+			sprintf(keyBuf, "%s%.2X", keyBuf, slotInfo[2]->key[i]);
+		keyText = String::Concat(keyText, new String(keyBuf));
+		Application::DoEvents();
+		method_259();
+		Cursor = Cursors::WaitCursor;
+		for (k = 0; k < 12; k++)
+		{
+			Sleep(250);
+			textBox6->AppendText(S".");
+		}
+		if (method_107(slotInfo[2]->key) == 1)
+			textBox6->AppendText(String::Concat(S"\r\n", S"Key: ", keyText, S" is verified, Thanks C4eva", S"\r\n"));
+		else
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Key: ", keyText, S" verification failed !", S"\r\n"));
+			return 0;
+		}
+		Cursor = Cursors::WaitCursor;
+		textBox6->AppendText(String::Concat(S"\r\n", S"Grabbing Key sector: "));
+		for (s = 0; s < 16; s++)
+		{
+			for (i = 0; i < 0x100; i += 16, pos += 16)
+			{
+				if (!method_91(0, s, i, buf))
+					return 0;
+				memcpy(sector + pos, buf, 16);
+			}
+			textBox6->AppendText(S".");
+			Application::DoEvents();
+		}
+		textBox6->AppendText(S"\r\n");
+		memcpy(slots[2].image, sector, 0x1000);
+		pos = 0;
+		if (method_71() == 1)
+			textBox6->AppendText(String::Concat(S"Key Sector verified.", S"\r\n"));
+		else if (method_73() == 1)
+			textBox6->AppendText(String::Concat(S"Key Sector verified.", S"\r\n"));
+		else if (method_75() == 1)
+			textBox6->AppendText(String::Concat(S"Key Sector verified.", S"\r\n"));
+		else if (method_77() == 1)
+			textBox6->AppendText(String::Concat(S"Key Sector verified.", S"\r\n"));
+		else
+		{
+			textBox6->AppendText(String::Concat(S"Key Sector NOT verified !", S"\r\n"));
+			return 0;
+		}
+		textBox6->AppendText(S"Grabbing Serial info: ");
+		for (s = 8; s < 10; s++)
+		{
+			for (i = 0; i < 0x100; i += 16, pos += 16)
+			{
+				if (!method_91(3, s, i + 6, buf))
+					return 0;
+				memcpy(sector + pos, buf, 16);
+				rem = i % 64;
+				if (rem == 0)
+				{
+					textBox6->AppendText(S".");
+					Application::DoEvents();
+				}
+			}
+		}
+		textBox6->AppendText(S"\r\n");
+		memset(slotInfo[2]->serial, 0xFF, 0xE0);
+		memcpy(slotInfo[2]->serial, sector + 0xD0, 80);
+		memcpy(slotInfo[2]->serialInquiry, sector + 0x140, 96);
+		textBox6->AppendText(String::Concat(S"\r\n"));
+		memcpy(slotInfo[2]->field92C, name, 32);
+		method_177();
+		Cursor = Cursors::Arrow;
+		return 1;
+	}
+	private: int method_71()
+	{
+		unsigned char key[16];
+		unsigned char driveKey[16];
+		unsigned char sector[0x1000];
+		memcpy(sector, slots[2].image, 0x1000);
+		memcpy(driveKey, slotInfo[2]->key, 16);
+		key[0] = sector[0x138];
+		key[1] = sector[0xAEC];
+		key[2] = sector[0x742];
+		key[3] = sector[0x680];
+		key[4] = sector[0xECD];
+		key[5] = sector[0xB34];
+		key[6] = sector[0x83F];
+		key[7] = sector[0x725];
+		key[8] = sector[0x52A];
+		key[9] = sector[0x201];
+		key[10] = sector[0x9DF];
+		key[11] = sector[0x23];
+		key[12] = sector[0x4A0];
+		key[13] = sector[0x59A];
+		key[14] = sector[0x3FE];
+		key[15] = sector[0xF49];
+		if (memcmp(key, driveKey, 16) == 0)
+			return 1;
+		return 0;
+	}
+	private: int method_72()
+	{
+		unsigned char key[16];
+		unsigned char driveKey[16];
+		unsigned char sector[0x1000];
+		memcpy(sector, slots[0].image + 0x2A000, 0x1000);
+		memcpy(driveKey, slots[0].image + 0xA030, 16);
+		key[0] = sector[0x138];
+		key[1] = sector[0xAEC];
+		key[2] = sector[0x742];
+		key[3] = sector[0x680];
+		key[4] = sector[0xECD];
+		key[5] = sector[0xB34];
+		key[6] = sector[0x83F];
+		key[7] = sector[0x725];
+		key[8] = sector[0x52A];
+		key[9] = sector[0x201];
+		key[10] = sector[0x9DF];
+		key[11] = sector[0x23];
+		key[12] = sector[0x4A0];
+		key[13] = sector[0x59A];
+		key[14] = sector[0x3FE];
+		key[15] = sector[0xF49];
+		if (memcmp(key, driveKey, 16) == 0)
+			return 1;
+		return 0;
+	}
+	private: int method_73()
+	{
+		unsigned char secret[16] = {0xC3, 0xDC, 0x12, 0x5B, 0x6E, 0x55, 0xB7, 0x38, 0x2B, 0xCE, 0xF1, 0xBE, 0x13, 0x36, 0x44, 0x1E};
+		unsigned char iv[16] = {0};
+		unsigned char table[0x1000];
+		unsigned char serial[16];
+		unsigned char key[16];
+		unsigned char aesKey[16];
+		unsigned char enc1[16];
+		unsigned char lo[16];
+		unsigned char enc2[16];
+		unsigned char hi[16];
+		unsigned char nibbles[16];
+		unsigned char adj[16];
+		unsigned short index[16];
+		unsigned char block[16];
+		unsigned char plain[16];
+		int i;
+		memcpy(table, slots[2].image, 0x1000);
+		memcpy(serial, &slotInfo[2]->inquiry[97], 16);
+		memcpy(key, slotInfo[2]->key, 16);
+		for (i = 0; i < 16; i++)
+			aesKey[i] = serial[i] ^ secret[i];
+		method_89(aesKey, secret, iv, enc1);
+		for (i = 0; i < 16; i++)
+			lo[i] = (enc1[i] & 15) << 4;
+		method_89(aesKey, enc1, iv, enc2);
+		for (i = 0; i < 16; i++)
+			hi[i] = (enc2[i] & 0xF0) >> 4;
+		for (i = 0; i < 16; i++)
+			nibbles[i] = hi[i] | lo[i];
+		for (i = 0; i < 16; i++)
+		{
+			adj[i] = nibbles[i];
+			if ((nibbles[i] & 15) == 15)
+				adj[i] = adj[i] - 1;
+		}
+		for (i = 0; i < 16; i++)
+			index[i] = (adj[i] << 4) | i;
+		for (i = 0; i < 16; i++)
+			block[i] = table[index[i]];
+		method_90(aesKey, secret, block, plain);
+		if (memcmp(key, plain, 16) == 0)
+			return 1;
+		return 0;
+	}
+	private: int method_74()
+	{
+		unsigned char secret[16] = {0xC3, 0xDC, 0x12, 0x5B, 0x6E, 0x55, 0xB7, 0x38, 0x2B, 0xCE, 0xF1, 0xBE, 0x13, 0x36, 0x44, 0x1E};
+		unsigned char iv[16] = {0};
+		unsigned char table[0x1000];
+		unsigned char serial[16];
+		unsigned char key[16];
+		unsigned char aesKey[16];
+		unsigned char enc1[16];
+		unsigned char lo[16];
+		unsigned char enc2[16];
+		unsigned char hi[16];
+		unsigned char nibbles[16];
+		unsigned char adj[16];
+		unsigned short index[16];
+		unsigned char block[16];
+		unsigned char plain[16];
+		int i;
+		memcpy(table, slots[0].image + 0x2A000, 0x1000);
+		memcpy(serial, slots[0].image + 0x1FF01, 16);
+		memcpy(key, slots[0].image + 0xA030, 16);
+		for (i = 0; i < 16; i++)
+			aesKey[i] = serial[i] ^ secret[i];
+		method_89(aesKey, secret, iv, enc1);
+		for (i = 0; i < 16; i++)
+			lo[i] = (enc1[i] & 15) << 4;
+		method_89(aesKey, enc1, iv, enc2);
+		for (i = 0; i < 16; i++)
+			hi[i] = (enc2[i] & 0xF0) >> 4;
+		for (i = 0; i < 16; i++)
+			nibbles[i] = hi[i] | lo[i];
+		for (i = 0; i < 16; i++)
+		{
+			adj[i] = nibbles[i];
+			if ((nibbles[i] & 15) == 15)
+				adj[i] = adj[i] - 1;
+		}
+		for (i = 0; i < 16; i++)
+			index[i] = (adj[i] << 4) | i;
+		for (i = 0; i < 16; i++)
+			block[i] = table[index[i]];
+		method_90(aesKey, secret, block, plain);
+		if (memcmp(key, plain, 16) == 0)
+			return 1;
+		return 0;
+	}
+	private: int method_75()
+	{
+		unsigned char secret[16] = {0x11, 0xB1, 0x61, 0x05, 0xFC, 0x2A, 0x43, 0x20, 0xCA, 0x81, 0xB8, 0x4F, 0xB5, 0x5C, 0xEA, 0x7A};
+		unsigned char iv[16] = {0};
+		unsigned char table[0x1000];
+		unsigned char serial[16];
+		unsigned char key[16];
+		unsigned char aesKey[16];
+		unsigned char enc1[16];
+		unsigned char lo[16];
+		unsigned char enc2[16];
+		unsigned char hi[16];
+		unsigned char nibbles[16];
+		unsigned char adj[16];
+		unsigned short index[16];
+		unsigned char block[16];
+		unsigned char plain[16];
+		int i;
+		memcpy(table, slots[2].image, 0x1000);
+		memcpy(serial, &slotInfo[2]->inquiry[97], 16);
+		memcpy(key, slotInfo[2]->key, 16);
+		for (i = 0; i < 16; i++)
+			aesKey[i] = serial[i] ^ secret[i];
+		method_89(aesKey, secret, iv, enc1);
+		for (i = 0; i < 16; i++)
+			lo[i] = (enc1[i] & 15) << 4;
+		method_89(aesKey, enc1, iv, enc2);
+		for (i = 0; i < 16; i++)
+			hi[i] = (enc2[i] & 0xF0) >> 4;
+		for (i = 0; i < 16; i++)
+			nibbles[i] = hi[i] | lo[i];
+		for (i = 0; i < 16; i++)
+		{
+			adj[i] = nibbles[i];
+			if ((nibbles[i] & 15) == 15)
+				adj[i] = adj[i] - 1;
+		}
+		for (i = 0; i < 16; i++)
+			index[i] = (adj[i] << 4) | i;
+		for (i = 0; i < 16; i++)
+			block[i] = table[index[i]];
+		method_90(aesKey, secret, block, plain);
+		if (memcmp(key, plain, 16) == 0)
+			return 1;
+		return 0;
+	}
+	private: int method_76()
+	{
+		unsigned char secret[16] = {0x11, 0xB1, 0x61, 0x05, 0xFC, 0x2A, 0x43, 0x20, 0xCA, 0x81, 0xB8, 0x4F, 0xB5, 0x5C, 0xEA, 0x7A};
+		unsigned char iv[16] = {0};
+		unsigned char table[0x1000];
+		unsigned char serial[16];
+		unsigned char key[16];
+		unsigned char aesKey[16];
+		unsigned char enc1[16];
+		unsigned char lo[16];
+		unsigned char enc2[16];
+		unsigned char hi[16];
+		unsigned char nibbles[16];
+		unsigned char adj[16];
+		unsigned short index[16];
+		unsigned char block[16];
+		unsigned char plain[16];
+		int i;
+		memcpy(table, slots[0].image + 0x2A000, 0x1000);
+		memcpy(serial, slots[0].image + 0x1FF01, 16);
+		memcpy(key, slots[0].image + 0xA030, 16);
+		for (i = 0; i < 16; i++)
+			aesKey[i] = serial[i] ^ secret[i];
+		method_89(aesKey, secret, iv, enc1);
+		for (i = 0; i < 16; i++)
+			lo[i] = (enc1[i] & 15) << 4;
+		method_89(aesKey, enc1, iv, enc2);
+		for (i = 0; i < 16; i++)
+			hi[i] = (enc2[i] & 0xF0) >> 4;
+		for (i = 0; i < 16; i++)
+			nibbles[i] = hi[i] | lo[i];
+		for (i = 0; i < 16; i++)
+		{
+			adj[i] = nibbles[i];
+			if ((nibbles[i] & 15) == 15)
+				adj[i] = adj[i] - 1;
+		}
+		for (i = 0; i < 16; i++)
+			index[i] = (adj[i] << 4) | i;
+		for (i = 0; i < 16; i++)
+			block[i] = table[index[i]];
+		method_90(aesKey, secret, block, plain);
+		if (memcmp(key, plain, 16) == 0)
+			return 1;
+		return 0;
+	}
+	private: int method_77()
+	{
+		unsigned char secret[16] = {0xED, 0x58, 0x98, 0x34, 0x51, 0x05, 0x59, 0x5B, 0xB1, 0xE3, 0xDF, 0xE6, 0x0F, 0xE5, 0xAC, 0x1C};
+		unsigned char iv[16] = {0};
+		unsigned char table[0x1000];
+		unsigned char serial[16];
+		unsigned char key[16];
+		unsigned char aesKey[16];
+		unsigned char enc1[16];
+		unsigned char lo[16];
+		unsigned char enc2[16];
+		unsigned char hi[16];
+		unsigned char nibbles[16];
+		unsigned char adj[16];
+		unsigned short index[16];
+		unsigned char block[16];
+		unsigned char plain[16];
+		int i;
+		memcpy(table, slots[2].image, 0x1000);
+		memcpy(serial, &slotInfo[2]->inquiry[97], 16);
+		memcpy(key, slotInfo[2]->key, 16);
+		for (i = 0; i < 16; i++)
+			aesKey[i] = serial[i] ^ secret[i];
+		method_89(aesKey, secret, iv, enc1);
+		for (i = 0; i < 16; i++)
+			lo[i] = (enc1[i] & 15) << 4;
+		method_89(aesKey, enc1, iv, enc2);
+		for (i = 0; i < 16; i++)
+			hi[i] = (enc2[i] & 0xF0) >> 4;
+		for (i = 0; i < 16; i++)
+			nibbles[i] = hi[i] | lo[i];
+		for (i = 0; i < 16; i++)
+		{
+			adj[i] = nibbles[i];
+			if ((nibbles[i] & 15) == 15)
+				adj[i] = adj[i] - 1;
+		}
+		for (i = 0; i < 16; i++)
+			index[i] = (adj[i] << 4) | i;
+		for (i = 0; i < 16; i++)
+			block[i] = table[index[i]];
+		method_90(aesKey, secret, block, plain);
+		if (memcmp(key, plain, 16) == 0)
+			return 1;
+		return 0;
+	}
+	private: int method_78()
+	{
+		unsigned char secret[16] = {0xED, 0x58, 0x98, 0x34, 0x51, 0x05, 0x59, 0x5B, 0xB1, 0xE3, 0xDF, 0xE6, 0x0F, 0xE5, 0xAC, 0x1C};
+		unsigned char iv[16] = {0};
+		unsigned char table[0x1000];
+		unsigned char serial[16];
+		unsigned char key[16];
+		unsigned char aesKey[16];
+		unsigned char enc1[16];
+		unsigned char lo[16];
+		unsigned char enc2[16];
+		unsigned char hi[16];
+		unsigned char nibbles[16];
+		unsigned char adj[16];
+		unsigned short index[16];
+		unsigned char block[16];
+		unsigned char plain[16];
+		int i;
+		memcpy(table, slots[0].image + 0x2A000, 0x1000);
+		memcpy(serial, slots[0].image + 0x1FF01, 16);
+		memcpy(key, slots[0].image + 0xA030, 16);
+		for (i = 0; i < 16; i++)
+			aesKey[i] = serial[i] ^ secret[i];
+		method_89(aesKey, secret, iv, enc1);
+		for (i = 0; i < 16; i++)
+			lo[i] = (enc1[i] & 15) << 4;
+		method_89(aesKey, enc1, iv, enc2);
+		for (i = 0; i < 16; i++)
+			hi[i] = (enc2[i] & 0xF0) >> 4;
+		for (i = 0; i < 16; i++)
+			nibbles[i] = hi[i] | lo[i];
+		for (i = 0; i < 16; i++)
+		{
+			adj[i] = nibbles[i];
+			if ((nibbles[i] & 15) == 15)
+				adj[i] = adj[i] - 1;
+		}
+		for (i = 0; i < 16; i++)
+			index[i] = (adj[i] << 4) | i;
+		for (i = 0; i < 16; i++)
+			block[i] = table[index[i]];
+		method_90(aesKey, secret, block, plain);
+		if (memcmp(key, plain, 16) == 0)
+			return 1;
+		return 0;
+	}
+	private: int method_79(int int_16)
+	{
+		unsigned char secret[16] = {0xC3, 0xDC, 0x12, 0x5B, 0x6E, 0x55, 0xB7, 0x38, 0x2B, 0xCE, 0xF1, 0xBE, 0x13, 0x36, 0x44, 0x1E};
+		unsigned char iv[16] = {0};
+		unsigned char table[0x1000];
+		unsigned char serial[16];
+		unsigned char blank[0x1000];
+		unsigned char aesKey[16];
+		unsigned char enc1[16];
+		unsigned char lo[16];
+		unsigned char enc2[16];
+		unsigned char hi[16];
+		unsigned char nibbles[16];
+		unsigned char adj[16];
+		unsigned short index[16];
+		unsigned char block[16];
+		unsigned char plain[16];
+		int i;
+		memcpy(table, slots[int_16].image + 0x2A000, 0x1000);
+		memcpy(serial, slots[int_16].image + 0x1FF01, 16);
+		memset(blank, 0xFF, 0x1000);
+		if (memcmp(table, blank, 0x1000) == 0)
+		{
+			memcpy(slotInfo[int_16]->key, blank, 16);
+			return 1;
+		}
+		for (i = 0; i < 16; i++)
+			aesKey[i] = serial[i] ^ secret[i];
+		method_89(aesKey, secret, iv, enc1);
+		for (i = 0; i < 16; i++)
+			lo[i] = (enc1[i] & 15) << 4;
+		method_89(aesKey, enc1, iv, enc2);
+		for (i = 0; i < 16; i++)
+			hi[i] = (enc2[i] & 0xF0) >> 4;
+		for (i = 0; i < 16; i++)
+			nibbles[i] = hi[i] | lo[i];
+		for (i = 0; i < 16; i++)
+		{
+			adj[i] = nibbles[i];
+			if ((nibbles[i] & 15) == 15)
+				adj[i] = adj[i] - 1;
+		}
+		for (i = 0; i < 16; i++)
+			index[i] = (adj[i] << 4) | i;
+		for (i = 0; i < 16; i++)
+			block[i] = table[index[i]];
+		method_90(aesKey, secret, block, plain);
+		memcpy(slotInfo[int_16]->key, plain, 16);
+		return 1;
+	}
+	private: int method_80(int int_16)
+	{
+		unsigned char secret[16] = {0x11, 0xB1, 0x61, 0x05, 0xFC, 0x2A, 0x43, 0x20, 0xCA, 0x81, 0xB8, 0x4F, 0xB5, 0x5C, 0xEA, 0x7A};
+		unsigned char iv[16] = {0};
+		unsigned char table[0x1000];
+		unsigned char serial[16];
+		unsigned char blank[0x1000];
+		unsigned char aesKey[16];
+		unsigned char enc1[16];
+		unsigned char lo[16];
+		unsigned char enc2[16];
+		unsigned char hi[16];
+		unsigned char nibbles[16];
+		unsigned char adj[16];
+		unsigned short index[16];
+		unsigned char block[16];
+		unsigned char plain[16];
+		int i;
+		memcpy(table, slots[int_16].image + 0x2A000, 0x1000);
+		memcpy(serial, slots[int_16].image + 0x1FF01, 16);
+		memset(blank, 0xFF, 0x1000);
+		if (memcmp(table, blank, 0x1000) == 0)
+		{
+			memcpy(slotInfo[int_16]->key, blank, 16);
+			return 1;
+		}
+		for (i = 0; i < 16; i++)
+			aesKey[i] = serial[i] ^ secret[i];
+		method_89(aesKey, secret, iv, enc1);
+		for (i = 0; i < 16; i++)
+			lo[i] = (enc1[i] & 15) << 4;
+		method_89(aesKey, enc1, iv, enc2);
+		for (i = 0; i < 16; i++)
+			hi[i] = (enc2[i] & 0xF0) >> 4;
+		for (i = 0; i < 16; i++)
+			nibbles[i] = hi[i] | lo[i];
+		for (i = 0; i < 16; i++)
+		{
+			adj[i] = nibbles[i];
+			if ((nibbles[i] & 15) == 15)
+				adj[i] = adj[i] - 1;
+		}
+		for (i = 0; i < 16; i++)
+			index[i] = (adj[i] << 4) | i;
+		for (i = 0; i < 16; i++)
+			block[i] = table[index[i]];
+		method_90(aesKey, secret, block, plain);
+		memcpy(slotInfo[int_16]->key, plain, 16);
+		return 1;
+	}
+	private: int method_81(int int_16)
+	{
+		unsigned char secret[16] = {0xED, 0x58, 0x98, 0x34, 0x51, 0x05, 0x59, 0x5B, 0xB1, 0xE3, 0xDF, 0xE6, 0x0F, 0xE5, 0xAC, 0x1C};
+		unsigned char iv[16] = {0};
+		unsigned char table[0x1000];
+		unsigned char serial[16];
+		unsigned char blank[0x1000];
+		unsigned char aesKey[16];
+		unsigned char enc1[16];
+		unsigned char lo[16];
+		unsigned char enc2[16];
+		unsigned char hi[16];
+		unsigned char nibbles[16];
+		unsigned char adj[16];
+		unsigned short index[16];
+		unsigned char block[16];
+		unsigned char plain[16];
+		int i;
+		memcpy(table, slots[int_16].image + 0x2A000, 0x1000);
+		memcpy(serial, slots[int_16].image + 0x1FF01, 16);
+		memset(blank, 0xFF, 0x1000);
+		if (memcmp(table, blank, 0x1000) == 0)
+		{
+			memcpy(slotInfo[int_16]->key, blank, 16);
+			return 1;
+		}
+		for (i = 0; i < 16; i++)
+			aesKey[i] = serial[i] ^ secret[i];
+		method_89(aesKey, secret, iv, enc1);
+		for (i = 0; i < 16; i++)
+			lo[i] = (enc1[i] & 15) << 4;
+		method_89(aesKey, enc1, iv, enc2);
+		for (i = 0; i < 16; i++)
+			hi[i] = (enc2[i] & 0xF0) >> 4;
+		for (i = 0; i < 16; i++)
+			nibbles[i] = hi[i] | lo[i];
+		for (i = 0; i < 16; i++)
+		{
+			adj[i] = nibbles[i];
+			if ((nibbles[i] & 15) == 15)
+				adj[i] = adj[i] - 1;
+		}
+		for (i = 0; i < 16; i++)
+			index[i] = (adj[i] << 4) | i;
+		for (i = 0; i < 16; i++)
+			block[i] = table[index[i]];
+		method_90(aesKey, secret, block, plain);
+		memcpy(slotInfo[int_16]->key, plain, 16);
+		return 1;
+	}
+	private: int method_82()
+	{
+		unsigned int dev;
+		unsigned int index;
+		unsigned short port;
+		unsigned int done;
+		unsigned char data[116];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		memset(cdb, 0, 12);
+		cdb[0] = 0x12;
+		cdb[1] = 0;
+		cdb[2] = 0;
+		cdb[3] = 0;
+		cdb[4] = 116;
+		cdb[5] = 0xC0;
+		if (AtapiDataIn(cdb, 12, dev, 0x200, data, &done, 116, 1, &ctx))
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Inquiry command returned an Error", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 0;
+		}
+		method_5(data, 116, 0);
+		textBox6->AppendText(String::Concat(S"\r\n\r\n", string_0, S"\r\n"));
+		memcpy(slotInfo[2]->inquiry, data, 116);
+		return 1;
+	}
+	private: int method_83(unsigned char* id)
+	{
+		unsigned int dev;
+		unsigned int index;
+		unsigned short port;
+		unsigned int done;
+		unsigned char data[116];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		memset(cdb, 0, 12);
+		cdb[0] = 0x12;
+		cdb[1] = 0;
+		cdb[2] = 0;
+		cdb[3] = 0;
+		cdb[4] = 116;
+		cdb[5] = 0xC0;
+		if (AtapiDataIn(cdb, 12, dev, 0x200, data, &done, 116, 1, &ctx))
+			return 0;
+		memcpy(id, data + 96, 20);
+		return 1;
+	}
+	private: int method_84()
+	{
+		unsigned int dev;
+		unsigned int index;
+		unsigned short port;
+		unsigned int done;
+		unsigned char data[512];
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		if (AtaDataIn(0xA1, dev, NULL, NULL, 64, data, &done, 0x200, 0x200, 1, &ctx))   // IDENTIFY PACKET DEVICE
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Identify command returned an Error", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 0;
+		}
+		method_5(data, 0x200, 0);
+		textBox6->AppendText(String::Concat(string_0, S"\r\n"));
+		memcpy(slotInfo[2]->identify, data, 0xB4);
+		return 1;
+	}
+	private: int method_85(unsigned char* pByte_0)
+	{
+		unsigned char key[16] = {0xDC, 0xAF, 11, 0xC0, 0xFB, 44, 0xF6, 3, 0x83, 13, 10, 0x96, 0xC5, 0xA5, 62, 0xD9};
+		unsigned char iv[16] = {16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31};
+		unsigned char in[16];
+		unsigned char out[16];
+		memcpy(in, &slotInfo[2]->inquiry[96], 16);
+		method_89(key, iv, in, out);
+		memcpy(pByte_0, out, 16);
+		return 1;
+	}
+	private: int method_86(unsigned char* pByte_0)
+	{
+		unsigned char key[16] = {0xF7, 0xB3, 0xCC, 0xD6, 0xE8, 33, 0xCE, 0xC5, 112, 0xFC, 0xAA, 0x86, 45, 47, 101, 7};
+		unsigned char iv[16] = {16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31};
+		unsigned char blank[16];
+		unsigned char in[16];
+		unsigned char out[16];
+		memset(blank, 32, 16);
+		memcpy(in, &slotInfo[2]->inquiry[96], 16);
+		if (memcmp(blank, in, 16) == 0)
+			memset(in, 0xFF, 16);
+		method_89(key, iv, in, out);
+		memcpy(pByte_0, out, 16);
+		return 1;
+	}
+	private: int method_87(unsigned char* password)
+	{
+		unsigned int dev;
+		unsigned int index;
+		unsigned short port;
+		unsigned int done;
+		unsigned char cdb[12];
+		unsigned char data[16];
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 1000);
+		memset(data, 0, 16);
+		memcpy(data, password, 16);
+		memset(cdb, 0, 12);
+		cdb[0] = 0xFD;
+		cdb[1] = 0x0F;
+		cdb[2] = 'P';
+		cdb[3] = 'L';
+		cdb[4] = 'D';
+		cdb[5] = 'S';
+		cdb[6] = 'w';
+		cdb[7] = 0;
+		cdb[8] = 16;
+		textBox6->AppendText(String::Concat(S"Sending Password to Drive on port ", label123->Text, S"\r\n"));
+		if (AtapiDataOut(cdb, 12, dev, 0x200, data, &done, 16, 1, &ctx))
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Slim-Un-Lock command returned an Error", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Information);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 0;
+		}
+		textBox6->AppendText(String::Concat(S"Done!", S"\r\n"));
+		return 1;
+	}
+	private: int method_88(unsigned char* password)
+	{
+		unsigned int dev;
+		unsigned int index;
+		unsigned short port;
+		unsigned int done;
+		unsigned char cdb[12];
+		unsigned char data[16];
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 1000);
+		memset(data, 0, 16);
+		memcpy(data, password, 16);
+		memset(cdb, 0, 12);
+		cdb[0] = 0xFD;
+		cdb[1] = 0x0F;
+		cdb[2] = 'P';
+		cdb[3] = 'L';
+		cdb[4] = 'D';
+		cdb[5] = 'S';
+		cdb[6] = 0;
+		cdb[7] = 0;
+		cdb[8] = 16;
+		textBox6->AppendText(String::Concat(S"Sending Password to Drive on port ", label123->Text, S"\r\n"));
+		if (AtapiDataOut(cdb, 12, dev, 0x200, data, &done, 16, 1, &ctx))
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Slim-Un-Lock command returned an Error", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Information);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 0;
+		}
+		textBox6->AppendText(String::Concat(S"Done!", S"\r\n"));
+		return 1;
+	}
+	private: void method_89(unsigned char* key, unsigned char* iv, unsigned char* in, unsigned char* out)
+	{
+		int i;
+		int Nr;
+		unsigned char ct[16];
+		unsigned int rk[60];
+		unsigned char pt[16];
+		unsigned char v[16];
+		unsigned char k[16];
+
+		memcpy(k, key, 16);
+		memcpy(v, iv, 16);
+		memcpy(pt, in, 16);
+		for (i = 0; i < 16; i++)
+			pt[i] = pt[i] ^ v[i];
+		Nr = rijndaelKeySetupEnc(rk, k, 128);
+		rijndaelEncrypt(rk, Nr, pt, ct);
+		memcpy(out, ct, 16);
+	}
+	private: void method_90(unsigned char* key, unsigned char* iv, unsigned char* in, unsigned char* out)
+	{
+		int i;
+		int Nr;
+		unsigned char pt[16];
+		unsigned int rk[60];
+		unsigned char ct[16];
+		unsigned char v[16];
+		unsigned char k[16];
+
+		memcpy(k, key, 16);
+		memcpy(v, iv, 16);
+		memcpy(ct, in, 16);
+		Nr = rijndaelKeySetupDec(rk, k, 128);
+		rijndaelDecrypt(rk, Nr, ct, pt);
+		for (i = 0; i < 16; i++)
+			pt[i] = pt[i] ^ v[i];
+		memcpy(out, pt, 16);
+	}
+	private: int method_91(unsigned char a, unsigned char b, unsigned char c, unsigned char* out)
+	{
+		unsigned int dev;
+		int index;
+		unsigned int drv;
+		unsigned short port;
+		unsigned char plain[80];
+		unsigned char resp[58];
+		unsigned int done;
+		unsigned char req[58];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+		unsigned char jungle[16] = {'J', 'u', 'n', 'g', 'l', 'e', ' ', 'F', 'l', 'a', 's', 'h', 'e', 'r', ' ', 0};
+		unsigned char iv[16] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
+		unsigned char commadore[16] = {'C', 'o', 'm', 'm', 'a', 'd', 'o', 'r', 'e', ' ', '4', ' ', 'e', 'v', 'e', 'r'};
+		unsigned char cmd[16] = {4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0};
+		unsigned char zero[16] = {0};
+		unsigned char ff[16] = {0};
+
+		memset(zero, 0, 16);
+		memset(ff, 0xFF, 16);
+		unsigned char unused[16] = {0};
+		unsigned char packet[64] = {0, 56, 0, 0, 0, 0, 0, 0, 33, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+		cmd[5] = a;
+		cmd[6] = b;
+		cmd[7] = c;
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		drv = channels[index].drive;
+		if (drv == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		method_89(jungle, iv, jungle, packet + 10);
+		method_89(jungle, packet + 10, zero, packet + 26);
+		method_89(jungle, packet + 26, cmd, packet + 42);
+		memset(cdb, 0, 12);
+		memcpy(req, packet, 58);
+		cdb[0] = 0x55;
+		cdb[8] = 58;
+		if (AtapiDataOut(cdb, 12, dev, 0x200, req, &done, 58, 1, &ctx) &&
+			AtapiDataOut(cdb, 12, dev, 0x200, req, &done, 58, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Stage 1 failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		Sleep(1);
+		if (channels[index].port == 0 && channels[index].flag3 == 1)
+			method_424(88);
+		memset(resp, 0, 58);
+		memset(cdb, 0, 12);
+		cdb[0] = 0x5A;
+		cdb[2] = 33;
+		cdb[8] = 58;
+		if (AtapiDataIn(cdb, 12, dev, 0x200, resp, &done, 58, 1, &ctx) &&
+			AtapiDataIn(cdb, 12, dev, 0x200, resp, &done, 58, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Stage 2 failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		method_90(jungle, iv, resp + 10, plain);
+		method_90(jungle, resp + 10, resp + 26, plain + 16);
+		method_90(jungle, resp + 26, resp + 42, plain + 32);
+		method_90(jungle, ff, plain + 16, plain + 48);
+		method_90(jungle, zero, plain + 48, plain + 64);
+		if (memcmp(plain, jungle, 16) == 0)
+		{
+			memcpy(out, plain + 64, 16);
+			return 1;
+		}
+		return 0;
+	}
+	private: int method_92(unsigned char a, unsigned char b, unsigned char c, unsigned char* out)
+	{
+		unsigned int dev;
+		int index;
+		unsigned int drv;
+		unsigned short port;
+		unsigned char plain[80];
+		unsigned char resp[58];
+		unsigned int done;
+		unsigned char req[58];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+		unsigned char jungle[16] = {'J', 'u', 'n', 'g', 'l', 'e', ' ', 'F', 'l', 'a', 's', 'h', 'e', 'r', ' ', 0};
+		unsigned char iv[16] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
+		unsigned char commadore[16] = {'C', 'o', 'm', 'm', 'a', 'd', 'o', 'r', 'e', ' ', '4', ' ', 'e', 'v', 'e', 'r'};
+		unsigned char cmd[16] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 1, 0};
+		unsigned char zero[16] = {0};
+		unsigned char ff[16] = {0};
+
+		memset(zero, 0, 16);
+		memset(ff, 0xFF, 16);
+		unsigned char unused[16] = {0};
+		unsigned char packet[64] = {0, 56, 0, 0, 0, 0, 0, 0, 36, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+		cmd[5] = a;
+		cmd[6] = b;
+		cmd[7] = c;
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		drv = channels[index].drive;
+		if (drv == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		method_89(jungle, iv, jungle, packet + 10);
+		method_89(jungle, packet + 10, zero, packet + 26);
+		method_89(jungle, packet + 26, cmd, packet + 42);
+		memset(cdb, 0, 12);
+		memcpy(req, packet, 58);
+		cdb[0] = 0x55;
+		cdb[8] = 58;
+		if (AtapiDataOut(cdb, 12, dev, 0x200, req, &done, 58, 1, &ctx) &&
+			AtapiDataOut(cdb, 12, dev, 0x200, req, &done, 58, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Stage 1 failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		Sleep(1);
+		if (channels[index].port == 0 && channels[index].flag3 == 1)
+			method_424(88);
+		memset(resp, 0, 58);
+		memset(cdb, 0, 12);
+		cdb[0] = 0x5A;
+		cdb[2] = 33;
+		cdb[8] = 58;
+		if (AtapiDataIn(cdb, 12, dev, 0x200, resp, &done, 58, 1, &ctx) &&
+			AtapiDataIn(cdb, 12, dev, 0x200, resp, &done, 58, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Stage 2 failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		method_90(jungle, iv, resp + 10, plain);
+		method_90(jungle, resp + 10, resp + 26, plain + 16);
+		method_90(jungle, resp + 26, resp + 42, plain + 32);
+		method_90(jungle, ff, plain + 16, plain + 48);
+		method_90(jungle, zero, plain + 48, plain + 64);
+		memcpy(out, plain + 64, 16);
+		if (memcmp(plain, jungle, 16) == 0)
+		{
+			memcpy(out, plain + 64, 16);
+			return 1;
+		}
+		return 0;
+	}
+	private: int method_93(unsigned char a, unsigned char b, unsigned char c, unsigned char* out)
+	{
+		unsigned int dev;
+		int index;
+		unsigned int drv;
+		unsigned short port;
+		unsigned char plain[80];
+		unsigned char resp[58];
+		unsigned int done;
+		unsigned char req[58];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+		unsigned char jungle[16] = {'J', 'u', 'n', 'g', 'l', 'e', ' ', 'F', 'l', 'a', 's', 'h', 'e', 'r', ' ', 0};
+		unsigned char iv[16] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
+		unsigned char commadore[16] = {'C', 'o', 'm', 'm', 'a', 'd', 'o', 'r', 'e', ' ', '4', ' ', 'e', 'v', 'e', 'r'};
+		unsigned char cmd[16] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1, 0};
+		unsigned char zero[16] = {0};
+		unsigned char ff[16] = {0};
+
+		memset(zero, 0, 16);
+		memset(ff, 0xFF, 16);
+		unsigned char unused[16] = {0};
+		unsigned char packet[64] = {0, 56, 0, 0, 0, 0, 0, 0, 36, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0};
+		int start = 0;
+		int end = 0;
+		int elapsed = 0;
+		cmd[14] = c;
+		cmd[13] = b;
+		packet[8] = a;
+		packet[55] = b;
+		packet[56] = c;
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		drv = channels[index].drive;
+		if (drv == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		memcpy(packet + 10, jungle, 16);
+		memcpy(packet + 26, zero, 16);
+		memcpy(packet + 42, cmd, 16);
+		method_89(jungle, iv, jungle, packet + 10);
+		method_89(jungle, packet + 10, zero, packet + 26);
+		method_89(jungle, packet + 26, cmd, packet + 42);
+		memset(cdb, 0, 12);
+		memcpy(req, packet, 58);
+		cdb[0] = 0x55;
+		cdb[8] = 58;
+		start = clock();
+		elapsed = end - start;
+		if (AtapiDataOut(cdb, 12, dev, 0x200, req, &done, 58, 1, &ctx) &&
+			AtapiDataOut(cdb, 12, dev, 0x200, req, &done, 58, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Stage 1 failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		Sleep(1);
+		if (channels[index].port == 0 && channels[index].flag3 == 1)
+			method_424(88);
+		memset(resp, 0, 58);
+		memset(cdb, 0, 12);
+		cdb[0] = 0x5A;
+		cdb[2] = a;
+		cdb[8] = 58;
+		if (AtapiDataIn(cdb, 12, dev, 0x200, resp, &done, 58, 1, &ctx) &&
+			AtapiDataIn(cdb, 12, dev, 0x200, resp, &done, 58, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Stage 2 failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		end = clock();
+		elapsed = end - start;
+		method_90(jungle, iv, resp + 10, plain);
+		method_90(jungle, resp + 10, resp + 26, plain + 16);
+		method_90(jungle, resp + 26, resp + 42, plain + 32);
+		method_90(jungle, ff, plain + 16, plain + 48);
+		method_90(jungle, zero, plain + 48, plain + 64);
+		if (memcmp(plain, jungle, 16) == 0)
+		{
+			memcpy(out, plain + 64, 16);
+			return 1;
+		}
+		return 0;
+	}
+	private: int method_94(unsigned char* pByte_0)
+	{
+		unsigned char hashA0[16] = {0xEF, 0xB4, 0x86, 0x0E, 0x33, 0xBA, 0x28, 0x58, 0x63, 0x34, 0x55, 0x73, 0x4F, 0xAD, 0x18, 0x93};
+		unsigned char hashA1[16] = {0xE9, 0x8F, 0x81, 0x9F, 0x8B, 0x1C, 0x84, 0x83, 0x8F, 0xE1, 0xC2, 0x2C, 0x31, 0x49, 0x6B, 0xB9};
+		unsigned char hashA2[16] = {0x70, 0x27, 0xA6, 0x00, 0x05, 0x45, 0x52, 0x1D, 0x0A, 0x7E, 0xF3, 0x3B, 0x05, 0x8A, 0xBB, 0x7F};
+		unsigned char hashA3[16] = {0xB2, 0x41, 0x06, 0x37, 0x0C, 0xF1, 0xCA, 0x6B, 0xA8, 0x44, 0xEB, 0x0B, 0x27, 0x79, 0x28, 0xF6};
+		unsigned char hashB0[16] = {0x24, 0xD5, 0xA5, 0xEF, 0xFB, 0x40, 0x57, 0x83, 0xFC, 0x3C, 0x23, 0x49, 0xA7, 0xB2, 0xB9, 0x0C};
+		unsigned char hashB1[16] = {0x32, 0x87, 0x0E, 0xDD, 0x90, 0x2F, 0xDD, 0x03, 0xE2, 0x8E, 0x11, 0x8A, 0xB7, 0x4B, 0x85, 0xFB};
+		unsigned char hashB2[16] = {0xEB, 0xB2, 0x89, 0x5E, 0x87, 0x93, 0x42, 0x53, 0x1D, 0x15, 0xA5, 0x37, 0x7F, 0xD4, 0x68, 0x50};
+		unsigned char hashB3[16] = {0x53, 0xD6, 0xF9, 0xAB, 0xF1, 0x72, 0x3F, 0x33, 0x40, 0x7D, 0xB0, 0xD3, 0xAA, 0x0B, 0x05, 0x31};
+		unsigned char unused0[16] = {0x4B, 0x3E, 0x27, 0x60, 0x7D, 0xC5, 0xFE, 0x5A, 0x95, 0x91, 0x6B, 0xEE, 0x29, 0xE2, 0x6E, 0x7B};
+		unsigned char unused1[16] = {0xE5, 0x7A, 0xE0, 0xAB, 0xC1, 0x2B, 0x07, 0xD4, 0x88, 0xB8, 0x65, 0x4C, 0x9A, 0x15, 0xAF, 0x98};
+		unsigned char unused2[16] = {0x02, 0xB2, 0xCB, 0xEB, 0x2D, 0x27, 0xBF, 0xF4, 0x30, 0x9D, 0x01, 0x6D, 0x9D, 0x8C, 0xCD, 0x37};
+		unsigned char unused3[16] = {0x5C, 0x00, 0x45, 0x19, 0xA7, 0x81, 0xB8, 0xB6, 0x5D, 0x7E, 0xCA, 0xA1, 0x08, 0xD9, 0x9D, 0xE9};
+		unsigned char hashC0[16] = {0x34, 0x45, 0xB1, 0xD6, 0xE3, 0x94, 0xE9, 0x40, 0xC6, 0xE4, 0xD4, 0xFD, 0xDB, 0x49, 0x54, 0x14};
+		unsigned char hashC1[16] = {0xAD, 0x5D, 0xD5, 0xAF, 0x24, 0x3E, 0xB3, 0xB2, 0x8B, 0x6E, 0xFC, 0x6F, 0xD2, 0x4B, 0xBF, 0x70};
+		unsigned char hashC2[16] = {0xE5, 0xC7, 0x6B, 0xF1, 0x23, 0x0E, 0xDA, 0x3B, 0x52, 0xE1, 0xF8, 0x04, 0x8A, 0xB0, 0x3E, 0x70};
+		unsigned char hashC3[16] = {0xC3, 0x95, 0x61, 0x65, 0x30, 0x90, 0x99, 0xFC, 0x91, 0x53, 0x27, 0xCC, 0xE3, 0x81, 0xF0, 0x6B};
+		unsigned char hashC4[16] = {0xE7, 0x7A, 0x4A, 0x6E, 0x02, 0x7D, 0xB8, 0x60, 0x61, 0x56, 0xF9, 0x65, 0x12, 0x18, 0x6B, 0xEC};
+		unsigned char hashD0[16] = {0x1A, 0xC2, 0x38, 0xD0, 0xE7, 0x30, 0x66, 0x73, 0x93, 0x79, 0xED, 0xD9, 0x6D, 0x8D, 0x40, 0x2E};
+		unsigned char hashD1[16] = {0x82, 0xA9, 0x57, 0x60, 0x38, 0xFE, 0xDF, 0xCC, 0x95, 0x31, 0x10, 0x91, 0x9C, 0x38, 0xC5, 0x63};
+		unsigned char hashD2[16] = {0xEA, 0x4B, 0x7E, 0x86, 0x0D, 0xC7, 0xCD, 0x45, 0x62, 0x1B, 0x61, 0xEA, 0x1C, 0x8A, 0x81, 0x03};
+		unsigned char hashD3[16] = {0x24, 0x81, 0xE8, 0xAC, 0xE6, 0x63, 0xBE, 0x28, 0x64, 0x76, 0xFE, 0xE9, 0xE2, 0x05, 0x90, 0x07};
+		unsigned char hashE0[16] = {0x40, 0x74, 0xDC, 0xD0, 0x54, 0x16, 0x5F, 0xD2, 0x3F, 0xC9, 0xD0, 0x21, 0x81, 0xBE, 0x99, 0x35};
+		unsigned char hashE1[16] = {0x0C, 0x25, 0xAC, 0x7D, 0xC9, 0x2B, 0x8D, 0xCE, 0x03, 0x7B, 0xB4, 0xBA, 0x57, 0x9E, 0x8D, 0x3E};
+		unsigned char hashE2[16] = {0xEF, 0x26, 0x44, 0xAD, 0x2E, 0xA0, 0xC5, 0xD9, 0x36, 0xAE, 0x0D, 0xAE, 0xC9, 0xCB, 0x17, 0x8F};
+		unsigned char hashE3[16] = {0xE5, 0xED, 0x3A, 0x78, 0x19, 0x64, 0x45, 0x93, 0x90, 0x53, 0x8A, 0x12, 0x65, 0xCF, 0xEE, 0x0B};
+		unsigned char hashE4[16] = {0xC5, 0xCA, 0x66, 0x3A, 0xAE, 0x01, 0x60, 0xA7, 0x39, 0xB6, 0xEF, 0xEF, 0x1B, 0xA8, 0x8F, 0xCA};
+		unsigned char hashE5[16] = {0x54, 0x24, 0x4A, 0x23, 0xD4, 0xD5, 0x91, 0x45, 0xDE, 0x4F, 0x67, 0x44, 0x2B, 0xE3, 0x05, 0x8D};
+		unsigned char hashE6[16] = {0x56, 0x2C, 0xC7, 0xEE, 0x62, 0xE3, 0x19, 0x85, 0x62, 0xB3, 0x47, 0x51, 0x2F, 0x65, 0xF2, 0x27};
+		unsigned char hashF0[16] = {0x7B, 0x00, 0x4A, 0x59, 0x00, 0x0B, 0xDD, 0x83, 0xB4, 0xC4, 0x24, 0x79, 0x6F, 0x41, 0xA8, 0x6A};
+		unsigned char hashF1[16] = {0x9E, 0x7C, 0xEF, 0xB5, 0xF7, 0xF2, 0xA2, 0x24, 0xF0, 0xDC, 0x0A, 0x28, 0x39, 0x55, 0xE7, 0xE4};
+		unsigned char hashF2[16] = {0x48, 0x56, 0x06, 0xCD, 0x94, 0x5C, 0x7E, 0x35, 0xE4, 0xF5, 0x7A, 0xE8, 0xE4, 0xC3, 0xAF, 0x10};
+		unsigned char hashF3[16] = {0x18, 0x4B, 0x66, 0xD7, 0xE9, 0xF4, 0xC7, 0xA3, 0x3B, 0x30, 0x28, 0xB2, 0x47, 0x73, 0xD6, 0x36};
+		unsigned char hashF4[16] = {0xCA, 0x9E, 0xF0, 0xAD, 0xEF, 0x71, 0xBE, 0xAC, 0x03, 0x86, 0xE8, 0x01, 0xB6, 0x60, 0x41, 0x9C};
+		unsigned char hashF5[16] = {0x49, 0xB7, 0xC2, 0x22, 0x08, 0x83, 0x0E, 0x55, 0x8F, 0x72, 0x0F, 0xD1, 0x46, 0xBB, 0x36, 0x93};
+		unsigned char hashF6[16] = {0xEE, 0xF6, 0xD4, 0xFD, 0x57, 0x13, 0xAC, 0xD4, 0x2D, 0xB4, 0x9F, 0xB9, 0x01, 0xF6, 0x05, 0xFD};
+		unsigned char hashes[256];
+		memcpy(hashes, pByte_0, 0x100);
+		slots[2].image[0x3F000] = 0xFF;
+		slots[2].image[0x3F001] = 0xFF;
+		slots[2].image[0x3F002] = 0xFF;
+		slots[2].image[0x3F003] = 0xFF;
+		slots[2].image[0x3F004] = 0xFF;
+		slots[2].image[0x3F005] = 0xFF;
+		if (memcmp(hashes, hashA0, 16) == 0)
+		{
+			slots[2].image[0x3F000] = 0xFF;
+			if (memcmp(hashes + 16, hashA1, 16) == 0)
+			{
+				slots[2].image[0x3F001] = 0xFF;
+				if (memcmp(hashes + 32, hashA2, 16) == 0)
+				{
+					slots[2].image[0x3F002] = 0xFF;
+					if (memcmp(hashes + 48, hashA3, 16) == 0)
+						slots[2].image[0x3F003] = 0xFF;
+					else
+					{
+						textBox6->AppendText(String::Concat(S"Unknown Hash 3", S"\r\n"));
+						return 0;
+					}
+				}
+				else
+				{
+					textBox6->AppendText(String::Concat(S"Unknown Hash 2", S"\r\n"));
+					return 0;
+				}
+			}
+			else
+			{
+				textBox6->AppendText(String::Concat(S"Unknown Hash 1", S"\r\n"));
+				return 0;
+			}
+		}
+		else if (memcmp(hashes, hashB0, 16) == 0)
+		{
+			slots[2].image[0x3F000] = 0xFF;
+			slots[2].image[0x1F000] = 0x60;
+			if (memcmp(hashes + 16, hashB1, 16) == 0)
+			{
+				slots[2].image[0x3F001] = 0xFF;
+				if (memcmp(hashes + 32, hashB2, 16) == 0)
+				{
+					slots[2].image[0x3F002] = 0xFF;
+					if (memcmp(hashes + 48, hashB3, 16) == 0)
+						slots[2].image[0x3F003] = 0xFF;
+					else
+					{
+						textBox6->AppendText(String::Concat(S"Unknown Hash 3", S"\r\n"));
+						return 0;
+					}
+				}
+				else
+				{
+					textBox6->AppendText(String::Concat(S"Unknown Hash 2", S"\r\n"));
+					return 0;
+				}
+			}
+			else
+			{
+				textBox6->AppendText(String::Concat(S"Unknown Hash 1", S"\r\n"));
+				return 0;
+			}
+		}
+		else if (memcmp(hashes, hashC0, 16) == 0)
+		{
+			slots[2].image[0x3F000] = 0xBB;
+			if (memcmp(hashes + 16, hashC1, 16) == 0)
+			{
+				slots[2].image[0x3F001] = 1;
+				if (memcmp(hashes + 32, hashB2, 16) == 0)
+				{
+					slots[2].image[0x3F002] = 0xFF;
+					if (memcmp(hashes + 48, hashB3, 16) == 0)
+						slots[2].image[0x3F003] = 0xFF;
+					else
+					{
+						textBox6->AppendText(String::Concat(S"Unknown Hash 3", S"\r\n"));
+						return 0;
+					}
+				}
+				else if (memcmp(hashes + 32, hashC2, 16) == 0)
+				{
+					slots[2].image[0x3F002] = 0xBB;
+					if (memcmp(hashes + 48, hashB3, 16) == 0)
+						slots[2].image[0x3F003] = 0xFF;
+					else if (memcmp(hashes + 48, hashC3, 16) == 0)
+						slots[2].image[0x3F003] = 0x7F;
+					else if (memcmp(hashes + 48, hashC4, 16) == 0)
+						slots[2].image[0x3F003] = 0x3F;
+					else
+					{
+						textBox6->AppendText(String::Concat(S"Unknown Hash 3", S"\r\n"));
+						return 0;
+					}
+				}
+				else
+				{
+					textBox6->AppendText(String::Concat(S"Unknown Hash 2", S"\r\n"));
+					return 0;
+				}
+			}
+			else
+			{
+				textBox6->AppendText(String::Concat(S"Unknown Hash 1", S"\r\n"));
+				return 0;
+			}
+		}
+		else if (memcmp(hashes, hashE0, 16) == 0)
+		{
+			slots[2].image[0x3F000] = 0xBB;
+			if (memcmp(hashes + 16, hashE1, 16) == 0)
+			{
+				slots[2].image[0x3F001] = 1;
+				if (memcmp(hashes + 32, hashE2, 16) == 0)
+				{
+					slots[2].image[0x3F002] = 0xFF;
+					if (memcmp(hashes + 48, hashE4, 16) == 0)
+						slots[2].image[0x3F003] = 0xFF;
+					else
+					{
+						textBox6->AppendText(String::Concat(S"Unknown Hash 3", S"\r\n"));
+						return 0;
+					}
+				}
+				else if (memcmp(hashes + 32, hashE3, 16) == 0)
+				{
+					slots[2].image[0x3F002] = 0xBB;
+					if (memcmp(hashes + 48, hashE4, 16) == 0)
+						slots[2].image[0x3F003] = 0xFF;
+					else if (memcmp(hashes + 48, hashE5, 16) == 0)
+						slots[2].image[0x3F003] = 0x3F;
+					else if (memcmp(hashes + 48, hashE6, 16) == 0)
+						slots[2].image[0x3F003] = 0x7F;
+					else
+					{
+						textBox6->AppendText(String::Concat(S"Unknown Hash 3", S"\r\n"));
+						return 0;
+					}
+				}
+				else
+				{
+					textBox6->AppendText(String::Concat(S"Unknown Hash 2", S"\r\n"));
+					return 0;
+				}
+			}
+			else
+			{
+				textBox6->AppendText(String::Concat(S"Unknown Hash 1", S"\r\n"));
+				return 0;
+			}
+		}
+		else if (memcmp(hashes, hashD0, 16) == 0)
+		{
+			slots[2].image[0x3F000] = 0xFF;
+			if (memcmp(hashes + 16, hashD1, 16) == 0)
+			{
+				slots[2].image[0x3F001] = 0xFF;
+				if (memcmp(hashes + 32, hashD2, 16) == 0)
+				{
+					slots[2].image[0x3F002] = 0xFF;
+					if (memcmp(hashes + 48, hashD3, 16) == 0)
+						slots[2].image[0x3F003] = 0xFF;
+					else
+					{
+						textBox6->AppendText(String::Concat(S"Unknown Hash 3", S"\r\n"));
+						return 0;
+					}
+				}
+				else
+				{
+					textBox6->AppendText(String::Concat(S"Unknown Hash 2", S"\r\n"));
+					return 0;
+				}
+			}
+			else
+			{
+				textBox6->AppendText(String::Concat(S"Unknown Hash 1", S"\r\n"));
+				return 0;
+			}
+		}
+		else if (memcmp(hashes, hashF0, 16) == 0)
+		{
+			slots[2].image[0x3F000] = 0xBB;
+			if (memcmp(hashes + 16, hashF1, 16) == 0)
+			{
+				slots[2].image[0x3F001] = 1;
+				if (memcmp(hashes + 32, hashF2, 16) == 0)
+				{
+					slots[2].image[0x3F002] = 0xFF;
+					if (memcmp(hashes + 48, hashF4, 16) == 0)
+						slots[2].image[0x3F003] = 0xFF;
+					else
+					{
+						textBox6->AppendText(String::Concat(S"Unknown Hash 3", S"\r\n"));
+						return 0;
+					}
+				}
+				else if (memcmp(hashes + 32, hashF3, 16) == 0)
+				{
+					slots[2].image[0x3F002] = 0xBB;
+					if (memcmp(hashes + 48, hashF4, 16) == 0)
+						slots[2].image[0x3F003] = 0xFF;
+					else if (memcmp(hashes + 48, hashF5, 16) == 0)
+						slots[2].image[0x3F003] = 0x3F;
+					else if (memcmp(hashes + 48, hashF6, 16) == 0)
+						slots[2].image[0x3F003] = 0x7F;
+					else
+					{
+						textBox6->AppendText(String::Concat(S"Unknown Hash 3", S"\r\n"));
+						return 0;
+					}
+				}
+				else
+				{
+					textBox6->AppendText(String::Concat(S"Unknown Hash 2", S"\r\n"));
+					return 0;
+				}
+			}
+			else
+			{
+				textBox6->AppendText(String::Concat(S"Unknown Hash 1", S"\r\n"));
+				return 0;
+			}
+		}
+		else
+		{
+			textBox6->AppendText(String::Concat(S"Unknown Hash 0", S"\r\n"));
+			return 0;
+		}
+		textBox6->AppendText(S"\r\n");
+		return 1;
+	}
+	private: void button38_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_18();
+		method_95();
+		method_19();
+	}
+	private: void method_95()
+	{
+		label88->Text = S"";
+		label87->Text = S"";
+		Application::DoEvents();
+		method_172();
+		if (String::Compare(Convert::ToString(label72->Text), S"No Drive Detected!") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"No Drive Detected! DVDkey files extraction aborted! ", S"\r\n\r\n"));
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"        No Drive Detected!", S"\n", S"PhatKey extraction aborted! "), S"PhatKey",
+				MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (String::Compare(Convert::ToString(label72->Text), S"Drive in Vendor Mode!") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive in Vendor Mode! DVDkey files extraction aborted! ", S"\r\n\r\n"));
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"        Drive in Vendor Mode!", S"\n", S"PhatKey extraction aborted! "), S"PhatKey",
+				MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (method_96() == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"PhatKey failed!", S"PhatKey", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+			UnhookWindowsHookEx(hForm1Hook);
+			textBox6->AppendText(String::Concat(S"\r\n", S"PhatKey extraction failed!", S"\r\n\r\n"));
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (checkBox8->CheckState == CheckState::Unchecked)
+			method_116();
+		if (method_63() == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"PhatKey files extraction aborted! ", S"\r\n\r\n"));
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (method_65() == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"PhatKey files extraction aborted! ", S"\r\n\r\n"));
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (method_66() == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"PhatKey files extraction aborted! ", S"\r\n\r\n"));
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (method_67() == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"PhatKey files extraction aborted! ", S"\r\n\r\n"));
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		method_117();
+		Cursor = Cursors::Arrow;
+		if (bool_2 && method_107(slotInfo[1]->key) == 1)
+		{
+			tabControl5->SelectedTab = Benq;
+			pictureBox5->Visible = true;
+			pictureBox7->Visible = false;
+			pictureBox2->Visible = true;
+			pictureBox6->Visible = false;
+			label133->Text = S"Verified";
+			label131->Text = S"Verified";
+			textBox6->AppendText(String::Concat(S"Target Key verified, thanks C4eva !", S"\r\n", S"Proceeding with LO-Erase", S"\r\n"));
+			method_14();
+			method_207();
+			method_15();
+		}
+	}
+	private: unsigned int method_96()
+	{
+		unsigned short port;
+		int i;
+		unsigned char drv;
+		unsigned int index;
+		unsigned char key[16] = {0};
+		unsigned char buf[256] = {0};
+		unsigned char source[32] = {'P', 'h', 'a', 't', 'K', 'e', 'y', ' ', 'E', 'x', 't', 'r', 'a', 'c', 't', ' ', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		drv = channels[index].drive;
+		port = channels[index].port;
+		WriteReg8(port + 6, drv);
+		Sleep(250);
+		if (!method_203())
+			return 0;
+		if (port == 0)
+			method_268(82, buf);
+		else
+		{
+			for (i = 0; i < 256; i++)
+			{
+				WriteReg8(port + 6, drv);
+				WriteReg8(port + 2, 0);
+				WriteReg8(port + 3, 42);
+				WriteReg8(port + 4, i);
+				WriteReg8(port + 5, 0);
+				Sleep(1);
+				WriteReg8(port + 7, 0);
+				Sleep(2);
+				WriteReg8(port + 6, drv);
+				buf[i] = ReadReg16(port + 3);
+				Sleep(1);
+			}
+		}
+		memcpy(key, buf + 97, 16);
+		if (method_130() == 1)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Extract complete !\r\n\r\n", S"CK3i has powered off your drive.",
+				S"Before you continue, remove Probe 3... then press OK", S"\r\n", S"... CK3i will power on your the drive.  "),
+				S"PhatKey", MessageBoxButtons::OK, MessageBoxIcon::Information);
+			UnhookWindowsHookEx(hForm1Hook);
+			method_129();
+			for (i = 0; i < 8; i++)
+			{
+				Sleep(250);
+				textBox6->AppendText(S".");
+			}
+		}
+		else
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Extract complete !\r\n\r\n", S"To continue, you must:\r\n",
+				S"Ensure probe is removed.. Power Off Drive... Wait 5 seconds...", S"\r\n", S"Power On...  then press OK"),
+				S"PhatKey", MessageBoxButtons::OK, MessageBoxIcon::Information);
+			UnhookWindowsHookEx(hForm1Hook);
+		}
+		if (method_107(key) != 1)
+		{
+			memcpy(key, buf + 98, 16);
+			if (method_107(key) != 1)
+			{
+				textBox6->AppendText(String::Concat(S"\r\n", S"Extracted drive key failed Verification !", S"\r\n\r\n"));
+				Cursor = Cursors::Arrow;
+				label87->Text = S"";
+				label88->Text = S"bad";
+				return 0;
+			}
+		}
+		textBox6->AppendText(String::Concat(S"\r\n", S"Extracted drive key passed Verification !", S"\r\n\r\n"));
+		method_6(key, 16, 0);
+		textBox6->AppendText(String::Concat(S"key returned: ", string_0, S"\r\n"));
+		label87->Text = string_0;
+		label88->Text = S"Good";
+		memcpy(slotInfo[2]->key, key, 16);
+		memcpy(slotInfo[2]->field92C, source, 32);
+		Application::DoEvents();
+		return 1;
+	}
+	private: void button39_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_18();
+		method_97();
+		method_19();
+	}
+	private: void method_97()
+	{
+		int i;
+		unsigned char hashes[256];
+		label88->Text = S"";
+		label87->Text = S"";
+		Application::DoEvents();
+		method_172();
+		if (String::Compare(Convert::ToString(label72->Text), S"No Drive Detected!") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"No Drive Detected! DVDkey files extraction aborted! ", S"\r\n\r\n"));
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"        No Drive Detected!", S"\n", S"SlimKey extraction aborted! "), S"SlimKey",
+				MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (String::Compare(Convert::ToString(label72->Text), S"Drive in Vendor Mode!") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive in Vendor Mode! DVDkey files extraction aborted! ", S"\r\n\r\n"));
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"        Drive in Vendor Mode!", S"\n", S"SlimKey extraction aborted! "), S"SlimKey",
+				MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (method_70() == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"SlimKey failed!", S"SlimKey", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+			UnhookWindowsHookEx(hForm1Hook);
+			textBox6->AppendText(String::Concat(S"\r\n", S"SlimKey extraction failed!", S"\r\n\r\n"));
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (checkBox8->CheckState == CheckState::Unchecked)
+			method_116();
+		if (method_64() == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"SlimKey files extraction aborted! ", S"\r\n\r\n"));
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (method_66() == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"SlimKey files extraction aborted! ", S"\r\n\r\n"));
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		method_68();
+		textBox6->AppendText(String::Concat(S"Hashing Drive: "));
+		for (i = 0; i < 16; i++)
+		{
+			if (method_93(35, 16, i, hashes + i * 16) == 1)
+				textBox6->AppendText(S".");
+			else
+			{
+				textBox6->AppendText(S"x");
+				break;
+			}
+		}
+		method_94(hashes);
+		if (slots[2].image[0x1F000] == 96 && slots[2].serial[3] == 54)
+			slots[2].image[0x1F000] = 125;
+		method_118();
+		Cursor = Cursors::Arrow;
+	}
+	private: void menuItem_14_Click(System::Object* sender, System::EventArgs* e)
+	{
+		RegistryKey* key = Registry::CurrentUser->CreateSubKey(S"JungleFlasher");
+		key->SetValue(S"Delay32", S"0");
+		key->Close();
+		menuItem_14->Enabled = false;
+		menuItem_15->Enabled = true;
+		menuItem_16->Enabled = true;
+		menuItem_17->Enabled = true;
+		menuItem_18->Enabled = true;
+	}
+	private: void menuItem_15_Click(System::Object* sender, System::EventArgs* e)
+	{
+		RegistryKey* key = Registry::CurrentUser->CreateSubKey(S"JungleFlasher");
+		key->SetValue(S"Delay32", S"5");
+		key->Close();
+		menuItem_14->Enabled = true;
+		menuItem_15->Enabled = false;
+		menuItem_16->Enabled = true;
+		menuItem_17->Enabled = true;
+		menuItem_18->Enabled = true;
+	}
+	private: void menuItem_16_Click(System::Object* sender, System::EventArgs* e)
+	{
+		RegistryKey* key = Registry::CurrentUser->CreateSubKey(S"JungleFlasher");
+		key->SetValue(S"Delay32", S"10");
+		key->Close();
+		menuItem_14->Enabled = true;
+		menuItem_15->Enabled = true;
+		menuItem_16->Enabled = false;
+		menuItem_17->Enabled = true;
+		menuItem_18->Enabled = true;
+	}
+	private: void menuItem_17_Click(System::Object* sender, System::EventArgs* e)
+	{
+		RegistryKey* key = Registry::CurrentUser->CreateSubKey(S"JungleFlasher");
+		key->SetValue(S"Delay32", S"15");
+		key->Close();
+		menuItem_14->Enabled = true;
+		menuItem_15->Enabled = true;
+		menuItem_16->Enabled = true;
+		menuItem_17->Enabled = false;
+		menuItem_18->Enabled = true;
+	}
+	private: void menuItem_18_Click(System::Object* sender, System::EventArgs* e)
+	{
+		RegistryKey* key = Registry::CurrentUser->CreateSubKey(S"JungleFlasher");
+		key->SetValue(S"Delay32", S"20");
+		key->Close();
+		menuItem_14->Enabled = true;
+		menuItem_15->Enabled = true;
+		menuItem_16->Enabled = true;
+		menuItem_17->Enabled = true;
+		menuItem_18->Enabled = false;
+	}
+	private: void button28_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_18();
+		method_98();
+		method_19();
+	}
+	private: void method_98()
+	{
+		label88->Text = S"";
+		label87->Text = S"";
+		Application::DoEvents();
+		method_172();
+		if (String::Compare(Convert::ToString(label72->Text), S"No Drive Detected!") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"No Drive Detected! DVDkey files extraction aborted! ", S"\r\n\r\n"));
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"        No Drive Detected!", S"\n", S"DVDkey files extraction aborted! "), S"Dummy from iXtreme",
+				MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (String::Compare(Convert::ToString(label72->Text), S"Drive in Vendor Mode!") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive in Vendor Mode! DVDkey files extraction aborted! ", S"\r\n\r\n"));
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"        Drive in Vendor Mode!", S"\n", S"DVDkey files extraction aborted! "), S"Dummy from iXtreme",
+				MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (method_99() == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"iXtreme DVDkey extraction failed!", S"\n", S"Power drive with tray half open. "), S"Dummy from iXtreme", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+			UnhookWindowsHookEx(hForm1Hook);
+			textBox6->AppendText(String::Concat(S"\r\n", S"iXtreme DVDkey extraction failed!", S"\r\n\r\n"));
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (checkBox8->CheckState == CheckState::Unchecked)
+			method_116();
+		if (method_63() == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"DVDkey files extraction aborted! ", S"\r\n\r\n"));
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (method_65() == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"DVDkey files extraction aborted! ", S"\r\n\r\n"));
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (method_66() == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"DVDkey files extraction aborted! ", S"\r\n\r\n"));
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (method_67() == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"DVDkey files extraction aborted! ", S"\r\n\r\n"));
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		method_117();
+		if (bool_2 && method_107(slotInfo[1]->key) == 1)
+		{
+			tabControl5->SelectedTab = Benq;
+			pictureBox5->Visible = true;
+			pictureBox7->Visible = false;
+			pictureBox2->Visible = true;
+			pictureBox6->Visible = false;
+			label133->Text = S"Verified";
+			label131->Text = S"Verified";
+			textBox6->AppendText(String::Concat(S"Target Key verified, thanks C4eva !", S"\r\n", S"Proceeding with LO-Erase", S"\r\n"));
+			method_14();
+			method_207();
+			method_15();
+		}
+	}
+	private: int method_99()
+	{
+		unsigned int dev;
+		unsigned int index;
+		unsigned short port;
+		unsigned int done;
+		unsigned char data[48];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+		unsigned int sel;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		dev = channels[index].drive;
+		port = channels[index].port;
+		sel = comboBox10->SelectedIndex;
+		if (method_128() == 1)
+			Sleep(500);
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		textBox6->AppendText(String::Concat(S"Sending iXtreme DVDkey request to port ", label123->Text, S"\r\n"));
+		memset(cdb, 0, 12);
+		cdb[0] = 0x12;                  // INQUIRY ... 'IX' 01: iXtreme's key request
+		cdb[4] = 36;
+		cdb[9] = 'I';
+		cdb[10] = 'X';
+		cdb[11] = 1;
+		if (AtapiDataIn(cdb, 12, dev, 0x200, data, &done, 48, 1, &ctx))
+			return 0;
+		if (data[0] == 5 && data[1] == 0x80 && data[2] == 0 && data[3] == 0x32)   // a plain INQUIRY answer
+			return 0;
+		memcpy(slotInfo[2]->key, data, 16);
+		memset(slotInfo[2]->field92C, 0, 32);
+		memcpy(slotInfo[2]->field92C, data + 16, 18);
+		method_6(data, 16, 0);
+		label88->Text = S"Good";
+		label87->Text = string_0;
+		textBox6->AppendText(String::Concat(S"\r\n", S"Extracted drive key ", string_0, S"\r\n\r\n"));
+		method_9(data + 16, 18);
+		textBox6->AppendText(String::Concat(string_0, S"\r\n\r\n"));
+		return 1;
+	}
+	private: void method_100()
+	{
+		label88->Text = S"";
+		label87->Text = S"";
+		Application::DoEvents();
+		method_172();
+		if (String::Compare(Convert::ToString(label72->Text), S"No Drive Detected!") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"No Drive Detected! DVDkey files extraction aborted! ", S"\r\n\r\n"));
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"        No Drive Detected!", S"\n", S"DVDkey files extraction aborted! "), S"Dummy from iXtreme", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (String::Compare(Convert::ToString(label72->Text), S"Drive in Vendor Mode!") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive in Vendor Mode! DVDkey files extraction aborted! ", S"\r\n\r\n"));
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"        Drive in Vendor Mode!", S"\n", S"DVDkey files extraction aborted! "), S"Dummy from iXtreme", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (method_63() == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"DVDkey files extraction aborted! ", S"\r\n\r\n"));
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		method_65();
+		if (method_66() == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"DVDkey files extraction aborted! ", S"\r\n\r\n"));
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		method_67();
+		method_117();
+	}
+	private: void button1_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_18();
+		method_101();
+		method_19();
+	}
+	private: void button4_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_18();
+		method_119();
+		method_19();
+	}
+	private: void method_101()
+	{
+		RegistryKey* key;
+		label88->Text = S"";
+		label87->Text = S"";
+		Application::DoEvents();
+		method_172();
+		if (String::Compare(Convert::ToString(label72->Text), S"No Drive Detected!") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"No Drive Detected! LO83info extraction aborted! ", S"\r\n\r\n"));
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"        No Drive Detected!", S"\n", S"LO83info extraction aborted! "), S"LO83info",
+				MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (String::Compare(Convert::ToString(label72->Text), S"Drive in Vendor Mode!") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive in Vendor Mode! LO83info extraction aborted! ", S"\r\n\r\n"));
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"        Drive in Vendor Mode!", S"\n", S"LO83info extraction aborted! "), S"LO83info",
+				MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		method_65();
+		if (memcmp(slotInfo[2]->liteonInquiry, liteonInq9302, 96) == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Drive responds as Lite-On 83 version 2", S"\n\n", S"LO83info is only for Lite-On 83 version 1"),
+				S"LO83info", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		if (memcmp(slotInfo[2]->liteonInquiry, liteonInq7491, 96) == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"LO83info is only for Lite-On 83 version 1", S"\n\n           ", S"Drive is not Lite-On 83"),
+				S"LO83info", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		key = Registry::CurrentUser->CreateSubKey(S"JungleFlasher");
+		if (!key->GetValue(S"Nforce590"))
+		{
+			if (!method_103())
+			{
+				textBox6->AppendText(String::Concat(S"\r\n", S"LO83info extraction Failed! ", S"\r\n\r\n"));
+				label88->Text = S" ";
+				label87->Text = S" ";
+				return;
+			}
+		}
+		else if (!method_104())
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"LO83info extraction Failed! ", S"\r\n\r\n"));
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		key->Close();
+		if (!method_63())
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"LO83info extraction aborted! ", S"\r\n\r\n"));
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (!method_65())
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"LO83info extraction aborted! ", S"\r\n\r\n"));
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (memcmp(slotInfo[2]->inquiry + 32, "83850C", 6))
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"LO83info extraction Failed! ", S"\r\n\r\n"));
+			return;
+		}
+		if (!method_66())
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"LO83info extraction Failed! ", S"\r\n\r\n"));
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (!method_67())
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"LO83info extraction Failed! ", S"\r\n\r\n"));
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (slotInfo[2]->inquiry[57] != slotInfo[2]->serial[15])
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"LO83info extraction Failed! ", S"\r\n\r\n"));
+			return;
+		}
+		if (!method_105())
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"LO83info extraction Failed! ", S"\r\n\r\n"));
+			return;
+		}
+		if (checkBox8->CheckState == CheckState::Unchecked)
+			method_116();
+		method_117();
+		if (bool_2 && method_107(slotInfo[1]->key) == 1)
+		{
+			tabControl5->SelectedTab = Benq;
+			pictureBox5->Visible = true;
+			pictureBox7->Visible = false;
+			pictureBox2->Visible = true;
+			pictureBox6->Visible = false;
+			label133->Text = S"Verified";
+			label131->Text = S"Verified";
+			textBox6->AppendText(String::Concat(S"Target Key verified, thanks C4eva !", S"\r\n", S"Proceeding with LO-Erase", S"\r\n"));
+			method_14();
+			method_207();
+			method_15();
+		}
+	}
+	private: void button32_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_18();
+		method_102();
+		method_19();
+	}
+	private: void method_102()
+	{
+		String* hex;
+		int i;
+		int found;
+		unsigned char val;
+		char* p;
+		int result;
+		unsigned char key[16];
+		label88->Text = S"";
+		label87->Text = S"";
+		Application::DoEvents();
+		found = method_173();
+		if (found == 2)
+			textBox6->AppendText(String::Concat(S"\r\n", S"Lite-On barcode found, key verified, thanks C4eva ! ", S"\r\n"));
+		else if (found == 1)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			result = MessageBox::Show(String::Concat(S"Lite-On barcode not found in KeyDB !", S"\n",
+				S"Do you wish to try all DB keys for a match.", S"\n", S"This could take a while"), S"Dummy from KeyDB",
+				MessageBoxButtons::YesNo, MessageBoxIcon::Question);
+			UnhookWindowsHookEx(hForm1Hook);
+			if (result == DialogResult::No)
+				return;
+			if (method_115() == 0)
+				return;
+			textBox6->AppendText(S"\r\n");
+		}
+		else
+			return;
+		for (i = 0; i < 32; i += 2)
+		{
+			hex = string_14->Substring(i, 2);
+			p = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(hex);
+			method_10(&val, p, 2);
+			key[i / 2] = val;
+		}
+		memcpy(slotInfo[2]->key, key, 16);
+		if (method_183() == 0)
+			return;
+		if (method_65() == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Dummy from KeyDB files extraction aborted! ", S"\r\n\r\n"));
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (checkBox8->CheckState == CheckState::Unchecked)
+			method_116();
+		if (method_63() == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Dummy from KeyDB files extraction aborted! ", S"\r\n\r\n"));
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (method_66() == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Dummy from KeyDB files extraction aborted! ", S"\r\n\r\n"));
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (method_67() == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Dummy from KeyDB files extraction aborted! ", S"\r\n\r\n"));
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		method_117();
+		if (bool_2 && method_107(slotInfo[1]->key) == 1)
+		{
+			tabControl5->SelectedTab = Benq;
+			pictureBox5->Visible = true;
+			pictureBox7->Visible = false;
+			pictureBox2->Visible = true;
+			pictureBox6->Visible = false;
+			label133->Text = S"Verified";
+			label131->Text = S"Verified";
+			textBox6->AppendText(String::Concat(S"Target Key verified, thanks C4eva !", S"\r\n", S"Proceeding with LO-Erase", S"\r\n"));
+			method_14();
+			method_207();
+			method_15();
+		}
+	}
+	private: int method_103()
+	{
+		unsigned int i;
+		unsigned int mod;
+		unsigned int drv;
+		unsigned int dev;
+		unsigned int index;
+		unsigned short port;
+		unsigned int done;
+		unsigned char cdb[12];
+		unsigned char zero[112];
+		unsigned char data[112];
+		GStruct3 ctx;
+		unsigned int sel10;
+		unsigned char source[32] = {'L', 'O', '8', '3', 'i', 'n', 'f', 'o', ' ', 'E', 'x', 't', 'r', 'a', 'c', 't', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+		unsigned char packet[12] = {0xA8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		drv = channels[index].drive;
+		port = channels[index].port;
+		sel10 = comboBox10->SelectedIndex;
+		unsigned char benq[112] = {
+			0xFD, 14, 'B', 'E', 'N', 'Q', 0, 0, 0xFD, 14, 'B', 'E', 'N', 'Q', 0, 0,
+			0xFD, 14, 'B', 'E', 'N', 'Q', 0, 0, 0xFD, 14, 'B', 'E', 'N', 'Q', 0, 0,
+			0xFD, 14, 'B', 'E', 'N', 'Q', 0, 0, 0xFD, 14, 'B', 'E', 'N', 'Q', 0, 0,
+			0xFD, 14, 'B', 'E', 'N', 'Q', 0, 0, 0xFD, 14, 'B', 'E', 'N', 'Q', 0, 0,
+			0xFD, 14, 'B', 'E', 'N', 'Q', 0, 0, 0xFD, 14, 'B', 'E', 'N', 'Q', 0, 0,
+			0xFD, 14, 'B', 'E', 'N', 'Q', 0, 0, 0xFD, 14, 'B', 'E', 'N', 'Q', 0, 0,
+			0xFD, 14, 'B', 'E', 'N', 'Q', 0, 0, 0xFD, 14, 'B', 'E', 'N', 'Q', 0, 0};
+		textBox6->AppendText(String::Concat(S"Sending LO83info request to I/O port ", label123->Text, S"\r\n\r\n"));
+		label88->Text = S" ";
+		label87->Text = S" ";
+		Cursor = Cursors::WaitCursor;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		WriteReg8(ctx.regs.device, drv);
+		WriteReg8(ctx.regs.command, 8);
+		while (ReadReg8(ctx.regs.status) & 0x80)
+			;
+		if (method_128() == 1)
+			Sleep(500);
+		else
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Power on drive with tray half open.", S"LO83info", MessageBoxButtons::OK, MessageBoxIcon::Information);
+			UnhookWindowsHookEx(hForm1Hook);
+		}
+		for (i = 0; i < 0x300; i++)
+		{
+			if (ctx.regs.data == 0)
+				method_424(9);
+			else
+			{
+				while (ReadReg8(ctx.regs.status) & 0x80)
+					;
+				WriteReg8(ctx.regs.device, drv);
+				while (ReadReg8(ctx.regs.status) & 0x80)
+					;
+				WriteReg8(ctx.regs.command, 0xA0);
+				while (ReadReg8(ctx.regs.status) & 0x80)
+					;
+				WriteReg16(ctx.regs.data, 0xA8);
+				WriteReg16(ctx.regs.data, 0);
+				WriteReg16(ctx.regs.data, 0);
+				WriteReg16(ctx.regs.data, 0);
+				WriteReg16(ctx.regs.data, 0);
+				WriteReg16(ctx.regs.data, 0);
+			}
+			mod = i % 64;
+			if (mod == 0)
+				textBox6->AppendText(S".");
+			Application::DoEvents();
+		}
+		textBox6->AppendText(S"\r\n");
+		if (method_127() == 1)
+		{
+			Sleep(250);
+			method_126();
+			Sleep(500);
+		}
+		else
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Move drive tray to the full open position.", S"LO83info", MessageBoxButtons::OK, MessageBoxIcon::Information);
+			UnhookWindowsHookEx(hForm1Hook);
+		}
+		memset(data, 0, 112);
+		memset(zero, 0, 112);
+		if (drv == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		for (i = 0; i < 0x100; i++)
+		{
+			memset(cdb, 0, 12);
+			cdb[0] = 0xFD;
+			cdb[1] = 14;
+			cdb[2] = 'B';
+			cdb[3] = 'E';
+			cdb[4] = 'N';
+			cdb[5] = 'Q';
+			if (!AtapiDataIn(cdb, 12, dev, 0x200, data, &done, 112, 1, &ctx))
+				break;
+			mod = i % 16;
+			if (mod == 0)
+				textBox6->AppendText(S".");
+			Application::DoEvents();
+		}
+		method_5(data, 112, 0);
+		textBox6->AppendText(String::Concat(S"\r\n", string_0, S"\r\n"));
+		if (memcmp(data, zero, 112) == 0)
+		{
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		if (memcmp(data, benq, 112) == 0)
+		{
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		if (memcmp(data, zero, 8) == 0)
+		{
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		label88->Text = S"";
+		label87->Text = S"";
+		memcpy(slotInfo[2]->liteonKeys, data, 112);
+		memcpy(slotInfo[2]->field92C, source, 32);
+		return 1;
+	}
+	private: int method_104()
+	{
+		unsigned int i;
+		unsigned int mod;
+		unsigned int drv;
+		unsigned int dev;
+		unsigned int index;
+		unsigned short port;
+		unsigned int done;
+		unsigned char cdb[16];
+		unsigned char zero[112];
+		unsigned char data[120];
+		GStruct3 ctx;
+		unsigned int sel10;
+		unsigned char source[32] = {'L', 'O', '8', '3', 'i', 'n', 'f', 'o', ' ', 'E', 'x', 't', 'r', 'a', 'c', 't', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		drv = channels[index].drive;
+		port = channels[index].port;
+		sel10 = comboBox10->SelectedIndex;
+		unsigned char benq[112] = {
+			0xFD, 14, 'B', 'E', 'N', 'Q', 0, 0, 0xFD, 14, 'B', 'E', 'N', 'Q', 0, 0,
+			0xFD, 14, 'B', 'E', 'N', 'Q', 0, 0, 0xFD, 14, 'B', 'E', 'N', 'Q', 0, 0,
+			0xFD, 14, 'B', 'E', 'N', 'Q', 0, 0, 0xFD, 14, 'B', 'E', 'N', 'Q', 0, 0,
+			0xFD, 14, 'B', 'E', 'N', 'Q', 0, 0, 0xFD, 14, 'B', 'E', 'N', 'Q', 0, 0,
+			0xFD, 14, 'B', 'E', 'N', 'Q', 0, 0, 0xFD, 14, 'B', 'E', 'N', 'Q', 0, 0,
+			0xFD, 14, 'B', 'E', 'N', 'Q', 0, 0, 0xFD, 14, 'B', 'E', 'N', 'Q', 0, 0,
+			0xFD, 14, 'B', 'E', 'N', 'Q', 0, 0, 0xFD, 14, 'B', 'E', 'N', 'Q', 0, 0};
+		textBox6->AppendText(String::Concat(S"Sending LO83info request to I/O port ", label123->Text, S"\r\n\r\n"));
+		label88->Text = S" ";
+		label87->Text = S" ";
+		Cursor = Cursors::WaitCursor;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		WriteReg8(ctx.regs.device, drv);
+		WriteReg8(ctx.regs.command, 8);
+		while (ReadReg8(ctx.regs.status) & 0x80)
+			;
+		if (method_128() == 1)
+			Sleep(500);
+		else
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Power on drive with tray half open.", S"LO83info", MessageBoxButtons::OK, MessageBoxIcon::Information);
+			UnhookWindowsHookEx(hForm1Hook);
+		}
+		for (i = 0; i < 0x300; i++)
+		{
+			while (ReadReg8(ctx.regs.status) & 0x80)
+				;
+			WriteReg8(ctx.regs.device, drv);
+			while (ReadReg8(ctx.regs.status) & 0x80)
+				;
+			WriteReg8(ctx.regs.command, 0xA0);
+			while (ReadReg8(ctx.regs.status) & 0x80)
+				;
+			WriteReg16(ctx.regs.data, 0xA8);
+			WriteReg16(ctx.regs.data, 0);
+			WriteReg16(ctx.regs.data, 0);
+			WriteReg16(ctx.regs.data, 0);
+			WriteReg16(ctx.regs.data, 0);
+			WriteReg16(ctx.regs.data, 0);
+			mod = i % 64;
+			if (mod == 0)
+				textBox6->AppendText(S".");
+			Application::DoEvents();
+		}
+		textBox6->AppendText(S"\r\n");
+		if (method_127() == 1)
+		{
+			Sleep(250);
+			method_126();
+			Sleep(500);
+		}
+		else
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Move drive tray to the full open position.", S"LO83info", MessageBoxButtons::OK, MessageBoxIcon::Information);
+			UnhookWindowsHookEx(hForm1Hook);
+		}
+		memset(data, 0, 120);
+		memset(zero, 0, 112);
+		if (drv == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		for (i = 0; i < 0x100; i++)
+		{
+			memset(cdb, 0, 16);
+			cdb[0] = 0xFD;
+			cdb[1] = 14;
+			cdb[2] = 'B';
+			cdb[3] = 'E';
+			cdb[4] = 'N';
+			cdb[5] = 'Q';
+			if (!AtapiDataIn(cdb, 16, dev, 0x200, data, &done, 120, 1, &ctx))
+				break;
+			mod = i % 16;
+			if (mod == 0)
+				textBox6->AppendText(S".");
+			Application::DoEvents();
+			ReadReg16(ctx.regs.data);
+			ReadReg16(ctx.regs.data);
+			ReadReg16(ctx.regs.data);
+			ReadReg16(ctx.regs.data);
+		}
+		method_5(data + 8, 112, 0);
+		textBox6->AppendText(String::Concat(S"\r\n", string_0, S"\r\n"));
+		if (memcmp(data + 8, zero, 112) == 0)
+		{
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		if (memcmp(data + 8, benq, 112) == 0)
+		{
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		if (memcmp(data + 8, zero, 8) == 0)
+		{
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		if (memcmp(data + 112, zero, 8) == 0)
+		{
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		label88->Text = S"";
+		label87->Text = S"";
+		memcpy(slotInfo[2]->liteonKeys, data + 8, 112);
+		memcpy(slotInfo[2]->field92C, source, 32);
+		return 1;
+	}
+	private: int method_105()
+	{
+		int i;
+		int Nr;
+		unsigned char n;
+		unsigned char key[16];
+		unsigned int rk[60];
+		unsigned char iv[16];
+		unsigned char aesKey[16];
+		unsigned char enc[16];
+		unsigned char unused[16] = {0};
+
+		n = slotInfo[2]->inquiry[57] / 2 % 5 * 16;   // which of the five keys
+		memcpy(enc, slotInfo[2]->liteonKeyEnc, 16);
+		memcpy(aesKey, slotInfo[2]->liteonKeys + n, 16);
+		memcpy(iv, slotInfo[2]->liteonIv, 16);
+		Nr = rijndaelKeySetupDec(rk, aesKey, 128);
+		rijndaelDecrypt(rk, Nr, enc, key);
+		for (i = 0; i < 16; i++)
+			key[i] = key[i] ^ iv[i];
+		memcpy(slotInfo[2]->key, key, 16);
+		if (method_107(key) != 1)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Extracted drive key failed Verification !", S"\r\n\r\n"));
+			return 0;
+		}
+		method_6(key, 16, 0);
+		label88->Text = S"Good";
+		label87->Text = string_0;
+		textBox6->AppendText(String::Concat(S"\r\n", S"Extracted drive key ", string_0, S"\r\n"));
+		textBox6->AppendText(String::Concat(S"Extracted drive key Passed Verification !", S"\r\n\r\n"));
+		Cursor = Cursors::Arrow;
+		return 1;
+	}
+	private: int method_106(unsigned char* pByte_0)
+	{
+		RegistryKey* key = Registry::CurrentUser->CreateSubKey(S"JungleFlasher");
+		if (key->GetValue(S"Nforce590") == 0)
+		{
+			if (method_107(pByte_0) == 0)
+				return 0;
+			return 1;
+		}
+		if (method_114(pByte_0) == 0)
+			return 0;
+		return 1;
+	}
+	private: int method_107(unsigned char* pByte_0)
+	{
+		if (String::Compare(label109->Text, 0, S"DG-16D5S", 0, 8) == 0)
+		{
+			if (method_109(pByte_0) == 1)
+				return 1;
+		}
+		else
+		{
+			if (method_108(pByte_0) == 1)
+				return 1;
+		}
+		return 0;
+	}
+	private: int method_108(unsigned char* key)
+	{
+		unsigned int dev;
+		int index;
+		unsigned int drv;
+		unsigned short port;
+		unsigned char resp[58];
+		unsigned int done;
+		unsigned char cdb[12];
+		GStruct3 ctx;
+		unsigned char commadore[16] = {'C', 'o', 'm', 'm', 'a', 'd', 'o', 'r', 'e', ' ', '4', ' ', 'e', 'v', 'e', 'r'};
+		unsigned char jungle[16] = {'J', 'u', 'n', 'g', 'l', 'e', ' ', 'F', 'l', 'a', 's', 'h', 'e', 'r', ' ', 0};
+		unsigned char iv[16] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
+		unsigned char plain[16] = {0};
+		unsigned char zero[16] = {0};
+		unsigned char req[58] = {0};
+		int unused = 0;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		drv = channels[index].drive;
+		if (drv == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		Cursor = Cursors::WaitCursor;
+		req[8] = 0x3B;                  // the page
+		req[9] = 48;
+		method_89(key, iv, jungle, req + 10);
+		method_89(key, req + 10, commadore, req + 26);
+		memcpy(req + 42, iv, 16);
+		memset(cdb, 0, 12);
+		cdb[0] = 0x55;
+		cdb[8] = 58;
+		if (AtapiDataOut(cdb, 12, dev, 0x200, req, &done, 58, 1, &ctx) &&
+			AtapiDataOut(cdb, 12, dev, 0x200, req, &done, 58, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Stage 1 failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		if (channels[index].port == 0 && channels[index].flag3 == 1)
+			method_424(88);
+		memset(resp, 0, 58);
+		memset(cdb, 0, 12);
+		cdb[0] = 0x5A;
+		cdb[2] = 0x3B;
+		cdb[8] = 58;
+		if (AtapiDataIn(cdb, 12, dev, 0x200, resp, &done, 58, 1, &ctx) &&
+			AtapiDataIn(cdb, 12, dev, 0x200, resp, &done, 58, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Stage 2 failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		method_90(jungle, iv, resp + 10, plain);
+		if (memcmp(zero, plain, 16))
+		{
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		method_90(jungle, resp + 10, resp + 26, plain);
+		if (memcmp(commadore, plain, 16))
+		{
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		Cursor = Cursors::Arrow;
+		return 1;
+	}
+	private: int method_109(unsigned char* key)
+	{
+		unsigned int dev;
+		int index;
+		unsigned int drv;
+		unsigned short port;
+		unsigned char resp[58];
+		unsigned int done;
+		unsigned char cdb[12];
+		GStruct3 ctx;
+		unsigned char commadore[16] = {'C', 'o', 'm', 'm', 'a', 'd', 'o', 'r', 'e', ' ', '4', ' ', 'e', 'v', 'e', 'r'};
+		unsigned char jungle[16] = {'J', 'u', 'n', 'g', 'l', 'e', ' ', 'F', 'l', 'a', 's', 'h', 'e', 'r', ' ', 0};
+		unsigned char iv[16] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
+		unsigned char plain[16] = {0};
+		unsigned char zero[16] = {0};
+		unsigned char session[16] = {0};
+		unsigned char genuine[16] = {'G', 'E', 'N', 'U', 'I', 'N', 'E', ' ', 'X', 'B', 'O', 'X', ' ', 'O', 'D', 'D'};
+		unsigned char mac[16] = {0};
+		unsigned char ivCopy[16] = {0};
+		unsigned char req[76] = {0};
+		int unused = 0;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		drv = channels[index].drive;
+		if (drv == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		Cursor = Cursors::WaitCursor;
+		req[8] = 0x28;                  // the page
+		req[9] = 64;
+		memcpy(ivCopy, iv, 16);
+		method_110(key, ivCopy, session);
+		method_89(session, iv, jungle, req + 10);
+		method_89(session, req + 10, commadore, req + 26);
+		memcpy(req + 42, iv, 16);
+		method_112(genuine, req + 10, mac);
+		method_110(session, mac, req + 58);
+		memset(cdb, 0, 12);
+		cdb[0] = 0x55;
+		cdb[8] = 74;
+		if (AtapiDataOut(cdb, 12, dev, 0x200, req, &done, 74, 1, &ctx) &&
+			AtapiDataOut(cdb, 12, dev, 0x200, req, &done, 74, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Stage 1 failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		memset(resp, 0, 58);
+		memset(cdb, 0, 12);
+		cdb[0] = 0x5A;
+		cdb[2] = 0x28;
+		cdb[8] = 58;
+		if (AtapiDataIn(cdb, 12, dev, 0x200, resp, &done, 58, 1, &ctx) &&
+			AtapiDataIn(cdb, 12, dev, 0x200, resp, &done, 58, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Stage 2 failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		method_90(jungle, iv, resp + 10, plain);
+		if (memcmp(zero, plain, 16))
+		{
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		method_90(jungle, resp + 10, resp + 26, plain);
+		if (memcmp(commadore, plain, 16))
+		{
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		Cursor = Cursors::Arrow;
+		return 1;
+	}
+	private: int method_110(unsigned char* pByte_0, unsigned char* pByte_1, unsigned char* pByte_2)
+	{
+		unsigned char ctr[16] = {0};
+		unsigned char iv[16] = {0};
+		unsigned char out[16] = {0};
+		char unused[16] = {0};
+		unsigned char carry;
+		unsigned char b;
+		int i;
+		ctr[15] = 1;
+		memcpy(pByte_2, pByte_0, 16);
+		for (i = 128; i > 0; i--)
+		{
+			method_113(ctr);
+			carry = ctr[15];
+			b = *pByte_1;
+			b = b >> 7;
+			b = b | carry;
+			ctr[15] = b & 0xFF;
+			method_113(pByte_1);
+			method_89(pByte_2, iv, ctr, out);
+			memcpy(pByte_2, out, 16);
+		}
+		return 1;
+	}
+	private: int method_111(unsigned char* pByte_0, unsigned char* pByte_1)
+	{
+		unsigned char ctr[16] = {0};
+		unsigned char iv[16] = {0};
+		unsigned char out[16] = {0};
+		unsigned char key[16] = {0};
+		char text[16] = {0};
+		unsigned char carry;
+		unsigned char b;
+		int i;
+		String* hex;
+		ctr[15] = 1;
+		memcpy(key, pByte_0, 16);
+		unsigned __int64 t0 = 0;
+		unsigned __int64 t1 = 0;
+		unsigned __int64 t2 = 0;
+		for (i = 128; i > 0; i--)
+		{
+			method_113(ctr);
+			carry = ctr[15];
+			b = *pByte_1;
+			b = b >> 7;
+			b = b | carry;
+			ctr[15] = b & 0xFF;
+			method_113(pByte_1);
+			method_89(key, iv, ctr, out);
+			memcpy(key, out, 16);
+		}
+		hex = S"";
+		sprintf(text, "");
+		for (i = 0; i < 16; i++)
+			sprintf(text, "%s%.2X", text, key[i]);
+		hex = String::Concat(hex, new String(text));
+		textBox6->AppendText(String::Concat(S"New drive key is: ", hex, S"\r\n"));
+		return 1;
+	}
+	private: void method_112(unsigned char* pByte_0, unsigned char* pByte_1, unsigned char* pByte_2)
+	{
+		unsigned char block[16] = {0};
+		unsigned char enc[16] = {0};
+		unsigned char iv[16] = {0};
+		int i;
+		memcpy(block, pByte_0, 16);
+		method_89(pByte_1, iv, block, enc);
+		for (i = 0; i < 16; i++)
+			block[i] = block[i] ^ enc[i];
+		method_89(pByte_1 + 16, iv, block, enc);
+		for (i = 0; i < 16; i++)
+			block[i] = block[i] ^ enc[i];
+		memcpy(pByte_2, block, 16);
+	}
+	private: void method_113(unsigned char* pByte_0)
+	{
+		int unused = 0;
+		unsigned char shifted[16] = {0};
+		shifted[15] = (pByte_0[15] << 1) & 0xFE;
+		shifted[14] = ((pByte_0[14] << 1) & 0xFE) | ((pByte_0[15] >> 7) & 1);
+		shifted[13] = ((pByte_0[13] << 1) & 0xFE) | ((pByte_0[14] >> 7) & 1);
+		shifted[12] = ((pByte_0[12] << 1) & 0xFE) | ((pByte_0[13] >> 7) & 1);
+		shifted[11] = ((pByte_0[11] << 1) & 0xFE) | ((pByte_0[12] >> 7) & 1);
+		shifted[10] = ((pByte_0[10] << 1) & 0xFE) | ((pByte_0[11] >> 7) & 1);
+		shifted[9] = ((pByte_0[9] << 1) & 0xFE) | ((pByte_0[10] >> 7) & 1);
+		shifted[8] = ((pByte_0[8] << 1) & 0xFE) | ((pByte_0[9] >> 7) & 1);
+		shifted[7] = ((pByte_0[7] << 1) & 0xFE) | ((pByte_0[8] >> 7) & 1);
+		shifted[6] = ((pByte_0[6] << 1) & 0xFE) | ((pByte_0[7] >> 7) & 1);
+		shifted[5] = ((pByte_0[5] << 1) & 0xFE) | ((pByte_0[6] >> 7) & 1);
+		shifted[4] = ((pByte_0[4] << 1) & 0xFE) | ((pByte_0[5] >> 7) & 1);
+		shifted[3] = ((pByte_0[3] << 1) & 0xFE) | ((pByte_0[4] >> 7) & 1);
+		shifted[2] = ((pByte_0[2] << 1) & 0xFE) | ((pByte_0[3] >> 7) & 1);
+		shifted[1] = ((pByte_0[1] << 1) & 0xFE) | ((pByte_0[2] >> 7) & 1);
+		shifted[0] = ((pByte_0[0] << 1) & 0xFE) | ((pByte_0[1] >> 7) & 1);
+		memcpy(pByte_0, shifted, 16);
+	}
+	private: int method_114(unsigned char* key)
+	{
+		int i;
+		int Nr;
+		unsigned char* p;
+		unsigned int dev;
+		int index;
+		unsigned int drv;
+		unsigned short port;
+		unsigned char resp[68];
+		unsigned int done;
+		unsigned char cdb[16];
+		unsigned char req[64];
+		unsigned int rk[60];
+		unsigned char blk[16];
+		GStruct3 ctx;
+		unsigned char k[16];
+		unsigned char commadore[16] = {'C', 'o', 'm', 'm', 'a', 'd', 'o', 'r', 'e', ' ', '4', ' ', 'e', 'v', 'e', 'r'};
+		unsigned char jungle[16] = {'J', 'u', 'n', 'g', 'l', 'e', ' ', 'F', 'l', 'a', 's', 'h', 'e', 'r', ' ', 0};
+		unsigned char iv[16] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
+		unsigned char out[16] = {0};
+		unsigned char zero[16] = {0};
+		unsigned char page[64] = {0, 0, 0, 0, 0, 0, 0, 0, 59, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+
+		memcpy(k, key, 16);
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		drv = channels[index].drive;
+		if (drv == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		Cursor = Cursors::WaitCursor;
+		method_5(k, 16, 0);
+		method_5(iv, 16, 0);
+		memcpy(blk, jungle, 16);
+		method_5(blk, 16, 0);
+		for (i = 0; i < 16; i++)
+			blk[i] = blk[i] ^ iv[i];
+		Nr = rijndaelKeySetupEnc(rk, k, 128);
+		rijndaelEncrypt(rk, Nr, blk, out);
+		method_5(out, 16, 0);
+		memcpy(req, page, 64);
+		memcpy(req + 10, out, 16);
+		memcpy(req + 42, iv, 16);
+		memcpy(iv, out, 16);
+		memcpy(blk, commadore, 16);
+		method_5(blk, 16, 0);
+		for (i = 0; i < 16; i++)
+			blk[i] = blk[i] ^ iv[i];
+		Nr = rijndaelKeySetupEnc(rk, k, 128);
+		rijndaelEncrypt(rk, Nr, blk, out);
+		method_5(out, 16, 0);
+		memcpy(req + 26, out, 16);
+		memset(cdb, 0, 16);
+		cdb[0] = 85;
+		cdb[8] = 58;
+		if (AtapiDataOut(cdb, 16, dev, 0x200, req, &done, 64, 1, &ctx) &&
+			AtapiDataOut(cdb, 16, dev, 0x200, req, &done, 64, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Stage 1 failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		memset(resp, 0, 68);
+		memset(cdb, 0, 16);
+		cdb[0] = 90;
+		cdb[2] = 59;
+		cdb[8] = 58;
+		if (AtapiDataIn(cdb, 16, dev, 0x200, resp, &done, 68, 1, &ctx) &&
+			AtapiDataIn(cdb, 16, dev, 0x200, resp, &done, 68, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Stage 2 failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		p = resp + 8;
+		method_5(p, 58, 0);
+		memcpy(k, jungle, 16);
+		memcpy(iv, p + 42, 16);
+		memcpy(blk, p + 10, 16);
+		Nr = rijndaelKeySetupDec(rk, k, 128);
+		rijndaelDecrypt(rk, Nr, blk, out);
+		for (i = 0; i < 16; i++)
+			out[i] = out[i] ^ iv[i];
+		method_5(out, 16, 0);
+		if (memcmp(zero, out, 16))
+		{
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		memcpy(iv, p + 10, 16);
+		memcpy(blk, p + 26, 16);
+		Nr = rijndaelKeySetupDec(rk, k, 128);
+		rijndaelDecrypt(rk, Nr, blk, out);
+		for (i = 0; i < 16; i++)
+			out[i] = out[i] ^ iv[i];
+		method_5(out, 16, 0);
+		Cursor = Cursors::Arrow;
+		if (memcmp(commadore, out, 16))
+			return 0;
+		return 1;
+	}
+	private: int method_115()
+	{
+		RegistryKey* key;
+		String* indexText;
+		String* keyText;
+		String* jobName;
+		String* workDir;
+		String* lastFile;
+		String* hex;
+		int count;
+		int i;
+		int j;
+		unsigned char val;
+		char* p;
+		unsigned char driveKey[16];
+		key = Registry::CurrentUser->CreateSubKey(S"JF_KeyDB");
+		if (key->GetValue(S"Index"))
+			indexText = key->GetValue(S"Index")->ToString();
+		else
+			return 0;
+		count = Convert::ToInt16(indexText);
+		count++;
+		Cursor = Cursors::WaitCursor;
+		textBox6->AppendText(String::Concat(S"Scanning KeyDB and testing ", indexText, S" keys", S"\r\n"));
+		pictureBox5->Visible = false;
+		pictureBox7->Visible = true;
+		pictureBox2->Visible = false;
+		pictureBox6->Visible = true;
+		menuItem_21->Enabled = false;
+		menuItem_22->Enabled = false;
+		menuItem_23->Enabled = false;
+		menuItem_24->Enabled = false;
+		label133->Text = S"Not Found";
+		label131->Text = S"Not Found";
+		string_14 = S"";
+		string_15 = S"";
+		string_16 = S"";
+		string_17 = S"";
+		toolTip_0->SetToolTip(pictureBox5, 0);
+		toolTip_0->SetToolTip(pictureBox2, 0);
+		for (i = 1; i < count; i++)
+		{
+			if (GetAsyncKeyState(VK_ESCAPE))
+			{
+				textBox6->AppendText(String::Concat(S"\r\n", S"Aborted by User!", S"\r\n"));
+				return 0;
+			}
+			Application::DoEvents();
+			key = Registry::CurrentUser->CreateSubKey(String::Concat(S"JF_KeyDB\\", Convert::ToString(i)));
+			textBox6->AppendText(S".");
+			if (key->GetValue(S"Key"))
+				keyText = key->GetValue(S"Key")->ToString();
+			if (key->GetValue(S"JobName"))
+				jobName = key->GetValue(S"JobName")->ToString();
+			if (key->GetValue(S"WorkingDir"))
+				workDir = key->GetValue(S"WorkingDir")->ToString();
+			else
+				workDir = S"";
+			if (key->GetValue(S"LastFile"))
+				lastFile = key->GetValue(S"LastFile")->ToString();
+			else
+				lastFile = S"";
+			for (j = 0; j < 32; j += 2)
+			{
+				hex = keyText->Substring(j, 2);
+				p = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(hex);
+				method_10(&val, p, 2);
+				driveKey[j / 2] = val;
+			}
+			if (method_107(driveKey) == 1)
+			{
+				toolTip_0->SetToolTip(pictureBox5, String::Concat(S"Drive Key found in KeyDB (", Convert::ToString(i), S" - ", jobName,
+					S")", Environment::NewLine, S"Key is: ", keyText));
+				toolTip_0->SetToolTip(pictureBox2, String::Concat(S"Drive Key found in KeyDB (", Convert::ToString(i), S" - ", jobName,
+					S")", Environment::NewLine, S"Key is: ", keyText));
+				pictureBox5->Visible = true;
+				pictureBox7->Visible = false;
+				pictureBox2->Visible = true;
+				pictureBox6->Visible = false;
+				if (String::Compare(lastFile, S"") != 0)
+					menuItem_21->Enabled = true;
+				menuItem_22->Enabled = true;
+				menuItem_23->Enabled = true;
+				menuItem_24->Enabled = true;
+				string_14 = keyText;
+				string_15 = Convert::ToString(i);
+				string_16 = lastFile;
+				string_17 = workDir;
+				label133->Text = S"Verified";
+				label131->Text = S"Verified";
+				key->Close();
+				Cursor = Cursors::Arrow;
+				textBox6->AppendText(String::Concat(S"\r\n", S"Key found in KeyDB at record (", Convert::ToString(i), S" - ",
+					jobName, S")", S"\r\n", S"Key is: ", keyText, S"\r\n", S"Key has been tested and verified, thanks C4eva ! ",
+					S"\r\n"));
+				return 1;
+			}
+		}
+		textBox6->AppendText(String::Concat(S"\r\n", S"Key was not found", S"\r\n"));
+		key->Close();
+		Cursor = Cursors::Arrow;
+		return 0;
+	}
+	private: void menuItem_21_Click(System::Object* sender, System::EventArgs* e)
+	{
+		if (File::Exists(string_16))
+			method_36(string_16, 0);
+		else
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"LastFile was not found in the specified location.", S"Load Last File", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+			UnhookWindowsHookEx(hForm1Hook);
+		}
+	}
+	private: void menuItem_22_Click(System::Object* sender, System::EventArgs* e)
+	{
+		OpenFileDialog* dlg;
+		String* path;
+		if (Directory::Exists(Path::GetDirectoryName(string_17)))
+		{
+			dlg = new OpenFileDialog();
+			dlg->Filter = S"Firmware file (*.bin)|*.bin|All Files (*.*)|*.*";
+			dlg->FileName = S"ix16.bin";
+			dlg->DefaultExt = S".bin";
+			dlg->CheckFileExists = true;
+			dlg->CheckPathExists = true;
+			dlg->RestoreDirectory = false;
+			dlg->InitialDirectory = string_17;
+			if (dlg->ShowDialog() == DialogResult::OK)
+			{
+				path = Path::GetFullPath(dlg->FileName);
+				method_36(path, 0);
+			}
+		}
+		else
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Job Folder was not found.", S"Open Job Folder", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+			UnhookWindowsHookEx(hForm1Hook);
+		}
+	}
+	private: void menuItem_23_Click(System::Object* sender, System::EventArgs* e)
+	{
+		Job_history* history;
+		int job = method_22(string_14);
+		history = new Job_history();
+		history->KeyNumber = job;
+		history->ShowDialog(this);
+	}
+	private: void menuItem_24_Click(System::Object* sender, System::EventArgs* e)
+	{
+		DataBaseView* view = new DataBaseView();
+		view->int_0 = method_22(string_14);
+		if (view->ShowDialog(this) == DialogResult::OK)
+		{
+			string_10 = Path::GetDirectoryName(view->textBox15->Text);
+			string_9 = view->textBox2->Text;
+		}
+	}
+	private: void method_116()
+	{
+		String* path;
+		SaveFileDialog* dlg;
+		String* full;
+		FILE* file;
+		char* name2;
+		char* name1;
+		if (bool_2)
+		{
+			path = String::Concat(string_10, S"\\Key.bin");
+			if (!File::Exists(path))
+			{
+				name1 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+				string_13 = path;
+				file = fopen(name1, "wb");
+				if (!file)
+				{
+					hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+						GetCurrentThreadId());
+					MessageBox::Show(path, S"Can't open file", MessageBoxButtons::OK);
+					UnhookWindowsHookEx(hForm1Hook);
+				}
+				else
+				{
+					fwrite(slotInfo[2]->key, 16, 1, file);
+					fclose(file);
+					textBox6->AppendText(String::Concat(S"\r\n", S"Key data saved to ", path, S"\r\n"));
+					return;
+				}
+			}
+		}
+		dlg = new SaveFileDialog();
+		dlg->Filter = S"Firmware Images (*.bin)|*.bin|All Files (*.*)|*.*";
+		dlg->DefaultExt = S".bin";
+		dlg->FileName = S"Key.bin";
+		dlg->RestoreDirectory = false;
+		if (bool_2)
+			dlg->InitialDirectory = string_10;
+		if (dlg->ShowDialog() == DialogResult::OK)
+		{
+			full = Path::GetFullPath(dlg->FileName);
+			name2 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(full);
+			file = fopen(name2, "wb");
+			if (!file)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hForm1Hook);
+			}
+			else
+			{
+				textBox6->AppendText(String::Concat(S"Key data saved to ", dlg->FileName, S"\r\n\r\n"));
+				fwrite(slotInfo[2]->key, 16, 1, file);
+				fclose(file);
+			}
+		}
+	}
+	private: void method_117()
+	{
+		unsigned char header[48] = {127, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+			0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+			0, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFA};
+		unsigned char tag[16] = {'D', 'V', 'D', 'K', 'e', 'y', '3', '2', ' ', 'e', 'x', 't', 'r', 'a', 'c', 't'};
+		unsigned char identify[512];
+		unsigned char image[0x40000];
+		unsigned char blank[0x1000];
+		unsigned char* p;
+		int i;
+		memset(identify, 0, 0x200);
+		memcpy(identify, slotInfo[2]->identify, 0xB4);
+		for (i = 46; i < 93; i += 2)
+		{
+			identify[i] = slotInfo[2]->identify[i + 1];
+			identify[i + 1] = slotInfo[2]->identify[i];
+		}
+		memset(image, 0, 0x40000);
+		memset(blank, 0xFF, 0x1000);
+		p = image + 0x2C00;
+		memcpy(p, identify, 0x200);
+		p = image + 0x2E00;
+		memcpy(p, slotInfo[2]->inquiry, 116);
+		p = image + 0x2F00;
+		memcpy(p, slotInfo[2]->liteonInquiry, 96);
+		p = image + 0x5FC0;
+		memcpy(p, slotInfo[2]->field92C, 32);
+		p = image + 0xA000;
+		memcpy(p, blank, 0x1000);
+		p = image + 0xA000;
+		memcpy(p, header, 48);
+		p = image + 0xA030;
+		memcpy(p, slotInfo[2]->key, 16);
+		p = image + 0x1FF00;
+		memcpy(p, slotInfo[2]->serial, 80);
+		memcpy(slots[2].image, image, 0x40000);
+		method_121();
+	}
+	private: void method_118()
+	{
+		unsigned char header[48] = {127, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+			0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+			0, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFA};
+		unsigned char tag[16] = {'D', 'V', 'D', 'K', 'e', 'y', '3', '2', ' ', 'e', 'x', 't', 'r', 'a', 'c', 't'};
+		unsigned char identify[512];
+		unsigned char image[0x40000];
+		unsigned char blank[0x1000];
+		unsigned char* p;
+		int i;
+		memset(identify, 0, 0x200);
+		memcpy(identify, slotInfo[2]->identify, 0xB4);
+		for (i = 46; i < 93; i += 2)
+		{
+			identify[i] = slotInfo[2]->identify[i + 1];
+			identify[i + 1] = slotInfo[2]->identify[i];
+		}
+		memset(image, 0, 0x40000);
+		memcpy(image + 0x2A000, slots[2].image, 0x1000);
+		image[0x3F000] = slots[2].image[0x3F000];
+		image[0x3F001] = slots[2].image[0x3F001];
+		if (image[0x3F002] != 0xE5)
+		{
+			image[0x3F002] = slots[2].image[0x3F002];
+			image[0x3F003] = slots[2].image[0x3F003];
+		}
+		image[0x1F000] = slots[2].image[0x1F000];
+		memset(blank, 0xFF, 0x1000);
+		p = image + 0x2C00;
+		memcpy(p, identify, 0x200);
+		p = image + 0x2E00;
+		memcpy(p, slotInfo[2]->inquiry, 116);
+		p = image + 0x2F00;
+		memcpy(p, slotInfo[2]->liteonInquiry, 96);
+		p = image + 0x5FC0;
+		memcpy(p, slotInfo[2]->field92C, 32);
+		p = image + 0xA000;
+		memcpy(p, blank, 0x1000);
+		p = image + 0xA000;
+		memcpy(p, header, 48);
+		p = image + 0xA030;
+		memcpy(p, slotInfo[2]->key, 16);
+		p = image + 0x1FF00;
+		memcpy(p, slotInfo[2]->serial, 0xE0);
+		memcpy(slots[2].image, image, 0x40000);
+		method_121();
+	}
+	private: void textBox11_TextChanged(System::Object* sender, System::EventArgs* e)
+	{
+		if (String::Compare(textBox11->Text, S"140F0F1011B5223D79587717FFD9EC3A") == 0)
+		{
+			hKeyHook = SetWindowsHookEx(WH_CBT, &CBTProcMain, 0, GetCurrentThreadId());
+			MessageBox::Show(S"This key is from a bad LO83info file, try redumping.", S"Spoofing iXtreme", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hKeyHook);
+			method_43();
+		}
+		if (String::Compare(textBox11->Text, S"A79A2F73EC6B1F204BAECB0E8B763018") == 0)
+		{
+			hKeyHook = SetWindowsHookEx(WH_CBT, &CBTProcMain, 0, GetCurrentThreadId());
+			MessageBox::Show(S"This key is from a bad LO83info file, try redumping.", S"Spoofing iXtreme", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hKeyHook);
+			method_43();
+		}
+	}
+	private: void method_119()
+	{
+		OpenFileDialog* dlg;
+		String* path;
+		FILE* file;
+		int size;
+		char* name;
+		unsigned char data[304];
+		unsigned char zero[112];
+		memset(zero, 0, 112);
+		dlg = new OpenFileDialog();
+		dlg->Filter = S"LO83info file (*.key)|*.key|All Files (*.*)|*.*";
+		dlg->FileName = S"[barcode].bin.key";
+		dlg->DefaultExt = S".key";
+		dlg->CheckFileExists = true;
+		dlg->CheckPathExists = true;
+		dlg->RestoreDirectory = false;
+		if (bool_2)
+			dlg->InitialDirectory = string_10;
+		if (dlg->ShowDialog() == DialogResult::OK)
+		{
+			path = Path::GetFullPath(dlg->FileName);
+			name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+			file = fopen(name, "rb");
+			if (!file)
+			{
+				hKeyHook = SetWindowsHookEx(WH_CBT, &CBTProcMain, 0, GetCurrentThreadId());
+				MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hKeyHook);
+				return;
+			}
+			fseek(file, 0, SEEK_END);
+			size = ftell(file);
+			rewind(file);
+			if (size != 0x130)
+			{
+				hKeyHook = SetWindowsHookEx(WH_CBT, &CBTProcMain, 0, GetCurrentThreadId());
+				MessageBox::Show(S"LO83info file should be 304 bytes", S"Loading File", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hKeyHook);
+				fclose(file);
+				return;
+			}
+			if (fread(data, 0x130, 1, file) != 1)
+			{
+				hKeyHook = SetWindowsHookEx(WH_CBT, &CBTProcMain, 0, GetCurrentThreadId());
+				MessageBox::Show(S"LO83info file should be 304 bytes", S"Loading File", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hKeyHook);
+				fclose(file);
+				return;
+			}
+			if (memcmp(zero, data, 16) == 0)
+			{
+				hKeyHook = SetWindowsHookEx(WH_CBT, &CBTProcMain, 0, GetCurrentThreadId());
+				MessageBox::Show(S"LO83info file looks incorrect, try redumping.", S"Loading File", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hKeyHook);
+				return;
+			}
+			memcpy(slotInfo[2]->liteonKeys, data, 0x130);
+			method_120();
+		}
+	}
+	private: void method_120()
+	{
+		unsigned char header[48] = {127, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+			0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+			0, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFA};
+		unsigned char name[32] = {'D', 'u', 'm', 'm', 'y', ' ', 'f', 'r', 'o', 'm', ' ', 'L', 'O', '8', '3', 'i', 'n', 'f', 'o', '.',
+			'b', 'i', 'n', '.', 'k', 'e', 'y', 0, 0, 0, 0, 0};
+		unsigned char identify[512];
+		unsigned char swapped[512];
+		unsigned char image[0x40000];
+		unsigned char blank[0x1000];
+		unsigned char* p;
+		int i;
+		memset(identify, 0, 0x200);
+		memcpy(identify, id8385, 0xB4);
+		memcpy(identify + 20, slotInfo[2]->lo83Serial, 20);
+		memcpy(swapped, identify, 0x200);
+		for (i = 46; i < 93; i += 2)
+		{
+			identify[i] = swapped[i + 1];
+			identify[i + 1] = swapped[i];
+		}
+		memset(image, 0, 0x40000);
+		memset(blank, 0xFF, 0x1000);
+		p = image + 0x2C00;
+		memcpy(p, identify, 0x200);
+		p = image + 0x2E00;
+		memcpy(p, slotInfo[2]->lo83Inquiry, 96);
+		p = image + 0x2F00;
+		memcpy(p, liteonInq8505, 96);
+		p = image + 0x5FC0;
+		memcpy(p, name, 32);
+		p = image + 0xA000;
+		memcpy(p, blank, 0x1000);
+		p = image + 0xA000;
+		memcpy(p, header, 48);
+		p = image + 0xA030;
+		memcpy(p, slotInfo[2]->lo83Key, 16);
+		p = image + 0x1FF00;
+		memcpy(p, slotInfo[2]->lo83Serial, 80);
+		memcpy(slots[2].image, image, 0x40000);
+		method_121();
+	}
+	private: void method_121()
+	{
+		String* path;
+		SaveFileDialog* dlg;
+		String* full;
+		String* fileName;
+		int n = 0;
+		FILE* file;
+		char* name2;
+		char* name1;
+		if (bool_2)
+		{
+			path = String::Concat(string_10, S"\\Dummy.bin");
+			for (n = 1; n < 10; n++)
+			{
+				if (!File::Exists(path))
+				{
+					name1 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+					file = fopen(name1, "wb");
+					if (file)
+					{
+						fwrite(slots[2].image, 0x40000, 1, file);
+						fclose(file);
+						textBox6->AppendText(String::Concat(S"\r\n", S"Dummy.bin file saved to ", path, S"\r\n"));
+						method_37(path, 0, slots[2].image);
+						return;
+					}
+				}
+				else
+					path = String::Concat(string_10, S"\\Dummy_", Convert::ToString(n), S".bin");
+			}
+		}
+		dlg = new SaveFileDialog();
+		dlg->Filter = S"Firmware Images (*.bin)|*.bin|All Files (*.*)|*.*";
+		dlg->DefaultExt = S".bin";
+		dlg->FileName = S"Dummy.bin";
+		dlg->RestoreDirectory = false;
+		if (bool_2)
+			dlg->InitialDirectory = string_10;
+		if (dlg->ShowDialog() == DialogResult::OK)
+		{
+			full = Path::GetFullPath(dlg->FileName);
+			fileName = Path::GetFileName(dlg->FileName);
+			name2 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(full);
+			file = fopen(name2, "wb");
+			if (!file)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(fileName, S"Can't open file", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hForm1Hook);
+				return;
+			}
+			fwrite(slots[2].image, 0x40000, 1, file);
+			fclose(file);
+			textBox6->AppendText(String::Concat(S"\r\n", S"Dummy.bin file saved to ", fileName, S"\r\n"));
+			method_37(full, 0, slots[2].image);
+		}
+		else
+			method_37(S"", 0, slots[2].image);
+	}
+	private: void method_122()
+	{
+		DWORD mask;
+		unsigned int sel;
+		HWND window;
+		DWORD error;
+		BOOL ok;
+		OVERLAPPED o;
+		char path[40];
+
+		sel = comboBox10->SelectedIndex;
+		sprintf(path, "\\\\.\\%s", Convert::ToString(new String(usbDevices[sel].portName)));   // a String*, as JungleFlasher passes it
+		pVoid_0 = CreateFile(path, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OVERLAPPED, NULL);
+		if (pVoid_0 == INVALID_HANDLE_VALUE)
+		{
+			textBox6->AppendText(String::Concat(S"Failed to open com port ", Convert::ToString(new String(usbDevices[sel].portName)), S"\r\n"));
+			return;
+		}
+		ok = SetCommMask(pVoid_0, EV_RING);
+		if (!ok)
+		{
+			textBox6->AppendText(String::Concat(S"SetCommMask failed with error ", Convert::ToString((int)GetLastError()), S"\r\n"));
+			return;
+		}
+		o.hEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
+		o.Internal = 0;
+		o.InternalHigh = 0;
+		o.Offset = 0;
+		o.OffsetHigh = 0;
+		JF_ASSERT(o.hEvent, 20114);
+		if (WaitCommEvent(pVoid_0, &mask, &o))
+		{
+			if (mask & EV_RING)
+			{
+				textBox6->AppendText(String::Concat(S"Switch Detected, Sending DVDKey_32", S"\r\n"));
+				if (pVoid_0)
+					CloseHandle(pVoid_0);
+			}
+		}
+		else
+		{
+			error = GetLastError();
+			if (ERROR_IO_PENDING == error)
+			{
+				textBox6->AppendText(String::Concat(S"USB Xtractor switch enabled", S"\r\n"));
+				Application::DoEvents();
+				WaitForSingleObject(o.hEvent, INFINITE);
+				if (mask & EV_RING)
+				{
+					textBox6->AppendText(String::Concat(S"USB Xtractor switch Detected, Sending DVDKey_32", S"\r\n"));
+					CloseHandle(pVoid_0);
+					window = FindWindowEx(pGstruct11_0, NULL, NULL, "EasyToFindSource");
+					SendMessage(window, WM_SETTEXT, 0,
+						(LPARAM)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(S"DoDVDKey"));
+				}
+				else
+				{
+					textBox6->AppendText(String::Concat(S"USB Xtractor switch disabled", S"\r\n"));
+					while (pVoid_0)                 // JungleFlasher loops here while the handle is set
+						CloseHandle(pVoid_0);
+				}
+			}
+			else
+				textBox6->AppendText(String::Concat(S"Wait failed with error ", Convert::ToString((int)GetLastError()), S"\r\n"));
+		}
+	}
+	private: void method_123()
+	{
+		System::Threading::Thread* t = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::method_122));
+		t->Start();
+	}
+	private: void method_124()
+	{
+		int sel = comboBox10->SelectedIndex;
+		if (pVoid_0)
+			SetCommMask(pVoid_0, 64);
+		if (checkBox9->CheckState == CheckState::Checked && usbDevices[sel].type == 2)
+		{
+			if (method_146() == 1)
+			{
+				textBox6->AppendText(String::Concat(S"USB Xtractor Found on ", Convert::ToString(new String(usbDevices[sel].portName)), S"\r\n"));
+				method_123();
+			}
+			else
+				textBox6->AppendText(String::Concat(Convert::ToString(new String(usbDevices[sel].portName)), S" could not be opened", S"\r\n"));
+		}
+	}
+	private: void tabControl5_SelectedIndexChanged(System::Object* sender, System::EventArgs* e)
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned int count = comboBox1->Items->Count;
+		unsigned short port = channels[index].port;
+		if (tabControl5->SelectedTab != DVDKey32 && pVoid_0)
+			SetCommMask(pVoid_0, 64);
+		if (tabControl5->SelectedTab == Hitachi && radioButton17->Checked == true && port == 0 && count != 0 && !bool_9)
+		{
+			method_424(1);
+			bool_9 = true;
+			Sleep(10);
+			method_424(5);
+			Sleep(25);
+			method_424(7);
+		}
+	}
+	private: int method_125(unsigned char cmd)
+	{
+		HANDLE h;
+		unsigned int sel;
+		System::Threading::Thread* t;
+		DWORD read;
+		DWORD written;
+		unsigned char answer[6];
+		unsigned char request[4];
+		COMMTIMEOUTS timeouts;
+		char path[40];
+		unsigned char expect[6] = {'O', 'K', 0, '0', '1', 0};
+		OVERLAPPED ovRead = {0};
+		OVERLAPPED ovWrite = {0};
+		DCB dcb = {0};
+
+		dcb.DCBlength = sizeof(DCB);
+		sel = comboBox10->SelectedIndex;
+		expect[3] = ((cmd & 0xF0) >> 4) + '0';
+		expect[4] = (cmd & 0x0F) + '0';
+		if (cmd == 1)
+		{
+			label135->Text = S"xt2: Opening";
+			Application::DoEvents();
+		}
+		if (cmd == 2)
+		{
+			label135->Text = S"xt2: Closing";
+			Application::DoEvents();
+		}
+		if (cmd == 3)
+		{
+			label135->Text = S"xt2: Half Tray";
+			Application::DoEvents();
+		}
+		if (cmd == 10)
+		{
+			expect[4] = 'A';
+			label135->Text = S"xt2: Power Off";
+			Application::DoEvents();
+		}
+		if (cmd == 11)
+		{
+			expect[4] = 'B';
+			label135->Text = S"xt2: Power On";
+			Application::DoEvents();
+		}
+		if (cmd == 12)
+		{
+			expect[4] = 'C';
+			label135->Text = S"xt2: Power Cycle";
+			Application::DoEvents();
+		}
+		t = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::method_165));
+		t->Start();
+		sprintf(path, "\\\\.\\%s", Convert::ToString(new String(usbDevices[sel].portName)));
+		h = CreateFile(path, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OVERLAPPED, NULL);
+		if (h == INVALID_HANDLE_VALUE)
+		{
+			textBox6->AppendText(String::Concat(S"Failed to open com port ", Convert::ToString(new String(usbDevices[sel].portName)), S"\r\n"));
+			return 0;
+		}
+		GetCommState(h, &dcb);
+		dcb.BaudRate = CBR_19200;
+		dcb.ByteSize = 8;
+		dcb.Parity = NOPARITY;
+		dcb.StopBits = ONESTOPBIT;
+		dcb.fDtrControl = DTR_CONTROL_ENABLE;
+		dcb.fRtsControl = RTS_CONTROL_ENABLE;
+		dcb.fOutX = 0;
+		dcb.fInX = 0;
+		SetCommState(h, &dcb);
+		timeouts.ReadIntervalTimeout = 100;
+		timeouts.ReadTotalTimeoutConstant = 10;
+		timeouts.ReadTotalTimeoutMultiplier = 100;
+		timeouts.WriteTotalTimeoutConstant = 10;
+		timeouts.WriteTotalTimeoutMultiplier = 100;
+		SetCommTimeouts(h, &timeouts);
+		memset(request, 0, 4);
+		memset(answer, 0, 6);
+		request[0] = '@';
+		request[1] = 'U';
+		request[2] = cmd;
+		request[3] = '@';
+		ovRead.hEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
+		ovWrite.hEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
+		WriteFile(h, request, 4, &written, &ovWrite);
+		GetOverlappedResult(h, &ovWrite, &written, TRUE);
+		ReadFile(h, answer, 6, &read, &ovRead);
+		GetOverlappedResult(h, &ovRead, &read, TRUE);
+		if (memcmp(answer, expect, 6) == 0)
+		{
+			if (h != INVALID_HANDLE_VALUE)
+				CloseHandle(h);
+			return 1;
+		}
+		if (memcmp(answer + 1, expect, 5) == 0)
+		{
+			if (h != INVALID_HANDLE_VALUE)
+				CloseHandle(h);
+			return 1;
+		}
+		if (h != INVALID_HANDLE_VALUE)
+			CloseHandle(h);
+		return 0;
+	}
+	private: void menuItem_25_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_126();
+	}
+	private: void menuItem_26_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_127();
+	}
+	private: void menuItem_27_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_128();
+	}
+	private: void menuItem_28_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_129();
+	}
+	private: void menuItem_30_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_130();
+	}
+	private: void menuItem_31_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_131();
+	}
+	private: void button43_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_129();
+	}
+	private: void button44_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_130();
+	}
+	private: void button45_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_131();
+	}
+	private: void button46_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_126();
+	}
+	private: void button47_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_127();
+	}
+	private: void button48_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_128();
+	}
+	private: void menuItem_35_Click(System::Object* sender, System::EventArgs* e)
+	{
+		RegistryKey* key = Registry::CurrentUser->CreateSubKey(S"JungleFlasher");
+		String* delay;
+		if (key->GetValue(S"HalfTrayDelay"))
+			delay = key->GetValue(S"HalfTrayDelay")->ToString();
+		else if (key->GetValue(S"HalfTrayDelay") == 0)
+		{
+			key->SetValue(S"HalfTrayDelay", S"250");
+			delay = S"250";
+		}
+		delay = Convert::ToString(Convert::ToInt32(delay) + 50);
+		key->SetValue(S"HalfTrayDelay", delay);
+		menuItem_34->Text = String::Concat(delay, S"mS");
+	}
+	private: void menuItem_36_Click(System::Object* sender, System::EventArgs* e)
+	{
+		RegistryKey* key = Registry::CurrentUser->CreateSubKey(S"JungleFlasher");
+		String* delay;
+		if (key->GetValue(S"HalfTrayDelay"))
+			delay = key->GetValue(S"HalfTrayDelay")->ToString();
+		else if (key->GetValue(S"HalfTrayDelay") == 0)
+		{
+			key->SetValue(S"HalfTrayDelay", S"250");
+			delay = S"250";
+		}
+		delay = Convert::ToString(Convert::ToInt32(delay) - 50);
+		key->SetValue(S"HalfTrayDelay", delay);
+		menuItem_34->Text = String::Concat(delay, S"mS");
+	}
+	private: int method_126()
+	{
+		int sel = comboBox10->SelectedIndex;
+		if (usbDevices[sel].type == 8 && checkBox9->CheckState == CheckState::Checked)
+		{
+			method_125(33);
+			method_125(1);
+			method_125(32);
+			return 1;
+		}
+		if (usbDevices[sel].type == 6 && checkBox9->CheckState == CheckState::Checked)
+		{
+			method_164(1);
+			return 1;
+		}
+		if (usbDevices[sel].type == 9 && checkBox9->CheckState == CheckState::Checked)
+		{
+			method_135();
+			method_143();
+			method_138();
+			return 1;
+		}
+		return 0;
+	}
+	private: int method_127()
+	{
+		int sel = comboBox10->SelectedIndex;
+		if (usbDevices[sel].type == 8 && checkBox9->CheckState == CheckState::Checked)
+		{
+			method_125(33);
+			method_125(2);
+			method_125(32);
+			return 1;
+		}
+		if (usbDevices[sel].type == 6 && checkBox9->CheckState == CheckState::Checked)
+		{
+			method_164(2);
+			return 1;
+		}
+		if (usbDevices[sel].type == 9 && checkBox9->CheckState == CheckState::Checked)
+		{
+			method_135();
+			method_144();
+			method_138();
+			return 1;
+		}
+		return 0;
+	}
+	private: int method_128()
+	{
+		int sel = comboBox10->SelectedIndex;
+		RegistryKey* key = Registry::CurrentUser->CreateSubKey(S"JungleFlasher");
+		String* delay;
+		if (key->GetValue(S"HalfTrayDelay"))
+			delay = key->GetValue(S"HalfTrayDelay")->ToString();
+		else if (key->GetValue(S"HalfTrayDelay") == 0)
+		{
+			key->SetValue(S"HalfTrayDelay", S"250");
+			delay = S"250";
+		}
+		if (usbDevices[sel].type == 8 && checkBox9->CheckState == CheckState::Checked)
+		{
+			method_125(33);
+			method_125(1);
+			Sleep(Convert::ToInt32(delay));
+			method_125(12);
+			method_125(32);
+			return 1;
+		}
+		if (usbDevices[sel].type == 6 && checkBox9->CheckState == CheckState::Checked)
+		{
+			method_164(1);
+			Sleep(Convert::ToInt32(delay));
+			method_164(10);
+			Sleep(250);
+			method_164(11);
+			return 1;
+		}
+		if (usbDevices[sel].type == 9 && checkBox9->CheckState == CheckState::Checked)
+		{
+			method_135();
+			method_143();
+			Sleep(Convert::ToInt32(delay));
+			method_142();
+			Sleep(250);
+			method_141();
+			method_138();
+			return 1;
+		}
+		return 0;
+	}
+	private: int method_129()
+	{
+		int sel = comboBox10->SelectedIndex;
+		if (usbDevices[sel].type == 8 && checkBox9->CheckState == CheckState::Checked)
+		{
+			method_125(33);
+			method_125(11);
+			method_125(32);
+			return 1;
+		}
+		if (usbDevices[sel].type == 6 && checkBox9->CheckState == CheckState::Checked)
+		{
+			method_164(11);
+			return 1;
+		}
+		if (usbDevices[sel].type == 9 && checkBox9->CheckState == CheckState::Checked)
+		{
+			method_135();
+			method_141();
+			method_138();
+			return 1;
+		}
+		return 0;
+	}
+	private: int method_130()
+	{
+		int sel = comboBox10->SelectedIndex;
+		if (usbDevices[sel].type == 8 && checkBox9->CheckState == CheckState::Checked)
+		{
+			method_125(33);
+			method_125(10);
+			method_125(32);
+			return 1;
+		}
+		if (usbDevices[sel].type == 6 && checkBox9->CheckState == CheckState::Checked)
+		{
+			method_164(10);
+			return 1;
+		}
+		if (usbDevices[sel].type == 9 && checkBox9->CheckState == CheckState::Checked)
+		{
+			method_135();
+			method_142();
+			method_138();
+			return 1;
+		}
+		return 0;
+	}
+	private: int method_131()
+	{
+		int sel = comboBox10->SelectedIndex;
+		if (usbDevices[sel].type == 8 && checkBox9->CheckState == CheckState::Checked)
+		{
+			method_125(33);
+			method_125(12);
+			method_125(32);
+			return 1;
+		}
+		if (usbDevices[sel].type == 6 && checkBox9->CheckState == CheckState::Checked)
+		{
+			method_164(10);
+			Sleep(250);
+			method_164(11);
+			return 1;
+		}
+		if (usbDevices[sel].type == 9 && checkBox9->CheckState == CheckState::Checked)
+		{
+			method_135();
+			method_142();
+			Sleep(250);
+			method_141();
+			method_138();
+			return 1;
+		}
+		return 0;
+	}
+	private: void method_132()
+	{
+		int sel = comboBox10->SelectedIndex;
+		if (usbDevices[sel].type == 8 && checkBox9->CheckState == CheckState::Checked)
+		{
+			Sleep(250);
+			method_125(33);
+			method_125(11);
+			method_125(32);
+		}
+		else if (usbDevices[sel].type == 6 && checkBox9->CheckState == CheckState::Checked)
+		{
+			Sleep(250);
+			method_164(11);
+		}
+		else if (usbDevices[sel].type == 9 && checkBox9->CheckState == CheckState::Checked)
+		{
+			method_135();
+			Sleep(250);
+			method_141();
+			method_138();
+		}
+	}
+	private: void method_133()
+	{
+		int sel = comboBox10->SelectedIndex;
+		if (usbDevices[sel].type == 8 && checkBox9->CheckState == CheckState::Checked)
+		{
+			Sleep(250);
+			method_125(33);
+			method_125(10);
+			Sleep(500);
+			method_125(11);
+			method_125(32);
+		}
+		else if (usbDevices[sel].type == 6 && checkBox9->CheckState == CheckState::Checked)
+		{
+			method_164(10);
+			Sleep(500);
+			method_164(11);
+		}
+		else if (usbDevices[sel].type == 9 && checkBox9->CheckState == CheckState::Checked)
+		{
+			Sleep(250);
+			method_135();
+			method_142();
+			Sleep(500);
+			method_141();
+			method_138();
+		}
+	}
+	private: int method_134()
+	{
+		int sel = comboBox10->SelectedIndex;
+		if (usbDevices[sel].type == 8 && checkBox9->CheckState == CheckState::Checked)
+			return 1;
+		if (usbDevices[sel].type == 6 && checkBox9->CheckState == CheckState::Checked)
+			return 1;
+		if (usbDevices[sel].type == 9 && checkBox9->CheckState == CheckState::Checked)
+			return 1;
+		return 0;
+	}
+	private: int method_135()
+	{
+		int index;
+		char path[40];
+
+		index = comboBox10->SelectedIndex;
+		if (usbDevices[index].type == 9)
+		{
+			sprintf(path, "\\\\.\\%s", Convert::ToString(new String(usbDevices[index].portName)));
+			pVoid_1 = CreateFile(path, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_EXISTING,
+				FILE_FLAG_OVERLAPPED | FILE_ATTRIBUTE_NORMAL, NULL);
+		}
+		if (pVoid_1 == INVALID_HANDLE_VALUE)
+		{
+			textBox6->AppendText(String::Concat(S"Failed to open com port ",
+				Convert::ToString(new String(usbDevices[index].portName)), S"\r\n"));
+			return 0;
+		}
+		return 1;
+	}
+	private: void method_136()
+	{
+		PortioWrite54(pVoid_1, 1);
+		method_141();
+		method_139();
+	}
+	private: void method_137()
+	{
+		PortioWrite54(pVoid_1, 0);
+		method_142();
+		method_140();
+	}
+	private: void method_138()
+	{
+		if (pVoid_1)
+			CloseHandle(pVoid_1);
+		pVoid_1 = 0;
+	}
+	private: void method_139()
+	{
+		unsigned char value;
+
+		PortioQuery98(pVoid_1, &value);
+		if (value == 0)
+			value = 0;
+		else if (value == 1)
+			value = 0;
+		else if (value == 2)
+			value = 2;
+		else if (value == 3)
+			value = 2;
+		PortioWrite0C(pVoid_1, value);
+	}
+	private: void method_140()
+	{
+		unsigned char value;
+
+		PortioQuery98(pVoid_1, &value);
+		if (value == 0)
+			value = 1;
+		else if (value == 1)
+			value = 1;
+		else if (value == 2)
+			value = 3;
+		else if (value == 3)
+			value = 3;
+		PortioWrite0C(pVoid_1, value);
+	}
+	private: void method_141()
+	{
+		unsigned char value;
+
+		PortioQuery98(pVoid_1, &value);
+		if (value == 0)
+			value = 0;
+		else if (value == 1)
+			value = 1;
+		else if (value == 2)
+			value = 0;
+		else if (value == 3)
+			value = 1;
+		PortioWrite0C(pVoid_1, value);
+	}
+	private: void method_142()
+	{
+		unsigned char value;
+
+		PortioQuery98(pVoid_1, &value);
+		if (value == 0)
+			value = 2;
+		else if (value == 1)
+			value = 3;
+		else if (value == 2)
+			value = 2;
+		else if (value == 3)
+			value = 3;
+		PortioWrite0C(pVoid_1, value);
+	}
+	private: void method_143()
+	{
+		PortioWrite5C(pVoid_1, 1);
+	}
+	private: void method_144()
+	{
+		PortioWrite5C(pVoid_1, 0);
+	}
+	private: int method_145()
+	{
+		int i;
+		int j;
+		int count;
+		int usb;
+		int max = 32;
+
+		int_0 = 0;
+		count = EnumComPorts(usbDevices, 0, 32);
+		usb = EnumerateUsbDevices();
+		comboBox10->Items->Clear();
+		if (!count)
+			return 0;
+		for (i = 0; i < count; i++)
+		{
+			if (usbDevices[i].type == 7)
+				usbDevices[i].type = 7;
+			else if (usbDevices[i].type == 6)
+				usbDevices[i].type = 6;
+			else if (usbDevices[i].type == 9)
+				usbDevices[i].type = 9;
+			else if (usbDevices[i].type == 4)
+			{
+				if (usbDevices[i].port == 2)
+				{
+					for (j = 0; j < count; j++)
+						if (usbDevices[j].type == 7 && usbDevices[i].parent == usbDevices[j].parent)
+							usbDevices[i].type = 6;
+				}
+				else if (memcmp(usbDevices[i].product, "XECUTER CK3 PRO_USB", 19) == 0)
+					usbDevices[i].type = 5;
+				else if (memcmp(usbDevices[i].product, "XECUTER CK3 PRO -USB", 20) == 0)
+					usbDevices[i].type = 5;
+				else
+					usbDevices[i].type = 0;
+			}
+			else if (memcmp(usbDevices[i].product, "USB Xtractor", 12) == 0)
+				usbDevices[i].type = 2;
+			else if (memcmp(usbDevices[i].product, "360 Xtractor 2", 14) == 0)
+				usbDevices[i].type = 8;
+			else if (memcmp(usbDevices[i].product, "360 Xtractor", 12) == 0)
+				usbDevices[i].type = 3;
+			else if (memcmp(usbDevices[i].product, "360 Lizard", 10) == 0)
+				usbDevices[i].type = 20;
+		}
+		for (i = 0; i < count; i++)
+			comboBox10->Items->Add(Convert::ToString(new String(usbDevices[i].portName)));
+		return count;
+	}
+	private: int method_146()
+	{
+		HANDLE h;
+		int sel;
+		String* name;
+		char* p;
+		char path[40];
+
+		sel = comboBox10->SelectedIndex;
+		name = Convert::ToString(comboBox10->Text);
+		p = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(name);
+		sprintf(path, "\\\\.\\%s", p);
+		label103->Text = S"Checking.";
+		Application::DoEvents();
+		h = CreateFile(path, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OVERLAPPED, NULL);
+		if (h == INVALID_HANDLE_VALUE)
+		{
+			label103->Text = S"Checking..";
+			Application::DoEvents();
+			label103->Text = S"Checking...";
+			Application::DoEvents();
+			usbDevices[sel].flag = 0;
+			CloseHandle(h);
+			label103->Text = S"Not available";
+			return 0;
+		}
+		label103->Text = S"Checking..";
+		Application::DoEvents();
+		label103->Text = S"Checking...";
+		Application::DoEvents();
+		usbDevices[sel].flag = 1;
+		if (usbDevices[sel].type == 10)
+		{
+			label103->Text = S"Fax Modem Detected:";
+			Application::DoEvents();
+			Sleep(1000);
+			label103->Text = S"Auto-Dialing 911..";
+			Application::DoEvents();
+			Sleep(500);
+			label103->Text = S"Auto-Dialing 911....";
+			Application::DoEvents();
+			Sleep(500);
+			label103->Text = S"Auto-Dialing 911......";
+			Application::DoEvents();
+			Sleep(500);
+		}
+		CloseHandle(h);
+		label103->Text = S"Ready";
+		return 1;
+	}
+	private: int method_147()
+	{
+		HANDLE h;
+		int sel;
+		String* name;
+		char* p;
+		char path[40];
+
+		sel = comboBox10->SelectedIndex;
+		name = Convert::ToString(comboBox10->Text);
+		p = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(name);
+		sprintf(path, "\\\\.\\%s", p);
+		h = CreateFile(path, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OVERLAPPED, NULL);
+		if (h == INVALID_HANDLE_VALUE)
+		{
+			CloseHandle(h);
+			usbDevices[sel].flag = 0;
+			return 0;
+		}
+		CloseHandle(h);
+		usbDevices[sel].flag = 1;
+		return 1;
+	}
+	private: void comboBox10_SelectedIndexChanged(System::Object* sender, System::EventArgs* e)
+	{
+		label135->Text = S"";
+		method_148();
+	}
+	private: void method_148()
+	{
+		RegistryKey* key;
+		String* model;
+		System::Threading::Thread* ck3iThread;
+		System::Threading::Thread* xt2Thread;
+		int sel;
+		if (comboBox10->Items->Count == 0)
+		{
+			label102->Text = "";
+			label103->Text = "";
+			label104->Text = "";
+			label105->Text = "";
+			checkBox9->Enabled = false;
+			return;
+		}
+		sel = comboBox10->SelectedIndex;
+		if (pVoid_0)
+			SetCommMask(pVoid_0, 64);
+		key = Registry::CurrentUser->CreateSubKey(S"JungleFlasher");
+		if (key->GetValue(Convert::ToString(new String(usbDevices[sel].portName))))
+			model = key->GetValue(Convert::ToString(new String(usbDevices[sel].portName)))->ToString();
+		key->Close();
+		if (String::Compare(model, S"XT2") == 0)
+			usbDevices[sel].type = 8;
+		else if (String::Compare(model, S"CK3CP") == 0)
+			usbDevices[sel].type = 6;
+		label102->Text = Convert::ToString(new String(usbDevices[sel].portName));
+		if (usbDevices[sel].type == 0)
+		{
+			label104->Text = "USB";
+			checkBox9->Enabled = false;
+		}
+		else if (usbDevices[sel].type == 1)
+		{
+			label104->Text = "Standard";
+			checkBox9->Enabled = false;
+		}
+		else if (usbDevices[sel].type == 2)
+		{
+			label104->Text = "Maximus - USB Xtractor";
+			checkBox9->Enabled = true;
+		}
+		else if (usbDevices[sel].type == 3)
+		{
+			label104->Text = "Maximus - 360 Xtractor";
+			checkBox9->Enabled = false;
+		}
+		else if (usbDevices[sel].type == 4)
+		{
+			label104->Text = "Xecuter CK3 Pro";
+			checkBox9->Enabled = false;
+		}
+		else if (usbDevices[sel].type == 5)
+		{
+			label104->Text = "Xecuter CK3 Pro (Rev D)";
+			checkBox9->Enabled = false;
+		}
+		else if (usbDevices[sel].type == 6)
+		{
+			label104->Text = "Xecuter CK3CP (CK3)";
+			checkBox9->Enabled = true;
+		}
+		else if (usbDevices[sel].type == 7)
+		{
+			label104->Text = "Xecuter CK3CP (LCD)";
+			checkBox9->Enabled = false;
+		}
+		else if (usbDevices[sel].type == 8)
+		{
+			label104->Text = "Maximus - 360 Xtractor 2";
+			checkBox9->Enabled = true;
+		}
+		else if (usbDevices[sel].type == 9)
+		{
+			label104->Text = "Xecuter CK3i";
+			checkBox9->Enabled = true;
+		}
+		label105->Text = Convert::ToString(new String(usbDevices[sel].description));
+		if (tabControl5->SelectedTab != DVDKey32)
+			return;
+		method_146();
+		if (checkBox9->CheckState == CheckState::Checked)
+		{
+			if (usbDevices[sel].type == 2)
+			{
+				textBox6->AppendText(String::Concat(S"USB Xtractor Found on ", Convert::ToString(new String(usbDevices[sel].portName)), S"\r\n"));
+				method_123();
+			}
+			if (usbDevices[sel].type == 6)
+				method_166(17);
+			if (usbDevices[sel].type == 9)
+			{
+				method_150();
+				label135->Text = S"CK3i: Enabled";
+				ck3iThread = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::method_165));
+				ck3iThread->Start();
+				if (method_135() == 1)
+				{
+					method_136();
+					method_138();
+				}
+			}
+			if (usbDevices[sel].type == 8)
+			{
+				label135->Text = S"xt2: Enabled";
+				xt2Thread = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::method_165));
+				xt2Thread->Start();
+			}
+		}
+	}
+	private: void button8_Click(System::Object* sender, System::EventArgs* e)
+	{
+		if (method_145())
+		{
+			textBox6->AppendText(String::Concat(S"Found ", Convert::ToString(comboBox10->Items->Count), S" Com Ports."));
+			textBox6->AppendText(S"\r\n");
+			if (Convert::ToInt16(string_12) == -1 && comboBox10->Items->Count > 0)
+			{
+				comboBox10->SelectedIndex = 0;
+				method_148();
+			}
+			else if (Convert::ToInt16(string_12) > comboBox10->Items->Count - 1)
+			{
+				comboBox10->SelectedIndex = 0;
+				method_148();
+			}
+			else
+			{
+				comboBox10->SelectedIndex = 0;
+				comboBox10->SelectedIndex = Convert::ToInt16(string_12);
+			}
+		}
+		else
+		{
+			comboBox10->Text = "";
+			label102->Text = "";
+			label103->Text = "";
+			label104->Text = "";
+			label105->Text = "";
+			checkBox9->Enabled = false;
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No comports were found during enumeration!", S"JungleFlasher", MessageBoxButtons::OK);
+			UnhookWindowsHookEx(hForm1Hook);
+			textBox6->AppendText(String::Concat(S"Found 0 Com Ports.", S"\r\n"));
+		}
+	}
+	private: void method_149(System::Object* sender, System::EventArgs* e)
+	{
+		if (method_145())
+		{
+			textBox6->AppendText(String::Concat(S"Found ", Convert::ToString(comboBox10->Items->Count), S" Com Ports."));
+			textBox6->AppendText(S"\r\n");
+			if (Convert::ToInt16(string_12) == -1 && comboBox10->Items->Count > 0)
+			{
+				comboBox10->SelectedIndex = 0;
+				method_148();
+			}
+			else if (Convert::ToInt16(string_12) > comboBox10->Items->Count - 1)
+			{
+				comboBox10->SelectedIndex = 0;
+				method_148();
+			}
+			else
+			{
+				comboBox10->SelectedIndex = 0;
+				comboBox10->SelectedIndex = Convert::ToInt16(string_12);
+			}
+		}
+		else
+		{
+			comboBox10->Text = "";
+			label102->Text = "";
+			label103->Text = "";
+			label104->Text = "";
+			label105->Text = "";
+			checkBox9->Enabled = false;
+			textBox6->AppendText(String::Concat(S"Found 0 Com Ports.", S"\r\n"));
+		}
+	}
+	private: void checkBox9_CheckedChanged(System::Object* sender, System::EventArgs* e)
+	{
+		System::Threading::Thread* t1;
+		System::Threading::Thread* t2;
+		System::Threading::Thread* t3;
+		System::Threading::Thread* t4;
+		int sel = comboBox10->SelectedIndex;
+		if (pVoid_0)
+			SetCommMask(pVoid_0, 64);
+		if (checkBox9->CheckState == CheckState::Checked)
+		{
+			if (usbDevices[sel].type == 2)
+			{
+				if (method_146() == 1)
+				{
+					label135->Text = S"X-USB: Enabled";
+					method_123();
+				}
+				else
+					textBox6->AppendText(String::Concat(Convert::ToString(new String(usbDevices[sel].portName)), S" could not be opened", S"\r\n"));
+			}
+			else
+			{
+				menuItem_25->Enabled = true;
+				menuItem_26->Enabled = true;
+				menuItem_27->Enabled = true;
+				menuItem_28->Enabled = true;
+				menuItem_30->Enabled = true;
+				menuItem_31->Enabled = true;
+				method_150();
+				if (usbDevices[sel].type == 6)
+					method_166(17);
+				if (usbDevices[sel].type == 8)
+				{
+					label135->Text = S"xt2: Enabled";
+					t1 = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::method_165));
+					t1->Start();
+				}
+				if (usbDevices[sel].type == 9)
+				{
+					label135->Text = S"CK3i: Enabled";
+					method_135();
+					method_136();
+					method_138();
+					t2 = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::method_165));
+					t2->Start();
+				}
+			}
+		}
+		else
+		{
+			menuItem_25->Enabled = false;
+			menuItem_26->Enabled = false;
+			menuItem_27->Enabled = false;
+			menuItem_28->Enabled = false;
+			menuItem_30->Enabled = false;
+			menuItem_31->Enabled = false;
+			groupBox18->Visible = false;
+			if (usbDevices[sel].type == 6)
+				method_166(18);
+			if (usbDevices[sel].type == 8)
+			{
+				label135->Text = S"xt2: Disabled";
+				t3 = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::method_165));
+				t3->Start();
+			}
+			if (usbDevices[sel].type == 9)
+			{
+				label135->Text = S"CK3i: Disabled";
+				method_135();
+				method_137();
+				method_138();
+				t4 = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::method_165));
+				t4->Start();
+			}
+		}
+	}
+	private: void checkBox9_EnabledChanged(System::Object* sender, System::EventArgs* e)
+	{
+		if (checkBox9->Enabled == true)
+		{
+			menuItem_25->Visible = true;
+			menuItem_26->Visible = true;
+			menuItem_27->Visible = true;
+			menuItem_28->Visible = true;
+			menuItem_29->Visible = true;
+			menuItem_30->Visible = true;
+			menuItem_31->Visible = true;
+		}
+		else if (!checkBox9->Enabled)
+		{
+			menuItem_25->Visible = false;
+			menuItem_26->Visible = false;
+			menuItem_27->Visible = false;
+			menuItem_28->Visible = false;
+			menuItem_29->Visible = false;
+			menuItem_30->Visible = false;
+			menuItem_31->Visible = false;
+		}
+	}
+	private: void method_150()
+	{
+		RegistryKey* key = Registry::CurrentUser->CreateSubKey(S"JungleFlasher");
+		String* delay;
+		groupBox18->Visible = true;
+		if (method_135() == 1)
+		{
+			method_136();
+			method_138();
+		}
+		if (key->GetValue(S"HalfTrayDelay"))
+			delay = key->GetValue(S"HalfTrayDelay")->ToString();
+		else if (key->GetValue(S"HalfTrayDelay") == 0)
+		{
+			key->SetValue(S"HalfTrayDelay", S"250");
+			delay = S"250";
+		}
+		menuItem_34->Text = String::Concat(delay, S"mS");
+		key->Close();
+	}
+	private: void method_151()
+	{
+		RegistryKey* key;
+		char* p;
+		COMMTIMEOUTS timeouts;
+		char path[40];
+
+		int_1 = 0;
+		int_2 = 1;
+		int_3 = 1;
+		int_7 = 0;
+		int_8 = 0;
+		DCB dcb = {0};
+		p = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(string_1);
+		sprintf(path, "\\\\.\\%s", p);
+		pVoid_2 = CreateFile(path, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OVERLAPPED, NULL);
+		if (pVoid_2 == INVALID_HANDLE_VALUE)
+		{
+			textBox6->AppendText(String::Concat(string_1, S": Not Available", S"\r\n"));
+			return;
+		}
+		dcb.DCBlength = sizeof(DCB);
+		GetCommState(pVoid_2, &dcb);
+		dcb.BaudRate = CBR_9600;
+		dcb.ByteSize = 8;
+		dcb.Parity = NOPARITY;
+		dcb.StopBits = ONESTOPBIT;
+		SetCommState(pVoid_2, &dcb);
+		timeouts.ReadIntervalTimeout = 20;
+		timeouts.ReadTotalTimeoutConstant = 20;
+		timeouts.ReadTotalTimeoutMultiplier = 20;
+		timeouts.WriteTotalTimeoutConstant = 20;
+		timeouts.WriteTotalTimeoutMultiplier = 20;
+		SetCommTimeouts(pVoid_2, &timeouts);
+		key = Registry::CurrentUser->CreateSubKey(S"JungleFlasher");
+		if (key->GetValue(S"CK3CP_Cont"))
+			string_6 = key->GetValue(S"CK3CP_Cont")->ToString();
+		else if (!key->GetValue(S"CK3CP_Cont"))
+		{
+			key->SetValue(S"CK3CP_Cont", S"0");
+			string_6 = S"0";
+		}
+		if (key->GetValue(S"CK3CP_Back"))
+			string_7 = key->GetValue(S"CK3CP_Back")->ToString();
+		else if (!key->GetValue(S"CK3CP_Back"))
+		{
+			key->SetValue(S"CK3CP_Back", S"75");
+			string_7 = S"75";
+		}
+		key->Close();
+		method_159(Convert::ToInt16(string_7));
+		method_160(Convert::ToInt16(string_6));
+		string_2 = S"Jungle Flasher";
+		string_3 = S"Ver 0.1.96 (323)";
+		thread_0 = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::method_161));
+		thread_0->Start();
+		thread_1 = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::method_163));
+		thread_1->Start();
+	}
+	private: void method_152()
+	{
+		RegistryKey* key;
+		method_166(18);
+		key = Registry::CurrentUser->CreateSubKey(S"JungleFlasher");
+		key->SetValue(S"CK3CP_Cont", string_6);
+		key->SetValue(S"CK3CP_Back", string_7);
+		key->Close();
+		string_2 = S"";
+		string_3 = S"";
+		string_2 = S" XECUTER CK3-CP ";
+		Sleep(400);
+		while (int_7 == 1)
+			;
+		while (int_8 == 1)
+			SetCommMask(pVoid_2, 64);
+		Sleep(400);
+		String* msg0;
+		try
+		{
+			thread_0->Abort();
+		}
+		catch (Exception* ex)
+		{
+			msg0 = ex->Message;
+		}
+		String* msg1;
+		try
+		{
+			thread_1->Abort();
+		}
+		catch (Exception* ex)
+		{
+			msg1 = ex->Message;
+		}
+		String* msg2;
+		if (pVoid_2)
+		{
+			try
+			{
+				CloseHandle(pVoid_2);
+			}
+			catch (Exception* ex)
+			{
+				msg2 = ex->Message;
+				MessageBox::Show(msg2, S"Closing Com Handle", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
+			}
+		}
+	}
+	private: void method_153()
+	{
+		if (!pVoid_2)
+			return;
+		char* name2;
+		char* name1;
+		DWORD done;
+		unsigned char report[36];
+		OVERLAPPED ov = {0};
+
+		memset(report, ' ', 36);
+		report[0] = 0xFE;
+		report[1] = 0;
+		report[18] = 0xFF;
+		report[19] = 0xC0;
+		name1 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(string_2);
+		name2 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(string_3);
+		memcpy(report + 2, name1, strlen(name1));
+		memcpy(report + 20, name2, strlen(name2));
+		ov.hEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
+		WriteFile(pVoid_2, report, 36, &done, &ov);
+		GetOverlappedResult(pVoid_2, &ov, &done, TRUE);
+	}
+	private: int method_154()
+	{
+		unsigned char request[2] = {0xFE, 10};
+		DWORD done;
+		char report[10];
+		OVERLAPPED ov = {0};
+
+		ov.hEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
+		ReadFile(pVoid_2, report, 10, &done, &ov);
+		GetOverlappedResult(pVoid_2, &ov, &done, TRUE);
+		if (report[0] & 1)
+		{
+			method_167(3);
+			return 1;
+		}
+		if (report[0] & 2)
+		{
+			method_167(4);
+			return 1;
+		}
+		if (report[0] & 4)
+		{
+			method_167(1);
+			return 1;
+		}
+		if (report[0] & 8)
+		{
+			method_167(2);
+			return 1;
+		}
+		return 0;
+	}
+	private: void method_155()
+	{
+		unsigned char report[2] = {0xFE, 10};
+		DWORD done;
+		OVERLAPPED ov = {0};
+
+		ov.hEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
+		WriteFile(pVoid_2, report, 2, &done, &ov);
+		GetOverlappedResult(pVoid_2, &ov, &done, TRUE);
+	}
+	private: void method_156()
+	{
+		unsigned char request[2] = {0xFE, 5};
+		OVERLAPPED ovRead = {0};
+		OVERLAPPED ovWrite = {0};
+		DWORD written;
+		DWORD read;
+		char report[10];
+
+		ovRead.hEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
+		ovWrite.hEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
+		ReadFile(pVoid_2, report, 10, &read, &ovRead);
+		WriteFile(pVoid_2, request, 2, &written, &ovWrite);
+		GetOverlappedResult(pVoid_2, &ovRead, &read, TRUE);
+		string_2 = String::Concat(S"", new String(report));
+		string_3 = S"";
+	}
+	private: void method_157()
+	{
+		unsigned char request[2] = {0xFE, 4};
+		OVERLAPPED ovRead = {0};
+		OVERLAPPED ovWrite = {0};
+		DWORD written;
+		DWORD read;
+		char report[10];
+
+		ovRead.hEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
+		ovWrite.hEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
+		ReadFile(pVoid_2, report, 10, &read, &ovRead);
+		WriteFile(pVoid_2, request, 2, &written, &ovWrite);
+		GetOverlappedResult(pVoid_2, &ovRead, &read, TRUE);
+		string_7 = String::Concat(S"", Convert::ToString(report[0]));
+	}
+	private: void method_158()
+	{
+		unsigned char request[2] = {0xFE, 3};
+		OVERLAPPED ovRead = {0};
+		OVERLAPPED ovWrite = {0};
+		DWORD written;
+		DWORD read;
+		char report[10];
+
+		ovRead.hEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
+		ovWrite.hEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
+		ReadFile(pVoid_2, report, 10, &read, &ovRead);
+		WriteFile(pVoid_2, request, 2, &written, &ovWrite);
+		GetOverlappedResult(pVoid_2, &ovRead, &read, TRUE);
+		string_6 = String::Concat(S"", Convert::ToString(report[0]));
+	}
+	private: void method_159(unsigned int value)
+	{
+		unsigned char report[3] = {0xFE, 2, 0};
+		DWORD done;
+		OVERLAPPED ov = {0};
+
+		report[2] = value;
+		ov.hEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
+		WriteFile(pVoid_2, report, 3, &done, &ov);
+		GetOverlappedResult(pVoid_2, &ov, &done, TRUE);
+	}
+	private: void method_160(unsigned int value)
+	{
+		unsigned char report[3] = {0xFE, 1, 0};
+		DWORD done;
+		OVERLAPPED ov = {0};
+
+		report[2] = value;
+		ov.hEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
+		WriteFile(pVoid_2, report, 3, &done, &ov);
+		GetOverlappedResult(pVoid_2, &ov, &done, TRUE);
+	}
+	private: void method_161()
+	{
+		DWORD mask;
+		DWORD error;
+		BOOL ok;
+		DWORD n;
+		OVERLAPPED ovlr;
+
+		ok = SetCommMask(pVoid_2, EV_RXCHAR);
+		if (!ok)
+		{
+			textBox6->AppendText(String::Concat(S"SetCommMask failed with error: ", Convert::ToString((int)GetLastError()), S"\r\n"));
+			return;
+		}
+		ovlr.hEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
+		JF_ASSERT(ovlr.hEvent, 21557);
+		while (1)
+		{
+			if (WaitCommEvent(pVoid_2, &mask, &ovlr))
+			{
+			}
+			else
+			{
+				error = GetLastError();
+				if (ERROR_IO_PENDING == error)
+				{
+					WaitForSingleObject(ovlr.hEvent, INFINITE);
+					GetOverlappedResult(pVoid_2, &ovlr, &n, TRUE);
+					if (mask & EV_BREAK)
+					{
+						int_8 = 0;
+						return;
+					}
+					if (mask & EV_RXCHAR)
+					{
+						while (method_154() == 1)
+						{
+							Sleep(200);
+							method_155();
+						}
+					}
+				}
+			}
+			Sleep(200);
+		}
+	}
+	private: void method_162()
+	{
+		String* name = string_2;
+		Sleep(1500);
+		if (String::Compare(name, string_2) == 0)
+		{
+			string_2 = S"Jungle Flasher";
+			string_3 = S"Ver 0.1.96 (323)";
+		}
+	}
+	private: void method_163()
+	{
+		int_7 = 1;
+		while (1)
+		{
+			Sleep(200);
+			if (String::Compare(S" XECUTER CK3-CP ", string_2) == 0)
+			{
+				method_153();
+				Sleep(200);
+				int_7 = 0;
+				break;
+			}
+			if (String::Compare(string_2, string_4) || String::Compare(string_3, string_5))
+			{
+				method_153();
+				string_4 = string_2;
+				string_5 = string_3;
+			}
+		}
+	}
+	private: void method_164(unsigned int cmd)
+	{
+		System::Threading::Thread* t;
+		unsigned char report[3] = {0xFE, 0, 0};
+		DWORD done;
+
+		method_155();
+		if (cmd == 1)
+		{
+			label135->Text = S"CK3-CP: Opening";
+			Application::DoEvents();
+			report[1] = 7;
+			report[2] = 4;
+		}
+		else if (cmd == 2)
+		{
+			label135->Text = S"CK3-CP: Closing";
+			Application::DoEvents();
+			report[1] = 6;
+			report[2] = 4;
+		}
+		else if (cmd == 10)
+		{
+			label135->Text = S"CK3-CP: Power Off";
+			Application::DoEvents();
+			report[1] = 6;
+			report[2] = 3;
+		}
+		else if (cmd == 11)
+		{
+			label135->Text = S"CK3-CP: Power On";
+			Application::DoEvents();
+			report[1] = 7;
+			report[2] = 3;
+		}
+		else
+			return;
+		OVERLAPPED ov = {0};
+		ov.hEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
+		WriteFile(pVoid_2, report, 3, &done, &ov);
+		GetOverlappedResult(pVoid_2, &ov, &done, TRUE);
+		t = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::method_165));
+		t->Start();
+	}
+	private: void method_165()
+	{
+		String* text;
+
+		text = label135->Text;
+		Sleep(1500);
+		if (String::Compare(text, label135->Text) == 0)
+			label135->Text = S"";
+	}
+	private: void method_166(unsigned int mode)
+	{
+		System::Threading::Thread* t;
+		unsigned char report[2] = {0xFE, 11};
+		DWORD done;
+
+		if (mode == 17)
+		{
+			report[1] = 11;
+			label135->Text = S"CK3-CP: Software Mode";
+			Application::DoEvents();
+		}
+		else if (mode == 18)
+		{
+			report[1] = 12;
+			label135->Text = S"CK3-CP: Manual mode";
+			Application::DoEvents();
+		}
+		else
+			return;
+		OVERLAPPED ov = {0};
+		ov.hEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
+		WriteFile(pVoid_2, report, 2, &done, &ov);
+		GetOverlappedResult(pVoid_2, &ov, &done, TRUE);
+		t = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::method_165));
+		t->Start();
+	}
+	private: void method_167(unsigned int uint_0)
+	{
+		int num = 0;
+		String* mtkFlash = S"MTK-Flash";
+		String* benqUnlock = S"Benq-UnLock";
+		String* sammyUnlock = S"Sammy-UnLock";
+		String* liteonErase = S"LiteOn-Erase";
+		String* introDevId = S"Intro-DevID";
+		String* badFlash = S"Bad-Flash";
+		String* outro = S"Outro";
+		String* dvdKey32 = S"DVD-Key32";
+		String* dvdKey = S"DVD-Key";
+		String* lo83Info = S"LO83info";
+		String* dummyIx = S"dummy <- iX";
+		String* dummyDb = S"dummy <- DB";
+		String* hitachi = S"Hitachi";
+		String* modeB = S"Mode-B";
+		String* unlock79 = S"79 Unlock";
+		String* restore = S"Restore";
+		String* flashIx = S"Flash-IX";
+		String* ck3Cp = S"CK3-CP";
+		String* backlight = S"Backlight";
+		String* contrast = S"Contrast";
+		String* fwVer = S"F/w Ver";
+		String* openTray = S"Open Tray";
+		String* closeTray = S"Close Tray";
+		String* halfTray = S"Half Tray";
+		String* powerOn = S"Power On";
+		String* powerOff = S"Power Off";
+		String* powerCycle = S"Power Cycle";
+		RegistryKey* key;
+		String* delay;
+		HWND window;
+		if (uint_0 == 1)
+			int_1--;
+		else if (uint_0 == 2)
+			int_1++;
+		else if (uint_0 == 3)
+		{
+			if (int_1 == 1)
+				int_2--;
+			else if (int_1 == 2)
+				int_3--;
+			else if (int_1 == 3 && int_2 == 4 && int_3 == 1)
+			{
+				num = Convert::ToInt16(string_7);
+				num--;
+				if (num < 0)
+					num = 0;
+				string_7 = Convert::ToString(num);
+				method_159(num);
+			}
+			else if (int_1 == 3 && int_2 == 4 && int_3 == 2)
+			{
+				num = Convert::ToInt32(string_6);
+				num--;
+				if (num < 0)
+					num = 0;
+				string_6 = Convert::ToString(num);
+				method_160(num);
+			}
+		}
+		else if (uint_0 == 4)
+		{
+			if (int_1 == 1)
+				int_2++;
+			else if (int_1 == 2)
+				int_3++;
+			else if (int_1 == 3 && int_2 == 1 && int_3 == 1)
+			{
+				method_186();
+				int_1 = 0;
+				int_2 = 1;
+				int_3 = 1;
+				method_162();
+				return;
+			}
+			else if (int_1 == 3 && int_2 == 1 && int_3 == 2)
+			{
+				method_191();
+				int_1 = 0;
+				int_2 = 1;
+				int_3 = 1;
+				method_162();
+				return;
+			}
+			else if (int_1 == 3 && int_2 == 1 && int_3 == 3)
+			{
+				method_207();
+				int_1 = 0;
+				int_2 = 1;
+				int_3 = 1;
+				method_162();
+				return;
+			}
+			else if (int_1 == 3 && int_2 == 1 && int_3 == 4)
+			{
+				method_202();
+				int_1 = 0;
+				int_2 = 1;
+				int_3 = 1;
+				method_162();
+				return;
+			}
+			else if (int_1 == 3 && int_2 == 1 && int_3 == 5)
+			{
+				int_1 = 0;
+				int_2 = 1;
+				int_3 = 1;
+				window = FindWindowEx(pGstruct11_0, NULL, NULL, "EasyToFindSource");
+				SendMessage(window, WM_SETTEXT, 0,
+					(LPARAM)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(S"DoBadFlash"));
+				method_162();
+				return;
+			}
+			else if (int_1 == 3 && int_2 == 1 && int_3 == 6)
+			{
+				method_209();
+				int_1 = 0;
+				int_2 = 1;
+				int_3 = 1;
+				string_2 = String::Concat(label110->Text, S" ", label106->Text);
+				string_3 = label109->Text;
+				method_162();
+				return;
+			}
+			else if (int_1 == 3 && int_2 == 2 && int_3 == 1)
+			{
+				method_61();
+				int_1 = 0;
+				int_2 = 1;
+				int_3 = 1;
+				method_162();
+				return;
+			}
+			else if (int_1 == 3 && int_2 == 2 && int_3 == 2)
+			{
+				method_101();
+				int_1 = 0;
+				int_2 = 1;
+				int_3 = 1;
+				method_162();
+				return;
+			}
+			else if (int_1 == 3 && int_2 == 2 && int_3 == 3)
+			{
+				method_98();
+				int_1 = 0;
+				int_2 = 1;
+				int_3 = 1;
+				method_162();
+				return;
+			}
+			else if (int_1 == 3 && int_2 == 2 && int_3 == 4)
+			{
+				method_102();
+				int_1 = 0;
+				int_2 = 1;
+				int_3 = 1;
+				method_162();
+				return;
+			}
+			else if (int_1 == 3 && int_2 == 3 && int_3 == 1)
+			{
+				method_336();
+				int_1 = 0;
+				int_2 = 1;
+				int_3 = 1;
+				method_162();
+				return;
+			}
+			else if (int_1 == 3 && int_2 == 3 && int_3 == 2)
+			{
+				method_379();
+				int_1 = 0;
+				int_2 = 1;
+				int_3 = 1;
+				method_162();
+				return;
+			}
+			else if (int_1 == 3 && int_2 == 3 && int_3 == 3)
+			{
+				radioButton9->Checked = true;
+				method_364();
+				int_1 = 0;
+				int_2 = 1;
+				int_3 = 1;
+				method_162();
+				return;
+			}
+			else if (int_1 == 3 && int_2 == 3 && int_3 == 4)
+			{
+				radioButton8->Checked = true;
+				method_364();
+				int_1 = 0;
+				int_2 = 1;
+				int_3 = 1;
+				method_162();
+				return;
+			}
+			else if (int_1 == 3 && int_2 == 4 && int_3 == 1)
+			{
+				num = Convert::ToInt16(string_7);
+				num++;
+				if (num > 100)
+					num = 100;
+				string_7 = Convert::ToString(num);
+				method_159(num);
+			}
+			else if (int_1 == 3 && int_2 == 4 && int_3 == 2)
+			{
+				num = Convert::ToInt32(string_6);
+				num++;
+				if (num > 100)
+					num = 100;
+				string_6 = Convert::ToString(num);
+				method_160(num);
+			}
+		}
+		if (int_1 < 1)
+		{
+			int_1 = 0;
+			int_2 = 1;
+			int_3 = 1;
+		}
+		if (int_1 > 3)
+			int_1 = 3;
+		if (int_1 == 1)
+		{
+			if (int_2 < 1)
+				int_2 = 4;
+			else if (int_2 > 4)
+				int_2 = 1;
+			int_3 = 1;
+		}
+		if (int_1 == 2)
+		{
+			if (int_2 == 1)
+			{
+				if (int_3 < 1)
+					int_3 = 6;
+				else if (int_3 > 6)
+					int_3 = 1;
+			}
+			if (int_2 == 2)
+			{
+				if (int_3 < 1)
+					int_3 = 4;
+				else if (int_3 > 4)
+					int_3 = 1;
+			}
+			if (int_2 == 3)
+			{
+				if (int_3 < 1)
+					int_3 = 4;
+				else if (int_3 > 4)
+					int_3 = 1;
+			}
+			if (int_2 == 4)
+			{
+				if (int_3 < 1)
+					int_3 = 9;
+				else if (int_3 > 9)
+					int_3 = 1;
+			}
+		}
+		if (int_1 == 0)
+		{
+			string_2 = S"Jungle Flasher";
+			string_3 = S"Ver 0.1.96 (323)";
+		}
+		else if (int_1 == 1)
+		{
+			if (int_2 == 1)
+			{
+				string_2 = String::Concat(S"1.", mtkFlash);
+				string_3 = S"";
+			}
+			else if (int_2 == 2)
+			{
+				string_2 = String::Concat(S"2.", dvdKey32);
+				string_3 = S"";
+			}
+			else if (int_2 == 3)
+			{
+				string_2 = String::Concat(S"3.", hitachi);
+				string_3 = S"";
+			}
+			else if (int_2 == 4)
+			{
+				string_2 = String::Concat(S"4.", ck3Cp);
+				string_3 = S"";
+			}
+		}
+		else if (int_1 == 2)
+		{
+			if (int_2 == 1)
+			{
+				if (int_3 == 1)
+				{
+					string_2 = String::Concat(S"1.", mtkFlash);
+					string_3 = String::Concat(S" 1.", benqUnlock);
+				}
+				if (int_3 == 2)
+				{
+					string_2 = String::Concat(S"1.", mtkFlash);
+					string_3 = String::Concat(S" 2.", sammyUnlock);
+				}
+				if (int_3 == 3)
+				{
+					string_2 = String::Concat(S"1.", mtkFlash);
+					string_3 = String::Concat(S" 3.", liteonErase);
+				}
+				if (int_3 == 4)
+				{
+					string_2 = String::Concat(S"1.", mtkFlash);
+					string_3 = String::Concat(S" 4.", introDevId);
+				}
+				if (int_3 == 5)
+				{
+					string_2 = String::Concat(S"1.", mtkFlash);
+					string_3 = String::Concat(S" 5.", badFlash);
+				}
+				if (int_3 == 6)
+				{
+					string_2 = String::Concat(S"1.", mtkFlash);
+					string_3 = String::Concat(S" 6.", outro);
+				}
+				tabControl5->SelectedTab = Benq;
+			}
+			else if (int_2 == 2)
+			{
+				if (int_3 == 1)
+				{
+					string_2 = String::Concat(S"2.", dvdKey32);
+					string_3 = String::Concat(S" 1.", dvdKey);
+				}
+				if (int_3 == 2)
+				{
+					string_2 = String::Concat(S"2.", dvdKey32);
+					string_3 = String::Concat(S" 2.", lo83Info);
+				}
+				if (int_3 == 3)
+				{
+					string_2 = String::Concat(S"2.", dvdKey32);
+					string_3 = String::Concat(S" 3.", dummyIx);
+				}
+				if (int_3 == 4)
+				{
+					string_2 = String::Concat(S"2.", dvdKey32);
+					string_3 = String::Concat(S" 4.", dummyDb);
+				}
+				tabControl5->SelectedTab = DVDKey32;
+			}
+			else if (int_2 == 3)
+			{
+				if (int_3 == 1)
+				{
+					string_2 = String::Concat(S"3.", hitachi);
+					string_3 = String::Concat(S" 1.", modeB);
+				}
+				if (int_3 == 2)
+				{
+					string_2 = String::Concat(S"3.", hitachi);
+					string_3 = String::Concat(S" 2.", unlock79);
+				}
+				if (int_3 == 3)
+				{
+					string_2 = String::Concat(S"3.", hitachi);
+					string_3 = String::Concat(S" 3.", restore);
+				}
+				if (int_3 == 4)
+				{
+					string_2 = String::Concat(S"3.", hitachi);
+					string_3 = String::Concat(S" 4.", flashIx);
+				}
+				tabControl5->SelectedTab = Hitachi;
+			}
+			else if (int_2 == 4)
+			{
+				if (int_3 == 1)
+				{
+					string_2 = String::Concat(S"4.", ck3Cp);
+					string_3 = String::Concat(S" 1.", backlight);
+				}
+				if (int_3 == 2)
+				{
+					string_2 = String::Concat(S"4.", ck3Cp);
+					string_3 = String::Concat(S" 2.", contrast);
+				}
+				if (int_3 == 3)
+				{
+					string_2 = String::Concat(S"4.", ck3Cp);
+					string_3 = String::Concat(S" 3.", fwVer);
+				}
+				if (int_3 == 4)
+				{
+					string_2 = String::Concat(S"4.", ck3Cp);
+					string_3 = String::Concat(S" 4.", openTray);
+				}
+				if (int_3 == 5)
+				{
+					string_2 = String::Concat(S"4.", ck3Cp);
+					string_3 = String::Concat(S" 5.", closeTray);
+				}
+				if (int_3 == 6)
+				{
+					string_2 = String::Concat(S"4.", ck3Cp);
+					string_3 = String::Concat(S" 6.", halfTray);
+				}
+				if (int_3 == 7)
+				{
+					string_2 = String::Concat(S"4.", ck3Cp);
+					string_3 = String::Concat(S" 7.", powerOn);
+				}
+				if (int_3 == 8)
+				{
+					string_2 = String::Concat(S"4.", ck3Cp);
+					string_3 = String::Concat(S" 8.", powerOff);
+				}
+				if (int_3 == 9)
+				{
+					string_2 = String::Concat(S"4.", ck3Cp);
+					string_3 = String::Concat(S" 9.", powerCycle);
+				}
+				tabControl5->SelectedTab = Firmtools;
+			}
+		}
+		else if (int_1 == 3)
+		{
+			if (int_2 == 1)
+			{
+				if (int_3 == 1)
+				{
+					string_2 = String::Concat(S" 1.", benqUnlock);
+					string_3 = S" ^ Quit    OK > ";
+				}
+				if (int_3 == 2)
+				{
+					string_2 = String::Concat(S" 2.", sammyUnlock);
+					string_3 = S" ^ Quit    OK > ";
+				}
+				if (int_3 == 3)
+				{
+					string_2 = String::Concat(S" 3.", liteonErase);
+					string_3 = S" ^ Quit    OK > ";
+				}
+				if (int_3 == 4)
+				{
+					string_2 = String::Concat(S" 4.", introDevId);
+					string_3 = S" ^ Quit    OK > ";
+				}
+				if (int_3 == 5)
+				{
+					string_2 = String::Concat(S" 5.", badFlash);
+					string_3 = S" ^ Quit    OK > ";
+				}
+				if (int_3 == 6)
+				{
+					string_2 = String::Concat(S" 6.", outro);
+					string_3 = S" ^ Quit    OK > ";
+				}
+			}
+			else if (int_2 == 2)
+			{
+				if (int_3 == 1)
+				{
+					string_2 = String::Concat(S" 1.", dvdKey);
+					string_3 = S" ^ Quit    OK > ";
+				}
+				if (int_3 == 2)
+				{
+					string_2 = String::Concat(S" 2.", lo83Info);
+					string_3 = S" ^ Quit    OK > ";
+				}
+				if (int_3 == 3)
+				{
+					string_2 = String::Concat(S" 3.", dummyIx);
+					string_3 = S" ^ Quit    OK > ";
+				}
+				if (int_3 == 4)
+				{
+					string_2 = String::Concat(S" 4.", dummyDb);
+					string_3 = S" ^ Quit    OK > ";
+				}
+			}
+			else if (int_2 == 3)
+			{
+				if (int_3 == 1)
+				{
+					string_2 = String::Concat(S" 1.", modeB);
+					string_3 = S" ^ Quit    OK > ";
+				}
+				if (int_3 == 2)
+				{
+					string_2 = String::Concat(S" 2.", unlock79);
+					string_3 = S" ^ Quit    OK > ";
+				}
+				if (int_3 == 3)
+				{
+					string_2 = String::Concat(S" 3.", restore);
+					string_3 = S" ^ Quit    OK > ";
+				}
+				if (int_3 == 4)
+				{
+					string_2 = String::Concat(S" 4.", flashIx);
+					string_3 = S" ^ Quit    OK > ";
+				}
+			}
+			else if (int_2 == 4)
+			{
+				if (int_3 == 1)
+				{
+					string_2 = String::Concat(S" 1.", backlight);
+					if (Convert::ToInt16(string_7) == 100)
+						string_3 = String::Concat(S"<<<   100    >>>");
+					else if (Convert::ToInt16(string_7) < 10)
+						string_3 = String::Concat(S"<<<     ", string_7, S"    >>>");
+					else
+						string_3 = String::Concat(S"<<<    ", string_7, S"    >>>");
+				}
+				if (int_3 == 2)
+				{
+					string_2 = String::Concat(S" 2.", contrast);
+					if (Convert::ToInt16(string_6) == 100)
+						string_3 = String::Concat(S"<<<   100    >>>");
+					else if (Convert::ToInt16(string_6) < 10)
+						string_3 = String::Concat(S"<<<     ", string_6, S"    >>>");
+					else
+						string_3 = String::Concat(S"<<<    ", string_6, S"    >>>");
+				}
+				if (int_3 == 3)
+					method_156();
+				if (int_3 == 4)
+				{
+					string_2 = String::Concat(S" 4.", openTray);
+					string_3 = String::Concat(S"  Opening");
+					method_164(1);
+				}
+				if (int_3 == 5)
+				{
+					string_2 = String::Concat(S" 5.", closeTray);
+					string_3 = String::Concat(S"  Closing");
+					method_164(2);
+				}
+				if (int_3 == 6)
+				{
+					string_2 = String::Concat(S" 5.", halfTray);
+					key = Registry::CurrentUser->CreateSubKey(S"JungleFlasher");
+					if (key->GetValue(S"HalfTrayDelay"))
+						delay = key->GetValue(S"HalfTrayDelay")->ToString();
+					else if (key->GetValue(S"HalfTrayDelay") == 0)
+					{
+						key->SetValue(S"HalfTrayDelay", S"250");
+						delay = S"250";
+					}
+					string_3 = String::Concat(S"  Opening");
+					method_164(1);
+					Sleep(Convert::ToInt32(delay));
+					string_3 = String::Concat(S"  Power Off");
+					method_164(10);
+					Sleep(250);
+					string_3 = String::Concat(S"  Power On");
+					method_164(11);
+				}
+				if (int_3 == 7)
+				{
+					string_2 = String::Concat(S" 5.", powerOn);
+					string_3 = String::Concat(S"  Power On");
+					method_164(11);
+				}
+				if (int_3 == 8)
+				{
+					string_2 = String::Concat(S" 5.", powerOff);
+					string_3 = String::Concat(S"  Power Off");
+					method_164(10);
+				}
+				if (int_3 == 9)
+				{
+					string_2 = String::Concat(S" 5.", powerCycle);
+					string_3 = String::Concat(S"  Power Off");
+					method_164(10);
+					Sleep(250);
+					string_3 = String::Concat(S"  Power On");
+					method_164(11);
+				}
+			}
+		}
+	}
+	private: void checkBox2_CheckedChanged(System::Object* sender, System::EventArgs* e)
+	{
+		if (!bool_1)
+			return;
+		checkBox11->CheckState = checkBox2->CheckState;
+		Application::DoEvents();
+		Cursor = Cursors::WaitCursor;
+		if (!channels[0].port && usbState.handle)
+			method_422();
+		method_170();
+		Cursor = Cursors::Arrow;
+	}
+	private: void checkBox4_CheckedChanged(System::Object* sender, System::EventArgs* e)
+	{
+		if (!bool_1)
+			return;
+		checkBox10->CheckState = checkBox4->CheckState;
+		if (checkBox4->CheckState == CheckState::Checked)
+		{
+			checkBox10->CheckState = CheckState::Checked;
+			checkBox2->Enabled = false;
+			checkBox11->Enabled = false;
+			checkBox15->Enabled = false;
+			checkBox16->Enabled = false;
+			radioButton14->Checked = true;
+		}
+		else
+		{
+			checkBox10->CheckState = CheckState::Unchecked;
+			checkBox2->Enabled = true;
+			checkBox11->Enabled = true;
+			if (bool_5)
+			{
+				checkBox15->Enabled = true;
+				checkBox16->Enabled = true;
+			}
+			radioButton18->Enabled = false;
+			radioButton17->Checked = true;
+		}
+		Application::DoEvents();
+		Cursor = Cursors::WaitCursor;
+		if (!channels[0].port && usbState.handle)
+			method_422();
+		method_170();
+		if (checkBox4->CheckState == CheckState::Checked)
+			method_168();
+		Cursor = Cursors::Arrow;
+	}
+	private: void checkBox15_CheckedChanged(System::Object* sender, System::EventArgs* e)
+	{
+		if (!bool_1)
+			return;
+		checkBox16->CheckState = checkBox15->CheckState;
+		if (checkBox15->CheckState == CheckState::Checked)
+		{
+			checkBox16->CheckState = CheckState::Checked;
+			checkBox2->Enabled = false;
+			checkBox11->Enabled = false;
+			checkBox4->Enabled = false;
+			checkBox10->Enabled = false;
+			string_18 = S"1";
+			ClosePortio(portDriver.handle);
+			RemoveDriver("PORTIO64");
+			textBox6->AppendText(String::Concat(S"PortIO unloaded.", S"\r\n"));
+			radioButton18->Enabled = true;
+			radioButton17->Checked = true;
+		}
+		else
+		{
+			checkBox16->CheckState = CheckState::Unchecked;
+			checkBox2->Enabled = true;
+			checkBox11->Enabled = true;
+			checkBox4->Enabled = true;
+			checkBox10->Enabled = true;
+			string_18 = S"0";
+			method_2();
+			radioButton18->Enabled = false;
+			radioButton17->Checked = true;
+		}
+		Application::DoEvents();
+		Cursor = Cursors::WaitCursor;
+		if (usbState.handle)
+			method_422();
+		method_170();
+		Cursor = Cursors::Arrow;
+	}
+	private: void checkBox16_CheckedChanged(System::Object* sender, System::EventArgs* e)
+	{
+		checkBox15->CheckState = checkBox16->CheckState;
+	}
+	private: void checkBox10_CheckedChanged(System::Object* sender, System::EventArgs* e)
+	{
+		checkBox4->CheckState = checkBox10->CheckState;
+	}
+	private: void checkBox11_CheckedChanged(System::Object* sender, System::EventArgs* e)
+	{
+		checkBox2->CheckState = checkBox11->CheckState;
+	}
+	private: void method_168()
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		if (channels[index].problem == 0)
+		{
+			radioButton18->Enabled = false;
+			radioButton17->Checked = true;
+		}
+		if (channels[index].problem == 39)
+		{
+			if (textBox6->TextLength > 0)
+			{
+				textBox6->AppendText(String::Concat(S"Via Card with status (Code 39), Hitachi Port IO enabled!", S"\r\n"));
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(S"Via Card with status (Code 39), Hitachi Port IO enabled!", S"Via Port Enumeration", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
+				UnhookWindowsHookEx(hForm1Hook);
+			}
+			radioButton18->Enabled = true;
+		}
+	}
+	private: void method_169()
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		if (channels[index].problem == 0)
+		{
+			radioButton18->Enabled = false;
+			radioButton17->Checked = true;
+		}
+		if (channels[index].problem == 39)
+			radioButton18->Enabled = true;
+	}
+	private: int method_170()
+	{
+		int max = 32;
+		int n = 0;
+		int unused2 = 0;
+		int unused1 = 0;
+		int unused0 = 0;
+		int found = 0;
+		int i;
+		int j;
+		unsigned char portBytes[2];
+
+		for (j = 0; j < 32; j++)
+			memset(&channels[j], 0, 72);
+rescan:
+		comboBox1->Items->Clear();
+		comboBox7->Items->Clear();
+		comboBox13->Items->Clear();
+		if (usbState.handle2)
+			method_422();
+		if (usbState.handle3)
+			method_423();
+		method_410();
+		method_411();
+		if (usbState.flag12 == 1)
+		{
+			channels[n].port = 0;
+			channels[n].flag2 = 2;
+			channels[n].flag3 = 0;
+			channels[n].drive = 0xA0;
+			memcpy(channels[n].description, "TX-360USB-Pro", 13);
+			n++;
+		}
+		if (usbState.flag13 == 1)
+		{
+			channels[n].port = 0;
+			channels[n].flag2 = 2;
+			channels[n].flag3 = 1;
+			channels[n].drive = 0xA0;
+			memcpy(channels[n].description, "TX-360USB-Bad-Ass", 17);
+			n++;
+		}
+		if (usbState.flag12 == 1)
+		{
+			usbState.altProduct = 0;
+			checkBox16->Enabled = true;
+			checkBox15->Enabled = true;
+		}
+		else if (usbState.flag13 == 1)
+		{
+			usbState.altProduct = 1;
+			checkBox16->Enabled = true;
+			checkBox15->Enabled = true;
+		}
+		else
+		{
+			checkBox16->Enabled = false;
+			checkBox15->Enabled = false;
+		}
+		if (String::Compare(string_18, S"1") == 0)
+		{
+			if (n == 1)
+			{
+				comboBox1->Items->Add(S"0x0000");
+				comboBox7->Items->Add(S"0x0000");
+				comboBox13->Items->Add(S"0x0000");
+			}
+			if (n == 2)
+			{
+				comboBox1->Items->Add(S"0x0000");
+				comboBox7->Items->Add(S"0x0000");
+				comboBox13->Items->Add(S"0x0000");
+				comboBox1->Items->Add(S"0x0000");
+				comboBox7->Items->Add(S"0x0000");
+				comboBox13->Items->Add(S"0x0000");
+			}
+			if (n)
+			{
+				comboBox1->SelectedIndex = 0;
+				comboBox7->SelectedIndex = 0;
+				comboBox13->SelectedIndex = 0;
+				checkBox2->Enabled = false;
+				checkBox11->Enabled = false;
+				checkBox4->Enabled = false;
+				checkBox10->Enabled = false;
+				radioButton18->Enabled = true;
+				radioButton17->Checked = true;
+				return 1;
+			}
+			checkBox2->Enabled = true;
+			checkBox11->Enabled = true;
+			checkBox4->Enabled = true;
+			checkBox10->Enabled = true;
+		}
+		if (checkBox4->CheckState == CheckState::Checked)
+			found = FindPciSataChannels(channels, 0, 32);
+		else
+			found = FindPciAtaChannels(channels, n, 32);
+		if (!found)
+		{
+			if (checkBox4->CheckState == CheckState::Checked)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(S"No VIA ports were found!", S"JungleFlasher", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+				UnhookWindowsHookEx(hForm1Hook);
+				checkBox4->CheckState = CheckState::Unchecked;
+				checkBox10->CheckState = CheckState::Unchecked;
+				goto rescan;
+			}
+			if (checkBox2->CheckState == CheckState::Unchecked)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(S"No VIA or SATA Class ports were found!", S"JungleFlasher", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+				UnhookWindowsHookEx(hForm1Hook);
+				checkBox2->CheckState = CheckState::Checked;
+				checkBox11->CheckState = CheckState::Checked;
+				goto rescan;
+			}
+			return 0;
+		}
+		for (i = 0; i < found; i++)
+		{
+			portBytes[1] = channels[i].port & 0xFF;
+			portBytes[0] = (channels[i].port & 0xFF00) >> 8;
+			comboBox1->Items->Add(method_171(portBytes, 2, 0));
+			comboBox7->Items->Add(method_171(portBytes, 2, 0));
+			comboBox13->Items->Add(method_171(portBytes, 2, 0));
+			comboBox1->SelectedIndex = 0;
+			comboBox7->SelectedIndex = 0;
+			comboBox13->SelectedIndex = 0;
+		}
+		return found;
+	}
+	private: System::String* method_171(unsigned char* pByte_0, unsigned int uint_0, unsigned int uint_1)
+	{
+		String* hex;
+		String* text;
+		char buf[2];
+		for (unsigned int i = 0; i < uint_0; i++)
+		{
+			sprintf(buf, "%02X", pByte_0[i]);
+			hex = "";
+			hex = String::Concat(hex, new String(buf));
+			text = String::Concat(text, hex);
+		}
+		text = String::Concat("0x", text);
+		return text;
+	}
+	private: int method_172()
+	{
+		String* barcode;
+		RegistryKey* key;
+		String* record;
+		String* keyStr;
+		String* jobName;
+		String* workingDir;
+		String* lastFile;
+		String* hex;
+		unsigned char* p;
+		unsigned int st;
+		int i;
+		unsigned int index;
+		unsigned int dev;
+		unsigned short port;
+		char* hexPtr;
+		unsigned int done;
+		unsigned int drv;
+		unsigned char drvKey[16];
+		unsigned char data[116];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		drv = channels[index].drive;
+		port = channels[index].port;
+		Cursor = Cursors::WaitCursor;
+		Sleep(100);
+		st = 0;
+		if (channels[index].port == 0 && channels[index].flag3 == 1)
+			method_175();
+		InitAtaContext(&ctx, port, 0, 1, 1000);
+		WriteReg8(ctx.regs.command, st);
+		Sleep(1);
+		WriteReg8(ctx.regs.device, drv);
+		Sleep(500);
+		st = (unsigned char)ReadReg16(ctx.regs.command);
+		if ((st == 112) | (st == 114) | (st == 115))
+		{
+			label110->Text = S"Drive in Vendor Mode!";
+			label109->Text = S"";
+			label106->Text = S"";
+			label92->Text = S"";
+			label72->Text = S"Drive in Vendor Mode!";
+			label68->Text = S"";
+			label61->Text = S"";
+			label58->Text = S"";
+			label100->Text = S"Drive in Vendor Mode!";
+			label99->Text = S"";
+			label98->Text = S"";
+			label97->Text = S"";
+			if (checkBox5->CheckState == CheckState::Checked)
+				method_205();
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		if (port == 0)
+		{
+			WriteReg8(ctx.regs.features, 3);
+			Sleep(1);
+			WriteReg8(ctx.regs.count, 1);
+			Sleep(1);
+			WriteReg8(ctx.regs.command, 0xEF);
+			Sleep(50);
+			st = (unsigned char)ReadReg16(ctx.regs.command);
+		}
+		toolTip_0->SetToolTip(button42, S"Lock/UnLock Slim Lite-On Spi ");
+		button42->Enabled = false;
+		button42->Text = S"";
+		if (method_174() == 1)
+		{
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		memset(cdb, 0, 12);
+		cdb[0] = 18;
+		cdb[1] = 0;
+		cdb[2] = 0;
+		cdb[3] = 0;
+		cdb[4] = 96;
+		cdb[5] = 0xC0;
+		if (AtapiDataIn(cdb, 12, dev, 0x200, data, &done, 96, 1, &ctx))
+		{
+			label110->Text = S"No Drive Detected!";
+			label109->Text = S"";
+			label106->Text = S"";
+			label92->Text = S"";
+			label72->Text = S"No Drive Detected!";
+			label68->Text = S"";
+			label61->Text = S"";
+			label58->Text = S"";
+			label100->Text = S"No Drive Detected!";
+			label99->Text = S"";
+			label98->Text = S"";
+			label97->Text = S"";
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		label110->Text = S"";
+		label72->Text = S"";
+		p = data + 8;
+		label110->Text = method_176(p, 8);
+		label72->Text = label110->Text;
+		label100->Text = label110->Text;
+		label109->Text = S"";
+		label68->Text = S"";
+		p = data + 16;
+		label109->Text = method_176(p, 16);
+		label68->Text = label109->Text;
+		label99->Text = label109->Text;
+		label106->Text = S"";
+		label61->Text = S"";
+		p = data + 32;
+		label106->Text = method_176(p, 4);
+		label61->Text = label106->Text;
+		label98->Text = label106->Text;
+		label92->Text = new String("");
+		label58->Text = new String("");
+		p = data + 36;
+		label92->Text = method_176(p, 20);
+		label58->Text = label92->Text;
+		label97->Text = label92->Text;
+		Application::DoEvents();
+		if ((data[8] == 0) | (data[8] == 0xFF))
+		{
+			label110->Text = S"No Drive Detected!";
+			label109->Text = S"";
+			label106->Text = S"";
+			label92->Text = S"";
+			label72->Text = S"No Drive Detected!";
+			label68->Text = S"";
+			label61->Text = S"";
+			label58->Text = S"";
+			label100->Text = S"No Drive Detected!";
+			label99->Text = S"";
+			label98->Text = S"";
+			label97->Text = S"";
+		}
+		if ((data[8] == data[10]) | (data[8] == data[12]) | (data[8] == data[14]) | (data[8] == data[16]))
+		{
+			label110->Text = S"No Drive Detected!";
+			label109->Text = S"";
+			label106->Text = S"";
+			label92->Text = S"";
+			label72->Text = S"No Drive Detected!";
+			label68->Text = S"";
+			label61->Text = S"";
+			label58->Text = S"";
+			label100->Text = S"No Drive Detected!";
+			label99->Text = S"";
+			label98->Text = S"";
+			label97->Text = S"";
+		}
+		if ((data[32] == '0') & (data[33] == '0'))
+		{
+			if (data[34] == '5')
+				radioButton4->Checked = true;
+			else if (data[34] == '7')
+				radioButton5->Checked = true;
+			else if ((data[34] == '4') & (data[35] != '0'))
+				radioButton3->Checked = true;
+			else if ((data[34] == '3') & (data[35] == '6'))
+				radioButton2->Checked = true;
+			else
+				radioButton1->Checked = true;
+		}
+		pictureBox5->Visible = false;
+		pictureBox7->Visible = true;
+		pictureBox2->Visible = false;
+		pictureBox6->Visible = true;
+		menuItem_21->Enabled = false;
+		menuItem_22->Enabled = false;
+		menuItem_23->Enabled = false;
+		menuItem_24->Enabled = false;
+		toolTip_0->SetToolTip(pictureBox5, 0);
+		toolTip_0->SetToolTip(pictureBox2, 0);
+		label133->Text = S"Not Found";
+		label131->Text = S"Not Found";
+		string_14 = S"";
+		string_15 = S"";
+		string_16 = S"";
+		string_17 = S"";
+		if (data[24] != 'D' && data[25] != 'L' && data[26] != '1' && data[27] != '0')
+			method_178();
+		if (data[42] == 'D' && data[43] == '6' && data[46] == 'C' && data[47] == 'G')
+		{
+			p = data + 42;
+			barcode = method_176(p, 17);
+		}
+		else if ((data[32] == '9' && data[33] == '5' && data[34] == '0' && data[35] == '4') ||
+			(data[32] == '0' && data[33] == '2' && data[34] == '2' && data[35] == '5') ||
+			(data[32] == '0' && data[33] == '2' && data[34] == '7' && data[35] == '2') ||
+			(data[32] == '0' && data[33] == '4' && data[34] == '0' && data[35] == '1') ||
+			(data[32] == '1' && data[33] == '0' && data[34] == '7' && data[35] == '1') ||
+			(data[32] == '1' && data[33] == '1' && data[34] == '7' && data[35] == '5') ||
+			(data[32] == '1' && data[33] == '5' && data[34] == '3' && data[35] == '2'))
+		{
+			memset(cdb, 0, 12);
+			cdb[0] = 18;
+			cdb[1] = 0;
+			cdb[2] = 0;
+			cdb[3] = 0;
+			cdb[4] = 116;
+			cdb[5] = 0xC0;
+			if (AtapiDataIn(cdb, 12, dev, 0x200, data, &done, 116, 1, &ctx))
+			{
+				Cursor = Cursors::Arrow;
+				return 0;
+			}
+			if (data[96] == 0xFF && data[97] == 0xFF)
+				return 0;
+			p = data + 96;
+			barcode = method_176(p, 17);
+		}
+		else
+		{
+			Cursor = Cursors::Arrow;
+			return 1;
+		}
+		key = Registry::CurrentUser->CreateSubKey(S"JF_KeyDB\\SerList");
+		if (key->GetValue(barcode))
+		{
+			record = key->GetValue(barcode)->ToString();
+			key->Close();
+		}
+		else
+		{
+			pictureBox5->Visible = false;
+			pictureBox7->Visible = true;
+			pictureBox2->Visible = false;
+			pictureBox6->Visible = true;
+			menuItem_21->Enabled = false;
+			menuItem_22->Enabled = false;
+			menuItem_23->Enabled = false;
+			menuItem_24->Enabled = false;
+			toolTip_0->SetToolTip(pictureBox5, 0);
+			toolTip_0->SetToolTip(pictureBox2, 0);
+			label133->Text = S"Not Found";
+			label131->Text = S"Not Found";
+			keyStr = S"";
+			Cursor = Cursors::Arrow;
+			key->Close();
+			return 1;
+		}
+		key = Registry::CurrentUser->CreateSubKey(String::Concat(S"JF_KeyDB\\", record));
+		if (key->GetValue(S"Key"))
+		{
+			keyStr = key->GetValue(S"Key")->ToString();
+			string_14 = keyStr;
+		}
+		if (key->GetValue(S"JobName"))
+			jobName = key->GetValue(S"JobName")->ToString();
+		if (key->GetValue(S"WorkingDir"))
+			workingDir = key->GetValue(S"WorkingDir")->ToString();
+		else
+			workingDir = S"";
+		if (key->GetValue(S"LastFile"))
+			lastFile = key->GetValue(S"LastFile")->ToString();
+		else
+			lastFile = S"";
+		for (i = 0; i < 32; i += 2)
+		{
+			hex = keyStr->Substring(i, 2);
+			hexPtr = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(hex);
+			method_10(&done, hexPtr, 2);
+			drvKey[i / 2] = done;
+		}
+		if (method_107(drvKey) == 1)
+		{
+			toolTip_0->SetToolTip(pictureBox5, String::Concat(S"Drive Barcode found in KeyDB (", record, S" - ", jobName, S")", Environment::NewLine,
+			S"Barcode is: ", barcode, Environment::NewLine, S"Key is: ", keyStr));
+			toolTip_0->SetToolTip(pictureBox2, String::Concat(S"Drive Barcode found in KeyDB (", record, S" - ", jobName, S")", Environment::NewLine,
+			S"Barcode is: ", barcode, Environment::NewLine, S"Key is: ", keyStr));
+			pictureBox5->Visible = true;
+			pictureBox7->Visible = false;
+			pictureBox2->Visible = true;
+			pictureBox6->Visible = false;
+			if (String::Compare(lastFile, S"") != 0)
+				menuItem_21->Enabled = true;
+			menuItem_22->Enabled = true;
+			menuItem_23->Enabled = true;
+			menuItem_24->Enabled = true;
+			label133->Text = S"Verified";
+			label131->Text = S"Verified";
+			string_14 = keyStr;
+			string_15 = record;
+			string_16 = lastFile;
+			string_17 = workingDir;
+			key->Close();
+			Cursor = Cursors::Arrow;
+			if (bool_1 == true)
+				textBox6->AppendText(String::Concat(S"\r\n", S"Key found in KeyDB at record (", record, S" - ", jobName, S")",
+					S"\r\n", S"Key is: ", keyStr, S"\r\n", S"Key has been tested and verified, thanks C4eva ! ", S"\r\n"));
+			return 2;
+		}
+		return 1;
+	}
+	private: int method_173()
+	{
+		String* barcode;
+		RegistryKey* key;
+		String* record;
+		String* keyStr;
+		String* jobName;
+		String* workingDir;
+		String* lastFile;
+		String* hex;
+		Common_Barcode* form;
+		unsigned char* p;
+		unsigned int st;
+		int i;
+		unsigned int index;
+		unsigned int dev;
+		unsigned short port;
+		char* hexPtr;
+		unsigned int done;
+		unsigned int result;
+		unsigned int drv;
+		unsigned char drvKey[16];
+		unsigned char data[116];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		drv = channels[index].drive;
+		port = channels[index].port;
+		Cursor = Cursors::WaitCursor;
+		Sleep(100);
+		st = 0;
+		if (channels[index].port == 0 && channels[index].flag3 == 1)
+			method_175();
+		InitAtaContext(&ctx, port, 0, 1, 1000);
+		WriteReg8(ctx.regs.command, st);
+		Sleep(1);
+		WriteReg8(ctx.regs.device, drv);
+		Sleep(500);
+		st = (unsigned char)ReadReg16(ctx.regs.command);
+		if ((st == 112) | (st == 114) | (st == 115))
+		{
+			label110->Text = S"Drive in Vendor Mode!";
+			label109->Text = S"";
+			label106->Text = S"";
+			label92->Text = S"";
+			label72->Text = S"Drive in Vendor Mode!";
+			label68->Text = S"";
+			label61->Text = S"";
+			label58->Text = S"";
+			label100->Text = S"Drive in Vendor Mode!";
+			label99->Text = S"";
+			label98->Text = S"";
+			label97->Text = S"";
+			if (checkBox5->CheckState == CheckState::Checked)
+				method_205();
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		toolTip_0->SetToolTip(button42, S"Lock/UnLock Slim Lite-On Spi ");
+		button42->Enabled = false;
+		button42->Text = S"";
+		if (method_174() == 1)
+		{
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		memset(cdb, 0, 12);
+		cdb[0] = 18;
+		cdb[1] = 0;
+		cdb[2] = 0;
+		cdb[3] = 0;
+		cdb[4] = 96;
+		cdb[5] = 0xC0;
+		if (AtapiDataIn(cdb, 12, dev, 0x200, data, &done, 96, 1, &ctx))
+		{
+			label110->Text = S"No Drive Detected!";
+			label109->Text = S"";
+			label106->Text = S"";
+			label92->Text = S"";
+			label72->Text = S"No Drive Detected!";
+			label68->Text = S"";
+			label61->Text = S"";
+			label58->Text = S"";
+			label100->Text = S"No Drive Detected!";
+			label99->Text = S"";
+			label98->Text = S"";
+			label97->Text = S"";
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		label110->Text = S"";
+		label72->Text = S"";
+		p = data + 8;
+		label110->Text = method_176(p, 8);
+		label72->Text = label110->Text;
+		label100->Text = label110->Text;
+		label109->Text = S"";
+		label68->Text = S"";
+		p = data + 16;
+		label109->Text = method_176(p, 16);
+		label68->Text = label109->Text;
+		label99->Text = label109->Text;
+		label106->Text = S"";
+		label61->Text = S"";
+		p = data + 32;
+		label106->Text = method_176(p, 4);
+		label61->Text = label106->Text;
+		label98->Text = label106->Text;
+		label92->Text = new String("");
+		label58->Text = new String("");
+		p = data + 36;
+		label92->Text = method_176(p, 20);
+		label58->Text = label92->Text;
+		label97->Text = label92->Text;
+		Application::DoEvents();
+		if ((data[8] == 0) | (data[8] == 0xFF))
+		{
+			label110->Text = S"No Drive Detected!";
+			label109->Text = S"";
+			label106->Text = S"";
+			label92->Text = S"";
+			label72->Text = S"No Drive Detected!";
+			label68->Text = S"";
+			label61->Text = S"";
+			label58->Text = S"";
+			label100->Text = S"No Drive Detected!";
+			label99->Text = S"";
+			label98->Text = S"";
+			label97->Text = S"";
+		}
+		if ((data[8] == data[10]) | (data[8] == data[12]) | (data[8] == data[14]) | (data[8] == data[16]))
+		{
+			label110->Text = S"No Drive Detected!";
+			label109->Text = S"";
+			label106->Text = S"";
+			label92->Text = S"";
+			label72->Text = S"No Drive Detected!";
+			label68->Text = S"";
+			label61->Text = S"";
+			label58->Text = S"";
+			label100->Text = S"No Drive Detected!";
+			label99->Text = S"";
+			label98->Text = S"";
+			label97->Text = S"";
+		}
+		if ((data[32] == '0') & (data[33] == '0'))
+		{
+			if (data[34] == '5')
+				radioButton4->Checked = true;
+			else if (data[34] == '7')
+				radioButton5->Checked = true;
+			else if ((data[34] == '4') & (data[35] != '0'))
+				radioButton3->Checked = true;
+			else if ((data[34] == '3') & (data[35] == '6'))
+				radioButton2->Checked = true;
+			else
+				radioButton1->Checked = true;
+		}
+		pictureBox5->Visible = false;
+		pictureBox7->Visible = true;
+		pictureBox2->Visible = false;
+		pictureBox6->Visible = true;
+		menuItem_21->Enabled = false;
+		menuItem_22->Enabled = false;
+		menuItem_23->Enabled = false;
+		menuItem_24->Enabled = false;
+		toolTip_0->SetToolTip(pictureBox5, 0);
+		toolTip_0->SetToolTip(pictureBox2, 0);
+		label133->Text = S"Not Found";
+		label131->Text = S"Not Found";
+		string_14 = S"";
+		string_15 = S"";
+		string_16 = S"";
+		string_17 = S"";
+		if (channels[index].port == 0 && channels[index].flag3 == 1)
+		{
+			Cursor = Cursors::Arrow;
+			return 1;
+		}
+		method_178();
+		if (data[42] == 'D' && data[43] == '6' && data[46] == 'C' && data[47] == 'G')
+		{
+			p = data + 42;
+			barcode = method_176(p, 17);
+		}
+		else if ((data[32] == '9' && data[33] == '5' && data[34] == '0' && data[35] == '4') ||
+			(data[32] == '0' && data[33] == '2' && data[34] == '2' && data[35] == '5') ||
+			(data[32] == '0' && data[33] == '2' && data[34] == '7' && data[35] == '2') ||
+			(data[32] == '0' && data[33] == '4' && data[34] == '0' && data[35] == '1') ||
+			(data[32] == '1' && data[33] == '0' && data[34] == '7' && data[35] == '1'))
+		{
+			memset(cdb, 0, 12);
+			cdb[0] = 18;
+			cdb[1] = 0;
+			cdb[2] = 0;
+			cdb[3] = 0;
+			cdb[4] = 116;
+			cdb[5] = 0xC0;
+			if (AtapiDataIn(cdb, 12, dev, 0x200, data, &done, 116, 1, &ctx))
+			{
+				Cursor = Cursors::Arrow;
+				return 0;
+			}
+			if (data[96] == 0xFF && data[97] == 0xFF)
+				return 0;
+			p = data + 96;
+			barcode = method_176(p, 17);
+		}
+		else
+		{
+			Cursor = Cursors::Arrow;
+			return 1;
+		}
+		key = Registry::CurrentUser->CreateSubKey(S"JF_KeyDB\\SerList");
+		if (key->GetValue(barcode))
+		{
+			record = key->GetValue(barcode)->ToString();
+			key->Close();
+		}
+		else
+		{
+			pictureBox5->Visible = false;
+			pictureBox7->Visible = true;
+			pictureBox2->Visible = false;
+			pictureBox6->Visible = true;
+			menuItem_21->Enabled = false;
+			menuItem_22->Enabled = false;
+			menuItem_23->Enabled = false;
+			menuItem_24->Enabled = false;
+			toolTip_0->SetToolTip(pictureBox5, 0);
+			toolTip_0->SetToolTip(pictureBox2, 0);
+			label133->Text = S"Not Found";
+			label131->Text = S"Not Found";
+			keyStr = S"";
+			Cursor = Cursors::Arrow;
+			key->Close();
+			return 1;
+		}
+		key = Registry::CurrentUser->CreateSubKey(String::Concat(S"JF_KeyDB\\", record));
+		if (key->GetValue(S"Key"))
+		{
+			keyStr = key->GetValue(S"Key")->ToString();
+			string_14 = keyStr;
+		}
+		if (key->GetValue(S"JobName"))
+			jobName = key->GetValue(S"JobName")->ToString();
+		if (key->GetValue(S"WorkingDir"))
+			workingDir = key->GetValue(S"WorkingDir")->ToString();
+		else
+			workingDir = S"";
+		if (key->GetValue(S"LastFile"))
+			lastFile = key->GetValue(S"LastFile")->ToString();
+		else
+			lastFile = S"";
+		for (i = 0; i < 32; i += 2)
+		{
+			hex = keyStr->Substring(i, 2);
+			hexPtr = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(hex);
+			method_10(&done, hexPtr, 2);
+			drvKey[i / 2] = done;
+		}
+		if (method_107(drvKey) == 1)
+		{
+			toolTip_0->SetToolTip(pictureBox5, String::Concat(S"Drive Barcode found in KeyDB (", record, S" - ", jobName, S")", Environment::NewLine,
+			S"Barcode is: ", barcode, Environment::NewLine, S"Key is: ", keyStr));
+			toolTip_0->SetToolTip(pictureBox2, String::Concat(S"Drive Barcode found in KeyDB (", record, S" - ", jobName, S")", Environment::NewLine,
+			S"Barcode is: ", barcode, Environment::NewLine, S"Key is: ", keyStr));
+			pictureBox5->Visible = true;
+			pictureBox7->Visible = false;
+			pictureBox2->Visible = true;
+			pictureBox6->Visible = false;
+			if (String::Compare(lastFile, S"") != 0)
+				menuItem_21->Enabled = true;
+			menuItem_22->Enabled = true;
+			menuItem_23->Enabled = true;
+			menuItem_24->Enabled = true;
+			label133->Text = S"Verified";
+			label131->Text = S"Verified";
+			string_14 = keyStr;
+			string_15 = record;
+			string_16 = lastFile;
+			string_17 = workingDir;
+			key->Close();
+			Cursor = Cursors::Arrow;
+			if (bool_1 == true)
+				textBox6->AppendText(String::Concat(S"\r\n", S"Key found in KeyDB at record (", record, S" - ", jobName, S")",
+					S"\r\n", S"Key is: ", keyStr, S"\r\n", S"Key has been tested and verified, thanks C4eva ! ", S"\r\n"));
+			return 2;
+		}
+		if (String::Compare(barcode, S"D608CG73880800348") == 0 && bool_1 == true)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			result = MessageBox::Show(String::Concat(S"Barcode is common to all Lite-On DG-16D2S following the 13146 System update",
+				S"\n", S"Key DB entrys from before update may exist and match", S"\n",
+				S"Click YES to manually enter and search for the Case Barcode."), S"Dummy-From-KeyDB", MessageBoxButtons::YesNo,
+				MessageBoxIcon::Question, MessageBoxDefaultButton::Button1);
+			UnhookWindowsHookEx(hForm1Hook);
+			if (result == 6)
+			{
+				form = new Common_Barcode();
+				if (form->ShowDialog(this) == DialogResult::OK)
+				{
+					barcode = form->textBox3->Text;
+					barcode = barcode->Substring(0, 17);
+					key = Registry::CurrentUser->CreateSubKey(S"JF_KeyDB\\SerList");
+					if (key->GetValue(barcode))
+					{
+						record = key->GetValue(barcode)->ToString();
+						key->Close();
+					}
+					else
+					{
+						pictureBox5->Visible = false;
+						pictureBox7->Visible = true;
+						pictureBox2->Visible = false;
+						pictureBox6->Visible = true;
+						menuItem_21->Enabled = false;
+						menuItem_22->Enabled = false;
+						menuItem_23->Enabled = false;
+						menuItem_24->Enabled = false;
+						toolTip_0->SetToolTip(pictureBox5, 0);
+						toolTip_0->SetToolTip(pictureBox2, 0);
+						label133->Text = S"Not Found";
+						label131->Text = S"Not Found";
+						keyStr = S"";
+						Cursor = Cursors::Arrow;
+						key->Close();
+						return 1;
+					}
+				}
+			}
+		}
+		key = Registry::CurrentUser->CreateSubKey(String::Concat(S"JF_KeyDB\\", record));
+		if (key->GetValue(S"Key"))
+		{
+			keyStr = key->GetValue(S"Key")->ToString();
+			string_14 = keyStr;
+		}
+		if (key->GetValue(S"JobName"))
+			jobName = key->GetValue(S"JobName")->ToString();
+		if (key->GetValue(S"WorkingDir"))
+			workingDir = key->GetValue(S"WorkingDir")->ToString();
+		else
+			workingDir = S"";
+		if (key->GetValue(S"LastFile"))
+			lastFile = key->GetValue(S"LastFile")->ToString();
+		else
+			lastFile = S"";
+		for (i = 0; i < 32; i += 2)
+		{
+			hex = keyStr->Substring(i, 2);
+			hexPtr = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(hex);
+			method_10(&done, hexPtr, 2);
+			drvKey[i / 2] = done;
+		}
+		if (method_107(drvKey) == 1)
+		{
+			toolTip_0->SetToolTip(pictureBox5, String::Concat(S"Drive Barcode found in KeyDB (", record, S" - ", jobName, S")", Environment::NewLine,
+			S"Barcode is: ", barcode, Environment::NewLine, S"Key is: ", keyStr));
+			toolTip_0->SetToolTip(pictureBox2, String::Concat(S"Drive Barcode found in KeyDB (", record, S" - ", jobName, S")", Environment::NewLine,
+			S"Barcode is: ", barcode, Environment::NewLine, S"Key is: ", keyStr));
+			pictureBox5->Visible = true;
+			pictureBox7->Visible = false;
+			pictureBox2->Visible = true;
+			pictureBox6->Visible = false;
+			if (String::Compare(lastFile, S"") != 0)
+				menuItem_21->Enabled = true;
+			menuItem_22->Enabled = true;
+			menuItem_23->Enabled = true;
+			menuItem_24->Enabled = true;
+			label133->Text = S"Verified";
+			label131->Text = S"Verified";
+			string_14 = keyStr;
+			string_15 = record;
+			string_16 = lastFile;
+			string_17 = workingDir;
+			key->Close();
+			Cursor = Cursors::Arrow;
+			if (bool_1 == true)
+				textBox6->AppendText(String::Concat(S"\r\n", S"Key found in KeyDB at record (", record, S" - ", jobName, S")",
+					S"\r\n", S"Key is: ", keyStr, S"\r\n", S"Key has been tested and verified, thanks C4eva ! ", S"\r\n"));
+			return 2;
+		}
+		return 1;
+	}
+	private: int method_174()
+	{
+		unsigned int i;
+		unsigned int j;
+		unsigned int k;
+		unsigned char* p;
+		unsigned int dev;
+		unsigned short index;
+		unsigned short port;
+		unsigned char serial[20];
+		unsigned char model2[40];
+		unsigned char model[40];
+		unsigned char swapped[512];
+		unsigned int done;
+		unsigned char identify[512];
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 1000);
+		if (AtaDataIn(0xEC, dev, 0, 0, 64, identify, &done, 0x200, 0x200, 1, &ctx))
+		{
+			label110->Text = S"No Drive Detected!";
+			label109->Text = S"";
+			label106->Text = S"";
+			label92->Text = S"";
+			label72->Text = S"No Drive Detected!";
+			label68->Text = S"";
+			label61->Text = S"";
+			label58->Text = S"";
+			label100->Text = S"No Drive Detected!";
+			label99->Text = S"";
+			label98->Text = S"";
+			label97->Text = S"";
+			return 0;
+		}
+		for (k = 0; k < 0x200; k += 2)
+		{
+			swapped[k] = identify[k + 1];
+			swapped[k + 1] = identify[k];
+		}
+		p = swapped + 54;
+		memset(model, 0, 40);
+		memset(model2, 0, 40);
+		memset(serial, 0, 20);
+		for (i = 0; i < 40; i++)
+		{
+			if (p[i] == 32)
+				break;
+			model[i] = p[i];
+		}
+		for (j = 0; j < 40 - i; j++)
+			model2[j] = p[j + i + 1];
+		p = swapped + 20;
+		for (i = 0; i < 20; i++)
+		{
+			if (p[i] != 32)
+				break;
+		}
+		for (j = 0; j < 20 - i; j++)
+			serial[j] = p[j + i];
+		label110->Text = S"";
+		label72->Text = S"";
+		label100->Text = S"";
+		label110->Text = method_176(model, i);
+		label72->Text = label110->Text;
+		label100->Text = label110->Text;
+		label109->Text = S"";
+		label68->Text = S"";
+		label99->Text = S"";
+		label109->Text = method_176(model2, j);
+		label68->Text = label109->Text;
+		label99->Text = label109->Text;
+		label106->Text = S"";
+		label61->Text = S"";
+		label98->Text = S"";
+		label106->Text = method_176(swapped + 46, 8);
+		label61->Text = label106->Text;
+		label98->Text = label106->Text;
+		label92->Text = S"";
+		label58->Text = S"";
+		label97->Text = S"";
+		label92->Text = method_176(serial, 20);
+		label58->Text = label92->Text;
+		label97->Text = label92->Text;
+		method_14();
+		method_18();
+		method_17();
+		checkBox6->CheckState = CheckState::Unchecked;
+		return 1;
+	}
+	private: int method_175()
+	{
+		unsigned int dev;
+		unsigned short index;
+		unsigned short port;
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 1000);
+		if (AtaNonData(8, dev, NULL, NULL, 64, 1, &ctx))   // DEVICE RESET
+			return 0;
+		return 1;
+	}
+	private: System::String* method_176(unsigned char* pByte_0, unsigned int uint_0)
+	{
+		String* hex;
+		String* text;
+		char buf[1];
+		for (unsigned int i = 0; i < uint_0; i++)
+		{
+			if (pByte_0[i] >= 32 && pByte_0[i] <= 126)
+			{
+				sprintf(buf, "%c", pByte_0[i]);
+				hex = "";
+				hex = String::Concat(hex, new String(buf));
+				text = String::Concat(text, hex);
+			}
+			else
+				text = String::Concat(text, S" ");
+		}
+		return text;
+	}
+	private: void comboBox1_SelectedIndexChanged(System::Object* sender, System::EventArgs* e)
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		if (!bool_1)
+			return;
+		if (bool_1 == true)
+			method_177();
+		int_9 = comboBox1->SelectedIndex;
+	}
+	private: void comboBox7_SelectedIndexChanged(System::Object* sender, System::EventArgs* e)
+	{
+		unsigned int index = comboBox7->SelectedIndex;
+		comboBox1->SelectedIndex = index;
+		comboBox13->SelectedIndex = index;
+	}
+	private: void comboBox13_SelectedIndexChanged(System::Object* sender, System::EventArgs* e)
+	{
+		unsigned int index = comboBox13->SelectedIndex;
+		comboBox1->SelectedIndex = index;
+		comboBox7->SelectedIndex = index;
+	}
+	private: void method_177()
+	{
+		System::Threading::Thread* t1;
+		System::Threading::Thread* t2;
+		System::Threading::Thread* t3;
+		System::Threading::Thread* t4;
+		unsigned int sel;
+		unsigned char portBytes[2];
+		sel = comboBox1->SelectedIndex;
+		if (sel == -1)
+			return;
+		comboBox7->SelectedIndex = sel;
+		comboBox13->SelectedIndex = sel;
+		label118->Text = S"";
+		label119->Text = S"";
+		label120->Text = S"";
+		label121->Text = S"";
+		label122->Text = S"";
+		label133->Text = S"";
+		label131->Text = S"";
+		if (usbState.handle2)
+			method_422();
+		if (usbState.handle3)
+			method_423();
+		if (!channels[sel].port)
+		{
+			if (!channels[sel].flag3)
+			{
+				usbState.altProduct = 0;
+				if (usbState.handle2)
+					method_422();
+				if (method_420() == 1)
+				{
+					label135->Text = S"X360USB PRO: Opened";
+					Application::DoEvents();
+					t1 = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::method_165));
+					t1->Start();
+				}
+			}
+			else
+			{
+				usbState.altProduct = 1;
+				if (usbState.handle3)
+					method_423();
+				if (method_421() == 1)
+				{
+					label135->Text = S"X360USB BADASS: Opened";
+					Application::DoEvents();
+					t2 = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::method_165));
+					t2->Start();
+				}
+			}
+		}
+		else
+		{
+			if (usbState.handle2)
+			{
+				method_424(1);
+				bool_9 = true;
+				method_422();
+				label135->Text = S"X360USB PRO: Closed";
+				Application::DoEvents();
+				t3 = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::method_165));
+				t3->Start();
+			}
+			if (usbState.handle3)
+			{
+				method_423();
+				label135->Text = S"X360USB BADASS: Closed";
+				Application::DoEvents();
+				t4 = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::method_165));
+				t4->Start();
+			}
+		}
+		if (channels[sel].flag2 == 1)
+		{
+			label117->Text = "SATA";
+			label83->Text = "SATA";
+		}
+		else if (channels[sel].flag2 == 2)
+		{
+			label117->Text = "USB ";
+			label83->Text = "USB ";
+		}
+		else
+		{
+			label117->Text = "IDE ";
+			label83->Text = "IDE ";
+		}
+		if (channels[sel].flag3)
+		{
+			label116->Text = "Secondary";
+			label81->Text = "Secondary";
+		}
+		else
+		{
+			label116->Text = "Primary  ";
+			label81->Text = "Primary  ";
+		}
+		if (channels[sel].drive == 0xA0)
+		{
+			label115->Text = "Master";
+			label76->Text = "Master";
+		}
+		else
+		{
+			label115->Text = "Slave ";
+			label76->Text = "Slave ";
+		}
+		if (!channels[sel].port)
+		{
+			if (!channels[sel].flag3)
+			{
+				label113->Text = String::Concat(S"XECUTER X360USB PRO", Environment::NewLine, S"( Ver ", string_23, S" )");
+				label75->Text = String::Concat(S"XECUTER X360USB PRO", Environment::NewLine, S"( Ver ", string_23, S" )");
+			}
+			else
+			{
+				label113->Text = String::Concat(S"XECUTER X360USB BAD ASS", Environment::NewLine, S"( Ver ", string_24, S" )");
+				label75->Text = String::Concat(S"XECUTER X360USB BAD ASS", Environment::NewLine, S"( Ver ", string_24, S" )");
+			}
+		}
+		else
+		{
+			label113->Text = new String(channels[sel].description);
+			label75->Text = new String(channels[sel].description);
+		}
+		portBytes[1] = channels[sel].port & 0xFF;
+		portBytes[0] = (channels[sel].port & 0xFF00) >> 8;
+		label123->Text = method_171(portBytes, 2, 0);
+		label84->Text = method_171(portBytes, 2, 0);
+		method_15();
+		method_19();
+		method_16();
+		pictureBox2->Visible = false;
+		pictureBox5->Visible = false;
+		menuItem_21->Enabled = false;
+		menuItem_22->Enabled = false;
+		menuItem_23->Enabled = false;
+		menuItem_24->Enabled = false;
+		Application::DoEvents();
+		method_172();
+	}
+	private: void button9_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_177();
+	}
+	private: void button10_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_177();
+	}
+	private: void button25_Click(System::Object* sender, System::EventArgs* e)
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned int count = comboBox1->Items->Count;
+		unsigned short port = channels[index].port;
+		method_177();
+		if (radioButton17->Checked == true && port == 0 && count != 0)
+		{
+			method_424(1);
+			bool_9 = true;
+			Sleep(10);
+			method_424(5);
+			Sleep(25);
+			method_424(7);
+		}
+	}
+	private: void method_178()
+	{
+		if (method_179() == 1)
+		{
+			if (bool_1 == true)
+				textBox6->AppendText(String::Concat(S"Drive is Hitachi.. ", S"\r\n"));
+		}
+		else if (method_180() == 1)
+		{
+			if (bool_1 == true)
+				textBox6->AppendText(String::Concat(S"Drive is Hitachi.. 78/79 ", S"\r\n"));
+		}
+		else if (method_181() == 1)
+		{
+			if (bool_1 == true)
+				textBox6->AppendText(String::Concat(S"Drive is Samsung.. ", S"\r\n"));
+			radioButton20->Checked = true;
+		}
+		else if (method_182() == 1)
+		{
+			if (bool_1 == true)
+				textBox6->AppendText(String::Concat(S"Drive is Benq.. ", S"\r\n"));
+			radioButton20->Checked = true;
+		}
+		else if (method_184() == 1)
+		{
+			if (bool_1 == true)
+				textBox6->AppendText(String::Concat(S"Drive is Slim Lite-On.. ", S"\r\n"));
+			if (radioButton21->Checked == true)
+				radioButton19->Checked = true;
+		}
+		else if (method_185() == 1)
+		{
+			if (bool_1 == true)
+				textBox6->AppendText(String::Concat(S"Drive is Slim Lite-On.. ", S"\r\n"));
+			if (radioButton21->Visible == true)
+				radioButton21->Checked = true;
+		}
+		else if (method_183() == 1)
+		{
+			if (bool_1 == true)
+				textBox6->AppendText(String::Concat(S"Drive is Lite-On.. ", S"\r\n"));
+			radioButton20->Checked = true;
+		}
+		else
+			textBox6->AppendText(String::Concat(S"Drive type Un-determined", S"\r\n"));
+	}
+	private: int method_179()
+	{
+		RegistryKey* key;
+		String* record;
+		String* noJob;
+		String* jobName;
+		String* workingDir;
+		String* lastFile;
+		unsigned int dev;
+		unsigned int idx;
+		unsigned short port;
+		unsigned int done;
+		unsigned char cdb[12];
+		unsigned char drvKey[16];
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		idx = comboBox1->SelectedIndex;
+		port = channels[idx].port;
+		if (channels[idx].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 500);
+		memset(drvKey, 0, 16);
+		memset(cdb, 0, 12);
+		cdb[0] = 0xE7;
+		cdb[1] = 'H';
+		cdb[2] = 'I';
+		cdb[3] = 'T';
+		cdb[4] = 1;
+		cdb[6] = 0x91;
+		cdb[7] = 0;
+		cdb[8] = 0x4F;
+		cdb[9] = 0;
+		cdb[10] = 0;
+		cdb[11] = 16;
+		if (AtapiDataIn(cdb, 12, dev, 0x200, drvKey, &done, 16, 1, &ctx))
+			return 0;
+		method_6(drvKey, 16, 0);
+		if (method_107(drvKey) == 1)
+		{
+			method_6(drvKey, 16, 0);
+			if (bool_1 == true)
+				textBox6->AppendText(String::Concat(S"Drive key ", string_0, S"\r\n"));
+			key = Registry::CurrentUser->CreateSubKey(S"JF_KeyDB\\KeyList");
+			if (key->GetValue(string_0))
+				record = key->GetValue(string_0)->ToString();
+			else
+			{
+				toolTip_0->SetToolTip(pictureBox5, String::Concat(S"Drive Key NOT in KeyDB ", Environment::NewLine, S"Key is: ", string_0));
+				toolTip_0->SetToolTip(pictureBox2, String::Concat(S"Drive Key NOT in KeyDB ", Environment::NewLine, S"Key is: ", string_0));
+				pictureBox5->Visible = true;
+				pictureBox7->Visible = false;
+				pictureBox2->Visible = true;
+				pictureBox6->Visible = false;
+				string_14 = noJob;
+				label133->Text = S"Verified";
+				label131->Text = S"Verified";
+				key->Close();
+				Cursor = Cursors::Arrow;
+				if (bool_1 == true)
+					textBox6->AppendText(String::Concat(S"\r\n", S"Key NOT in KeyDB ", S"\r\n", S"Key is: ", string_0, S"\r\n",
+						S"Key has been tested and verified, thanks C4eva ! ", S"\r\n"));
+				return 1;
+			}
+			key->Close();
+			key = Registry::CurrentUser->CreateSubKey(String::Concat(S"JF_KeyDB\\", record));
+			if (key->GetValue(S"JobName"))
+				jobName = key->GetValue(S"JobName")->ToString();
+			if (key->GetValue(S"WorkingDir"))
+				workingDir = key->GetValue(S"WorkingDir")->ToString();
+			else
+				workingDir = S"";
+			if (key->GetValue(S"LastFile"))
+				lastFile = key->GetValue(S"LastFile")->ToString();
+			else
+				lastFile = S"";
+			if (key->GetValue(S"Index"))
+				record = key->GetValue(S"Index")->ToString();
+			toolTip_0->SetToolTip(pictureBox5, String::Concat(S"Drive Key found in KeyDB (", record, S" - ", jobName, S")", Environment::NewLine,
+				S"Key is: ", string_0));
+			toolTip_0->SetToolTip(pictureBox2, String::Concat(S"Drive Key found in KeyDB (", record, S" - ", jobName, S")", Environment::NewLine,
+				S"Key is: ", string_0));
+			pictureBox5->Visible = true;
+			pictureBox7->Visible = false;
+			pictureBox2->Visible = true;
+			pictureBox6->Visible = false;
+			if (String::Compare(lastFile, S"") != 0)
+				menuItem_21->Enabled = true;
+			menuItem_22->Enabled = true;
+			menuItem_23->Enabled = true;
+			menuItem_24->Enabled = true;
+			string_14 = noJob;
+			string_15 = record;
+			string_16 = lastFile;
+			string_17 = workingDir;
+			label133->Text = S"Verified";
+			label131->Text = S"Verified";
+			key->Close();
+			Cursor = Cursors::Arrow;
+			if (bool_1 == true)
+				textBox6->AppendText(String::Concat(S"\r\n", S"Key found in KeyDB at record (", record, S" - ", jobName, S")",
+					S"\r\n", S"Key is: ", string_0, S"\r\n", S"Key has been tested and verified, thanks C4eva ! ", S"\r\n"));
+		}
+		return 1;
+	}
+	private: int method_180()
+	{
+		unsigned int dev;
+		unsigned int index;
+		unsigned short port;
+		unsigned char cdb[12];
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 250);
+		memset(cdb, 0, 12);
+		cdb[0] = 0xE7;                  // E7 'HIT' 30 90 90 D0 01: Mode B
+		cdb[1] = 'H';
+		cdb[2] = 'I';
+		cdb[3] = 'T';
+		cdb[4] = 0x30;
+		cdb[5] = 0x90;
+		cdb[6] = 0x90;
+		cdb[7] = 0xD0;
+		cdb[8] = 1;
+		if (AtapiNonData(cdb, 12, dev, 1, &ctx))
+			return 0;
+		return 1;
+	}
+	private: int method_181()
+	{
+		RegistryKey* key;
+		String* record;
+		String* noJob;
+		String* jobName;
+		String* workingDir;
+		String* lastFile;
+		unsigned int dev;
+		unsigned int idx;
+		unsigned short port;
+		unsigned char ff[16] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+		unsigned int cdbLen = 12;
+		unsigned int len = 16;
+		unsigned int done;
+		unsigned char drvKey[16];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		idx = comboBox1->SelectedIndex;
+		port = channels[idx].port;
+		if (channels[idx].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 250);
+		memset(cdb, 0, 12);
+		memset(drvKey, 0, 16);
+		cdb[0] = 0xFF;
+		cdb[1] = 8;
+		cdb[2] = 5;
+		cdb[4] = 5;
+		cdb[5] = 1;
+		cdb[6] = 3;
+		cdb[8] = 4;
+		cdb[9] = 7;
+		if (AtapiDataIn(cdb, cdbLen, dev, 0x200, drvKey, &done, len, 1, &ctx))
+			return 0;
+		if (method_107(drvKey) == 1)
+		{
+			method_6(drvKey, 16, 0);
+			key = Registry::CurrentUser->CreateSubKey(S"JF_KeyDB\\KeyList");
+			if (key->GetValue(string_0))
+				record = key->GetValue(string_0)->ToString();
+			else
+			{
+				toolTip_0->SetToolTip(pictureBox5, String::Concat(S"Drive Key NOT in KeyDB ", Environment::NewLine, S"Key is: ", string_0));
+				toolTip_0->SetToolTip(pictureBox2, String::Concat(S"Drive Key NOT in KeyDB ", Environment::NewLine, S"Key is: ", string_0));
+				pictureBox5->Visible = true;
+				pictureBox7->Visible = false;
+				pictureBox2->Visible = true;
+				pictureBox6->Visible = false;
+				string_14 = noJob;
+				label133->Text = S"Verified";
+				label131->Text = S"Verified";
+				key->Close();
+				Cursor = Cursors::Arrow;
+				if (bool_1 == true)
+					textBox6->AppendText(String::Concat(S"\r\n", S"Key NOT in KeyDB ", S"\r\n", S"Key is: ", string_0, S"\r\n",
+						S"Key has been tested and verified, thanks C4eva ! ", S"\r\n"));
+				return 1;
+			}
+			key->Close();
+			key = Registry::CurrentUser->CreateSubKey(String::Concat(S"JF_KeyDB\\", record));
+			if (key->GetValue(S"JobName"))
+				jobName = key->GetValue(S"JobName")->ToString();
+			if (key->GetValue(S"WorkingDir"))
+				workingDir = key->GetValue(S"WorkingDir")->ToString();
+			else
+				workingDir = S"";
+			if (key->GetValue(S"LastFile"))
+				lastFile = key->GetValue(S"LastFile")->ToString();
+			else
+				lastFile = S"";
+			if (key->GetValue(S"Index"))
+				record = key->GetValue(S"Index")->ToString();
+			toolTip_0->SetToolTip(pictureBox5, String::Concat(S"Drive Key found in KeyDB (", record, S" - ", jobName, S")", Environment::NewLine,
+				S"Key is: ", string_0));
+			toolTip_0->SetToolTip(pictureBox2, String::Concat(S"Drive Key found in KeyDB (", record, S" - ", jobName, S")", Environment::NewLine,
+				S"Key is: ", string_0));
+			pictureBox5->Visible = true;
+			pictureBox7->Visible = false;
+			pictureBox2->Visible = true;
+			pictureBox6->Visible = false;
+			if (String::Compare(lastFile, S"") != 0)
+				menuItem_21->Enabled = true;
+			menuItem_22->Enabled = true;
+			menuItem_23->Enabled = true;
+			menuItem_24->Enabled = true;
+			string_14 = noJob;
+			string_15 = record;
+			string_16 = lastFile;
+			string_17 = workingDir;
+			label133->Text = S"Verified";
+			label131->Text = S"Verified";
+			key->Close();
+			Cursor = Cursors::Arrow;
+			if (bool_1 == true)
+				textBox6->AppendText(String::Concat(S"\r\n", S"Key found in KeyDB at record (", record, S" - ", jobName, S")",
+					S"\r\n", S"Key is: ", string_0, S"\r\n", S"Key has been tested and verified, thanks C4eva ! ", S"\r\n"));
+		}
+		return 1;
+	}
+	private: int method_182()
+	{
+		unsigned int index;
+		unsigned int dev;
+		unsigned short port;
+		unsigned char data[16] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
+		unsigned int cdbLen = 12;
+		unsigned int done;
+		unsigned char cdb[12];
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].port == 0 && channels[index].flag3 == 1)
+			return 0;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 5000);
+		memset(cdb, 0, 12);
+		cdb[0] = 0xFD;
+		cdb[1] = 0x0F;
+		cdb[2] = 'B';
+		cdb[3] = 'E';
+		cdb[4] = 'N';
+		cdb[5] = 'Q';
+		cdb[6] = 0;
+		cdb[7] = 0;
+		cdb[8] = 16;
+		cdbLen = 12;
+		if (AtapiDataOut(cdb, 12, dev, 0x200, data, &done, 16, 1, &ctx))
+			return 0;
+		return 1;
+	}
+	private: int method_183()
+	{
+		unsigned int dev;
+		unsigned int index;
+		unsigned short port;
+		unsigned int done;
+		unsigned char data[96];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 250);
+		memset(cdb, 0, 12);
+		cdb[0] = 0x12;
+		cdb[1] = 0;
+		cdb[2] = 0;
+		cdb[3] = 0;
+		cdb[4] = 96;
+		cdb[5] = 0xC0;
+		cdb[6] = 0;
+		cdb[7] = 0;
+		cdb[8] = 'P';
+		cdb[9] = 'L';
+		cdb[10] = 'D';
+		cdb[11] = 'S';
+		if (AtapiDataIn(cdb, 12, dev, 0x200, data, &done, 96, 1, &ctx))
+			return 0;
+		if (data[8] != 'P' || data[9] != 'L' || data[10] != 'D' || data[11] != 'S')
+			return 0;
+		return 1;
+	}
+	private: int method_184()
+	{
+		unsigned int dev;
+		unsigned int index;
+		unsigned short port;
+		unsigned int done;
+		unsigned char data[116];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+		unsigned char model[8] = {'D', 'G', '-', '1', '6', 'D', '4', 'S'};
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 250);
+		memset(cdb, 0, 12);
+		cdb[0] = 0x12;
+		cdb[1] = 0;
+		cdb[2] = 0;
+		cdb[3] = 0;
+		cdb[4] = 116;
+		cdb[5] = 0xC0;
+		if (AtapiDataIn(cdb, 12, dev, 0x200, data, &done, 116, 1, &ctx))
+			return 0;
+		if (memcmp(data + 16, model, 8) == 0)
+			return 1;
+		return 0;
+	}
+	private: int method_185()
+	{
+		unsigned int dev;
+		unsigned int index;
+		unsigned short port;
+		unsigned int done;
+		unsigned char data[116];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+		unsigned char model[8] = {'D', 'G', '-', '1', '6', 'D', '5', 'S'};
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 250);
+		memset(cdb, 0, 12);
+		cdb[0] = 0x12;
+		cdb[1] = 0;
+		cdb[2] = 0;
+		cdb[3] = 0;
+		cdb[4] = 116;
+		cdb[5] = 0xC0;
+		if (AtapiDataIn(cdb, 12, dev, 0x200, data, &done, 116, 1, &ctx))
+			return 0;
+		if (memcmp(data + 16, model, 8) == 0)
+			return 1;
+		return 0;
+	}
+	private: void button18_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_14();
+		radioButton20->Checked = true;
+		method_197();
+		method_186();
+		method_15();
+	}
+	private: void method_186()
+	{
+		unsigned int index;
+		unsigned int off;
+		String* s;
+		unsigned int dev;
+		unsigned int id;
+		unsigned short port;
+		unsigned int done;
+		unsigned char block[16];
+		unsigned char cdb[12];
+		unsigned char enc[16];
+		GStruct3 ctx;
+
+		method_172();
+		if (String::Compare(Convert::ToString(label72->Text), S"No Drive Detected!") == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"No Drive Detected!", S"\n", S"Benq Un Lock aborted! "), S"Benq Un Lock", MessageBoxButtons::OK,
+				MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (String::Compare(Convert::ToString(label72->Text), S"Drive in Vendor Mode!") == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Drive in Vendor Mode!", S"\n", S"Benq Un Lock aborted!"), S"Benq Un Lock", MessageBoxButtons::OK,
+				MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return;
+		}
+		if (comboBox1->Items->Count == 0)
+			return;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 1000);
+		memset(enc, 0, 16);
+		memset(cdb, 0, 12);
+		cdb[0] = 0xFD;
+		cdb[1] = 15;
+		cdb[2] = 'B';
+		cdb[3] = 'E';
+		cdb[4] = 'N';
+		cdb[5] = 'Q';
+		cdb[6] = 0;
+		cdb[7] = 0;
+		cdb[8] = 16;
+		textBox6->AppendText(String::Concat(S"\r\n", S"Sending Magic Keys to Drive on port ", label123->Text, S"\r\n"));
+		for (off = 0; off < 0x310; off += 16)
+		{
+			memcpy(block, benqMagicKeys + off, 16);
+			method_391(block, enc, 16);
+			if (AtapiDataOut(cdb, 12, dev, 0x200, enc, &done, 16, 1, &ctx))
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(S"Benq-Un-Lock command returned an Error", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+				UnhookWindowsHookEx(hForm1Hook);
+				return;
+			}
+			index = comboBox1->SelectedIndex;
+			if (channels[index].port == 0 && channels[index].flag3 == 1)
+				method_424(88);
+			textBox6->AppendText(new String("."));
+		}
+		textBox6->AppendText(String::Concat(S"\r\n", S"Done!", S"\r\n"));
+		textBox6->AppendText(String::Concat(S"Sending Vendor Intro", s, S"\r\n"));
+		if (method_252() != 115)
+		{
+			Sleep(250);
+			if (method_252() != 115)
+			{
+				Sleep(250);
+				if (method_252() != 115)
+				{
+					Sleep(250);
+					if (method_252() != 115)
+					{
+						textBox6->AppendText(String::Concat(S"Vendor Intro Failed", s, S"\r\n"));
+						return;
+					}
+				}
+			}
+		}
+		else
+			label122->Text = S"Serial flash with status 0x73";
+		textBox6->AppendText(String::Concat(S"Requesting Device ID", s, S"\r\n"));
+		id = method_297();
+		if (method_206(id))
+			return;
+		if (bool_2)
+			method_187();
+	}
+	private: void method_187()
+	{
+		String* msg;
+		int i;
+		int result;
+		Cursor = Cursors::WaitCursor;
+		if (method_298())
+		{
+			Cursor = Cursors::Arrow;
+			return;
+		}
+		Cursor = Cursors::Arrow;
+		method_263();
+		tabControl5->SelectedTab = Firmtools;
+		if (slotInfo[1]->type == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Load Failed", S"\r\n"));
+			return;
+		}
+		msg = String::Concat(S"Drive has been unlocked, put in vendor mode and dumped.", S"\n");
+		msg = String::Concat(msg, S"iXtreme has auto-loaded and been spoofed from source.", S"\n\n");
+		msg = String::Concat(msg, S"Do You wish to proceed with erase and Flash", S"\n");
+		hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+			GetCurrentThreadId());
+		result = MessageBox::Show(msg, S"Auto Flash", MessageBoxButtons::YesNo, MessageBoxIcon::Asterisk, MessageBoxDefaultButton::Button2);
+		UnhookWindowsHookEx(hForm1Hook);
+		if (result == DialogResult::No)
+		{
+			textBox6->AppendText(String::Concat(S"Auto-Flashing was aborted!", S"\r\n"));
+			return;
+		}
+		Cursor = Cursors::WaitCursor;
+		method_299();
+		textBox6->AppendText(String::Concat(S"Writing target buffer to flash", S"\r\n"));
+		if (method_302() == 1)
+		{
+			Cursor = Cursors::Arrow;
+			return;
+		}
+		Cursor = Cursors::Arrow;
+		Sleep(500);
+		Cursor = Cursors::WaitCursor;
+		textBox6->AppendText(String::Concat(S"\r\n", S"Flash Verification Test !"));
+		method_298();
+		Cursor = Cursors::Arrow;
+		for (i = 0; i < 0x40000; i++)
+		{
+			if (slots[2].image[i] != slots[1].image[i])
+			{
+				textBox6->AppendText(String::Concat(S"Write Verify Failed !", S"\r\n"));
+				return;
+			}
+		}
+		textBox6->AppendText(String::Concat(S"Write verified OK !", S"\r\n\r\n"));
+		string_2 = S"Write verified !";
+		string_3 = S"OK";
+	}
+	private: void method_188()
+	{
+		int i;
+		String* msg;
+		int result;
+		Cursor = Cursors::WaitCursor;
+		Application::DoEvents();
+		textBox6->AppendText(S"\r\n");
+		for (i = 0; i < 12; i++)
+		{
+			Sleep(250);
+			textBox6->AppendText(S".");
+		}
+		textBox6->AppendText(S"\r\n");
+		if (method_307())
+		{
+			Cursor = Cursors::Arrow;
+			return;
+		}
+		if (memcmp(slots[2].image + 0x14100, fwSig7485, 6))
+		{
+			Cursor = Cursors::Arrow;
+			return;
+		}
+		Cursor = Cursors::Arrow;
+		method_264();
+		textBox6->AppendText(String::Concat(S"\r\n", S"Loading MTK_Flash source file ", S"\r\n"));
+		if (slotInfo[1]->type == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Load Failed", S"\r\n"));
+			return;
+		}
+		msg = String::Concat(S"Drive has been unlocked, put in vendor mode and dumped.", S"\n");
+		msg = String::Concat(msg, S"iXtreme has auto-loaded and been spoofed from source.", S"\n\n");
+		msg = String::Concat(msg, S"Do You wish to proceed with erase and Flash", S"\n");
+		hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+			GetCurrentThreadId());
+		result = MessageBox::Show(msg, S"Auto Flash", MessageBoxButtons::YesNo, MessageBoxIcon::Asterisk, MessageBoxDefaultButton::Button2);
+		UnhookWindowsHookEx(hForm1Hook);
+		if (result == DialogResult::No)
+		{
+			textBox6->AppendText(String::Concat(S"Auto-Flashing was aborted!", S"\r\n"));
+			return;
+		}
+		Cursor = Cursors::WaitCursor;
+		method_311();
+		textBox6->AppendText(String::Concat(S"Writing target buffer to flash", S"\r\n"));
+		if (method_326() == 1)
+		{
+			Cursor = Cursors::Arrow;
+			return;
+		}
+		Cursor = Cursors::Arrow;
+		Sleep(500);
+		Cursor = Cursors::WaitCursor;
+		textBox6->AppendText(String::Concat(S"\r\n", S"Flash Verification Test !"));
+		method_307();
+		Cursor = Cursors::Arrow;
+		for (i = 0; i < 0x40000; i++)
+		{
+			if (slots[2].image[i] != slots[1].image[i])
+			{
+				textBox6->AppendText(String::Concat(S"Write Verify Failed !", S"\r\n"));
+				return;
+			}
+		}
+		textBox6->AppendText(String::Concat(S"Write verified OK !", S"\r\n\r\n"));
+		string_2 = S"Write verified !";
+		string_3 = S"OK";
+	}
+	private: void button40_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_14();
+		method_197();
+		if (String::Compare(label109->Text, 0, S"DG-16D5S", 0, 8) == 0)
+			method_190();
+		else
+			method_189();
+		method_15();
+	}
+	private: int method_189()
+	{
+		String* text;
+		unsigned char password[16];
+		char buf[260] = {0};
+		text = S"";
+		sprintf(buf, "");
+		Cursor = Cursors::WaitCursor;
+		method_172();
+		radioButton19->Checked = true;
+		if (String::Compare(Convert::ToString(label72->Text), S"No Drive Detected!") == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"No Drive Detected!", S"\n", S"Slim Un Lock aborted! "), S"Slim Un Lock", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return 0;
+		}
+		if (String::Compare(Convert::ToString(label72->Text), S"Drive in Vendor Mode!") == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Drive in Vendor Mode!", S"\n", S"Slim Un Lock aborted!"), S"Slim Un Lock", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return 0;
+		}
+		method_82();
+		method_85(password);
+		if (method_87(password) == 0)
+		{
+			Cursor = Cursors::Arrow;
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Unlock failed !", S"Slim Un Lock", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 0;
+		}
+		if (method_200() == 0)
+		{
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		Cursor = Cursors::Arrow;
+		return 1;
+	}
+	private: int method_190()
+	{
+		String* text;
+		unsigned char password[16];
+		char buf[260] = {0};
+		text = S"";
+		sprintf(buf, "");
+		Cursor = Cursors::WaitCursor;
+		method_172();
+		radioButton19->Checked = true;
+		if (String::Compare(Convert::ToString(label72->Text), S"No Drive Detected!") == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"No Drive Detected!", S"\n", S"Slim Un Lock aborted! "), S"Slim Un Lock", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return 0;
+		}
+		if (String::Compare(Convert::ToString(label72->Text), S"Drive in Vendor Mode!") == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Drive in Vendor Mode!", S"\n", S"Slim Un Lock aborted!"), S"Slim Un Lock", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			label88->Text = S" ";
+			label87->Text = S" ";
+			return 0;
+		}
+		method_82();
+		method_86(password);
+		if (method_88(password) == 0)
+		{
+			Cursor = Cursors::Arrow;
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Unlock failed !", S"Slim Un Lock", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 0;
+		}
+		if (method_201() == 0)
+		{
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		Cursor = Cursors::Arrow;
+		return 1;
+	}
+	private: void button21_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_14();
+		radioButton20->Checked = true;
+		method_191();
+		method_15();
+	}
+	private: void method_191()
+	{
+		String* msg;
+		unsigned int index;
+		unsigned int dev;
+		String* none;                 // never assigned, so it adds nothing to the text
+		unsigned int id;
+		unsigned char* p;
+		int result;
+		unsigned short port;
+		unsigned char buf[64];
+		unsigned int done;
+		unsigned char data[16];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+		unsigned char payload[64] = {0, 0, 0, 0, 0, 0, 0, 0, 0xFB, 0x30,
+			0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+			0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+			0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+		unsigned char ff[16] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+
+		if (comboBox1->Items->Count == 0)
+			return;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		if (!bool_2)
+		{
+			msg = String::Concat(S"Sammy_Un_Lock will unlock a Samsung MS28 with stock f/w and LT ", S"\n");
+			msg = String::Concat(msg, S"and LT+ flashed drives. ", S"\n");
+			msg = String::Concat(msg, S"For iXtreme ver 1.4 and before, unlock using 0800 DVD. ", S"\n");
+			msg = String::Concat(msg, S"For iXtreme 1.5, unlock drive by powering up with tray half open.", S"\n");
+			msg = String::Concat(msg, S"Do you wish to proceed anyway ?", S"\n");
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			result = MessageBox::Show(msg, S"Sammy-Un-Lock", MessageBoxButtons::YesNo, MessageBoxIcon::Information,
+				MessageBoxDefaultButton::Button2);
+			UnhookWindowsHookEx(hForm1Hook);
+			if (result == 7)
+			{
+				textBox6->AppendText(String::Concat(S"Sammy-Un-Lock NOT sent ", S"\r\n"));
+				return;
+			}
+		}
+		Application::DoEvents();
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		memset(cdb, 0, 12);
+		cdb[0] = 0xFF;
+		cdb[1] = 8;
+		cdb[2] = 5;
+		cdb[4] = 5;
+		cdb[5] = 1;
+		cdb[6] = 3;
+		cdb[8] = 4;
+		cdb[9] = 7;
+		textBox6->AppendText(String::Concat(S"\r\n", S"Sending Sammy_Un_Lock to Drive on port ", label123->Text, S"\r\n"));
+		if (AtapiDataIn(cdb, 12, dev, 0x200, data, &done, 16, 1, &ctx))
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Failed at Stage 1", S"Sammy_Un_Lock", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		textBox6->AppendText(String::Concat(S"Stage 1, Complete!", S"\r\n"));
+		if (data[0] == ff[0])
+			memset(data, 0, 16);
+		memcpy(buf, payload, 64);
+		memset(cdb, 0, 12);
+		cdb[0] = 0x55;
+		cdb[8] = 58;
+		if (AtapiDataOut(cdb, 12, dev, 0x200, buf, &done, 64, 1, &ctx))
+		{
+			Sleep(2000);
+			if (AtapiDataOut(cdb, 12, dev, 0x200, buf, &done, 64, 1, &ctx))
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(S"Failed at Stage 2", S"Sammy_Un_Lock", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+				UnhookWindowsHookEx(hForm1Hook);
+				return;
+			}
+		}
+		textBox6->AppendText(String::Concat(S"Stage 2, Complete!", S"\r\n"));
+		if (channels[index].port == 0 && channels[index].flag3 == 1)
+			method_424(88);
+		Sleep(2000);
+		p = buf + 10;
+		memcpy(p, data, 16);
+		if (AtapiDataOut(cdb, 12, dev, 0x200, buf, &done, 64, 1, &ctx))
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Failed at Stage 3", S"Sammy_Un_Lock", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		textBox6->AppendText(String::Concat(S"Stage 3, Complete!", S"\r\n", S"Done!", S"\r\n"));
+		if (channels[index].port == 0 && channels[index].flag3 == 1)
+			method_424(88);
+		Application::DoEvents();
+		textBox6->AppendText(String::Concat(S"Sending Vendor Intro", none, S"\r\n"));
+		Application::DoEvents();
+		if (method_252() != 112)
+		{
+			Sleep(250);
+			if (method_252() != 112)
+			{
+				Sleep(250);
+				if (method_252() != 112)
+				{
+					Sleep(250);
+					if (method_252() != 112)
+					{
+						textBox6->AppendText(String::Concat(S"Vendor Intro Failed", none, S"\r\n"));
+						return;
+					}
+				}
+			}
+		}
+		else
+			label122->Text = S"Parallel flash with Status 0x70";
+		textBox6->AppendText(String::Concat(S"Requesting Device ID", none, S"\r\n"));
+		id = method_290();
+		if (method_206(id))
+			return;
+		if (bool_2)
+			method_193();
+	}
+	private: void method_192()
+	{
+		String* path;
+		SaveFileDialog* dlg;
+		FILE* file;
+		unsigned int dev;
+		unsigned int index;
+		char* name;
+		unsigned short port;
+		unsigned int done;
+		unsigned char key[16];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+		unsigned char ff[16] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+
+		if (comboBox1->Items->Count == 0)
+			return;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		memset(cdb, 0, 12);
+		cdb[0] = 0xFF;
+		cdb[1] = 8;
+		cdb[2] = 5;
+		cdb[4] = 5;
+		cdb[5] = 1;
+		cdb[6] = 3;
+		cdb[8] = 4;
+		cdb[9] = 7;
+		textBox6->AppendText(String::Concat(S"\r\n", S"Retrieving Key from Samsung Drive on port ", label123->Text, S"\r\n"));
+		if (AtapiDataIn(cdb, 12, dev, 0x200, key, &done, 16, 1, &ctx))
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(new String("Failed to retrieve key"), S"Sammy_Key", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		if (key[0] == ff[0])
+			memset(key, 0, 16);
+		method_6(key, 16, 0);
+		textBox6->AppendText(String::Concat(S"Extracted drive key ", string_0, S"\r\n"));
+		if (bool_2)
+			path = String::Concat(string_10, S"\\", string_0, S".bin");
+		else
+		{
+			dlg = new SaveFileDialog();
+			dlg->Filter = S"Firmware Images (*.bin)|*.bin|All Files (*.*)|*.*";
+			dlg->DefaultExt = S".bin";
+			dlg->FileName = String::Concat(string_0, S".bin");
+			dlg->RestoreDirectory = false;
+			if (bool_2)
+				dlg->InitialDirectory = string_10;
+			if (dlg->ShowDialog() == DialogResult::OK)
+				path = Path::GetFullPath(dlg->FileName);
+			else
+				return;
+		}
+		name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+		file = fopen(name, "wb");
+		if (!file)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(path, S"Can't open file", MessageBoxButtons::OK);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		fwrite(key, 16, 1, file);
+		fclose(file);
+		textBox6->AppendText(String::Concat(S"Sammy key saved to ", path, S"\r\n"));
+	}
+	private: void method_193()
+	{
+		String* msg;
+		int i;
+		int result;
+		Cursor = Cursors::WaitCursor;
+		if (method_291())
+		{
+			Cursor = Cursors::Arrow;
+			return;
+		}
+		Cursor = Cursors::Arrow;
+		method_262();
+		textBox6->AppendText(String::Concat(S"\r\n", S"Loading MTK_Flash source file ", S"\r\n"));
+		if (slotInfo[1]->type == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Load Failed", S"\r\n"));
+			return;
+		}
+		msg = String::Concat(S"Drive has been unlocked, put in vendor mode and dumped.", S"\n");
+		msg = String::Concat(msg, S"iXtreme has auto-loaded and been spoofed from source.", S"\n\n");
+		msg = String::Concat(msg, S"Do You wish to proceed with erase and Flash", S"\n");
+		hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+			GetCurrentThreadId());
+		result = MessageBox::Show(msg, S"Auto Flash", MessageBoxButtons::YesNo, MessageBoxIcon::Asterisk, MessageBoxDefaultButton::Button2);
+		UnhookWindowsHookEx(hForm1Hook);
+		if (result == DialogResult::No)
+		{
+			textBox6->AppendText(String::Concat(S"Auto-Flashing was aborted!", S"\r\n"));
+			return;
+		}
+		textBox6->AppendText(String::Concat(S"Writing target buffer to flash", S"\r\n"));
+		Cursor = Cursors::WaitCursor;
+		method_292();
+		if (method_296() == 1)
+		{
+			Cursor = Cursors::Arrow;
+			return;
+		}
+		Cursor = Cursors::Arrow;
+		Sleep(500);
+		Cursor = Cursors::WaitCursor;
+		textBox6->AppendText(String::Concat(S"\r\n", S"Flash Verification Test !"));
+		method_291();
+		Cursor = Cursors::Arrow;
+		for (i = 0; i < 0x40000; i++)
+		{
+			if (slots[2].image[i] != slots[1].image[i])
+			{
+				textBox6->AppendText(String::Concat(S"Write Verify Failed !", S"\r\n"));
+				return;
+			}
+		}
+		textBox6->AppendText(String::Concat(S"Write verified OK !", S"\r\n\r\n"));
+		string_2 = S"Write verified !";
+		string_3 = S"OK";
+	}
+	private: void method_194()
+	{
+		if (String::Compare(label109->Text, 0, S"DG-16D5S", 0, 8) == 0)
+			method_196();
+		else
+			method_195();
+	}
+	private: void method_195()
+	{
+		unsigned int index;
+		unsigned int dev;
+		unsigned char* p;
+		unsigned short port;
+		unsigned int done;
+		unsigned char cdb[12];
+		unsigned char data[64];
+		GStruct3 ctx;
+		unsigned char page[64] = {0, 0, 0, 0, 0, 0, 0, 0, 0xFB, 48, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+		unsigned char ff[16] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+
+		if (comboBox1->Items->Count == 0)
+			return;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 1000);
+		memcpy(data, page, 64);
+		memset(cdb, 0, 12);
+		cdb[0] = 85;
+		cdb[8] = 58;
+		if (AtapiDataOut(cdb, 12, dev, 0x200, data, &done, 64, 1, &ctx))
+		{
+			Sleep(2000);
+			if (AtapiDataOut(cdb, 12, dev, 0x200, data, &done, 64, 1, &ctx))
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(S"Failed at Stage 1", S"Set Drive Key", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+				UnhookWindowsHookEx(hForm1Hook);
+				return;
+			}
+		}
+		textBox6->AppendText(String::Concat(S"Stage 1, Complete!", S"\r\n"));
+		if (channels[index].port == 0 && channels[index].flag3 == 1)
+			method_424(88);
+		Sleep(2000);
+		p = data + 10;
+		memcpy(p, slotInfo[1]->key, 16);
+		if (AtapiDataOut(cdb, 12, dev, 0x200, data, &done, 64, 1, &ctx))
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Failed at Stage 2", S"Set Drive Key", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		if (channels[index].port == 0 && channels[index].flag3 == 1)
+			method_424(88);
+		textBox6->AppendText(String::Concat(S"Stage 2, Complete!", S"\r\n", S"Done!", S"\r\n"));
+	}
+	private: void method_196()
+	{
+		unsigned int index;
+		unsigned int dev;
+		unsigned short port;
+		unsigned int done;
+		unsigned char cdb[12];
+		unsigned char data[26];
+		GStruct3 ctx;
+		unsigned char page[26] = {0, 0, 0, 0, 0, 0, 0, 0, 0xAB, 16, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+
+		if (comboBox1->Items->Count == 0)
+			return;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 1000);
+		memcpy(data, page, 26);
+		memset(cdb, 0, 12);
+		cdb[0] = 85;
+		cdb[8] = 26;
+		memcpy(data + 10, slotInfo[1]->key, 16);
+		if (AtapiDataOut(cdb, 12, dev, 0x200, data, &done, 26, 1, &ctx))
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Failed at Stage 1", S"Set Drive Key", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		if (channels[index].port == 0 && channels[index].flag3 == 1)
+			method_424(88);
+		textBox6->AppendText(String::Concat(S"Stage 1, Complete!", S"\r\n", S"Done!", S"\r\n"));
+	}
+	private: void button17_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_14();
+		bool_1 = false;
+		method_197();
+		method_197();
+		method_198();
+		bool_1 = true;
+		method_15();
+	}
+	private: void method_197()
+	{
+		String* id;
+		String* item;
+		String* letter;
+		String* msg;
+		int i;
+		int result;
+		int count;
+		method_360();
+		method_172();
+		id = String::Concat(label72->Text, label68->Text, label61->Text);
+		count = comboBox16->Items->Count;
+		for (i = 0; i < count; i++)
+		{
+			item = Convert::ToString(comboBox16->Items->Item[i]);
+			letter = item->Substring(0, 3);
+			item = item->Substring(5, 28);
+			if (String::Compare(id, item) == 0)
+			{
+				msg = String::Concat(S"", S"The drive on I/O port ", label84->Text, S" has windows drive letter ", letter, S"\n");
+				msg = String::Concat(msg, S"assigned to it. This may cause read back issues.", S"\n\n");
+				msg = String::Concat(msg, S"Do you wish to disable ", letter, S" ?");
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				result = MessageBox::Show(msg, S"Warning", MessageBoxButtons::YesNo, MessageBoxIcon::Hand,
+					MessageBoxDefaultButton::Button1);
+				UnhookWindowsHookEx(hForm1Hook);
+				if (result == 7)
+					return;
+				method_335(letter);
+				return;
+			}
+		}
+	}
+	private: void method_198()
+	{
+		unsigned int id;
+		unsigned char st;
+		String* s;
+		int result;
+		bool retried = false;
+		String* all;
+		unsigned int index;
+		System::Threading::Thread* thread;
+		unsigned int now;
+		unsigned int start;
+		System::Threading::Thread* thread2;
+		char hex[1];                  // JungleFlasher's size: sprintf writes 3 bytes into it
+		unsigned int sel10;
+
+		sel10 = comboBox10->SelectedIndex;
+		if (comboBox1->Items->Count == 0)
+			return;
+		index = comboBox1->SelectedIndex;
+		label118->Text = S"";
+		label119->Text = S"";
+		label120->Text = S"";
+		label121->Text = S"";
+		label122->Text = S"";
+		textBox6->AppendText(String::Concat(S"Sending Vendor Intro to port ", label123->Text, S"\r\n"));
+		if (radioButton19->Checked == true)
+			st = method_253();
+		else if (radioButton21->Checked == true)
+			st = method_254();
+		else
+			st = method_252();
+		bool_0 = false;
+		if (st == 115)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Serial flash found with Status 0x73", S"\r\n"));
+			label122->Text = S"Serial flash with status 0x73";
+			textBox6->AppendText(String::Concat(S"\r\n", S"Sending Device ID request to port ", label123->Text, S"\r\n"));
+			id = method_297();
+		}
+		else if (st == 112)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Parallel flash found with Status 0x70", S"\r\n"));
+			label122->Text = S"Parallel flash with Status 0x70";
+			textBox6->AppendText(String::Concat(S"\r\n", S"Sending Device ID request to port ", label123->Text, S"\r\n"));
+			id = method_290();
+		}
+		else if (st == 114)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Serial flash found with Status 0x72", S"\r\n"));
+			label122->Text = S"Serial flash with status 0x72";
+			textBox6->AppendText(String::Concat(S"\r\n", S"Sending Device ID request to port ", label123->Text, S"\r\n"));
+			Sleep(1000);
+			id = method_303();
+			if (radioButton19->Checked == true)
+				method_239();
+			if (radioButton21->Checked == true)
+				method_240();
+			if (radioButton20->Checked == true)
+				method_241();
+			if (id == 0)
+			{
+				Sleep(1000);
+				id = method_303();
+			}
+			if (id == 0xFFFF)
+			{
+				Sleep(1000);
+				id = method_303();
+				if (id == 0xFFFF)
+				{
+					hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+						GetCurrentThreadId());
+					result = MessageBox::Show(String::Concat(S"Please return MRA Hack device to the Normal position !", S"\r\n\r\n",
+						S"Then, press OK to continue."), S"Device ID Failed !", MessageBoxButtons::OKCancel, MessageBoxIcon::Exclamation);
+					UnhookWindowsHookEx(hForm1Hook);
+					if (result == 1)
+						id = method_303();
+					else
+						return;
+				}
+			}
+		}
+		else
+		{
+			sprintf(hex, "%01X", st);
+			s = new String("");
+			s = String::Concat(s, new String(hex));
+			all = String::Concat(all, s);
+			textBox6->AppendText(String::Concat(S"Status 0x", all, S"\r\n"));
+			if (method_130() == 1)
+			{
+				result = 6;
+				thread = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::method_132));
+				thread->Start();
+			}
+			else
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				result = MessageBox::Show(String::Concat(S"If you wish to resend the command you should click Yes.", S"\n",
+					S"Power off the drive and then back on (within 1 second).", S"\n\n", S"Press Escape to cancel."),
+					S"MTK Vendor Intro failed", MessageBoxButtons::YesNo, MessageBoxIcon::Question);
+				UnhookWindowsHookEx(hForm1Hook);
+			}
+			if (result == 6)
+			{
+				textBox6->AppendText(String::Concat(S"Re-sending Vendor Intro: ", S"\r\n"));
+				start = GetTime();
+				while ((st != 112) & (st != 114) & (st != 115))
+				{
+					now = GetTime();
+					if (now - start >= 200000)
+					{
+						textBox6->AppendText(String::Concat(S"\r\n", S"Device Intro failed!", S"\r\n"));
+						return;
+					}
+					if (GetAsyncKeyState(VK_ESCAPE))
+					{
+						textBox6->AppendText(String::Concat(S"\r\n", S"Aborted by User!", S"\r\n"));
+						return;
+					}
+					if (retried == true)
+					{
+						Sleep(500);
+						st = method_252();
+					}
+					else
+						st = method_250();
+					sprintf(hex, "%01X", st);
+					s = new String("");
+					s = String::Concat(s, new String(hex));
+					label122->Text = String::Concat(S"Status 0x", s);
+					Application::DoEvents();
+					textBox6->AppendText(new String("."));
+					if (st == 115)
+					{
+						textBox6->AppendText(String::Concat(S"\r\n", S"Serial flash found with Status 0x73", S"\r\n"));
+						label122->Text = S"Serial flash with status 0x73";
+						textBox6->AppendText(String::Concat(S"\r\n", S"Sending Device ID request to port ", label123->Text, S"\r\n"));
+						id = method_297();
+						break;
+					}
+					if (st == 112)
+					{
+						textBox6->AppendText(String::Concat(S"\r\n", S"Parallel flash found with Status 0x70", S"\r\n"));
+						label122->Text = S"Parallel flash with Status 0x70";
+						textBox6->AppendText(String::Concat(S"\r\n", S"Sending Device ID request to port ", label123->Text, S"\r\n"));
+						id = method_290();
+						break;
+					}
+					if (st == 114)
+					{
+						textBox6->AppendText(String::Concat(S"\r\n", S"Serial flash found with Status 0x72", S"\r\n"));
+						label122->Text = S"Serial flash with status 0x72";
+						textBox6->AppendText(String::Concat(S"\r\n", S"Sending Device ID request to port ", label123->Text, S"\r\n"));
+						Sleep(1500);
+						id = method_303();
+						if (radioButton19->Checked == true)
+							method_239();
+						if (radioButton20->Checked == true)
+							method_241();
+						if (radioButton21->Checked == true)
+							method_240();
+						if (id == 0)
+						{
+							Sleep(1000);
+							id = method_303();
+						}
+						if (id == 0xFFFF)
+						{
+							Sleep(1000);
+							id = method_303();
+							if (id == 0xFFFF)
+							{
+								hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+									GetCurrentThreadId());
+								result = MessageBox::Show(String::Concat(S"Please return MRA Hack Device to the Normal position !", S"\r\n\r\n",
+									S"Then, press OK to continue."), S"Device ID Failed !", MessageBoxButtons::OKCancel, MessageBoxIcon::Exclamation);
+								UnhookWindowsHookEx(hForm1Hook);
+								if (result == 1)
+									id = method_303();
+								else
+									return;
+							}
+						}
+						break;
+					}
+					if (st == 0xD1 && !retried)
+					{
+						retried = true;
+						if (method_130() == 1)
+							thread2 = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::method_132));
+					}
+					if (channels[index].port == 0 && channels[index].flag3 == 1)
+						Sleep(50);
+					else
+						Sleep(250);
+				}
+			}
+			else
+			{
+				id = 0;
+				return;
+			}
+		}
+		if (method_206(id))
+			return;
+		Sleep(1000);
+		if (bool_2 & (st == 115))
+			method_187();
+		if (bool_2 & (st == 112))
+			method_193();
+		if (bool_2 & (st == 114) & (radioButton20->Checked == true))
+			method_188();
+	}
+	private: void method_199()
+	{
+		unsigned char st = 0;
+		String* s;
+		unsigned int j;
+		unsigned int i;
+		System::Threading::Thread* thread;
+		String* status;
+		int result;
+		unsigned int now;
+		unsigned int start;
+		char hex[1];                  // JungleFlasher's size: sprintf writes 3 bytes into it
+		unsigned int index;
+		unsigned int sel10;
+		bool unused = false;
+
+		sel10 = comboBox10->SelectedIndex;
+		if (comboBox1->Items->Count == 0)
+			return;
+		index = comboBox1->SelectedIndex;
+		label118->Text = S"";
+		label119->Text = S"";
+		label120->Text = S"";
+		label121->Text = S"";
+		label122->Text = S"";
+		textBox6->AppendText(String::Concat(S"Sending Vendor Intro to port ", label123->Text, S"\r\n"));
+		bool_0 = false;
+		for (i = 0x89; i < 0x100; i++)
+		{
+			for (j = 0; j < 0x100; j++)
+			{
+				sprintf(hex, "%02X", (unsigned char)i);
+				s = new String("");
+				s = String::Concat(s, new String(hex));
+				label118->Text = String::Concat(S"0x", s);
+				sprintf(hex, "%02X", (unsigned char)j);
+				s = new String("");
+				s = String::Concat(s, new String(hex));
+				label119->Text = String::Concat(S"0x", s);
+				if (method_130() == 1)
+				{
+				result = 6;
+					thread = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::method_132));
+					thread->Start();
+				}
+				else
+				{
+					hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+						GetCurrentThreadId());
+					result = MessageBox::Show(String::Concat(S"If you wish to resend the command you should click Yes.", S"\n",
+						S"Power off the drive and then back on (within 1 second).", S"\n\n", S"Press Escape to cancel."),
+						S"MTK Vendor Intro failed", MessageBoxButtons::YesNo, MessageBoxIcon::Question);
+					UnhookWindowsHookEx(hForm1Hook);
+				}
+				if (result == 6)
+				{
+					start = GetTime();
+					while ((st != 112) & (st != 114) & (st != 115) & (st != 112) & (st != 82))
+					{
+						now = GetTime();
+						if (now - start >= 3000)
+							break;
+						if (GetAsyncKeyState(VK_ESCAPE))
+						{
+							textBox6->AppendText(String::Concat(S"\r\n", S"Aborted by User!", S"\r\n"));
+							return;
+						}
+						st = method_255((unsigned char)j, (unsigned char)i);
+						sprintf(hex, "%01X", st);
+						status = new String("");
+						status = String::Concat(status, new String(hex));
+						label122->Text = String::Concat(S"Status 0x", status);
+						Application::DoEvents();
+						if (st == 115)
+						{
+							textBox6->AppendText(String::Concat(S"\r\n", S"Serial flash found with Status 0x73", S"\r\n"));
+							label122->Text = S"Serial flash with status 0x73";
+							return;
+						}
+						if (st == 112)
+						{
+							textBox6->AppendText(String::Concat(S"\r\n", S"Parallel flash found with Status 0x70", S"\r\n"));
+							label122->Text = S"Parallel flash with Status 0x70";
+							return;
+						}
+						if (st == 114)
+						{
+							textBox6->AppendText(String::Concat(S"\r\n", S"Serial flash found with Status 0x72", S"\r\n"));
+							label122->Text = S"Serial flash with status 0x72";
+							return;
+						}
+						Sleep(250);
+					}
+				}
+			}
+		}
+	}
+	private: int method_200()
+	{
+		String* s;
+		unsigned char st;
+		unsigned int id;
+		String* all;
+		int result;
+		System::Threading::Thread* thread;
+		unsigned int now;
+		unsigned int start;
+		char hex[1];                  // JungleFlasher's size: sprintf writes 3 bytes into it
+		unsigned int sel10;
+
+		sel10 = comboBox10->SelectedIndex;
+		label118->Text = S"";
+		label119->Text = S"";
+		label120->Text = S"";
+		label121->Text = S"";
+		label122->Text = S"";
+		textBox6->AppendText(String::Concat(S"Sending Vendor Intro to port ", label123->Text, S"\r\n"));
+		st = method_253();
+		bool_0 = false;
+		if (st == 114)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Serial flash found with Status 0x72", S"\r\n"));
+			label122->Text = S"Serial flash with status 0x72";
+			textBox6->AppendText(String::Concat(S"\r\n", S"Sending Device ID request to port ", label123->Text, S"\r\n"));
+			Sleep(100);
+			radioButton19->Checked = true;
+			id = method_305();
+		}
+		else
+		{
+			sprintf(hex, "%02X", st);
+			s = new String("");
+			s = String::Concat(s, new String(hex));
+			all = String::Concat(all, s);
+			textBox6->AppendText(String::Concat(S"Status 0x", all, S"\r\n"));
+			if (method_130() == 1)
+			{
+				result = 6;
+				thread = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::method_132));
+				thread->Start();
+			}
+			else
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				result = MessageBox::Show(String::Concat(S"If you wish to resend the command you should click Yes.", S"\n",
+					S"Power off the drive and then back on (within 1 second).", S"\n\n", S"Press Escape to cancel."),
+					S"MTK Vendor Intro failed", MessageBoxButtons::YesNo, MessageBoxIcon::Question);
+				UnhookWindowsHookEx(hForm1Hook);
+			}
+			if (result == 6)
+			{
+				textBox6->AppendText(String::Concat(S"Re-sending Vendor Intro: ", S"\r\n"));
+				start = GetTime();
+				while (st != 114)
+				{
+					now = GetTime();
+					if (now - start >= 10000)
+					{
+						textBox6->AppendText(String::Concat(S"\r\n", S"Device Intro failed!", S"\r\n"));
+						return 0;
+					}
+					if (GetAsyncKeyState(VK_ESCAPE))
+					{
+						textBox6->AppendText(String::Concat(S"\r\n", S"Aborted by User!", S"\r\n"));
+						return 0;
+					}
+					st = method_253();
+					sprintf(hex, "%01X", st);
+					s = new String("");
+					s = String::Concat(s, new String(hex));
+					label122->Text = String::Concat(S"Status 0x", s);
+					Application::DoEvents();
+					textBox6->AppendText(new String("."));
+					if (st == 114)
+					{
+						textBox6->AppendText(String::Concat(S"\r\n", S"Serial flash found with Status 0x72", S"\r\n"));
+						label122->Text = S"Serial flash with status 0x72";
+						textBox6->AppendText(String::Concat(S"\r\n", S"Sending Device ID request to port ", label123->Text, S"\r\n"));
+						Sleep(100);
+						id = method_305();
+						break;
+					}
+					Sleep(250);
+				}
+			}
+			else
+			{
+				id = 0;
+				return 0;
+			}
+		}
+		if (method_206(id))
+			return 0;
+		return 1;
+	}
+	private: int method_201()
+	{
+		String* s;
+		unsigned char st;
+		unsigned int id;
+		String* all;
+		int result;
+		System::Threading::Thread* thread;
+		unsigned int now;
+		unsigned int start;
+		char hex[1];                  // JungleFlasher's size: sprintf writes 3 bytes into it
+		unsigned int sel10;
+
+		sel10 = comboBox10->SelectedIndex;
+		label118->Text = S"";
+		label119->Text = S"";
+		label120->Text = S"";
+		label121->Text = S"";
+		label122->Text = S"";
+		textBox6->AppendText(String::Concat(S"Sending Vendor Intro to port ", label123->Text, S"\r\n"));
+		st = method_253();
+		bool_0 = false;
+		if (st == 114)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Serial flash found with Status 0x72", S"\r\n"));
+			label122->Text = S"Serial flash with status 0x72";
+			textBox6->AppendText(String::Concat(S"\r\n", S"Sending Device ID request to port ", label123->Text, S"\r\n"));
+			Sleep(100);
+			if (radioButton21->Visible == true)
+				radioButton21->Checked = true;
+			id = method_306();
+		}
+		else
+		{
+			sprintf(hex, "%02X", st);
+			s = new String("");
+			s = String::Concat(s, new String(hex));
+			all = String::Concat(all, s);
+			textBox6->AppendText(String::Concat(S"Status 0x", all, S"\r\n"));
+			if (method_130() == 1)
+			{
+				result = 6;
+				thread = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::method_132));
+				thread->Start();
+			}
+			else
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				result = MessageBox::Show(String::Concat(S"If you wish to resend the command you should click Yes.", S"\n",
+					S"Power off the drive and then back on (within 1 second).", S"\n\n", S"Press Escape to cancel."),
+					S"MTK Vendor Intro failed", MessageBoxButtons::YesNo, MessageBoxIcon::Question);
+				UnhookWindowsHookEx(hForm1Hook);
+			}
+			if (result == 6)
+			{
+				textBox6->AppendText(String::Concat(S"Re-sending Vendor Intro: ", S"\r\n"));
+				start = GetTime();
+				while (st != 114)
+				{
+					now = GetTime();
+					if (now - start >= 10000)
+					{
+						textBox6->AppendText(String::Concat(S"\r\n", S"Device Intro failed!", S"\r\n"));
+						return 0;
+					}
+					if (GetAsyncKeyState(VK_ESCAPE))
+					{
+						textBox6->AppendText(String::Concat(S"\r\n", S"Aborted by User!", S"\r\n"));
+						return 0;
+					}
+					st = method_254();
+					sprintf(hex, "%01X", st);
+					s = new String("");
+					s = String::Concat(s, new String(hex));
+					label122->Text = String::Concat(S"Status 0x", s);
+					Application::DoEvents();
+					textBox6->AppendText(new String("."));
+					if (st == 114)
+					{
+						textBox6->AppendText(String::Concat(S"\r\n", S"Serial flash found with Status 0x72", S"\r\n"));
+						label122->Text = S"Serial flash with status 0x72";
+						textBox6->AppendText(String::Concat(S"\r\n", S"Sending Device ID request to port ", label123->Text, S"\r\n"));
+						Sleep(100);
+						id = method_306();
+						break;
+					}
+					Sleep(250);
+				}
+			}
+			else
+			{
+				id = 0;
+				return 0;
+			}
+		}
+		if (method_206(id))
+			return 0;
+		return 1;
+	}
+	private: void method_202()
+	{
+		char st;
+		String* s;
+		unsigned int id;
+		String* all;
+		unsigned int now;
+		unsigned int start;
+		int result;
+		char hex[1];                  // JungleFlasher's size: sprintf writes 3 bytes into it
+
+		label118->Text = S"";
+		label119->Text = S"";
+		label120->Text = S"";
+		label121->Text = S"";
+		label122->Text = S"";
+		textBox6->AppendText(String::Concat(S"Sending Vendor Intro to port ", label123->Text, S"\r\n"));
+		st = method_250();
+		bool_0 = false;
+		if (st == 115)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Serial flash found with Status 0x73", S"\r\n"));
+			label122->Text = S"Serial flash with status 0x73";
+			textBox6->AppendText(String::Concat(S"\r\n", S"Sending Device ID request to port ", label123->Text, S"\r\n"));
+			id = method_297();
+		}
+		else if (st == 112)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Parallel flash found with Status 0x70", S"\r\n"));
+			label122->Text = S"Parallel flash with Status 0x70";
+			textBox6->AppendText(String::Concat(S"\r\n", S"Sending Device ID request to port ", label123->Text, S"\r\n"));
+			id = method_290();
+		}
+		else if (st == 114)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Serial flash found with Status 0x72", S"\r\n"));
+			label122->Text = S"Serial flash with status 0x72";
+			textBox6->AppendText(String::Concat(S"\r\n", S"Sending Device ID request to port ", label123->Text, S"\r\n"));
+			id = method_303();
+		}
+		else
+		{
+			sprintf(hex, "%01X", (unsigned char)st);
+			s = new String("");
+			s = String::Concat(s, new String(hex));
+			all = String::Concat(all, s);
+			textBox6->AppendText(String::Concat(S"Status 0x", all, S"\r\n"));
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			result = MessageBox::Show(String::Concat(S"If you wish to resend the command you should click Yes.", S"\n",
+				S"Power off the drive and then back on (within 1 second).", S"\n\n", S"Press Escape to cancel."),
+				S"MTK Vendor Intro failed", MessageBoxButtons::YesNo, MessageBoxIcon::Question);
+			UnhookWindowsHookEx(hForm1Hook);
+			if (result == 6)
+			{
+				textBox6->AppendText(String::Concat(S"Re-sending Vendor Intro: ", S"\r\n"));
+				start = GetTime();
+				while ((st != 112) & (st != 114) & (st != 115))
+				{
+					now = GetTime();
+					if (now - start >= 20000)
+					{
+						textBox6->AppendText(String::Concat(S"\r\n", S"Device Intro failed!", S"\r\n"));
+						return;
+					}
+					if (GetAsyncKeyState(VK_ESCAPE))
+					{
+						textBox6->AppendText(String::Concat(S"\r\n", S"Aborted by User!", S"\r\n"));
+						return;
+					}
+					st = method_250();
+					sprintf(hex, "%01X", (unsigned char)st);
+					s = new String("");
+					s = String::Concat(s, new String(hex));
+					label122->Text = String::Concat(S"Status 0x", s);
+					Application::DoEvents();
+					textBox6->AppendText(new String("."));
+					if (st == 115)
+					{
+						textBox6->AppendText(String::Concat(S"\r\n", S"Serial flash found with Status 0x73", S"\r\n"));
+						label122->Text = S"Serial flash with status 0x73";
+						textBox6->AppendText(String::Concat(S"\r\n", S"Sending Device ID request to port ", label123->Text, S"\r\n"));
+						id = method_297();
+						break;
+					}
+					if (st == 112)
+					{
+						textBox6->AppendText(String::Concat(S"\r\n", S"Parallel flash found with Status 0x70", S"\r\n"));
+						label122->Text = S"Parallel flash with Status 0x70";
+						textBox6->AppendText(String::Concat(S"\r\n", S"Sending Device ID request to port ", label123->Text, S"\r\n"));
+						id = method_290();
+						break;
+					}
+					if (st == 114)
+					{
+						textBox6->AppendText(String::Concat(S"\r\n", S"Serial flash found with Status 0x72", S"\r\n"));
+						label122->Text = S"Serial flash with status 0x72";
+						textBox6->AppendText(String::Concat(S"\r\n", S"Sending Device ID request to port ", label123->Text, S"\r\n"));
+						id = method_303();
+						break;
+					}
+					Sleep(250);
+				}
+			}
+			else
+			{
+				id = 0;
+				return;
+			}
+		}
+		method_206(id);
+	}
+	private: int method_203()
+	{
+		char st;
+		String* s;
+		unsigned int id;
+		String* all;
+		unsigned int now;
+		unsigned int start;
+		int result;
+		char hex[1];                  // JungleFlasher's size: sprintf writes 3 bytes into it
+
+		label118->Text = S"";
+		label119->Text = S"";
+		label120->Text = S"";
+		label121->Text = S"";
+		label122->Text = S"";
+		textBox6->AppendText(String::Concat(S"Sending Vendor Intro to port ", label123->Text, S"\r\n"));
+		st = method_252();
+		bool_0 = false;
+		if (st == 114)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Serial flash found with Status 0x72", S"\r\n"));
+			label122->Text = S"Serial flash with status 0x72";
+			textBox6->AppendText(String::Concat(S"\r\n", S"Sending Device ID request to port ", label123->Text, S"\r\n"));
+			id = method_303();
+			return 0;
+		}
+		if (st == 82)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Serial flash found with Status 0x52", S"\r\n"));
+			label122->Text = S"Serial flash with status 0x52";
+			id = 0;
+			return 1;
+		}
+		sprintf(hex, "%01X", (unsigned char)st);
+		s = new String("");
+		s = String::Concat(s, new String(hex));
+		all = String::Concat(all, s);
+		textBox6->AppendText(String::Concat(S"Status 0x", all, S"\r\n"));
+		hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+			GetCurrentThreadId());
+		result = MessageBox::Show(String::Concat(S"To resend the command you should click Yes.", S"\n",
+			S"Press and hold Probe 3 cable button... Probe MPX01... Then release cable button.", S"\n\n", S"Press Escape to cancel."),
+			S"MTK Vendor Intro failed", MessageBoxButtons::YesNo, MessageBoxIcon::Question);
+		UnhookWindowsHookEx(hForm1Hook);
+		if (result == 6)
+		{
+			textBox6->AppendText(String::Concat(S"Re-sending Vendor Intro: ", S"\r\n"));
+			start = GetTime();
+			while ((st != 82) & (st != 114))
+			{
+				now = GetTime();
+				if (now - start >= 20000)
+				{
+					textBox6->AppendText(String::Concat(S"\r\n", S"Device Intro failed!", S"\r\n"));
+					return 0;
+				}
+				if (GetAsyncKeyState(VK_ESCAPE))
+				{
+					textBox6->AppendText(String::Concat(S"\r\n", S"Aborted by User!", S"\r\n"));
+					return 0;
+				}
+				st = method_252();
+				sprintf(hex, "%01X", (unsigned char)st);
+				s = new String("");
+				s = String::Concat(s, new String(hex));
+				label122->Text = String::Concat(S"Status 0x", s);
+				Application::DoEvents();
+				textBox6->AppendText(new String("."));
+				if (st == 114)
+				{
+					textBox6->AppendText(String::Concat(S"\r\n", S"Serial flash found with Status 0x72", S"\r\n"));
+					label122->Text = S"Serial flash with status 0x72";
+					textBox6->AppendText(String::Concat(S"\r\n", S"Sending Device ID request to port ", label123->Text, S"\r\n"));
+					id = method_303();
+					if (method_206(id))
+						return 0;
+				}
+				else if (st == 82)
+				{
+					textBox6->AppendText(String::Concat(S"\r\n", S"Serial flash found with Status 0x52", S"\r\n"));
+					label122->Text = S"Serial flash with status 0x52";
+					id = 0;
+					return 1;
+				}
+				Sleep(250);
+			}
+		}
+		return 0;
+	}
+	private: int method_204()
+	{
+		char st;
+		unsigned int x;
+		label118->Text = S"";
+		label119->Text = S"";
+		label120->Text = S"";
+		label121->Text = S"";
+		label122->Text = S"";
+		st = method_250();
+		bool_0 = false;
+		if (st == 82)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Serial flash found with Status 0x52", S"\r\n"));
+			label122->Text = S"Serial flash with status 0x52";
+			x = 0;
+			method_96();
+			return 1;
+		}
+		return 0;
+	}
+	private: void method_205()
+	{
+		char st;
+		unsigned int id;
+		label118->Text = S"";
+		label119->Text = S"";
+		label120->Text = S"";
+		label121->Text = S"";
+		label122->Text = S"";
+		st = method_250();
+		if (st == 115)
+		{
+			label122->Text = S"Serial flash with status 0x73";
+			id = method_297();
+		}
+		else if (st == 112)
+		{
+			label122->Text = S"Parallel flash with Status 0x70";
+			id = method_290();
+		}
+		else if (st == 114)
+		{
+			label122->Text = S"Serial flash with status 0x72";
+			id = method_303();
+		}
+		else if ((st != 112) & (st != 114) & (st != 115))
+			return;
+		method_206(id);
+	}
+	private: int method_206(unsigned int uint_0)
+	{
+		String* tmp;
+		String* name;
+		String* size;
+		int error = 0;
+		unsigned int mfr;
+		unsigned int dev;
+		char buf[1];
+		mfr = (uint_0 & 0xFF00) >> 8;
+		sprintf(buf, "%01X", mfr);
+		tmp = "";
+		name = "";
+		tmp = String::Concat(tmp, new String(buf));
+		name = String::Concat(name, tmp);
+		label118->Text = String::Concat(S"0x", name);
+		textBox6->AppendText(String::Concat(S"Manufacturer ID: 0x", name, S"\r\n"));
+		dev = uint_0 & 0xFF;
+		sprintf(buf, "%01X", dev);
+		tmp = "";
+		name = "";
+		tmp = String::Concat(tmp, new String(buf));
+		name = String::Concat(name, tmp);
+		label119->Text = String::Concat(S"0x", name);
+		textBox6->AppendText(String::Concat(S"Device ID: 0x", name, S"\r\n"));
+		if (mfr == 0xBF && dev == 0xB6)
+		{
+			name = S"SST(SST39SF020)";
+			size = S"262144 bytes";
+			error = 0;
+			string_2 = S"DevID: 0xBF 0xB6";
+			string_3 = S"SST(SST39SF020)";
+		}
+		else if (mfr == 0xBF && dev == 67)
+		{
+			name = S"SST(25LF020/25VF020)";
+			size = S"262144 bytes";
+			error = 0;
+			string_2 = S"DevID: 0xBF 0x43";
+			string_3 = S"SST(25LF020/25VF020)";
+		}
+		else if (mfr == 0xEF && dev == 17)
+		{
+			name = S"Winbond/NEX(W25P20/NX25P20)";
+			size = S"262144 bytes";
+			error = 0;
+			string_2 = S"DevID: 0xEF 0x11";
+			string_3 = S"Winbond(W25P20)";
+		}
+		else if (mfr == 0x9D && dev == 125)
+		{
+			name = S"PMC(PM25LV020)";
+			size = S"262144 bytes";
+			error = 0;
+			string_2 = S"DevID: 0x9D 0x7D";
+			string_3 = S"PMC(PM25LV020)";
+		}
+		else if (mfr == 0xEF && dev == 49)
+		{
+			name = S"Winbond/NEX(W25B20/NX25B20)";
+			size = S"262144 bytes";
+			error = 0;
+			string_2 = S"DevID: 0xEF 0x31";
+			string_3 = S"Winbond(W25B20)";
+		}
+		else if (mfr == 55 && dev == 17)
+		{
+			name = S"AMIC(A25L20P)";
+			size = S"262144 bytes";
+			error = 0;
+			string_2 = S"DevID: 0x37 0x11";
+			string_3 = S"AMIC(A25L20P)";
+		}
+		else if (mfr == 0xC2 && dev == 17)
+		{
+			name = S"MXIC(MX25L2005)";
+			size = S"262144 bytes";
+			error = 0;
+			string_2 = S"DevID: 0xC2 0x11";
+			string_3 = S"MXIC(MX25L2005)";
+		}
+		else if (mfr == 16 && dev == 0)
+		{
+			name = S"Spansion(S25FL002D)";
+			size = S"262144 bytes";
+			error = 0;
+			string_2 = S"DevID: 0x10 0x00";
+			string_3 = S"SPANSION(S25FL002D)";
+		}
+		else if (mfr == 28 && dev == 20)
+		{
+			name = S"EON(EN25P16)";
+			size = S"2097152 bytes";
+			error = 0;
+			string_2 = S"DevID: 0x1C 0x14";
+			string_3 = S"EON(EN25P16)";
+		}
+		else if (mfr == 0xEF && dev == 20)
+		{
+			name = S"Winbond/NEX(W25P16/NX25P16)";
+			size = S"2097152 bytes";
+			error = 0;
+			string_2 = S"DevID: 0xEF 0x14";
+			string_3 = S"Winbond(W25P16)";
+		}
+		else if (mfr == 0xC2 && dev == 20)
+		{
+			name = S"MXIC(MX25L1605D)";
+			size = S"2097152 bytes";
+			error = 0;
+			string_2 = S"DevID: 0xC2 0x14";
+			string_3 = S"MXIC(MX25L1605D)";
+		}
+		else if (mfr == 28 && dev == 19)
+		{
+			name = S"EON(EN25P80)";
+			size = S"1048576 bytes";
+			error = 0;
+			string_2 = S"DevID: 0x1C 0x13";
+			string_3 = S"EON(EN25P80)";
+		}
+		else if (mfr == 0xEF && dev == 19)
+		{
+			name = S"Winbond/NEX(W25P80/NX25P80)";
+			size = S"1048576 bytes";
+			error = 0;
+			string_2 = S"DevID: 0xEF 0x13";
+			string_3 = S"Winbond(W25P80)";
+		}
+		else if (mfr == 0xC2 && dev == 19)
+		{
+			name = S"MXIC(MX25L8005)";
+			size = S"1048576 bytes";
+			error = 0;
+			string_2 = S"DevID: 0xC2 0x13";
+			string_3 = S"MXIC(MX25L8005)";
+		}
+		else
+		{
+			name = S"Unknown type";
+			size = S"n/a";
+			error = 1;
+		}
+		label120->Text = name;
+		label121->Text = size;
+		textBox6->AppendText(String::Concat(S"Flash Name:  ", name, S"\r\n"));
+		textBox6->AppendText(String::Concat(S"Flash Size:  ", size, S"\r\n"));
+		label110->Text = S"Drive in Vendor Mode!";
+		label109->Text = S"";
+		label106->Text = S"";
+		label92->Text = S"";
+		label72->Text = S"Drive in Vendor Mode!";
+		label68->Text = S"";
+		label61->Text = S"";
+		label58->Text = S"";
+		label100->Text = S"Drive in Vendor Mode!";
+		label99->Text = S"";
+		label98->Text = S"";
+		label97->Text = S"";
+		return error;
+	}
+	private: void button7_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_14();
+		radioButton20->Checked = true;
+		method_207();
+		method_15();
+	}
+	private: void method_207()
+	{
+		int result;
+		System::Threading::Thread* thread;
+		String* s;
+		unsigned short st;
+		int k;
+		unsigned int drv;
+		unsigned int id;
+		unsigned int index;
+		unsigned int now;
+		unsigned int start;
+		unsigned char* p;
+		unsigned short port;
+		char hex[1];                  // JungleFlasher's size: sprintf writes 3 bytes into it
+		GStruct3 ctx;
+		unsigned int sel10;
+
+		sel10 = comboBox10->SelectedIndex;
+		if (comboBox1->Items->Count == 0)
+			return;
+		index = comboBox1->SelectedIndex;
+		drv = channels[index].drive;
+		port = channels[index].port;
+		if (slotInfo[1]->type == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			result = MessageBox::Show(String::Concat(S"No Firmware is loaded to Target buffer,", S"\n", S"Are you sure you wish to proceed ?"),
+				S"Lite-On Erase", MessageBoxButtons::YesNo, MessageBoxIcon::Hand, MessageBoxDefaultButton::Button2);
+			UnhookWindowsHookEx(hForm1Hook);
+			if (result == 7)
+			{
+				textBox6->AppendText(String::Concat(S"Lite-On-Erase NOT sent ", S"\r\n"));
+				return;
+			}
+		}
+		if (slotInfo[1]->type != 4 && slotInfo[1]->type != 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			result = MessageBox::Show(String::Concat(S"Firmware in Target buffer is not Lite-On,", S"\n", S"Are you sure you wish to proceed ?"),
+				S"Lite-On Erase", MessageBoxButtons::YesNo, MessageBoxIcon::Hand, MessageBoxDefaultButton::Button2);
+			UnhookWindowsHookEx(hForm1Hook);
+			if (result == 7)
+			{
+				textBox6->AppendText(String::Concat(S"Lite-On-Erase NOT sent ", S"\r\n"));
+				return;
+			}
+		}
+		if (method_69() == 1 && method_107(slotInfo[1]->key) != 1)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			result = MessageBox::Show(String::Concat(S"Target DVDKey Can't be verified to drive !", S"\n", S"Are you sure you wish to proceed ?"),
+				S"Lite-On Erase", MessageBoxButtons::YesNo, MessageBoxIcon::Hand, MessageBoxDefaultButton::Button2);
+			UnhookWindowsHookEx(hForm1Hook);
+			if (result == 7)
+			{
+				textBox6->AppendText(String::Concat(S"Lite-On-Erase NOT sent ", S"\r\n"));
+				return;
+			}
+		}
+		if (method_69() == 1 && slotInfo[1]->type == 4)
+		{
+			p = slots[1].image + 0x1FF00;
+			if (memcmp(p, slotInfo[2]->serial, 20))
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				result = MessageBox::Show(String::Concat(S"The Target f/w in does not appear to match the attached drive !", S"\n",
+					S"This is based on a comparison of the drive barcode.", S"\n", S"Please make sure you have done DVDKey32.", S"\n\n",
+					S"Are you sure you wish to proceed ?"),
+					S"Lite-On Erase", MessageBoxButtons::YesNo, MessageBoxIcon::Hand, MessageBoxDefaultButton::Button2);
+				UnhookWindowsHookEx(hForm1Hook);
+				if (result == 7)
+				{
+					textBox6->AppendText(String::Concat(S"Lite-On-Erase NOT sent ", S"\r\n"));
+					return;
+				}
+			}
+		}
+		if (!bool_2)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			result = MessageBox::Show(String::Concat(S"Are you 100% sure you have the Correct Drive Key", S"\n\n",
+				S"This Command will Completely Erase your Drive f/w!", S"\n\n", S"                Do you Wish to Proceed ?"),
+				S"Lite-On-Erase", MessageBoxButtons::YesNo, MessageBoxIcon::Hand, MessageBoxDefaultButton::Button2);
+			UnhookWindowsHookEx(hForm1Hook);
+			if (result == 7)
+			{
+				textBox6->AppendText(String::Concat(S"Lite-On-Erase NOT sent ", S"\r\n"));
+				return;
+			}
+		}
+		if (method_134() == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			result = MessageBox::Show(String::Concat(S"When Erase is complete, Vendor Intro will be sent.", S"\n\n",
+				S"Power drive Off then On in quick succession, Once!", S"\n\n",
+				S"Drive should return Status 0x72 and a good Device ID.", S"\n\n", S"                Do you Wish to Proceed ?"),
+				S"Lite-On-Erase", MessageBoxButtons::YesNo, MessageBoxIcon::Hand, MessageBoxDefaultButton::Button2);
+			UnhookWindowsHookEx(hForm1Hook);
+			if (result == 7)
+			{
+				textBox6->AppendText(String::Concat(S"Lite-On-Erase NOT sent ", S"\r\n"));
+				return;
+			}
+		}
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		textBox6->AppendText(String::Concat(S"\r\n", S"Sending Lite-On-Erase request to port ", label123->Text, S"\r\n"));
+		WriteReg8(ctx.regs.device, drv);
+		Sleep(250);
+		textBox6->AppendText(S".");
+		Sleep(250);
+		textBox6->AppendText(S".");
+		WriteReg8(ctx.regs.device, drv);
+		WriteReg8(ctx.regs.lbaLow, 46);
+		WriteReg8(ctx.regs.command, 0x80);
+		if (method_134() == 1)
+		{
+			thread = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::method_133));
+			thread->Start();
+		}
+		else
+		{
+			for (k = 0; k < 12; k++)
+			{
+				Sleep(250);
+				textBox6->AppendText(S".");
+			}
+		}
+		st = (unsigned char)ReadReg16(ctx.regs.command);
+		sprintf(hex, "%01X", (unsigned char)st);
+		s = new String("");
+		s = String::Concat(s, new String(hex));
+		textBox6->AppendText(String::Concat(S"\r\n", S"Drive returned Status 0x", s, S"\r\n"));
+		start = GetTime();
+		while (st != 114)
+		{
+			now = GetTime();
+			if (now - start >= 10000)
+			{
+				textBox6->AppendText(String::Concat(S"\r\n", S"Device Intro failed!", S"\r\n"));
+				return;
+			}
+			if (GetAsyncKeyState(VK_ESCAPE))
+			{
+				textBox6->AppendText(String::Concat(S"\r\n", S"Aborted by User!", S"\r\n"));
+				return;
+			}
+			WriteReg8(ctx.regs.device, drv);
+			Sleep(500);
+			WriteReg8(ctx.regs.lbaLow, 46);
+			WriteReg8(ctx.regs.command, 0x80);
+			st = (unsigned char)ReadReg16(ctx.regs.command);
+			sprintf(hex, "%01X", (unsigned char)st);
+			s = new String("");
+			s = String::Concat(s, new String(hex));
+			label122->Text = String::Concat(S"Status 0x", s);
+			Application::DoEvents();
+			textBox6->AppendText(new String("."));
+			Application::DoEvents();
+			if (st == 0xF2)
+			{
+				textBox6->AppendText(String::Concat(S"\r\n", S"Serial flash found with Status 0x72", S"\r\n"));
+				label122->Text = S"Serial flash with status 0x72";
+				Sleep(250);
+				method_258();
+				Sleep(250);
+				method_252();
+				id = method_304();
+				break;
+			}
+			if (st == 114)
+			{
+				textBox6->AppendText(String::Concat(S"\r\n", S"Serial flash found with Status 0x72", S"\r\n"));
+				label122->Text = S"Serial flash with status 0x72";
+				Sleep(250);
+				method_258();
+				Sleep(250);
+				method_252();
+				id = method_304();
+				break;
+			}
+		}
+		if (method_206(id))
+			return;
+		Application::DoEvents();
+		if (bool_2)
+			method_208();
+	}
+	private: void method_208()
+	{
+		int i;
+		System::Threading::Thread* t;
+		if (slotInfo[1]->type == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No Firmware is loaded to Target buffer", S"F/W Write", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		if (slotInfo[1]->type != 4)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Firmware in Target buffer is not Lite-On, write aborted", S"F/W Write", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		Cursor = Cursors::WaitCursor;
+		method_311();
+		textBox6->AppendText(String::Concat(S"Writing target buffer to flash", S"\r\n"));
+		if (method_326() == 1)
+		{
+			Cursor = Cursors::Arrow;
+			return;
+		}
+		Cursor = Cursors::Arrow;
+		Sleep(500);
+		Cursor = Cursors::WaitCursor;
+		textBox6->AppendText(String::Concat(S"\r\n", S"Flash Verification Test !"));
+		method_307();
+		Cursor = Cursors::Arrow;
+		for (i = 0; i < 0x40000; i++)
+		{
+			if (slots[2].image[i] != slots[1].image[i])
+			{
+				textBox6->AppendText(String::Concat(S"Write Verify Failed !", S"\r\n"));
+				return;
+			}
+		}
+		textBox6->AppendText(String::Concat(S"Write verified OK !", S"\r\n\r\n"));
+		t = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::method_162));
+		t->Start();
+	}
+	private: void button16_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_14();
+		method_209();
+		method_15();
+	}
+	private: void method_209()
+	{
+		textBox6->AppendText(String::Concat(S"Sending Vendor Outro to port ", label123->Text, S"\r\n"));
+		method_251();
+		toolTip_0->SetToolTip(button42, S"Lock/UnLock Slim Lite-On Spi ");
+		button42->Enabled = false;
+		button42->Text = S"";
+		label118->Text = S"";
+		label119->Text = S"";
+		label120->Text = S"";
+		label121->Text = S"";
+		label122->Text = S"";
+		Sleep(1500);
+		method_172();
+	}
+	private: void button15_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_14();
+		method_210();
+		method_15();
+	}
+	private: void method_210()
+	{
+		if (radioButton19->Checked == true)
+			method_212();
+		else
+			method_211();
+	}
+	private: void method_211()
+	{
+		String* status;
+		int start = 0;
+		int end = 0;
+		int elapsed = 0;
+		unsigned int st;
+		char buf[1];
+		if (String::Compare(Convert::ToString(label120->Text), S"Unknown type") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Unknown flash type Read aborted !", S"\r\n"));
+			return;
+		}
+		st = method_261();
+		sprintf(buf, "%01X", st);
+		status = "";
+		status = String::Concat(status, new String(buf));
+		status = String::Concat(S"0x", status);
+		start = clock();
+		if (st == 112)
+		{
+			textBox6->AppendText(String::Concat(S"Parallel flash found with Status 0x70", S"\r\n"));
+			Cursor = Cursors::WaitCursor;
+			method_291();
+			end = clock();
+			elapsed = end - start;
+			textBox6->AppendText(String::Concat(S"\r\n", S"Dumped in ", Convert::ToString(elapsed), S"mS", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			method_262();
+			textBox6->AppendText(String::Concat(S"\r\n", S"Loading MTK_Flash source file ", S"\r\n"));
+		}
+		else if (st == 115)
+		{
+			textBox6->AppendText(String::Concat(S"Serial flash found with Status 0x73", S"\r\n"));
+			Cursor = Cursors::WaitCursor;
+			method_298();
+			end = clock();
+			elapsed = end - start;
+			textBox6->AppendText(String::Concat(S"\r\n", S"Dumped in ", Convert::ToString(elapsed), S"mS", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			method_263();
+			textBox6->AppendText(String::Concat(S"\r\n", S"Loading MTK_Flash source file ", S"\r\n"));
+		}
+		else if (st == 114)
+		{
+			textBox6->AppendText(String::Concat(S"Serial flash found with Status 0x72", S"\r\n"));
+			Cursor = Cursors::WaitCursor;
+			method_307();
+			end = clock();
+			elapsed = end - start;
+			textBox6->AppendText(String::Concat(S"\r\n", S"Dumped in ", Convert::ToString(elapsed), S"mS", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			method_264();
+			textBox6->AppendText(String::Concat(S"\r\n", S"Loading MTK_Flash source file ", S"\r\n"));
+		}
+		else
+			textBox6->AppendText(String::Concat(S"Invalid Status ", status, S"\r\n"));
+	}
+	private: void method_212()
+	{
+		int n;
+		int i;
+		int sector;
+		String* statusStr;
+		String* hashStr;
+		int offset = 0;
+		unsigned char hash1[16] = {0xEF, 0xB4, 0x86, 0x0E, 0x33, 0xBA, 0x28, 0x58, 0x63, 0x34, 0x55, 0x73, 0x4F, 0xAD, 0x18, 0x93};
+		unsigned char hash2[16] = {0x24, 0xD5, 0xA5, 0xEF, 0xFB, 0x40, 0x57, 0x83, 0xFC, 0x3C, 0x23, 0x49, 0xA7, 0xB2, 0xB9, 0x0C};
+		unsigned char hash3[16] = {0x34, 0x45, 0xB1, 0xD6, 0xE3, 0x94, 0xE9, 0x40, 0xC6, 0xE4, 0xD4, 0xFD, 0xDB, 0x49, 0x54, 0x14};
+		unsigned char hash4[16] = {0x1A, 0xC2, 0x38, 0xD0, 0xE7, 0x30, 0x66, 0x73, 0x93, 0x79, 0xED, 0xD9, 0x6D, 0x8D, 0x40, 0x2E};
+		unsigned char hash5[16] = {0x40, 0x74, 0xDC, 0xD0, 0x54, 0x16, 0x5F, 0xD2, 0x3F, 0xC9, 0xD0, 0x21, 0x81, 0xBE, 0x99, 0x35};
+		unsigned char hash6[16] = {0x7B, 0x00, 0x4A, 0x59, 0x00, 0x0B, 0xDD, 0x83, 0xB4, 0xC4, 0x24, 0x79, 0x6F, 0x41, 0xA8, 0x6A};
+		md5wrapper md5;
+		std::string hashText;
+		unsigned int status;
+		int id;
+		char hex[1];
+		unsigned char drvKey[16];
+		unsigned char block[16];
+		unsigned char sectorBuf[0x1000];
+		unsigned char digest[16];
+		unsigned char stock[0x1000];
+		unsigned char online[0x1000];
+		if (String::Compare(Convert::ToString(label120->Text), S"Unknown type") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Unknown flash type Read aborted !", S"\r\n"));
+			return;
+		}
+		status = method_261();
+		sprintf(hex, "%01X", status);
+		statusStr = "";
+		statusStr = String::Concat(statusStr, new String(hex));
+		statusStr = String::Concat(S"0x", statusStr);
+		if (status != 114)
+		{
+			textBox6->AppendText(String::Concat(S"Invalid Status ", statusStr, S"\r\n"));
+			return;
+		}
+		textBox6->AppendText(String::Concat(S"Serial flash found with Status 0x72", S"\r\n"));
+		id = method_323();
+		if (id == 140)
+		{
+			textBox6->AppendText(String::Concat(S"Spi is locked, Aborting!", S"\r\n"));
+			return;
+		}
+		if (id == 142)
+		{
+			textBox6->AppendText(String::Concat(S"Spi is locked, Aborting!", S"\r\n"));
+			return;
+		}
+		Cursor = Cursors::WaitCursor;
+		textBox6->AppendText(String::Concat(S"Reading Drive Key.", S"\r\n"));
+		method_256();
+		memcpy(drvKey, slotInfo[2]->key, 16);
+		method_259();
+		for (i = 0; i < 12; i++)
+		{
+			Sleep(250);
+			textBox6->AppendText(S".");
+		}
+		if (method_107(drvKey) == 1)
+		{
+			Cursor = Cursors::WaitCursor;
+			textBox6->AppendText(String::Concat(S"\r\n", S"Authorised !", S"\r\n"));
+		}
+		else
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Authorisation Failed!", S"\r\n"));
+			return;
+		}
+		textBox6->AppendText(String::Concat(S"Grabbing sector 0x3E000.", S"\r\n"));
+		method_92(0, 0, 0, block);
+		for (sector = 16; sector < 32; sector++)
+		{
+			for (n = 0; n < 0x100; n += 16, offset += 16)
+			{
+				if (!method_91(0, sector, n, block))
+				{
+					textBox6->AppendText(String::Concat(S"\r\n", S"Read Failed !", S"\r\n"));
+					return;
+				}
+				memcpy(sectorBuf + offset, block, 16);
+			}
+			textBox6->AppendText(S".");
+			Application::DoEvents();
+		}
+		textBox6->AppendText(String::Concat(S"\r\n"));
+		hashText = md5.getHashFromBuffer(sectorBuf, 0x1000);
+		hashStr = new String((char*)hashText.c_str());
+		if (method_93(35, 16, n, digest) != 1)
+		{
+			textBox6->AppendText(String::Concat(S"Drive hashing failed, aborting!", S"\r\n"));
+			return;
+		}
+		if (String::Compare(hashStr, S"72fedc223e7285fa14e97efc5c26f095") == 0)
+		{
+			if (memcmp(digest, hash1, 16))
+			{
+				textBox6->AppendText(String::Concat(S"Unknown f/w, aborting !", S"\r\n"));
+				return;
+			}
+			textBox6->AppendText(String::Concat(S"Known f/w confirmed !", S"\r\n"));
+			memcpy(stock, sectorBuf, 0x1000);
+			memcpy(online, sectorBuf, 0x1000);
+			for (n = 0; n < 0x620; n++)
+				online[n + 0x600] = online[n + 0x600] ^ xorPad600[n];
+			method_189();
+			textBox6->AppendText(String::Concat(S"\r\n", S"Updating flash for on-line dump.", S"\r\n"));
+			if (!method_329())
+				return;
+			if (!method_330(online))
+				return;
+			method_259();
+			for (i = 0; i < 12; i++)
+			{
+				Sleep(250);
+				textBox6->AppendText(S".");
+			}
+		}
+		else if (String::Compare(hashStr, S"641c9d5df2a5b22549970a9904f82aba") == 0)
+		{
+			if (memcmp(digest, hash1, 16))
+			{
+				textBox6->AppendText(String::Concat(S"Unknown f/w, aborting !", S"\r\n"));
+				return;
+			}
+			textBox6->AppendText(String::Concat(S"Modded sector detected !", S"\r\n"));
+			textBox6->AppendText(String::Concat(S"Ready for on-line dump.", S"\r\n"));
+			memcpy(stock, sectorBuf, 0x1000);
+			memcpy(online, sectorBuf, 0x1000);
+			for (n = 0; n < 0x620; n++)
+				stock[n + 0x600] = stock[n + 0x600] ^ xorPad600[n];
+		}
+		else if (String::Compare(hashStr, S"29d96e15f409aadec008b539203ff300") == 0)
+		{
+			if (memcmp(digest, hash4, 16))
+			{
+				textBox6->AppendText(String::Concat(S"Unknown f/w, aborting !", S"\r\n"));
+				return;
+			}
+			textBox6->AppendText(String::Concat(S"Known f/w confirmed !", S"\r\n"));
+			memcpy(stock, sectorBuf, 0x1000);
+			memcpy(online, sectorBuf, 0x1000);
+			for (n = 0; n < 80; n++)
+				online[n + 0x810] = online[n + 0x810] ^ xorPad810[n];
+			method_189();
+			textBox6->AppendText(String::Concat(S"\r\n", S"Updating flash for on-line dump.", S"\r\n"));
+			if (!method_329())
+				return;
+			if (!method_330(online))
+				return;
+			method_259();
+			for (i = 0; i < 12; i++)
+			{
+				Sleep(250);
+				textBox6->AppendText(S".");
+			}
+		}
+		else if (String::Compare(hashStr, S"70e8e44dba1f2c9cd419f253f8a8da55") == 0)
+		{
+			if (memcmp(digest, hash4, 16))
+			{
+				textBox6->AppendText(String::Concat(S"Unknown f/w, aborting !", S"\r\n"));
+				return;
+			}
+			textBox6->AppendText(String::Concat(S"Modded sector detected !", S"\r\n"));
+			textBox6->AppendText(String::Concat(S"Ready for on-line dump.", S"\r\n"));
+			memcpy(stock, sectorBuf, 0x1000);
+			memcpy(online, sectorBuf, 0x1000);
+			for (n = 0; n < 80; n++)
+				stock[n + 0x810] = stock[n + 0x810] ^ xorPad810[n];
+		}
+		else if (String::Compare(hashStr, S"2445fc4f85f71359de0406003c60d559") == 0)
+		{
+			if (memcmp(digest, hash2, 16) != 0 && memcmp(digest, hash3, 16) != 0 && memcmp(digest, hash5, 16) != 0
+				&& memcmp(digest, hash6, 16) != 0)
+			{
+				textBox6->AppendText(String::Concat(S"Unknown f/w, aborting !", S"\r\n"));
+				return;
+			}
+			textBox6->AppendText(String::Concat(S"Modded sector detected !", S"\r\n"));
+			textBox6->AppendText(String::Concat(S"Ready for on-line dump.", S"\r\n"));
+			memset(stock, 0xFF, 0x1000);
+			memcpy(online, sectorBuf, 0x1000);
+		}
+		else if (String::Compare(hashStr, S"b8164e88115adea4ecd164fb88ccb426") == 0)
+		{
+			if (memcmp(digest, hash4, 16))
+			{
+				textBox6->AppendText(String::Concat(S"Unknown f/w, aborting !", S"\r\n"));
+				return;
+			}
+			textBox6->AppendText(String::Concat(S"Modded sector detected !", S"\r\n"));
+			textBox6->AppendText(String::Concat(S"Ready for on-line dump.", S"\r\n"));
+			memset(stock, 0xFF, 0x1000);
+			memcpy(online, sectorBuf, 0x1000);
+		}
+		else if (String::Compare(hashStr, S"6ae59e64850377ee5470c854761551ea") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Blank 3E000 sector detected!", S"\r\n"));
+			if (memcmp(digest, hash2, 16) == 0 || memcmp(digest, hash3, 16) == 0 || memcmp(digest, hash5, 16) == 0
+				|| memcmp(digest, hash6, 16) == 0)
+			{
+				textBox6->AppendText(String::Concat(S"Known f/w confirmed !", S"\r\n"));
+				memset(stock, 0xFF, 0x1000);
+				memcpy(online, sectorBuf, 0x1000);
+				memcpy(online + 0x800, sector3EBlock1, 84);
+				method_200();
+				textBox6->AppendText(String::Concat(S"\r\n", S"Updating flash for on-line dump.", S"\r\n"));
+				if (!method_329())
+					return;
+				if (!method_330(online))
+					return;
+				method_259();
+				for (i = 0; i < 12; i++)
+				{
+					Sleep(250);
+					textBox6->AppendText(S".");
+				}
+			}
+			else if (memcmp(digest, hash4, 16) == 0)
+			{
+				textBox6->AppendText(String::Concat(S"Known f/w confirmed !", S"\r\n"));
+				memset(stock, 0xFF, 0x1000);
+				memcpy(online, sectorBuf, 0x1000);
+				memcpy(online + 0x800, sector3EBlock0, 84);
+				method_200();
+				textBox6->AppendText(String::Concat(S"\r\n", S"Updating flash for on-line dump.", S"\r\n"));
+				if (!method_329())
+					return;
+				if (!method_330(online))
+					return;
+				method_259();
+				for (i = 0; i < 12; i++)
+				{
+					Sleep(250);
+					textBox6->AppendText(S".");
+				}
+			}
+			else
+			{
+				textBox6->AppendText(String::Concat(S"Unknown f/w, Aborting !", S"\r\n"));
+				return;
+			}
+		}
+		if (!method_214(stock))
+		{
+			Cursor = Cursors::Arrow;
+			return;
+		}
+		method_253();
+		textBox6->AppendText(String::Concat(S"Restoring sector 0x3E000.", S"\r\n"));
+		if (!method_324())
+		{
+			method_264();
+			Cursor = Cursors::Arrow;
+			return;
+		}
+		if (!method_329())
+		{
+			method_264();
+			Cursor = Cursors::Arrow;
+			return;
+		}
+		if (!method_330(stock))
+		{
+			method_264();
+			Cursor = Cursors::Arrow;
+			return;
+		}
+		method_259();
+		for (i = 0; i < 12; i++)
+		{
+			Sleep(250);
+			textBox6->AppendText(S".");
+		}
+		if (method_107(drvKey) == 1)
+		{
+			Cursor = Cursors::WaitCursor;
+			textBox6->AppendText(String::Concat(S"\r\n", S"Authorised !", S"\r\n"));
+		}
+		else
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Authorisation Failed!", S"\r\n"));
+			method_264();
+			Cursor = Cursors::Arrow;
+			return;
+		}
+		method_92(0, 0, 0, block);
+		offset = 0;
+		for (sector = 16; sector < 32; sector++)
+		{
+			for (n = 0; n < 0x100; n += 16, offset += 16)
+			{
+				if (!method_91(0, sector, n, block))
+				{
+					textBox6->AppendText(String::Concat(S"\r\n", S"Read Failed !", S"\r\n"));
+					method_264();
+					return;
+				}
+				memcpy(sectorBuf + offset, block, 16);
+			}
+			textBox6->AppendText(S".");
+			Application::DoEvents();
+		}
+		textBox6->AppendText(String::Concat(S"\r\n"));
+		for (n = 0; n < 0x1000; n++)
+		{
+			if (stock[n] != sectorBuf[n])
+			{
+				textBox6->AppendText(String::Concat(S"Restore 0x3E000 failed !", S"\r\n"));
+				method_264();
+				return;
+			}
+		}
+		textBox6->AppendText(String::Concat(S"Restore 0x3E000 verified !", S"\r\n"));
+		method_264();
+		Cursor = Cursors::Arrow;
+		method_177();
+	}
+	private: void method_213()
+	{
+		unsigned char blank[0x1000];
+		unsigned char block[0x1000];
+		memset(blank, 0xFF, 0x1000);
+		memset(block, 0xFF, 0x1000);
+		memcpy(block + 0x800, sector3EBlock1, 84);
+		if (method_329() == 0)
+			Cursor = Cursors::Arrow;
+		else if (method_330(block) == 0)
+			Cursor = Cursors::Arrow;
+	}
+	private: int method_214(unsigned char* pByte_0)
+	{
+		unsigned char bank;
+		unsigned char half;
+		unsigned char blk;
+		unsigned int dev;
+		unsigned int index;
+		unsigned char zero[16] = {0};
+		int start = 0;
+		int end = 0;
+		int elapsed = 0;
+		unsigned char* dst;
+		unsigned short port;
+		unsigned char image[0x40000];
+		unsigned int done;
+		unsigned char cdb[12];
+		unsigned char block[0x1000];
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		Cursor = Cursors::WaitCursor;
+		start = clock();
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		for (bank = 0; bank < 4; bank++)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Reading Bank ", Convert::ToString(bank), S": "));
+			string_2 = String::Concat(S"Reading Bank ", Convert::ToString(bank), S": ");
+			string_3 = S"";
+			for (half = 0; half < 2; half++)
+			{
+				if (GetAsyncKeyState(VK_ESCAPE))
+				{
+					textBox6->AppendText(String::Concat(S"\r\n", S"Aborted by User!", S"\r\n"));
+					return 0;
+				}
+				memset(block, 0, 0x1000);
+				memset(cdb, 0, 12);
+				cdb[0] = 0xFD;
+				cdb[1] = 15;
+				cdb[2] = 'P';
+				cdb[3] = 'L';
+				cdb[4] = 'D';
+				cdb[5] = 'S';
+				cdb[6] = bank * 16 + half * 8;
+				cdb[7] = 0;
+				cdb[8] = 16;
+				cdb[9] = 0;
+				cdb[10] = 0;
+				cdb[11] = 0;
+				if (AtapiDataOut(cdb, 12, dev, 0x200, zero, &done, 16, 1, &ctx))
+				{
+					textBox6->AppendText(String::Concat(S"Dump Failed", S"\r\n"));
+					Cursor = Cursors::Arrow;
+					return 0;
+				}
+				for (blk = 0; blk < 8; blk++)
+				{
+					textBox6->AppendText(S".");
+					string_3 = String::Concat(string_3, S".");
+					Application::DoEvents();
+					if (PioDataIn(block, &done, 0x1000, 0x200, &ctx))
+						return 0;
+					dst = &image[bank * 0x10000 + half * 0x8000 + blk * 0x1000];
+					memcpy(dst, block, 0x1000);
+				}
+			}
+		}
+		if (*pByte_0)
+			memcpy(image + 0x3E000, pByte_0, 0x1000);
+		end = clock();
+		elapsed = end - start;
+		textBox6->AppendText(String::Concat(S"\r\n", S"Dumped in ", Convert::ToString(elapsed), S"mS", S"\r\n"));
+		textBox6->AppendText(S"\r\n");
+		string_2 = S"Done! ";
+		string_3 = S"";
+		memset(block, 0, 0x1000);
+		memset(cdb, 0, 12);
+		cdb[0] = 0xFD;
+		cdb[1] = 15;
+		cdb[2] = 'P';
+		cdb[3] = 'L';
+		cdb[4] = 'D';
+		cdb[5] = 'S';
+		cdb[6] = 'w';
+		cdb[7] = 0;
+		cdb[8] = 16;
+		cdb[9] = 0;
+		cdb[10] = 0;
+		cdb[11] = 0;
+		if (AtapiDataOut(cdb, 12, dev, 0x200, zero, &done, 16, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"Dump Failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		Cursor = Cursors::Arrow;
+		memcpy(slots[2].image, image, 0x40000);
+		return 1;
+	}
+	private: int method_215()
+	{
+		unsigned int dev;
+		unsigned int index;
+		unsigned short port;
+		unsigned int done;
+		unsigned char cdb[12];
+		GStruct3 ctx;
+		unsigned char data[16] = {0};
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		Cursor = Cursors::WaitCursor;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		memset(cdb, 0, 12);
+		cdb[0] = 0xFD;
+		cdb[1] = 0x0F;
+		cdb[2] = 'P';
+		cdb[3] = 'L';
+		cdb[4] = 'D';
+		cdb[5] = 'S';
+		cdb[6] = 'w';
+		cdb[7] = 0;
+		cdb[8] = 16;
+		cdb[9] = 0;
+		cdb[10] = 0;
+		cdb[11] = 0;
+		if (AtapiDataOut(cdb, 12, dev, 0x200, data, &done, 16, 1, &ctx))
+		{
+			Cursor = Cursors::Arrow;
+			return 0;
+		}
+		Cursor = Cursors::Arrow;
+		return 1;
+	}
+	private: void button14_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_14();
+		method_216();
+		method_15();
+	}
+	private: void method_216()
+	{
+		if (radioButton19->Checked == true)
+			method_218();
+		if (radioButton21->Checked == true)
+			method_219();
+		else
+			method_217();
+	}
+	private: void method_217()
+	{
+		String* text;
+		int i;
+		unsigned int st;
+		int blank;
+		int result;
+		char buf[1];
+		if (String::Compare(Convert::ToString(label120->Text), S"Unknown type") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Unknown flash type Erase aborted !", S"\r\n"));
+			return;
+		}
+		hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+			GetCurrentThreadId());
+		result = MessageBox::Show(String::Concat(S"You are about to Erase your flash,", S"\n", S"Are you sure you wish to proceed ?"),
+			S"Erase Flash", MessageBoxButtons::YesNo, MessageBoxIcon::Hand, MessageBoxDefaultButton::Button2);
+		UnhookWindowsHookEx(hForm1Hook);
+		if (result == DialogResult::No)
+			return;
+		st = method_261();
+		sprintf(buf, "%01X", st);
+		text = "";
+		text = String::Concat(text, new String(buf));
+		text = String::Concat(S"0x", text);
+		if (st == 112)
+		{
+			textBox6->AppendText(String::Concat(S"Parallel flash found with Status 0x70", S"\r\n"));
+			Cursor = Cursors::WaitCursor;
+			method_292();
+			Sleep(200);
+			textBox6->AppendText(String::Concat(S"Blank Test !", S"\r\n"));
+			blank = method_293();
+			Cursor = Cursors::Arrow;
+			if (blank != 1)
+			{
+				textBox6->AppendText(String::Concat(S"Blank test Failed !", S"\r\n"));
+				return;
+			}
+			textBox6->AppendText(String::Concat(S"Blank verified OK !", S"\r\n"));
+		}
+		else if (st == 115)
+		{
+			textBox6->AppendText(String::Concat(S"SPi flash found with Status 0x73", S"\r\n"));
+			method_299();
+			textBox6->AppendText(String::Concat(S"Blank Test !", S"\r\n"));
+			method_298();
+			Cursor = Cursors::Arrow;
+			for (i = 0; i < 0x40000; i++)
+			{
+				if (slots[2].image[i] != 0xFF)
+				{
+					textBox6->AppendText(String::Concat(S"Blank test Failed !", S"\r\n"));
+					return;
+				}
+			}
+			textBox6->AppendText(String::Concat(S"Blank verified OK !", S"\r\n"));
+		}
+		else if (st == 114)
+		{
+			textBox6->AppendText(String::Concat(S"SPi flash found with Status 0x72", S"\r\n"));
+			Cursor = Cursors::WaitCursor;
+			method_311();
+			textBox6->AppendText(String::Concat(S"Blank Test !", S"\r\n"));
+			method_307();
+			Cursor = Cursors::Arrow;
+			for (i = 0; i < 0x40000; i++)
+			{
+				if (slots[2].image[i] != 0xFF)
+				{
+					textBox6->AppendText(String::Concat(S"Blank test Failed !", S"\r\n"));
+					return;
+				}
+			}
+			textBox6->AppendText(String::Concat(S"Blank verified OK !", S"\r\n"));
+		}
+		else
+		{
+			textBox6->AppendText(String::Concat(S"Invalid Status ", text, S"\r\n"));
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Drive returned Invalid Status!", S"Flash Erase", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
+			UnhookWindowsHookEx(hForm1Hook);
+		}
+	}
+	private: void method_218()
+	{
+		String* hex;
+		unsigned int st;
+		int result;
+		char buf[1];
+		if (String::Compare(Convert::ToString(label120->Text), S"Unknown type") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Unknown flash type Erase aborted !", S"\r\n"));
+			return;
+		}
+		hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+			GetCurrentThreadId());
+		result = MessageBox::Show(String::Concat(S"You are about to Erase your flash,", S"\n", S"Are you sure you wish to proceed ?"),
+			S"Erase Flash", MessageBoxButtons::YesNo, MessageBoxIcon::Hand, MessageBoxDefaultButton::Button2);
+		UnhookWindowsHookEx(hForm1Hook);
+		if (result == 7)
+			return;
+		st = method_261();
+		sprintf(buf, "%01X", st);
+		hex = "";
+		hex = String::Concat(hex, new String(buf));
+		hex = String::Concat(S"0x", hex);
+		if (st == 114)
+		{
+			textBox6->AppendText(String::Concat(S"SPi flash found with Status 0x72", S"\r\n"));
+			Cursor = Cursors::WaitCursor;
+			method_312();
+			textBox6->AppendText(String::Concat(S"Done !", S"\r\n"));
+			Cursor = Cursors::Arrow;
+		}
+		else
+		{
+			textBox6->AppendText(String::Concat(S"Invalid Status ", hex, S"\r\n"));
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Drive returned Invalid Status!", S"Flash Erase", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
+			UnhookWindowsHookEx(hForm1Hook);
+		}
+	}
+	private: void method_219()
+	{
+		String* hex;
+		unsigned int st;
+		int result;
+		char buf[1];
+		if (String::Compare(Convert::ToString(label120->Text), S"Unknown type") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Unknown flash type Erase aborted !", S"\r\n"));
+			return;
+		}
+		hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+			GetCurrentThreadId());
+		result = MessageBox::Show(String::Concat(S"You are about to Erase your flash,", S"\n", S"Are you sure you wish to proceed ?"),
+			S"Erase Flash", MessageBoxButtons::YesNo, MessageBoxIcon::Hand, MessageBoxDefaultButton::Button2);
+		UnhookWindowsHookEx(hForm1Hook);
+		if (result == 7)
+			return;
+		st = method_261();
+		sprintf(buf, "%01X", st);
+		hex = "";
+		hex = String::Concat(hex, new String(buf));
+		hex = String::Concat(S"0x", hex);
+		if (st == 114)
+		{
+			textBox6->AppendText(String::Concat(S"SPi flash found with Status 0x72", S"\r\n"));
+			Cursor = Cursors::WaitCursor;
+			method_313();
+			textBox6->AppendText(String::Concat(S"Done !", S"\r\n"));
+			Cursor = Cursors::Arrow;
+		}
+		else
+		{
+			textBox6->AppendText(String::Concat(S"Invalid Status ", hex, S"\r\n"));
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Drive returned Invalid Status!", S"Flash Erase", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
+			UnhookWindowsHookEx(hForm1Hook);
+		}
+	}
+	private: void button42_Click(System::Object* sender, System::EventArgs* e)
+	{
+		if (radioButton19->Checked == true)
+			method_221();
+		else
+			method_220();
+	}
+	private: void method_220()
+	{
+		int result;
+		int count = 0;
+		int rem;
+		Cursor = Cursors::WaitCursor;
+		if (String::Compare(button42->Text, S"0x00") == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			result = MessageBox::Show(String::Concat(S"This Lock is intended for:", S"\r\n",
+				S" - XECUTER DG-16D4S UNLOCKED PCB", S"\r\n",
+				S" - XECUTER DG-16D4S PRO INSTALL KIT", S"\r\n\r\n",
+				S"You should not attempt to lock a Phat Lite-on.", S"\r\n",
+				S"If you do, LO-Erase will fail !", S"\r\n",
+				S"You will have no recourse other than to MRA ", S"\r\n",
+				S"the drive to Intro it."), S"SPi Lock", MessageBoxButtons::OKCancel, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			if (result == DialogResult::Cancel)
+			{
+				Cursor = Cursors::Arrow;
+				return;
+			}
+			textBox6->AppendText(String::Concat(S"\r\n", S"Sending Spi Lock request to Port ", label123->Text, S"\r\n"));
+			if (method_314() == 1)
+			{
+				button42->Text = S"0x8C";
+				toolTip_0->SetToolTip(button42, S"Click to clear Spi status register");
+			}
+			else
+				textBox6->AppendText(String::Concat(S"Lock Failed !", S"\r\n", S"Spi Status: 0x00", S"\r\n"));
+		}
+		else if (String::Compare(button42->Text, S"0x8C") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Sending Spi UnLock request to Port ", label123->Text, S"\r\n"));
+			if (method_315() == 1)
+			{
+				button42->Text = S"0x00";
+				toolTip_0->SetToolTip(button42, S"Click to lock Spi status register");
+			}
+			else
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				result = MessageBox::Show(String::Concat(S"Spi Status Register is H/W protected", S"\n",
+					S"If you wish to resend clear Spi Status Register", S"\n\n", S"Press Escape to cancel."),
+					S"SPI Status 0x8C", MessageBoxButtons::YesNo, MessageBoxIcon::Question);
+				UnhookWindowsHookEx(hForm1Hook);
+				if (result == DialogResult::Yes)
+				{
+					Cursor = Cursors::AppStarting;
+					while (method_315() == 0)
+					{
+						Sleep(5);
+						count++;
+						if (GetAsyncKeyState(VK_ESCAPE))
+						{
+							textBox6->AppendText(String::Concat(S"\r\n", S"Aborted by User!", S"\r\n"));
+							Cursor = Cursors::Arrow;
+							return;
+						}
+						rem = count % 8;
+						if (rem == 0)
+							textBox6->AppendText(S".");
+						Application::DoEvents();
+					}
+					Cursor = Cursors::Arrow;
+				}
+			}
+		}
+		Cursor = Cursors::Arrow;
+	}
+	private: void method_221()
+	{
+		int result;
+		int count = 0;
+		int rem;
+		Cursor = Cursors::WaitCursor;
+		if (String::Compare(button42->Text, S"0x00") == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			result = MessageBox::Show(String::Concat(S"***                                 Warning                                     ***", S"\r\n\r\n",
+				S"This lock can be quite permanent... You should stop if: ", S"\r\n",
+				S"You do not have a Sputnik or Russian type hack for MXIC.", S"\r\n",
+				S"                                      -OR-  ", S"\r\n",
+				S"Cannot do a Kamikaze hack on Winbond."), S"SPi Lock", MessageBoxButtons::OKCancel, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			if (result == DialogResult::Cancel)
+			{
+				Cursor = Cursors::Arrow;
+				return;
+			}
+			textBox6->AppendText(String::Concat(S"\r\n", S"Sending Spi Lock request to Port ", label123->Text, S"\r\n"));
+			if (method_322() == 1)
+			{
+				button42->Text = S"0x8C";
+				toolTip_0->SetToolTip(button42, S"Click to clear Spi status register");
+			}
+			else
+				textBox6->AppendText(String::Concat(S"Lock Failed !", S"\r\n", S"Spi Status: 0x00", S"\r\n"));
+		}
+		else if (String::Compare(button42->Text, S"0x8C") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Sending Spi UnLock request to Port ", label123->Text, S"\r\n"));
+			if (method_321() == 1)
+			{
+				button42->Text = S"0x00";
+				toolTip_0->SetToolTip(button42, S"Click to lock Spi status register");
+			}
+			else
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				result = MessageBox::Show(String::Concat(S"Spi Status Register is H/W protected", S"\n",
+					S"If you wish to resend clear Spi Status Register", S"\n\n", S"Press Escape to cancel."),
+					S"SPI Status 0x8C", MessageBoxButtons::YesNo, MessageBoxIcon::Question);
+				UnhookWindowsHookEx(hForm1Hook);
+				if (result == DialogResult::Yes)
+				{
+					Cursor = Cursors::AppStarting;
+					while (method_321() == 0)
+					{
+						Sleep(5);
+						count++;
+						if (GetAsyncKeyState(VK_ESCAPE))
+						{
+							textBox6->AppendText(String::Concat(S"\r\n", S"Aborted by User!", S"\r\n"));
+							Cursor = Cursors::Arrow;
+							return;
+						}
+						rem = count % 16;
+						if (rem == 0)
+							textBox6->AppendText(S".");
+						Application::DoEvents();
+					}
+					Cursor = Cursors::Arrow;
+				}
+			}
+		}
+		Cursor = Cursors::Arrow;
+	}
+	private: void button13_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_14();
+		int state = GetAsyncKeyState(VK_CONTROL);
+		state = state & 0x8000;
+		if (state && 0x8000)
+			method_226();
+		else
+			method_222();
+		method_15();
+	}
+	private: void method_222()
+	{
+		if (radioButton19->Checked == true)
+			method_224();
+		else if (radioButton21->Checked == true)
+			method_225();
+		else
+			method_223();
+	}
+	private: void method_223()
+	{
+		String* status;
+		int i;
+		unsigned int st;
+		unsigned int spi;
+		int result;
+		char buf[1];
+		if (String::Compare(Convert::ToString(label120->Text), S"Unknown type") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Unknown flash type Write aborted !", S"\r\n"));
+			return;
+		}
+		st = method_261();
+		sprintf(buf, "%01X", st);
+		status = "";
+		status = String::Concat(status, new String(buf));
+		status = String::Concat(S"0x", status);
+		if (!slotInfo[1]->type)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No Firmware is loaded to Target buffer", S"F/W Write", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		if ((bool_10 == false) & (bool_11 == false))
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			result = MessageBox::Show(String::Concat(S"Target has not been spoofed,", S"\n", S"Are you sure you wish to proceed ?"),
+				S"F/W Write", MessageBoxButtons::YesNo, MessageBoxIcon::Hand, MessageBoxDefaultButton::Button2);
+			UnhookWindowsHookEx(hForm1Hook);
+			if (result == DialogResult::No)
+				return;
+		}
+		Application::DoEvents();
+		if (st == 112)
+		{
+			textBox6->AppendText(String::Concat(S"Parallel flash found with Status 0x70", S"\r\n"));
+			if (slotInfo[1]->type != 1)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(S"Firmware in Target buffer is not Samsung, write aborted", S"F/W Write", MessageBoxButtons::OK,
+					MessageBoxIcon::Hand);
+				UnhookWindowsHookEx(hForm1Hook);
+				return;
+			}
+			textBox6->AppendText(String::Concat(S"Writing target buffer to flash", S"\r\n"));
+			Cursor = Cursors::WaitCursor;
+			method_292();
+			if (method_296() == 1)
+			{
+				Cursor = Cursors::Arrow;
+				return;
+			}
+			Cursor = Cursors::Arrow;
+			Sleep(500);
+			Cursor = Cursors::WaitCursor;
+			textBox6->AppendText(String::Concat(S"\r\n", S"Flash Verification Test !"));
+			method_291();
+			Cursor = Cursors::Arrow;
+			for (i = 0; i < 0x40000; i++)
+			{
+				if (slots[2].image[i] != slots[1].image[i])
+				{
+					textBox6->AppendText(String::Concat(S"Write Verify Failed !", S"\r\n"));
+					return;
+				}
+			}
+			textBox6->AppendText(String::Concat(S"Write verified OK !", S"\r\n\r\n"));
+			string_2 = S"Write verified !";
+			string_3 = S"OK";
+		}
+		else if (st == 115)
+		{
+			textBox6->AppendText(String::Concat(S"SPi flash found with Status 0x73", S"\r\n"));
+			if (slotInfo[1]->type != 3)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(S"Firmware in Target buffer is not Benq, write aborted", S"F/W Write", MessageBoxButtons::OK,
+					MessageBoxIcon::Hand);
+				UnhookWindowsHookEx(hForm1Hook);
+				return;
+			}
+			Cursor = Cursors::WaitCursor;
+			method_299();
+			textBox6->AppendText(String::Concat(S"Writing target buffer to flash", S"\r\n"));
+			if (method_302() == 1)
+			{
+				Cursor = Cursors::Arrow;
+				return;
+			}
+			Cursor = Cursors::Arrow;
+			Sleep(500);
+			Cursor = Cursors::WaitCursor;
+			textBox6->AppendText(String::Concat(S"\r\n", S"Flash Verification Test !"));
+			method_298();
+			Cursor = Cursors::Arrow;
+			for (i = 0; i < 0x40000; i++)
+			{
+				if (slots[2].image[i] != slots[1].image[i])
+				{
+					textBox6->AppendText(String::Concat(S"Write Verify Failed !", S"\r\n"));
+					return;
+				}
+			}
+			textBox6->AppendText(String::Concat(S"Write verified OK !", S"\r\n\r\n"));
+			string_2 = S"Write verified !";
+			string_3 = S"OK";
+		}
+		else if (st == 114)
+		{
+			textBox6->AppendText(String::Concat(S"SPi flash found with Status 0x72", S"\r\n"));
+			spi = method_317();
+			if (spi == 0x8C)
+			{
+				textBox6->AppendText(String::Concat(S"Spi is locked, Aborting!", S"\r\n"));
+				return;
+			}
+			if (spi == 0x8E)
+			{
+				textBox6->AppendText(String::Concat(S"Spi is locked, Aborting!", S"\r\n"));
+				return;
+			}
+			if (slotInfo[1]->type != 7 && slotInfo[1]->type != 5 && slotInfo[1]->type != 4 && slotInfo[1]->inquiryOffset != 0x113E4
+				&& slotInfo[1]->inquiryOffset != 0x11EF8 && slotInfo[1]->inquiryOffset != 0x14166)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(S"Firmware in Target buffer is not Lite-On, write aborted", S"F/W Write", MessageBoxButtons::OK,
+					MessageBoxIcon::Hand);
+				UnhookWindowsHookEx(hForm1Hook);
+				return;
+			}
+			Cursor = Cursors::WaitCursor;
+			method_311();
+			textBox6->AppendText(String::Concat(S"Writing target buffer to flash", S"\r\n"));
+			if (method_326() == 1)
+			{
+				Cursor = Cursors::Arrow;
+				return;
+			}
+			Cursor = Cursors::Arrow;
+			if (radioButton20->Checked == true)
+			{
+				Sleep(500);
+				Cursor = Cursors::WaitCursor;
+				textBox6->AppendText(String::Concat(S"\r\n", S"Flash Verification Test !"));
+				method_307();
+				Cursor = Cursors::Arrow;
+				for (i = 0; i < 0x40000; i++)
+				{
+					if (slots[2].image[i] != slots[1].image[i])
+					{
+						textBox6->AppendText(String::Concat(S"Write Verify Failed !", S"\r\n"));
+						return;
+					}
+				}
+				textBox6->AppendText(String::Concat(S"Write verified OK !", S"\r\n\r\n"));
+				string_2 = S"Write verified !";
+				string_3 = S"OK";
+			}
+		}
+		else
+		{
+			textBox6->AppendText(String::Concat(S"Invalid Status ", status, S"\r\n"));
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Drive returned Invalid Status!", S"F/W Write", MessageBoxButtons::OK, MessageBoxIcon::Information);
+			UnhookWindowsHookEx(hForm1Hook);
+		}
+	}
+	private: void method_224()
+	{
+		String* status;
+		String* hash;
+		int i;
+		int j;
+		int k;
+		int offset = 0;
+		unsigned int spiLock;
+		unsigned int st;
+		int result;
+		unsigned char block[16];
+		unsigned char patched[0x1000];
+		unsigned char orig[0x1000];
+		unsigned char sector[0x1000];
+		char hex[1];
+		md5wrapper md5;
+		std::string digest;
+		if (String::Compare(Convert::ToString(label120->Text), S"Unknown type") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Unknown flash type Write aborted !", S"\r\n"));
+			return;
+		}
+		st = method_261();
+		sprintf(hex, "%01X", st);
+		status = "";
+		status = String::Concat(status, new String(hex));
+		status = String::Concat(S"0x", status);
+		if (slotInfo[1]->type == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No Firmware is loaded to Target buffer", S"F/W Write", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		if (!bool_10 & !bool_11)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			result = MessageBox::Show(String::Concat(S"Target has not been spoofed,", S"\n", S"Are you sure you wish to proceed ?"),
+				S"F/W Write", MessageBoxButtons::YesNo, MessageBoxIcon::Hand, MessageBoxDefaultButton::Button2);
+			UnhookWindowsHookEx(hForm1Hook);
+			if (result == 7)
+				return;
+		}
+		Application::DoEvents();
+		if (st != 114)
+		{
+			textBox6->AppendText(String::Concat(S"Invalid Status ", status, S"\r\n"));
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Drive returned Invalid Status!", S"F/W Write", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		textBox6->AppendText(String::Concat(S"SPi flash found with Status 0x72", S"\r\n"));
+		spiLock = method_323();
+		if (spiLock == 0x8C)
+		{
+			textBox6->AppendText(String::Concat(S"Spi is locked, Aborting!", S"\r\n"));
+			return;
+		}
+		if (spiLock == 0x8E)
+		{
+			textBox6->AppendText(String::Concat(S"Spi is locked, Aborting!", S"\r\n"));
+			return;
+		}
+		if (slotInfo[1]->type != 5)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Firmware in Target buffer is not Lite-On, write aborted", S"F/W Write", MessageBoxButtons::OK,
+				MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		memcpy(sector, slots[1].image + 0x3E000, 0x1000);
+		digest = md5.getHashFromBuffer(sector, 0x1000);
+		hash = new String(digest.c_str());
+		if (slotInfo[1]->subtype == 1)
+		{
+			if (String::Compare(hash, S"72fedc223e7285fa14e97efc5c26f095") == 0)
+			{
+				memcpy(orig, sector, 0x1000);
+				memcpy(patched, sector, 0x1000);
+				for (i = 0; i < 0x620; i++)
+					patched[i + 0x600] = patched[i + 0x600] ^ xorPad600[i];
+			}
+			else
+				return;
+		}
+		else if (slotInfo[1]->subtype == 2 || slotInfo[1]->subtype == 3 || slotInfo[1]->subtype == 5)
+		{
+			if (String::Compare(hash, S"6ae59e64850377ee5470c854761551ea") == 0)
+			{
+				memcpy(orig, sector, 0x1000);
+				memcpy(patched, sector, 0x1000);
+				memcpy(patched + 0x800, sector3EBlock1, 84);
+			}
+			else
+				return;
+		}
+		else if (slotInfo[1]->subtype == 4)
+		{
+			if (String::Compare(hash, S"6ae59e64850377ee5470c854761551ea") == 0)
+			{
+				memcpy(orig, sector, 0x1000);
+				memcpy(patched, sector, 0x1000);
+				memcpy(patched + 0x800, sector3EBlock0, 84);
+			}
+			else if (String::Compare(hash, S"29d96e15f409aadec008b539203ff300") == 0)
+			{
+				memcpy(orig, sector, 0x1000);
+				memcpy(patched, sector, 0x1000);
+				for (i = 0; i < 80; i++)
+					patched[i + 0x810] = patched[i + 0x810] ^ xorPad810[i];
+			}
+			else
+				return;
+		}
+		else
+			return;
+		memcpy(slots[1].image + 0x3E000, patched, 0x1000);
+		Cursor = Cursors::WaitCursor;
+		method_312();
+		textBox6->AppendText(String::Concat(S"Writing target buffer to flash", S"\r\n"));
+		if (method_327() == 1)
+		{
+			Cursor = Cursors::Arrow;
+			memcpy(slots[1].image + 0x3E000, orig, 0x1000);
+			return;
+		}
+		Sleep(500);
+		method_259();
+		for (j = 0; j < 12; j++)
+		{
+			Sleep(250);
+			textBox6->AppendText(S".");
+		}
+		textBox6->AppendText(String::Concat(S"\r\n", S"Flash Verification Test !"));
+		if (method_214(patched) == 0)
+		{
+			memcpy(slots[1].image + 0x3E000, orig, 0x1000);
+			return;
+		}
+		for (i = 0; i < 0x40000; i++)
+		{
+			if (slots[2].image[i] != slots[1].image[i])
+			{
+				textBox6->AppendText(String::Concat(S"Write Verify Failed !", S"\r\n"));
+				memcpy(slots[1].image + 0x3E000, orig, 0x1000);
+				return;
+			}
+		}
+		textBox6->AppendText(String::Concat(S"Write verified OK !", S"\r\n\r\n"));
+		string_2 = S"Write verified !";
+		string_3 = S"OK";
+		memcpy(slots[1].image + 0x3E000, orig, 0x1000);
+		method_253();
+		textBox6->AppendText(String::Concat(S"Restoring sector 0x3E000.", S"\r\n"));
+		if (method_324() == 0)
+			return;
+		if (method_329() == 0)
+			return;
+		if (method_330(orig) == 0)
+			return;
+		method_259();
+		for (j = 0; j < 12; j++)
+		{
+			Sleep(250);
+			textBox6->AppendText(S".");
+		}
+		if (method_107(slotInfo[1]->key) == 1)
+		{
+			Cursor = Cursors::WaitCursor;
+			textBox6->AppendText(String::Concat(S"\r\n", S"Authorised !", S"\r\n"));
+		}
+		else
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Authorisation Failed!", S"\r\n"));
+			textBox6->AppendText(String::Concat(S"Restore Verify Failed !", S"\r\n"));
+			return;
+		}
+		method_92(0, 0, 0, block);
+		for (k = 16; k < 32; k++)
+		{
+			for (i = 0; i < 0x100; i += 16, offset += 16)
+			{
+				method_91(0, k, i, block);
+				memcpy(sector + offset, block, 16);
+			}
+			textBox6->AppendText(S".");
+			Application::DoEvents();
+		}
+		textBox6->AppendText(String::Concat(S"\r\n"));
+		for (i = 0; i < 0x1000; i++)
+		{
+			if (orig[i] != sector[i])
+			{
+				textBox6->AppendText(String::Concat(S"Restore Verify Failed !", S"\r\n"));
+				break;
+			}
+		}
+		if (i == 0x1000)
+		{
+			textBox6->AppendText(String::Concat(S"Restore verified OK !", S"\r\n"));
+			string_2 = S"Restore verified !";
+		}
+		method_177();
+	}
+	private: void method_225()
+	{
+		String* text;
+		int i;
+		unsigned int id;
+		unsigned int st;
+		int result;
+		char buf[1];
+		if (String::Compare(Convert::ToString(label120->Text), S"Unknown type") == 0)
+		{
+			textBox6->AppendText(String::Concat(S"Unknown flash type Write aborted !", S"\r\n"));
+			return;
+		}
+		st = method_261();
+		sprintf(buf, "%01X", st);
+		text = "";
+		text = String::Concat(text, new String(buf));
+		text = String::Concat(S"0x", text);
+		if (slotInfo[1]->type == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No Firmware is loaded to Target buffer", S"F/W Write", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		if ((bool_10 == false) & (bool_11 == false))
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			result = MessageBox::Show(String::Concat(S"Target has not been spoofed,", S"\n", S"Are you sure you wish to proceed ?"),
+				S"F/W Write", MessageBoxButtons::YesNo, MessageBoxIcon::Hand, MessageBoxDefaultButton::Button2);
+			UnhookWindowsHookEx(hForm1Hook);
+			if (result == DialogResult::No)
+				return;
+		}
+		Application::DoEvents();
+		if (st == 114)
+		{
+			textBox6->AppendText(String::Concat(S"SPi flash found with Status 0x72", S"\r\n"));
+			id = method_325();
+			if (id == 0x8C)
+			{
+				textBox6->AppendText(String::Concat(S"Spi is locked, Aborting!", S"\r\n"));
+				return;
+			}
+			if (id == 0x8E)
+			{
+				textBox6->AppendText(String::Concat(S"Spi is locked, Aborting!", S"\r\n"));
+				return;
+			}
+			if (slotInfo[1]->type != 6)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(S"Firmware in Target buffer is not Lite-On, write aborted", S"F/W Write", MessageBoxButtons::OK,
+					MessageBoxIcon::Hand);
+				UnhookWindowsHookEx(hForm1Hook);
+				return;
+			}
+			Cursor = Cursors::WaitCursor;
+			method_313();
+			textBox6->AppendText(String::Concat(S"Writing target buffer to flash", S"\r\n"));
+			if (method_328() == 1)
+			{
+				Cursor = Cursors::Arrow;
+				return;
+			}
+			Cursor = Cursors::Arrow;
+			if (radioButton20->Checked == true)
+			{
+				Sleep(500);
+				Cursor = Cursors::WaitCursor;
+				textBox6->AppendText(String::Concat(S"\r\n", S"Flash Verification Test !"));
+				method_310();
+				Cursor = Cursors::Arrow;
+				for (i = 0; i < 0x40000; i++)
+				{
+					if (slots[2].image[i] != slots[1].image[i])
+					{
+						textBox6->AppendText(String::Concat(S"Write Verify Failed !", S"\r\n"));
+						return;
+					}
+				}
+				textBox6->AppendText(String::Concat(S"Write verified OK !", S"\r\n\r\n"));
+				string_2 = S"Write verified !";
+				string_3 = S"OK";
+			}
+		}
+		else
+		{
+			textBox6->AppendText(String::Concat(S"Invalid Status ", text, S"\r\n"));
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Drive returned Invalid Status!", S"F/W Write", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
+			UnhookWindowsHookEx(hForm1Hook);
+		}
+	}
+	private: void method_226()
+	{
+		String* status;
+		int i;
+		unsigned int st;
+		char buf[1];
+		st = method_261();
+		sprintf(buf, "%01X", st);
+		status = "";
+		status = String::Concat(status, new String(buf));
+		status = String::Concat(S"0x", status);
+		memset(slotInfo[1], 0, 0x958);
+		method_43();
+		label87->Text = S"";
+		label88->Text = S"";
+		Application::DoEvents();
+		if (!method_227())
+			return;
+		if (st == 112)
+		{
+			textBox6->AppendText(String::Concat(S"Parallel flash found with Status 0x70", S"\r\n"));
+			textBox6->AppendText(String::Concat(S"Writing target buffer to flash", S"\r\n"));
+			Cursor = Cursors::WaitCursor;
+			method_292();
+			if (method_296() == 1)
+			{
+				Cursor = Cursors::Arrow;
+				return;
+			}
+			Cursor = Cursors::Arrow;
+			Sleep(500);
+			Cursor = Cursors::WaitCursor;
+			textBox6->AppendText(String::Concat(S"\r\n", S"Flash Verification Test !"));
+			method_291();
+			Cursor = Cursors::Arrow;
+			for (i = 0; i < 0x40000; i++)
+			{
+				if (slots[2].image[i] != slots[1].image[i])
+				{
+					textBox6->AppendText(String::Concat(S"Write Verify Failed !", S"\r\n"));
+					return;
+				}
+			}
+			textBox6->AppendText(String::Concat(S"Write verified OK !", S"\r\n\r\n"));
+			string_2 = S"Write verified !";
+			string_3 = S"OK";
+		}
+		else if (st == 115)
+		{
+			textBox6->AppendText(String::Concat(S"SPi flash found with Status 0x73", S"\r\n"));
+			Cursor = Cursors::WaitCursor;
+			method_299();
+			textBox6->AppendText(String::Concat(S"Writing target buffer to flash", S"\r\n"));
+			if (method_302() == 1)
+			{
+				Cursor = Cursors::Arrow;
+				return;
+			}
+			Cursor = Cursors::Arrow;
+			Sleep(500);
+			Cursor = Cursors::WaitCursor;
+			textBox6->AppendText(String::Concat(S"\r\n", S"Flash Verification Test !"));
+			method_298();
+			Cursor = Cursors::Arrow;
+			for (i = 0; i < 0x40000; i++)
+			{
+				if (slots[2].image[i] != slots[1].image[i])
+				{
+					textBox6->AppendText(String::Concat(S"Write Verify Failed !", S"\r\n"));
+					return;
+				}
+			}
+			textBox6->AppendText(String::Concat(S"Write verified OK !", S"\r\n\r\n"));
+			string_2 = S"Write verified !";
+			string_3 = S"OK";
+		}
+		else if (st == 114)
+		{
+			textBox6->AppendText(String::Concat(S"SPi flash found with Status 0x72", S"\r\n"));
+			Cursor = Cursors::WaitCursor;
+			if (radioButton20->Checked == true)
+			{
+				method_311();
+				textBox6->AppendText(String::Concat(S"Writing target buffer to flash", S"\r\n"));
+				if (method_326() == 1)
+				{
+					Cursor = Cursors::Arrow;
+					return;
+				}
+				Cursor = Cursors::Arrow;
+				Sleep(500);
+				Cursor = Cursors::WaitCursor;
+				textBox6->AppendText(String::Concat(S"\r\n", S"Flash Verification Test !"));
+				method_307();
+				Cursor = Cursors::Arrow;
+				for (i = 0; i < 0x40000; i++)
+				{
+					if (slots[2].image[i] != slots[1].image[i])
+					{
+						textBox6->AppendText(String::Concat(S"Write Verify Failed !", S"\r\n"));
+						return;
+					}
+				}
+				textBox6->AppendText(String::Concat(S"Write verified OK !", S"\r\n\r\n"));
+				string_2 = S"Write verified !";
+				string_3 = S"OK";
+			}
+			else if (radioButton19->Checked == true)
+			{
+				method_312();
+				textBox6->AppendText(String::Concat(S"Writing target buffer to flash", S"\r\n"));
+				if (method_327() == 1)
+				{
+					Cursor = Cursors::Arrow;
+					return;
+				}
+				Cursor = Cursors::Arrow;
+			}
+			else
+			{
+				method_313();
+				textBox6->AppendText(String::Concat(S"Writing target buffer to flash", S"\r\n"));
+				if (method_328() == 1)
+				{
+					Cursor = Cursors::Arrow;
+					return;
+				}
+				Cursor = Cursors::Arrow;
+			}
+		}
+		else
+		{
+			textBox6->AppendText(String::Concat(S"Invalid Status ", status, S"\r\n"));
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Drive returned Invalid Status!", S"F/W Write", MessageBoxButtons::OK, MessageBoxIcon::Information);
+			UnhookWindowsHookEx(hForm1Hook);
+		}
+	}
+	private: int method_227()
+	{
+		String* args[];
+		String* dir;
+		OpenFileDialog* dlg;
+		String* path;
+		String* full;
+		char* name;
+		char file[260];
+		args = Environment::GetCommandLineArgs();
+		dir = Path::GetDirectoryName(args[0]);
+		dlg = new OpenFileDialog();
+		dlg->Filter = S"f/w files |*.bin|All Files (*.*)|*.*";
+		dlg->FileName = S"firm.bin";
+		dlg->DefaultExt = S".bin";
+		dlg->CheckFileExists = true;
+		dlg->CheckPathExists = true;
+		dlg->RestoreDirectory = false;
+		dlg->InitialDirectory = String::Concat(dir, S"\\firmware");
+		if (dlg->ShowDialog() == DialogResult::OK)
+		{
+			path = Path::GetFullPath(dlg->FileName);
+			memset(file, 0, 260);
+			full = "";
+			full = Path::GetFullPath(path);
+			name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(full);
+			memcpy(file, name, 260);
+			method_44(file, 1);
+			return 1;
+		}
+		return 0;
+	}
+	private: int method_228(unsigned short port, unsigned char device, unsigned char ready, unsigned short addr, unsigned char data)
+	{
+		unsigned int i;
+		unsigned int timeout;
+
+		if (port == 0)
+			timeout = 0x200;
+		else
+			timeout = 0x50000;
+		WriteReg8(port + 6, device);
+		WriteReg8(port + 4, addr & 0xFF);
+		WriteReg8(port + 5, (addr & 0xFF00) >> 8);
+		WriteReg8(port + 3, data);
+		WriteReg8(port + 7, 1);
+		WriteReg8(port + 6, device);
+		for (i = 0; i <= timeout; i++)
+		{
+			if (GetAsyncKeyState(VK_ESCAPE))
+				return 1;
+			if (ReadReg8(port + 7) == ready)
+				return 0;
+		}
+		return 1;
+	}
+	private: int method_229(unsigned short port, unsigned char device, unsigned char ready, unsigned short addr, unsigned char* data)
+	{
+		unsigned int i;
+		unsigned int timeout;
+
+		if (port == 0)
+			timeout = 0x200;
+		else
+			timeout = 0x50000;
+		WriteReg8(port + 6, device);
+		WriteReg8(port + 4, addr & 0xFF);
+		WriteReg8(port + 5, (addr & 0xFF00) >> 8);
+		WriteReg8(port + 7, 0);
+		WriteReg8(port + 6, device);
+		for (i = 0; i <= timeout; i++)
+		{
+			if (GetAsyncKeyState(VK_ESCAPE))
+				return 1;
+			if (ReadReg8(port + 7) == ready)
+				break;
+		}
+		if (i == timeout)
+			return 1;
+		*data = ReadReg8(port + 3);
+		return 0;
+	}
+	private: int method_230(unsigned short port, unsigned char device, unsigned char ready, unsigned short addr, unsigned char* data)
+	{
+		unsigned short value;
+
+		WriteReg8(port + 6, device);
+		WriteReg8(port + 4, addr & 0xFF);
+		WriteReg8(port + 5, (addr & 0xFF00) >> 8);
+		WriteReg8(port + 7, 2);
+		while (ReadReg8(port + 7) & 0x80)
+			;
+		value = ReadReg16(port);
+		*data = value & 0xFF;
+		data[1] = (value & 0xFF00) >> 8;
+		while (ReadReg8(port + 7) & 0x80)
+			;
+		value = ReadReg16(port);
+		data[2] = value & 0xFF;
+		data[3] = (value & 0xFF00) >> 8;
+		return 0;
+	}
+	private: int method_231(unsigned short port, unsigned char device, unsigned char ready, unsigned char features, unsigned char count, unsigned char mid, unsigned char high)
+	{
+		unsigned int i;
+		unsigned int timeout;
+
+		if (port == 0)
+			timeout = 0x200;
+		else
+			timeout = 0x50000;
+		WriteReg8(port + 6, device);
+		WriteReg8(port + 1, features);
+		WriteReg8(port + 2, count);
+		WriteReg8(port + 3, 0);
+		WriteReg8(port + 4, mid);
+		WriteReg8(port + 5, high);
+		WriteReg8(port + 7, 4);
+		WriteReg8(port + 6, device);
+		for (i = 0; i <= 0x50000; i++)
+		{
+			if (GetAsyncKeyState(VK_ESCAPE))
+				return 1;
+			if (ReadReg8(port + 7) == ready)
+				break;
+		}
+		if (i == 0x50000)
+			return 1;
+		WriteReg8(port + 6, device);
+		WriteReg8(port + 7, 5);
+		for (i = 0; i <= timeout; i++)
+		{
+			if (GetAsyncKeyState(VK_ESCAPE))
+				return 1;
+			if (ReadReg8(port + 7) == ready)
+				return 0;
+		}
+		return 1;
+	}
+	private: int method_232(unsigned short port, unsigned char device, unsigned char ready, unsigned char want)
+	{
+		unsigned int i;
+		unsigned int j;
+		unsigned int timeout;
+		unsigned char status;
+
+		if (port == 0)
+			timeout = 0x200;
+		else
+			timeout = 0x50000;
+		if (ready == 115)
+		{
+			for (i = 0; i <= timeout; i++)
+			{
+				if (GetAsyncKeyState(VK_ESCAPE))
+				{
+					textBox6->AppendText(String::Concat(S"\r\n", S"Aborted by User!", S"\r\n"));
+					return 1;
+				}
+				method_228(port, device, ready, 0, 5);
+				method_231(port, device, ready, 0, 1, 0, 1);
+				method_229(port, device, ready, 1, &status);
+				if (status == want)
+					return 0;
+			}
+			return 1;
+		}
+		if (ready == 114)
+		{
+			for (j = 0; j <= timeout; j++)
+			{
+				if (GetAsyncKeyState(VK_ESCAPE))
+				{
+					textBox6->AppendText(String::Concat(S"\r\n", S"Aborted by User!", S"\r\n"));
+					return 1;
+				}
+				method_228(port, device, ready, 0x8800, 5);
+				method_231(port, device, ready, 1, 0, 1, 0);
+				method_229(port, device, ready, 1, &status);
+				if (status == want)
+					return 0;
+			}
+			return 1;
+		}
+		return 1;
+	}
+	private: unsigned char method_233(unsigned short port, unsigned char device, unsigned char ready, unsigned short addr)
+	{
+		unsigned int i;
+
+		WriteReg8(port + 6, device);
+		WriteReg8(port + 4, addr & 0xFF);
+		WriteReg8(port + 5, (addr & 0xFF00) >> 8);
+		WriteReg8(port + 7, 0);
+		WriteReg8(port + 6, device);
+		for (i = 0; i <= 0x50000; i++)
+		{
+			if (ReadReg8(port + 7) == ready)
+				break;
+		}
+		return ReadReg8(port + 3);
+	}
+	private: int method_234(unsigned short port, unsigned char device, unsigned char ready, unsigned short addr, unsigned char data)
+	{
+		unsigned int i;
+		unsigned int timeout;
+
+		if (port == 0)
+			timeout = 0x200;
+		else
+			timeout = 0x50000;
+		WriteReg8(port + 6, device);
+		WriteReg8(port + 4, addr & 0xFF);
+		WriteReg8(port + 5, (addr & 0xFF00) >> 8);
+		WriteReg8(port + 3, data);
+		WriteReg8(port + 7, 0x68);
+		WriteReg8(port + 6, device);
+		for (i = 0; i <= timeout; i++)
+		{
+			if (GetAsyncKeyState(VK_ESCAPE))
+				return 1;
+			if (ReadReg8(port + 7) == ready)
+				return 0;
+		}
+		return 1;
+	}
+	private: int method_235(unsigned short port, unsigned char device, unsigned char ready, unsigned short addr, unsigned char* data)
+	{
+		unsigned int i;
+		unsigned int timeout;
+
+		if (port == 0)
+			timeout = 0x200;
+		else
+			timeout = 0x50000;
+		WriteReg8(port + 6, device);
+		WriteReg8(port + 4, addr & 0xFF);
+		WriteReg8(port + 5, (addr & 0xFF00) >> 8);
+		WriteReg8(port + 7, 0x91);
+		WriteReg8(port + 6, device);
+		for (i = 0; i <= timeout; i++)
+		{
+			if (GetAsyncKeyState(VK_ESCAPE))
+				return 0;
+			if (ReadReg8(port + 7) == ready)
+				break;
+		}
+		if (i == timeout)
+			return 0;
+		*data = ReadReg8(port + 3);
+		return 1;
+	}
+	private: int method_236(unsigned short port, unsigned char device, unsigned char ready, unsigned char features, unsigned char count, unsigned char mid, unsigned char high)
+	{
+		unsigned int i;
+		unsigned int timeout;
+
+		if (port == 0)
+			timeout = 0x200;
+		else
+			timeout = 0x50000;
+		WriteReg8(port + 6, device);
+		WriteReg8(port + 1, features);
+		WriteReg8(port + 2, count);
+		WriteReg8(port + 3, 0);
+		WriteReg8(port + 4, mid);
+		WriteReg8(port + 5, high);
+		WriteReg8(port + 7, 0x1B);
+		WriteReg8(port + 6, device);
+		for (i = 0; i <= timeout; i++)
+		{
+			if (GetAsyncKeyState(VK_ESCAPE))
+				return 1;
+			if (ReadReg8(port + 7) == ready)
+				break;
+		}
+		if (i == timeout)
+			return 1;
+		return 0;
+	}
+	private: int method_237(unsigned short port, unsigned char device, unsigned char ready, unsigned char want)
+	{
+		unsigned int i;
+		unsigned int timeout;
+		unsigned char status;
+
+		if (port == 0)
+			timeout = 0x200;
+		else
+			timeout = 0x50000;
+		for (i = 0; i < timeout; i++)
+		{
+			if (GetAsyncKeyState(VK_ESCAPE))
+			{
+				textBox6->AppendText(String::Concat(S"\r\n", S"Aborted by User!", S"\r\n"));
+				return 1;
+			}
+			method_234(port, device, ready, 0x8800, 5);
+			method_236(port, device, ready, 1, 0, 1, 0);
+			method_235(port, device, ready, 1, &status);
+			if (status == want)
+				return 0;
+			Sleep(1);
+		}
+		return 1;
+	}
+	private: void method_238()
+	{
+		String* hex;
+		unsigned char st = 0;
+		int count = 0;
+		int mod;
+		int result;
+		char buf[1];
+		unsigned char status[1];
+		if (comboBox1->Items->Count == 0)
+			return;
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		method_234(port, drv, 114, 0x8800, 5);
+		method_236(port, drv, 114, 1, 0, 1, 0);
+		method_235(port, drv, 114, 1, status);
+		sprintf(buf, "%02X", status[0]);
+		hex = "";
+		hex = String::Concat(hex, new String(buf));
+		textBox6->AppendText(String::Concat(S"Spi Status: 0x", hex, S"\r\n"));
+		st = status[0];
+		if (st & 0x80)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			result = MessageBox::Show(String::Concat(S"Spi Status Register is S/W protected", S"\n",
+				S"If you wish to resend clear Spi Status Register", S"\n\n", S"Press Escape to cancel."),
+				S"SPI Status 0x8C", MessageBoxButtons::YesNo, MessageBoxIcon::Question);
+			UnhookWindowsHookEx(hForm1Hook);
+			if (result == 6)
+			{
+				Cursor = Cursors::AppStarting;
+				while (method_321() == 0)
+				{
+					Sleep(5);
+					count++;
+					if (GetAsyncKeyState(VK_ESCAPE))
+					{
+						textBox6->AppendText(String::Concat(S"\r\n", S"Aborted by User!", S"\r\n"));
+						Cursor = Cursors::Arrow;
+						return;
+					}
+					mod = count % 16;
+					if (mod == 0)
+						textBox6->AppendText(S".");
+					Application::DoEvents();
+				}
+				Cursor = Cursors::Arrow;
+			}
+		}
+	}
+	private: void method_239()
+	{
+		String* hex;
+		unsigned char st = 0;
+		int unused = 0;
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		char buf[1];
+		unsigned char status[1];
+		method_234(port, drv, 114, 0x8800, 5);
+		method_236(port, drv, 114, 1, 0, 1, 0);
+		method_235(port, drv, 114, 1, status);
+		sprintf(buf, "%02X", status[0]);
+		hex = "";
+		hex = String::Concat(hex, new String(buf));
+		textBox6->AppendText(String::Concat(S"Spi Status: 0x", hex, S"\r\n"));
+		st = status[0];
+		if (st == 0x8C)
+		{
+			button42->Text = "0x8C";
+			button42->Enabled = true;
+			toolTip_0->SetToolTip(button42, S"Click to clear Spi status register");
+		}
+		else if (st == 0)
+		{
+			button42->Text = "0x00";
+			button42->Enabled = true;
+			toolTip_0->SetToolTip(button42, S"Click to lock Spi status register");
+		}
+	}
+	private: void method_240()
+	{
+		String* hex;
+		unsigned char st = 0;
+		int unused = 0;
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		char buf[1];
+		unsigned char status[1];
+		method_242(port, drv, 114, 0x8800, 5);
+		method_244(port, drv, 114, 1, 0, 1, 0);
+		method_243(port, drv, 114, 1, status);
+		sprintf(buf, "%02X", status[0]);
+		hex = "";
+		hex = String::Concat(hex, new String(buf));
+		textBox6->AppendText(String::Concat(S"Spi Status: 0x", hex, S"\r\n"));
+		st = status[0];
+		if (st == 0x8C)
+		{
+			button42->Text = "0x8C";
+			button42->Enabled = true;
+			toolTip_0->SetToolTip(button42, S"Click to clear Spi status register");
+		}
+		else if (st == 0)
+		{
+			button42->Text = "0x00";
+			button42->Enabled = true;
+			toolTip_0->SetToolTip(button42, S"Click to lock Spi status register");
+		}
+	}
+	private: void method_241()
+	{
+		String* hex;
+		unsigned char st = 0;
+		int unused = 0;
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		char buf[1];
+		unsigned char status[1];
+		method_228(port, drv, 114, 0x8800, 5);
+		method_231(port, drv, 114, 1, 0, 1, 0);
+		method_229(port, drv, 114, 1, status);
+		sprintf(buf, "%02X", status[0]);
+		hex = "";
+		hex = String::Concat(hex, new String(buf));
+		textBox6->AppendText(String::Concat(S"Spi Status: 0x", hex, S"\r\n"));
+		st = status[0];
+		if (st == 0x8C)
+		{
+			button42->Text = "0x8C";
+			button42->Enabled = true;
+			toolTip_0->SetToolTip(button42, S"Click to clear Spi status register");
+		}
+		else if (st == 0)
+		{
+			button42->Text = "0x00";
+			button42->Enabled = true;
+			toolTip_0->SetToolTip(button42, S"Click to lock Spi status register");
+		}
+	}
+	private: int method_242(unsigned short port, unsigned char device, unsigned char ready, unsigned short addr, unsigned char data)
+	{
+		unsigned int i;
+		unsigned int timeout;
+
+		if (port == 0)
+			timeout = 0x200;
+		else
+			timeout = 0x50000;
+		WriteReg8(port + 6, device);
+		WriteReg8(port + 4, addr & 0xFF);
+		WriteReg8(port + 5, (addr & 0xFF00) >> 8);
+		WriteReg8(port + 3, data);
+		WriteReg8(port + 7, 0x52);
+		WriteReg8(port + 6, device);
+		for (i = 0; i <= timeout; i++)
+		{
+			if (GetAsyncKeyState(VK_ESCAPE))
+				return 1;
+			if (ReadReg8(port + 7) == ready)
+				return 0;
+		}
+		return 1;
+	}
+	private: int method_243(unsigned short port, unsigned char device, unsigned char ready, unsigned short addr, unsigned char* data)
+	{
+		unsigned int i;
+		unsigned int timeout;
+
+		if (port == 0)
+			timeout = 0x200;
+		else
+			timeout = 0x50000;
+		WriteReg8(port + 6, device);
+		WriteReg8(port + 4, addr & 0xFF);
+		WriteReg8(port + 5, (addr & 0xFF00) >> 8);
+		WriteReg8(port + 7, 0x1F);
+		WriteReg8(port + 6, device);
+		for (i = 0; i <= timeout; i++)
+		{
+			if (GetAsyncKeyState(VK_ESCAPE))
+				return 0;
+			if (ReadReg8(port + 7) == ready)
+				break;
+		}
+		if (i == timeout)
+			return 0;
+		*data = ReadReg8(port + 3);
+		return 1;
+	}
+	private: int method_244(unsigned short port, unsigned char device, unsigned char ready, unsigned char features, unsigned char count, unsigned char mid, unsigned char high)
+	{
+		unsigned int i;
+		unsigned int timeout;
+
+		if (port == 0)
+			timeout = 0x200;
+		else
+			timeout = 0x50000;
+		WriteReg8(port + 6, device);
+		WriteReg8(port + 1, features);
+		WriteReg8(port + 2, count);
+		WriteReg8(port + 3, 0);
+		WriteReg8(port + 4, mid);
+		WriteReg8(port + 5, high);
+		WriteReg8(port + 7, 0xC2);
+		WriteReg8(port + 6, device);
+		for (i = 0; i <= timeout; i++)
+		{
+			if (GetAsyncKeyState(VK_ESCAPE))
+				return 1;
+			if (ReadReg8(port + 7) == ready)
+				break;
+		}
+		if (i == timeout)
+			return 1;
+		return 0;
+	}
+	private: int method_245(unsigned short port, unsigned char device, unsigned char ready, unsigned char want)
+	{
+		unsigned int i;
+		unsigned int timeout;
+		unsigned char status;
+
+		if (port == 0)
+			timeout = 0x200;
+		else
+			timeout = 0x50000;
+		for (i = 0; i < timeout; i++)
+		{
+			if (GetAsyncKeyState(VK_ESCAPE))
+			{
+				textBox6->AppendText(String::Concat(S"\r\n", S"Aborted by User!", S"\r\n"));
+				return 1;
+			}
+			method_242(port, device, ready, 0x8800, 5);
+			method_244(port, device, ready, 1, 0, 1, 0);
+			method_243(port, device, ready, 1, &status);
+			if (status == want)
+				return 0;
+			Sleep(1);
+		}
+		return 1;
+	}
+	private: int method_246(unsigned short port, unsigned char device, unsigned char ready, unsigned int addr, unsigned char data)
+	{
+		unsigned int i;
+
+		WriteReg8(port + 6, device);
+		WriteReg8(port + 4, addr & 0xFF);
+		WriteReg8(port + 5, (addr & 0xFF00) >> 8);
+		WriteReg8(port + 6, (addr & 0xFF0000) >> 16 | device);
+		WriteReg8(port + 3, data);
+		WriteReg8(port + 7, 1);
+		WriteReg8(port + 6, device);
+		for (i = 0; i <= 0x50000; i++)
+		{
+			if (ReadReg8(port + 7) == ready)
+				return 0;
+		}
+		return 1;
+	}
+	private: int method_247(unsigned short port, unsigned char device, unsigned char ready, unsigned int addr, unsigned char* data)
+	{
+		unsigned int i;
+
+		WriteReg8(port + 6, device);
+		WriteReg8(port + 4, addr & 0xFF);
+		WriteReg8(port + 5, (addr & 0xFF00) >> 8);
+		WriteReg8(port + 6, (addr & 0xFF0000) >> 16 | device);
+		WriteReg8(port + 7, 0);
+		WriteReg8(port + 6, device);
+		for (i = 0; i <= 0x50000; i++)
+		{
+			if (ReadReg8(port + 7) == ready)
+				break;
+		}
+		if (i == 0x50000)
+			return 0;
+		*data = ReadReg8(port + 3);
+		return 1;
+	}
+	private: int method_248(unsigned short port, unsigned char device, unsigned char ready)
+	{
+		unsigned int i;
+
+		WriteReg8(port + 6, device);
+		for (i = 0; i <= 0x50000; i++)
+		{
+			if (ReadReg8(port + 7) == ready)
+				return 0;
+		}
+		return 1;
+	}
+	private: unsigned char method_249(unsigned short port, unsigned char device, unsigned char ready, unsigned int addr)
+	{
+		unsigned int i;
+
+		WriteReg8(port + 6, device);
+		WriteReg8(port + 4, addr & 0xFF);
+		WriteReg8(port + 5, (addr & 0xFF00) >> 8);
+		WriteReg8(port + 6, (addr & 0xFF0000) >> 16 | device);
+		WriteReg8(port + 7, 0);
+		WriteReg8(port + 6, device);
+		for (i = 0; i <= 0x50000; i++)
+		{
+			if (ReadReg8(port + 7) == ready)
+				break;
+		}
+		return ReadReg8(port + 3);
+	}
+	private: unsigned int method_250()
+	{
+		unsigned int result;
+
+		if (radioButton20->Checked == true)
+			result = method_252();
+		else if (radioButton19->Checked == true)
+			result = method_253();
+		else
+			result = method_254();
+		return result;
+	}
+	private: unsigned int method_251()
+	{
+		unsigned int result;
+
+		if (radioButton19->Checked == true)
+			result = method_259();
+		if (radioButton21->Checked == true)
+			result = method_260();
+		else
+			result = method_258();
+		return result;
+	}
+	private: unsigned int method_252()
+	{
+		unsigned short port;
+		unsigned char drive;
+		unsigned int index;
+		unsigned int status;
+
+		index = comboBox1->SelectedIndex;
+		drive = channels[index].drive;
+		port = channels[index].port;
+		if (port)
+		{
+			WriteReg8(port + 6, drive);
+			Sleep(250);
+			WriteReg8(port + 6, drive);
+		}
+		WriteReg8(port + 3, 0x2A);
+		WriteReg8(port + 7, 0x80);
+		Sleep(2);
+		if (port)
+			WriteReg8(port + 6, drive);
+		status = (unsigned char)ReadReg16(port + 7);
+		Sleep(1);
+		return status;
+	}
+	private: unsigned int method_253()
+	{
+		unsigned short port;
+		unsigned char drive;
+		unsigned int index;
+		unsigned int status;
+
+		index = comboBox1->SelectedIndex;
+		drive = channels[index].drive;
+		port = channels[index].port;
+		if (port)
+			Sleep(250);
+		WriteReg8(port + 6, drive);
+		WriteReg8(port + 3, 0xD9);
+		WriteReg8(port + 7, 0x89);
+		Sleep(2);
+		WriteReg8(port + 6, drive);
+		status = (unsigned char)ReadReg16(port + 7);
+		Sleep(1);
+		return status;
+	}
+	private: unsigned int method_254()
+	{
+		unsigned short port;
+		unsigned char drive;
+		unsigned int index;
+		unsigned int status;
+
+		index = comboBox1->SelectedIndex;
+		drive = channels[index].drive;
+		port = channels[index].port;
+		if (port)
+			Sleep(250);
+		WriteReg8(port + 6, drive);
+		WriteReg8(port + 3, 0x79);
+		WriteReg8(port + 7, 0x8D);
+		Sleep(2);
+		WriteReg8(port + 6, drive);
+		status = (unsigned char)ReadReg16(port + 7);
+		Sleep(1);
+		return status;
+	}
+	private: unsigned int method_255(unsigned char lbaLow, unsigned char command)
+	{
+		unsigned short port;
+		unsigned char drive;
+		unsigned int index;
+		unsigned int status;
+
+		index = comboBox1->SelectedIndex;
+		drive = channels[index].drive;
+		port = channels[index].port;
+		if (port)
+			Sleep(250);
+		WriteReg8(port + 6, drive);
+		WriteReg8(port + 3, lbaLow);
+		WriteReg8(port + 7, command);
+		Sleep(2);
+		WriteReg8(port + 6, drive);
+		status = (unsigned char)ReadReg16(port + 7);
+		Sleep(1);
+		return status;
+	}
+	private: unsigned int method_256()
+	{
+		unsigned char key[16] = {0};
+		unsigned char buf[256] = {0};
+		int i;
+		unsigned short port;
+		unsigned char drive;
+		int offset;
+		unsigned int index;
+
+		index = comboBox1->SelectedIndex;
+		drive = channels[index].drive;
+		port = channels[index].port;
+		WriteReg8(port + 6, drive);
+		Sleep(250);
+		if (port == 0)
+		{
+			method_276(114, buf);
+		}
+		else
+		{
+			for (i = 0; i < 256; i++)
+			{
+				WriteReg8(port + 6, drive);
+				WriteReg8(port + 2, 3);
+				WriteReg8(port + 3, 0xD9);
+				WriteReg8(port + 4, i);
+				ReadReg8(port + 7);
+				WriteReg8(port + 7, 0x91);
+				ReadReg8(port + 7);
+				WriteReg8(port + 6, drive);
+				buf[i] = ReadReg16(port + 3);
+				ReadReg8(port + 7);
+			}
+		}
+		if (buf[117] == 0 && buf[118] == 0 && buf[119] == 0)
+			offset = 127;
+		else
+			offset = 117;
+		if (buf[127] == buf[128] && buf[127] == buf[129] && buf[127] == buf[130] && buf[127] == buf[131])
+			return 0;
+		for (i = 0; i < 16; i++)
+			key[i] = buf[i + offset] ^ (char)i;
+		memcpy(slotInfo[2]->key, key, 16);
+		return 1;
+	}
+	private: unsigned int method_257()
+	{
+		unsigned short port;
+		unsigned char drive;
+		unsigned int index;
+		unsigned int status;
+
+		index = comboBox1->SelectedIndex;
+		drive = channels[index].drive;
+		port = channels[index].port;
+		WriteReg8(port + 6, drive);
+		Sleep(250);
+		WriteReg8(port + 6, drive);
+		WriteReg8(port + 3, 0x2E);
+		WriteReg8(port + 7, 0x80);
+		Sleep(2);
+		WriteReg8(port + 6, drive);
+		status = (unsigned char)ReadReg16(port + 7);
+		Sleep(1);
+		return status;
+	}
+	private: unsigned int method_258()
+	{
+		unsigned short port;
+		unsigned int status;
+		unsigned char drive;
+		unsigned int index;
+
+		index = comboBox1->SelectedIndex;
+		drive = channels[index].drive;
+		port = channels[index].port;
+		if (port == 0)
+		{
+			WriteReg8(port + 7, 0x81);
+			WriteReg8(port + 8, 4);
+			Sleep(1);
+			WriteReg8(port + 8, 0);
+			Sleep(100);
+			status = ReadReg8(7);
+		}
+		else
+		{
+			WriteReg8(port + 6, drive);
+			WriteReg8(port + 7, 0x81);
+			WriteReg8(port + 6, drive);
+			WriteReg8(port + 7, 8);
+			status = (unsigned char)ReadReg16(port + 7);
+		}
+		Sleep(350);
+		return status;
+	}
+	private: unsigned int method_259()
+	{
+		unsigned short port;
+		unsigned char drive;
+		unsigned int index;
+		unsigned int status;
+
+		index = comboBox1->SelectedIndex;
+		drive = channels[index].drive;
+		port = channels[index].port;
+		WriteReg8(port + 6, drive);
+		WriteReg8(port + 7, 0xF0);
+		Sleep(250);
+		WriteReg8(port + 6, drive);
+		WriteReg8(port + 7, 8);
+		Sleep(500);
+		status = (unsigned char)ReadReg16(port + 7);
+		return status;
+	}
+	private: unsigned int method_260()
+	{
+		unsigned short port;
+		unsigned char drive;
+		unsigned int index;
+		unsigned int status;
+
+		index = comboBox1->SelectedIndex;
+		drive = channels[index].drive;
+		port = channels[index].port;
+		WriteReg8(port + 6, drive);
+		WriteReg8(port + 7, 0xBE);
+		Sleep(250);
+		WriteReg8(port + 6, drive);
+		WriteReg8(port + 7, 8);
+		Sleep(500);
+		status = (unsigned char)ReadReg16(port + 7);
+		return status;
+	}
+	private: int method_261()
+	{
+		unsigned int status;
+		unsigned short port;
+		unsigned int index;
+		unsigned char drive;
+
+		index = comboBox1->SelectedIndex;
+		drive = channels[index].drive;
+		port = channels[index].port;
+		status = 0;
+		textBox6->AppendText(String::Concat(S"\r\n", S"Getting Status from port ", label123->Text, S"\r\n"));
+		WriteReg8(port + 6, drive);
+		Sleep(20);
+		status = (unsigned char)ReadReg16(port + 7);
+		Sleep(1);
+		return status;
+	}
+	private: void method_262()
+	{
+		String* path;
+		SaveFileDialog* dlg;
+		String* full;
+		String* fileName;
+		int n = 0;
+		FILE* file;
+		char* name2;
+		char* name1;
+		if (bool_2)
+		{
+			path = String::Concat(string_10, S"\\SAM-OFW.bin");
+			for (n = 1; n < 10; n++)
+			{
+				if (!File::Exists(path))
+				{
+					name1 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+					file = fopen(name1, "wb");
+					if (file)
+					{
+						fwrite(slots[2].image, 0x40000, 1, file);
+						fclose(file);
+						textBox6->AppendText(String::Concat(S"\r\n", S"Samsung Dump file saved to ", path, S"\r\n"));
+						method_37(path, 0, slots[2].image);
+						return;
+					}
+				}
+				else
+					path = String::Concat(string_10, S"\\SAM-OFW_", Convert::ToString(n), S".bin");
+			}
+		}
+		dlg = new SaveFileDialog();
+		dlg->Filter = S"Firmware Images (*.bin)|*.bin|All Files (*.*)|*.*";
+		dlg->DefaultExt = S".bin";
+		dlg->FileName = S"SAM-OFW.bin";
+		dlg->RestoreDirectory = false;
+		if (bool_2)
+			dlg->InitialDirectory = string_10;
+		if (dlg->ShowDialog() == DialogResult::OK)
+		{
+			full = Path::GetFullPath(dlg->FileName);
+			fileName = Path::GetFileName(dlg->FileName);
+			name2 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(full);
+			file = fopen(name2, "wb");
+			if (!file)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(fileName, S"Can't open file", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hForm1Hook);
+				return;
+			}
+			fwrite(slots[2].image, 0x40000, 1, file);
+			fclose(file);
+			textBox6->AppendText(String::Concat(S"\r\n", S"Samsung Dump file saved to ", fileName, S"\r\n"));
+			method_37(full, 0, slots[2].image);
+		}
+		else
+			method_37(S"", 0, slots[2].image);
+	}
+	private: void method_263()
+	{
+		String* path;
+		SaveFileDialog* dlg;
+		String* full;
+		String* fileName;
+		int n = 0;
+		FILE* file;
+		char* name;
+		if (bool_2)
+		{
+			path = String::Concat(string_10, S"\\BENQ-OFW.bin");
+			for (n = 1; n < 10; n++)
+			{
+				if (!File::Exists(path))
+				{
+					name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+					file = fopen(name, "wb");
+					if (file)
+					{
+						fwrite(slots[2].image, 0x40000, 1, file);
+						fclose(file);
+						textBox6->AppendText(String::Concat(S"\r\n", S"Benq Dump file saved to ", path, S"\r\n"));
+						method_37(path, 0, slots[2].image);
+						return;
+					}
+				}
+				else
+					path = String::Concat(string_10, S"\\BENQ-OFW_", Convert::ToString(n), S".bin");
+			}
+		}
+		dlg = new SaveFileDialog();
+		dlg->Filter = S"Firmware Images (*.bin)|*.bin|All Files (*.*)|*.*";
+		dlg->DefaultExt = S".bin";
+		dlg->FileName = S"BENQ-OFW.bin";
+		dlg->RestoreDirectory = false;
+		if (bool_2)
+			dlg->InitialDirectory = string_10;
+		if (dlg->ShowDialog() == DialogResult::OK)
+		{
+			full = Path::GetFullPath(dlg->FileName);
+			fileName = Path::GetFileName(dlg->FileName);
+			name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(full);
+			file = fopen(name, "wb");
+			if (!file)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(fileName, S"Can't open file", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hForm1Hook);
+				return;
+			}
+			fwrite(slots[2].image, 0x40000, 1, file);
+			fclose(file);
+			textBox6->AppendText(String::Concat(S"\r\n", S"Benq Dump file saved to ", fileName, S"\r\n"));
+			method_37(full, 0, slots[2].image);
+		}
+		else
+			method_37(S"", 0, slots[2].image);
+	}
+	private: void method_264()
+	{
+		String* path;
+		SaveFileDialog* dlg;
+		String* full;
+		String* fileName;
+		int n = 0;
+		FILE* file;
+		char* name2;
+		char* name1;
+		if (bool_2)
+		{
+			path = String::Concat(string_10, S"\\Lite-OFW.bin");
+			for (n = 1; n < 10; n++)
+			{
+				if (!File::Exists(path))
+				{
+					name1 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+					file = fopen(name1, "wb");
+					if (file)
+					{
+						fwrite(slots[2].image, 0x40000, 1, file);
+						fclose(file);
+						textBox6->AppendText(String::Concat(S"\r\n", S"Lite-On Dump file saved to ", path, S"\r\n"));
+						method_37(path, 0, slots[2].image);
+						return;
+					}
+				}
+				else
+					path = String::Concat(string_10, S"\\Lite-OFW_", Convert::ToString(n), S".bin");
+			}
+		}
+		dlg = new SaveFileDialog();
+		dlg->Filter = S"Firmware Images (*.bin)|*.bin|All Files (*.*)|*.*";
+		dlg->DefaultExt = S".bin";
+		dlg->FileName = S"Lite-OFW.bin";
+		dlg->RestoreDirectory = false;
+		if (bool_2)
+			dlg->InitialDirectory = string_10;
+		if (dlg->ShowDialog() == DialogResult::OK)
+		{
+			full = Path::GetFullPath(dlg->FileName);
+			fileName = Path::GetFileName(dlg->FileName);
+			name2 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(full);
+			file = fopen(name2, "wb");
+			if (!file)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(fileName, S"Can't open file", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hForm1Hook);
+				return;
+			}
+			fwrite(slots[2].image, 0x40000, 1, file);
+			fclose(file);
+			textBox6->AppendText(String::Concat(S"\r\n", S"Lite-On Dump file saved to ", fileName, S"\r\n"));
+			method_37(full, 0, slots[2].image);
+		}
+		else
+			method_37(S"", 0, slots[2].image);
+	}
+	private: int method_265(unsigned char byte_0, unsigned short ushort_0, unsigned char byte_1, unsigned char* pByte_0)
+	{
+		char cmd[64] = {0};
+		char reply[64] = {0};
+		int tries = 0;
+		unsigned int cmdLen = 6;
+		unsigned int replyLen = byte_1 + 6;
+		cmd[0] = 80;
+		cmd[1] = byte_0;
+		cmd[3] = byte_1;
+		cmd[4] = ushort_0 & 0xFF;
+		cmd[5] = (ushort_0 & 0xFF00) >> 8;
+	retry:
+		if (tries == 8)
+			return 0;
+		if (method_416(cmd, cmdLen, reply, replyLen) == 1)
+		{
+			if (reply[0] == 80 && reply[2] == byte_0)
+			{
+				memcpy(pByte_0, reply + 6, byte_1);
+				return 1;
+			}
+			if (reply[0] != 81)
+			{
+				tries++;
+				goto retry;
+			}
+			if (reply[2] != byte_0)
+			{
+				tries++;
+				goto retry;
+			}
+		}
+		else
+		{
+			tries++;
+			goto retry;
+		}
+		return 0;
+	}
+	private: int method_266(unsigned char page, unsigned char* out)
+	{
+		char cmd[64] = {0};
+		char resp[286] = {0};
+		int tries = 0;
+		int n = 0;
+
+		cmd[0] = 'S';
+		cmd[1] = page;
+		for (;;)
+		{
+			if (tries == 8)
+				return 0;
+			if (usb_bulk_write(usbState.handle, 1, cmd, 6, 2000) == 6)
+			{
+				n = usb_bulk_read(usbState.handle, 0x81, resp, 286, 2000);
+				if (n == 286)
+				{
+					if (resp[2] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[66] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[130] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[194] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[258] != page)
+					{
+						tries++;
+						continue;
+					}
+					memcpy(out, resp + 6, 58);
+					memcpy(out + 58, resp + 70, 58);
+					memcpy(out + 116, resp + 134, 58);
+					memcpy(out + 174, resp + 198, 58);
+					memcpy(out + 232, resp + 262, 24);
+					return 1;
+				}
+				tries++;
+				continue;
+			}
+			tries++;
+		}
+	}
+	private: int method_267(unsigned char page, unsigned char* out)
+	{
+		char cmd[64] = {0};
+		char resp[294] = {0};
+		int tries = 0;
+		int n = 0;
+
+		cmd[0] = 'c';
+		cmd[1] = page;
+		for (;;)
+		{
+			if (tries == 8)
+				return 0;
+			if (usb_bulk_write(usbState.handle, 1, cmd, 6, 2000) == 6)
+			{
+				n = usb_bulk_read(usbState.handle, 0x81, resp, 294, 2000);
+				if (n == 294)
+				{
+					if (resp[2] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[66] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[130] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[194] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[258] != page)
+					{
+						tries++;
+						continue;
+					}
+					memcpy(out, resp + 6, 56);
+					memcpy(out + 56, resp + 70, 56);
+					memcpy(out + 112, resp + 134, 56);
+					memcpy(out + 168, resp + 198, 56);
+					memcpy(out + 224, resp + 262, 32);
+					return 1;
+				}
+				tries++;
+				continue;
+			}
+			tries++;
+		}
+	}
+	private: int method_268(unsigned char page, unsigned char* out)
+	{
+		char cmd[64] = {0};
+		char resp[286] = {0};
+		int tries = 0;
+		int n = 0;
+
+		cmd[0] = 0x93;
+		cmd[1] = page;
+		for (;;)
+		{
+			if (tries == 8)
+				return 0;
+			if (usb_bulk_write(usbState.handle, 1, cmd, 6, 2000) == 6)
+			{
+				n = usb_bulk_read(usbState.handle, 0x81, resp, 286, 2000);
+				if (n == 286)
+				{
+					if (resp[2] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[66] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[130] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[194] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[258] != page)
+					{
+						tries++;
+						continue;
+					}
+					memcpy(out, resp + 6, 58);
+					memcpy(out + 58, resp + 70, 58);
+					memcpy(out + 116, resp + 134, 58);
+					memcpy(out + 174, resp + 198, 58);
+					memcpy(out + 232, resp + 262, 24);
+					return 1;
+				}
+				tries++;
+				continue;
+			}
+			tries++;
+		}
+	}
+	private: int method_269(unsigned char byte_0, unsigned short ushort_0, unsigned char byte_1, unsigned char* pByte_0)
+	{
+		char cmd[64] = {0};
+		char reply[64] = {0};
+		int cmdLen = byte_1 + 6;
+		int replyLen = 6;
+		int tries = 0;
+		cmd[0] = 81;
+		cmd[1] = byte_0;
+		cmd[3] = byte_1;
+		cmd[4] = ushort_0 & 0xFF;
+		cmd[5] = (ushort_0 & 0xFF00) >> 8;
+		memcpy(cmd + 6, pByte_0, byte_1);
+	retry:
+		if (tries == 8)
+			return 0;
+		if (method_416(cmd, cmdLen, reply, replyLen) == 1)
+		{
+			if (reply[0] == 81 && reply[2] == byte_0)
+				return 1;
+			if (reply[0] != 81)
+			{
+				tries++;
+				goto retry;
+			}
+			if (reply[2] != byte_0)
+			{
+				tries++;
+				goto retry;
+			}
+		}
+		else
+		{
+			tries++;
+			goto retry;
+		}
+		return 0;
+	}
+	private: int method_270(unsigned char page, unsigned char* data)
+	{
+		char cmd[512] = {0};
+		char resp[64] = {0};
+		int outLen = 262;
+		int inLen = 2;
+		int tries = 0;
+
+		cmd[0] = 'T';
+		cmd[1] = page;
+		memcpy(cmd + 2, data, 260);
+		for (;;)
+		{
+			if (tries == 8)
+				return 0;
+			if (usb_bulk_write(usbState.handle, 1, cmd, 262, 1000) == 262)
+			{
+				if (usb_bulk_read(usbState.handle, 0x81, resp, 2, 1000) == 2)
+				{
+					if (resp[0] == 'T' && resp[1] == page)
+						return 1;
+					if (resp[0] != 'T')
+					{
+						tries++;
+						continue;
+					}
+					if (resp[2] != page)
+					{
+						tries++;
+						continue;
+					}
+				}
+				else
+				{
+					tries++;
+					continue;
+				}
+				break;
+			}
+			else
+			{
+				tries++;
+			}
+		}
+		return 0;
+	}
+	private: int method_271(unsigned char page, unsigned char* data)
+	{
+		char cmd[512] = {0};
+		char resp[64] = {0};
+		int outLen = 264;
+		int inLen = 6;
+		int tries = 0;
+		int n = 0;
+
+		cmd[0] = 'd';
+		cmd[1] = page;
+		cmd[2] = 0;
+		cmd[3] = 0;
+		memcpy(cmd + 4, data, 260);
+		for (;;)
+		{
+			if (tries == 8)
+				return 0;
+			n = usb_bulk_write(usbState.handle, 1, cmd, 264, 5000);
+			if (n == 264)
+			{
+				n = usb_bulk_read(usbState.handle, 0x81, resp, 6, 5000);
+				if (n == 6)
+				{
+					if (resp[0] == 'd' && resp[1] == 'X')
+						return 1;
+					if (resp[0] != 'd')
+					{
+						tries++;
+						continue;
+					}
+					if (resp[2] != page)
+					{
+						tries++;
+						continue;
+					}
+				}
+				else
+				{
+					tries++;
+					continue;
+				}
+				break;
+			}
+			else
+			{
+				tries++;
+			}
+		}
+		return 0;
+	}
+	private: int method_272(unsigned char byte_0, unsigned char byte_1, unsigned char byte_2, unsigned char byte_3, unsigned char byte_4)
+	{
+		char cmd[64] = {0};
+		char reply[64] = {0};
+		int cmdLen = 7;
+		int replyLen = 7;
+		int tries = 0;
+		cmd[0] = 82;
+		cmd[1] = byte_0;
+		cmd[3] = byte_1;
+		cmd[4] = byte_2;
+		cmd[5] = byte_3;
+		cmd[6] = byte_4;
+	retry:
+		if (tries == 8)
+			return 0;
+		if (method_416(cmd, cmdLen, reply, replyLen) == 1)
+		{
+			if (reply[0] == 82 && reply[2] == byte_0)
+				return 1;
+			if (reply[0] != 81)
+			{
+				tries++;
+				goto retry;
+			}
+			if (reply[2] != byte_0)
+			{
+				tries++;
+				goto retry;
+			}
+		}
+		else
+		{
+			tries++;
+			goto retry;
+		}
+		return 0;
+	}
+	private: int method_273(unsigned char byte_0, unsigned short ushort_0, unsigned char byte_1, unsigned char* pByte_0)
+	{
+		char cmd[64] = {0};
+		char reply[64] = {0};
+		int tries = 0;
+		unsigned int cmdLen = 6;
+		unsigned int replyLen = byte_1 + 6;
+		cmd[0] = 112;
+		cmd[1] = byte_0;
+		cmd[3] = byte_1;
+		cmd[4] = ushort_0 & 0xFF;
+		cmd[5] = (ushort_0 & 0xFF00) >> 8;
+	retry:
+		if (tries == 8)
+			return 0;
+		if (method_416(cmd, cmdLen, reply, replyLen) == 1)
+		{
+			if (reply[0] == 112 && reply[2] == byte_0)
+			{
+				memcpy(pByte_0, reply + 6, byte_1);
+				return 1;
+			}
+			if (reply[0] != 112)
+			{
+				tries++;
+				goto retry;
+			}
+			if (reply[2] != byte_0)
+			{
+				tries++;
+				goto retry;
+			}
+		}
+		else
+		{
+			tries++;
+			goto retry;
+		}
+		return 0;
+	}
+	private: int method_274(unsigned char page, unsigned char* out)
+	{
+		char cmd[64] = {0};
+		char resp[286] = {0};
+		int tries = 0;
+		int n = 0;
+
+		cmd[0] = 's';
+		cmd[1] = page;
+		for (;;)
+		{
+			if (tries == 8)
+				return 0;
+			if (usb_bulk_write(usbState.handle, 1, cmd, 6, 2000) == 6)
+			{
+				n = usb_bulk_read(usbState.handle, 0x81, resp, 286, 2000);
+				if (n == 286)
+				{
+					if (resp[2] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[66] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[130] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[194] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[258] != page)
+					{
+						tries++;
+						continue;
+					}
+					memcpy(out, resp + 6, 58);
+					memcpy(out + 58, resp + 70, 58);
+					memcpy(out + 116, resp + 134, 58);
+					memcpy(out + 174, resp + 198, 58);
+					memcpy(out + 232, resp + 262, 24);
+					return 1;
+				}
+				tries++;
+				continue;
+			}
+			tries++;
+		}
+	}
+	private: int method_275(unsigned char page, unsigned char* out)
+	{
+		char cmd[64] = {0};
+		char resp[294] = {0};
+		int tries = 0;
+		int n = 0;
+
+		cmd[0] = 0x83;
+		cmd[1] = page;
+		for (;;)
+		{
+			if (tries == 8)
+				return 0;
+			if (usb_bulk_write(usbState.handle, 1, cmd, 6, 2000) == 6)
+			{
+				n = usb_bulk_read(usbState.handle, 0x81, resp, 294, 2000);
+				if (n == 294)
+				{
+					if (resp[2] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[66] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[130] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[194] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[258] != page)
+					{
+						tries++;
+						continue;
+					}
+					memcpy(out, resp + 6, 56);
+					memcpy(out + 56, resp + 70, 56);
+					memcpy(out + 112, resp + 134, 56);
+					memcpy(out + 168, resp + 198, 56);
+					memcpy(out + 224, resp + 262, 32);
+					return 1;
+				}
+				tries++;
+				continue;
+			}
+			tries++;
+		}
+	}
+	private: int method_276(unsigned char page, unsigned char* out)
+	{
+		char cmd[64] = {0};
+		char resp[286] = {0};
+		int tries = 0;
+		int n = 0;
+
+		cmd[0] = 0x94;
+		cmd[1] = page;
+		for (;;)
+		{
+			if (tries == 8)
+				return 0;
+			if (usb_bulk_write(usbState.handle, 1, cmd, 6, 2000) == 6)
+			{
+				n = usb_bulk_read(usbState.handle, 0x81, resp, 286, 2000);
+				if (n == 286)
+				{
+					if (resp[2] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[66] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[130] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[194] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[258] != page)
+					{
+						tries++;
+						continue;
+					}
+					memcpy(out, resp + 6, 58);
+					memcpy(out + 58, resp + 70, 58);
+					memcpy(out + 116, resp + 134, 58);
+					memcpy(out + 174, resp + 198, 58);
+					memcpy(out + 232, resp + 262, 24);
+					return 1;
+				}
+				tries++;
+				continue;
+			}
+			tries++;
+		}
+	}
+	private: int method_277(unsigned char byte_0, unsigned short ushort_0, unsigned char byte_1, unsigned char* pByte_0)
+	{
+		char cmd[64] = {0};
+		char reply[64] = {0};
+		int cmdLen = byte_1 + 6;
+		int replyLen = 6;
+		int tries = 0;
+		cmd[0] = 113;
+		cmd[1] = byte_0;
+		cmd[3] = byte_1;
+		cmd[4] = ushort_0 & 0xFF;
+		cmd[5] = (ushort_0 & 0xFF00) >> 8;
+		memcpy(cmd + 6, pByte_0, byte_1);
+	retry:
+		if (tries == 8)
+			return 0;
+		if (method_416(cmd, cmdLen, reply, replyLen) == 1)
+		{
+			if (reply[0] == 113 && reply[2] == byte_0)
+				return 1;
+			if (reply[0] != 113)
+			{
+				tries++;
+				goto retry;
+			}
+			if (reply[2] != byte_0)
+			{
+				tries++;
+				goto retry;
+			}
+		}
+		else
+		{
+			tries++;
+			goto retry;
+		}
+		return 0;
+	}
+	private: int method_278(unsigned char page, unsigned char* data)
+	{
+		char cmd[512] = {0};
+		char resp[64] = {0};
+		int outLen = 262;
+		int inLen = 2;
+		int tries = 0;
+
+		cmd[0] = 't';
+		cmd[1] = page;
+		memcpy(cmd + 2, data, 260);
+		for (;;)
+		{
+			if (tries == 8)
+				return 0;
+			if (usb_bulk_write(usbState.handle, 1, cmd, 262, 1000) == 262)
+			{
+				if (usb_bulk_read(usbState.handle, 0x81, resp, 2, 1000) == 2)
+				{
+					if (resp[0] == 't' && resp[1] == page)
+						return 1;
+					if (resp[0] != 't')
+					{
+						tries++;
+						continue;
+					}
+					if (resp[2] != page)
+					{
+						tries++;
+						continue;
+					}
+				}
+				else
+				{
+					tries++;
+					continue;
+				}
+				break;
+			}
+			else
+			{
+				tries++;
+			}
+		}
+		return 0;
+	}
+	private: int method_279(unsigned char byte_0, unsigned char byte_1, unsigned char byte_2, unsigned char byte_3, unsigned char byte_4)
+	{
+		char cmd[64] = {0};
+		char reply[64] = {0};
+		int cmdLen = 7;
+		int replyLen = 7;
+		int tries = 0;
+		cmd[0] = 114;
+		cmd[1] = byte_0;
+		cmd[3] = byte_1;
+		cmd[4] = byte_2;
+		cmd[5] = byte_3;
+		cmd[6] = byte_4;
+	retry:
+		if (tries == 8)
+			return 0;
+		if (method_416(cmd, cmdLen, reply, replyLen) == 1)
+		{
+			if (reply[0] == 114 && reply[2] == byte_0)
+				return 1;
+			if (reply[0] != 114)
+			{
+				tries++;
+				goto retry;
+			}
+			if (reply[2] != byte_0)
+			{
+				tries++;
+				goto retry;
+			}
+		}
+		else
+		{
+			tries++;
+			goto retry;
+		}
+		return 0;
+	}
+	private: int method_280(unsigned char byte_0, unsigned short ushort_0, unsigned char byte_1, unsigned char* pByte_0)
+	{
+		char cmd[64] = {0};
+		char reply[64] = {0};
+		int tries = 0;
+		unsigned int cmdLen = 6;
+		unsigned int replyLen = byte_1 + 6;
+		cmd[0] = 0x80;
+		cmd[1] = byte_0;
+		cmd[3] = byte_1;
+		cmd[4] = ushort_0 & 0xFF;
+		cmd[5] = (ushort_0 & 0xFF00) >> 8;
+	retry:
+		if (tries == 8)
+			return 0;
+		if (method_416(cmd, cmdLen, reply, replyLen) == 1)
+		{
+			if ((unsigned char)reply[0] == 0x80 && (unsigned char)reply[2] == byte_0)
+			{
+				memcpy(pByte_0, reply + 6, byte_1);
+				return 1;
+			}
+			if ((unsigned char)reply[0] != 0x80)
+			{
+				tries++;
+				goto retry;
+			}
+			if ((unsigned char)reply[2] != byte_0)
+			{
+				tries++;
+				goto retry;
+			}
+		}
+		else
+		{
+			tries++;
+			goto retry;
+		}
+		return 0;
+	}
+	private: int method_281(unsigned char page, unsigned char* out)
+	{
+		char cmd[64] = {0};
+		char resp[286] = {0};
+		int tries = 0;
+		int n = 0;
+
+		cmd[0] = 0x85;
+		cmd[1] = page;
+		for (;;)
+		{
+			if (tries == 8)
+				return 0;
+			if (usb_bulk_write(usbState.handle, 1, cmd, 6, 2000) == 6)
+			{
+				n = usb_bulk_read(usbState.handle, 0x81, resp, 286, 2000);
+				if (n == 286)
+				{
+					if ((unsigned char)resp[2] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[66] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[130] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[194] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[258] != page)
+					{
+						tries++;
+						continue;
+					}
+					memcpy(out, resp + 6, 58);
+					memcpy(out + 58, resp + 70, 58);
+					memcpy(out + 116, resp + 134, 58);
+					memcpy(out + 174, resp + 198, 58);
+					memcpy(out + 232, resp + 262, 24);
+					return 1;
+				}
+				tries++;
+				continue;
+			}
+			tries++;
+		}
+	}
+	private: int method_282(unsigned char page, unsigned char* out)
+	{
+		char cmd[64] = {0};
+		char resp[294] = {0};
+		int tries = 0;
+		int n = 0;
+
+		cmd[0] = 0x86;
+		cmd[1] = page;
+		for (;;)
+		{
+			if (tries == 8)
+				return 0;
+			if (usb_bulk_write(usbState.handle, 1, cmd, 6, 2000) == 6)
+			{
+				n = usb_bulk_read(usbState.handle, 0x81, resp, 294, 2000);
+				if (n == 294)
+				{
+					if ((unsigned char)resp[2] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[66] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[130] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[194] != page)
+					{
+						tries++;
+						continue;
+					}
+					if (resp[258] != page)
+					{
+						tries++;
+						continue;
+					}
+					memcpy(out, resp + 6, 56);
+					memcpy(out + 56, resp + 70, 56);
+					memcpy(out + 112, resp + 134, 56);
+					memcpy(out + 168, resp + 198, 56);
+					memcpy(out + 224, resp + 262, 32);
+					return 1;
+				}
+				tries++;
+				continue;
+			}
+			tries++;
+		}
+	}
+	private: int method_283(unsigned char byte_0, unsigned short ushort_0, unsigned char byte_1, unsigned char* pByte_0)
+	{
+		char cmd[64] = {0};
+		char reply[64] = {0};
+		int cmdLen = byte_1 + 6;
+		int replyLen = 6;
+		int tries = 0;
+		cmd[0] = 0x81;
+		cmd[1] = byte_0;
+		cmd[3] = byte_1;
+		cmd[4] = ushort_0 & 0xFF;
+		cmd[5] = (ushort_0 & 0xFF00) >> 8;
+		memcpy(cmd + 6, pByte_0, byte_1);
+	retry:
+		if (tries == 8)
+			return 0;
+		if (method_416(cmd, cmdLen, reply, replyLen) == 1)
+		{
+			if ((unsigned char)reply[0] == 0x81 && (unsigned char)reply[2] == byte_0)
+				return 1;
+			if ((unsigned char)reply[0] != 0x81)
+			{
+				tries++;
+				goto retry;
+			}
+			if ((unsigned char)reply[2] != byte_0)
+			{
+				tries++;
+				goto retry;
+			}
+		}
+		else
+		{
+			tries++;
+			goto retry;
+		}
+		return 0;
+	}
+	private: int method_284(unsigned char page, unsigned char* data)
+	{
+		char cmd[512] = {0};
+		char resp[64] = {0};
+		int outLen = 262;
+		int inLen = 2;
+		int tries = 0;
+
+		cmd[0] = 0x87;
+		cmd[1] = page;
+		memcpy(cmd + 2, data, 260);
+		for (;;)
+		{
+			if (tries == 8)
+				return 0;
+			if (usb_bulk_write(usbState.handle, 1, cmd, 262, 1000) == 262)
+			{
+				if (usb_bulk_read(usbState.handle, 0x81, resp, 2, 1000) == 2)
+				{
+					if ((unsigned char)resp[0] == 0x87 && (unsigned char)resp[1] == page)
+						return 1;
+					if ((unsigned char)resp[0] != 0x87)
+					{
+						tries++;
+						continue;
+					}
+					if ((unsigned char)resp[2] != page)
+					{
+						tries++;
+						continue;
+					}
+				}
+				else
+				{
+					tries++;
+					continue;
+				}
+				break;
+			}
+			else
+			{
+				tries++;
+			}
+		}
+		return 0;
+	}
+	private: int method_285(unsigned char byte_0, unsigned char byte_1, unsigned char byte_2, unsigned char byte_3, unsigned char byte_4)
+	{
+		char cmd[64] = {0};
+		char reply[64] = {0};
+		int cmdLen = 7;
+		int replyLen = 7;
+		int tries = 0;
+		cmd[0] = 0x82;
+		cmd[1] = byte_0;
+		cmd[3] = byte_1;
+		cmd[4] = byte_2;
+		cmd[5] = byte_3;
+		cmd[6] = byte_4;
+	retry:
+		if (tries == 8)
+			return 0;
+		if (method_416(cmd, cmdLen, reply, replyLen) == 1)
+		{
+			if ((unsigned char)reply[0] == 0x82 && (unsigned char)reply[2] == byte_0)
+				return 1;
+			if ((unsigned char)reply[0] != 0x82)
+			{
+				tries++;
+				goto retry;
+			}
+			if ((unsigned char)reply[2] != byte_0)
+			{
+				tries++;
+				goto retry;
+			}
+		}
+		else
+		{
+			tries++;
+			goto retry;
+		}
+		return 0;
+	}
+	private: int method_286(unsigned char byte_0, unsigned char byte_1, unsigned char byte_2, unsigned char byte_3, unsigned char* pByte_0)
+	{
+		char cmd[64] = {0};
+		char reply[64] = {0};
+		unsigned int cmdLen = 6;
+		unsigned int replyLen = byte_3 + 6;
+		int tries = 0;
+		cmd[0] = 85;
+		cmd[1] = 0;
+		cmd[2] = byte_3;
+		cmd[3] = byte_2;
+		cmd[4] = byte_1;
+		cmd[5] = byte_0;
+	retry:
+		if (tries == 2)
+			return 0;
+		if (method_416(cmd, cmdLen, reply, replyLen) == 1)
+		{
+			if (reply[0] == 85 && reply[1] == 112)
+			{
+				memcpy(pByte_0, reply + 6, byte_3);
+				return 1;
+			}
+			if (reply[0] != 85)
+			{
+				tries++;
+				goto retry;
+			}
+			if (reply[1] != 112)
+			{
+				tries++;
+				goto retry;
+			}
+		}
+		else
+		{
+			tries++;
+			goto retry;
+		}
+		return 0;
+	}
+	private: int method_287(unsigned char byte_0, unsigned char byte_1, unsigned char byte_2, unsigned char byte_3, unsigned char* pByte_0)
+	{
+		char cmd[64] = {0};
+		char reply[64] = {0};
+		int tries = 0;
+		unsigned int cmdLen = byte_3 + 6;
+		unsigned int replyLen = 6;
+		cmd[0] = 86;
+		cmd[1] = 0;
+		cmd[2] = byte_3;
+		cmd[3] = byte_2;
+		cmd[4] = byte_1;
+		cmd[5] = byte_0;
+		memcpy(cmd + 6, pByte_0, byte_3);
+	retry:
+		if (tries == 2)
+			return 0;
+		if (method_416(cmd, cmdLen, reply, replyLen) == 1)
+		{
+			if (reply[0] == 86 && reply[1] == 112)
+				return 1;
+			if (reply[0] != 86)
+			{
+				tries++;
+				goto retry;
+			}
+			if (reply[1] != 112)
+			{
+				tries++;
+				goto retry;
+			}
+		}
+		else
+		{
+			tries++;
+			goto retry;
+		}
+		return 0;
+	}
+	private: int method_288(unsigned char low, unsigned char high, unsigned char* out)
+	{
+		char cmd[64] = {0};
+		char resp[286] = {0};
+		int tries = 0;
+		int n = 0;
+
+		cmd[0] = 'W';
+		cmd[1] = 0;
+		cmd[2] = 0;
+		cmd[3] = 0;
+		cmd[4] = high;
+		cmd[5] = low;
+		for (;;)
+		{
+			if (tries == 8)
+				return 0;
+			if (usb_bulk_write(usbState.handle, 1, cmd, 6, 2000) == 6)
+			{
+				n = usb_bulk_read(usbState.handle, 0x81, resp, 286, 2000);
+				if (n == 286)
+				{
+					if (resp[1] != 'p')
+					{
+						tries++;
+						continue;
+					}
+					if (resp[65] != 'p')
+					{
+						tries++;
+						continue;
+					}
+					if (resp[129] != 'p')
+					{
+						tries++;
+						continue;
+					}
+					if (resp[193] != 'p')
+					{
+						tries++;
+						continue;
+					}
+					if (resp[257] != 'p')
+					{
+						tries++;
+						continue;
+					}
+					memcpy(out, resp + 6, 58);
+					memcpy(out + 58, resp + 70, 58);
+					memcpy(out + 116, resp + 134, 58);
+					memcpy(out + 174, resp + 198, 58);
+					memcpy(out + 232, resp + 262, 24);
+					return 1;
+				}
+				tries++;
+				continue;
+			}
+			tries++;
+		}
+	}
+	private: int method_289(unsigned char low, unsigned char high, unsigned char* data)
+	{
+		char cmd[512] = {0};
+		char resp[64] = {0};
+		int outLen = 262;
+		int inLen = 2;
+		int tries = 0;
+
+		cmd[0] = 'X';
+		cmd[1] = 0;
+		cmd[2] = 0;
+		cmd[3] = 0;
+		cmd[4] = high;
+		cmd[5] = low;
+		memcpy(cmd + 6, data, 256);
+		for (;;)
+		{
+			if (tries == 8)
+				return 0;
+			if (usb_bulk_write(usbState.handle, 1, cmd, 262, 1000) == 262)
+			{
+				if (usb_bulk_read(usbState.handle, 0x81, resp, 2, 1000) == 2)
+				{
+					if (resp[0] == 'X' && resp[1] == 'p')
+						return 1;
+					if (resp[0] != 'X')
+					{
+						tries++;
+						continue;
+					}
+					if (resp[2] != 'p')
+					{
+						tries++;
+						continue;
+					}
+				}
+				else
+				{
+					tries++;
+					continue;
+				}
+				break;
+			}
+			else
+			{
+				tries++;
+			}
+		}
+		return 0;
+	}
+	private: int method_290()
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		unsigned short id;
+		unsigned char hi;
+		unsigned char lo;
+		method_246(port, drv, 112, 0x5555, 0xAA);
+		method_246(port, drv, 112, 0x2AAA, 0x55);
+		method_246(port, drv, 112, 0x5555, 0x90);
+		method_247(port, drv, 112, 0, &lo);
+		method_247(port, drv, 112, 1, &hi);
+		method_246(port, drv, 112, 0x5555, 0xAA);
+		method_246(port, drv, 112, 0x2AAA, 0x55);
+		method_246(port, drv, 112, 0x5555, 0xF0);
+		id = hi | (lo << 8);
+		return id;
+	}
+	private: int method_291()
+	{
+		unsigned char v1 = 0;
+		unsigned char v2 = 0;
+		unsigned int errors = 0;
+		int tries = 0;
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		unsigned int bank;
+		unsigned int page;
+		unsigned int rem;
+		unsigned int j;
+		unsigned int addr;
+		unsigned char* dst;
+		unsigned char image[0x40000];
+		unsigned char buf[256];
+		for (bank = 0; bank < 4; bank++)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Reading Bank ", Convert::ToString(bank), S": "));
+			string_2 = String::Concat(S"Reading Bank ", Convert::ToString(bank), S": ");
+			string_3 = S"";
+			for (page = 0; page < 0x100; page++)
+			{
+				rem = page % 16;
+				if (GetAsyncKeyState(VK_ESCAPE))
+				{
+					textBox6->AppendText(String::Concat(S"\r\n", S"Aborted by User!", S"\r\n"));
+					return 1;
+				}
+				if (rem == 0)
+				{
+					textBox6->AppendText(S".");
+					string_3 = String::Concat(string_3, S".");
+					Application::DoEvents();
+				}
+			retry:
+				if (tries == 2)
+				{
+					textBox6->AppendText(String::Concat(S"Read Failed!", S"\r\n"));
+					return 1;
+				}
+				if (port == 0)
+				{
+					if (method_286(bank, page, 0, 56, buf) == 0)
+					{
+						tries++;
+						goto retry;
+					}
+					if (method_286(bank, page, 56, 56, buf + 56) == 0)
+					{
+						tries++;
+						goto retry;
+					}
+					if (method_286(bank, page, 112, 56, buf + 112) == 0)
+					{
+						tries++;
+						goto retry;
+					}
+					if (method_286(bank, page, 0xA8, 56, buf + 0xA8) == 0)
+					{
+						tries++;
+						goto retry;
+					}
+					if (method_286(bank, page, 0xE0, 32, buf + 0xE0) == 0)
+					{
+						tries++;
+						goto retry;
+					}
+					dst = &image[page * 0x100 + bank * 0x10000];
+					memcpy(dst, buf, 0x100);
+				}
+				else
+				{
+					for (j = 0; j < 0x100; j++)
+					{
+						addr = j | (page << 8) | (bank << 16);
+						method_247(port, drv, 112, addr, &v1);
+						method_247(port, drv, 112, addr, &v2);
+						if (v2 != v1)
+						{
+							textBox6->AppendText(S"x");
+							j--;
+							errors++;
+							if (errors > 16)
+							{
+								textBox6->AppendText(String::Concat(S"Read Failed!", S"\r\n"));
+								return 1;
+							}
+						}
+						else
+							image[addr] = v1;
+					}
+				}
+			}
+			Sleep(200);
+		}
+		textBox6->AppendText(S"\r\n");
+		string_2 = S"Done! ";
+		string_3 = S"";
+		memcpy(slots[2].image, image, 0x40000);
+		return 0;
+	}
+	private: void method_292()
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		unsigned int i;
+		textBox6->AppendText(String::Concat(S"\r\n", S"Sending Chip Erase request to port ", label123->Text, S"\r\n"));
+		method_246(port, drv, 112, 0x5555, 0xAA);
+		method_246(port, drv, 112, 0x2AAA, 0x55);
+		method_246(port, drv, 112, 0x5555, 0x80);
+		method_246(port, drv, 112, 0x5555, 0xAA);
+		method_246(port, drv, 112, 0x2AAA, 0x55);
+		method_246(port, drv, 112, 0x5555, 16);
+		textBox6->AppendText(S"Erasing:");
+		string_2 = String::Concat(S"Erasing Chip: ");
+		string_3 = S"";
+		for (i = 0; i < 12; i++)
+		{
+			Sleep(250);
+			textBox6->AppendText(S".");
+			string_3 = String::Concat(string_3, S".");
+		}
+		textBox6->AppendText(S"\r\n");
+	}
+	private: int method_293()
+	{
+		unsigned char value = 0;
+		unsigned int bank = 0;
+		unsigned int errors = 0;
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		unsigned int page;
+		unsigned int rem;
+		unsigned int j;
+		unsigned char buf[256];
+		for (bank = 0; bank < 4; bank++)
+		{
+			textBox6->AppendText(String::Concat(S"Reading Bank ", Convert::ToString(bank), S": "));
+			for (page = 0; page < 0x100; page++)
+			{
+				rem = page % 16;
+				if (rem == 0)
+				{
+					textBox6->AppendText(S".");
+					Application::DoEvents();
+				}
+				if (GetAsyncKeyState(VK_ESCAPE))
+				{
+					textBox6->AppendText(String::Concat(S"\r\n", S"Aborted by User!", S"\r\n"));
+					return 1;
+				}
+				if (port == 0)
+				{
+					method_286(bank, page, 0, 56, buf);
+					method_286(bank, page, 56, 56, buf + 56);
+					method_286(bank, page, 112, 56, buf + 112);
+					method_286(bank, page, 0xA8, 56, buf + 0xA8);
+					method_286(bank, page, 0xE0, 32, buf + 0xE0);
+					for (j = 0; j < 0x100; j++)
+					{
+						if (buf[j] != 0xFF)
+						{
+							textBox6->AppendText(S"x");
+							errors++;
+							if (errors > 16)
+								return 0;
+						}
+					}
+				}
+				else
+				{
+					for (j = 0; j < 0x100; j++)
+					{
+						method_247(port, drv, 112, j | (page << 8) | (bank << 16), &value);
+						if (value != 0xFF)
+						{
+							j--;
+							textBox6->AppendText(S"x");
+							errors++;
+							if (errors > 16)
+								return 0;
+						}
+					}
+				}
+			}
+			textBox6->AppendText(S"\r\n");
+		}
+		return 1;
+	}
+	private: void method_294(int int_16)
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		unsigned short sector;
+		unsigned int addr;
+		for (sector = 0; sector < 0x100; sector += 16)
+		{
+			addr = (sector << 8) | (int_16 << 16);
+			method_246(port, drv, 112, 0x5555, 0xAA);
+			method_246(port, drv, 112, 0x2AAA, 0x55);
+			method_246(port, drv, 112, 0x5555, 0x80);
+			method_246(port, drv, 112, 0x5555, 0xAA);
+			method_246(port, drv, 112, 0x2AAA, 0x55);
+			method_246(port, drv, 112, addr, 0x30);
+			Sleep(100);
+		}
+	}
+	private: int method_295(int int_16)
+	{
+		unsigned char readback = 0;
+		unsigned int retries = 0;
+		int failures = 0;
+		unsigned int i;
+		unsigned int j;
+		unsigned int addr;
+		unsigned char val;
+		unsigned char* p;
+		unsigned int rem;
+		unsigned char chunk[256];
+		unsigned char image[0x40000];
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		memcpy(image, slots[1].image, 0x40000);
+		textBox6->AppendText(String::Concat(S"Writing Bank ", Convert::ToString(3 - int_16), S": "));
+		string_2 = String::Concat(S"Writing Bank ", Convert::ToString(3 - int_16), S": ");
+		string_3 = S"";
+		for (i = 0; i < 0x100; i++)
+		{
+			if (GetAsyncKeyState(VK_ESCAPE))
+			{
+				textBox6->AppendText(String::Concat(S"\r\n", S"Aborted by User!", S"\r\n"));
+				return 1;
+			}
+			rem = i % 16;
+			if (rem == 0)
+			{
+				textBox6->AppendText(S".");
+				string_3 = String::Concat(string_3, S".");
+				Application::DoEvents();
+			}
+			if (failures == 8)
+			{
+				textBox6->AppendText(String::Concat(S"Read Failed!", S"\r\n"));
+				return 1;
+			}
+			if (port == 0)
+			{
+				p = &image[i * 0x100 + int_16 * 0x10000];
+				memcpy(chunk, p, 0x100);
+				if (method_287(int_16, i, 0, 56, chunk) == 0)
+				{
+					textBox6->AppendText(String::Concat(S"Write Failed!", S"\r\n"));
+					return 1;
+				}
+				if (method_287(int_16, i, 56, 56, chunk + 56) == 0)
+				{
+					textBox6->AppendText(String::Concat(S"Write Failed!", S"\r\n"));
+					return 1;
+				}
+				if (method_287(int_16, i, 112, 56, chunk + 112) == 0)
+				{
+					textBox6->AppendText(String::Concat(S"Write Failed!", S"\r\n"));
+					return 1;
+				}
+				if (method_287(int_16, i, 0xA8, 56, chunk + 0xA8) == 0)
+				{
+					textBox6->AppendText(String::Concat(S"Write Failed!", S"\r\n"));
+					return 1;
+				}
+				if (method_287(int_16, i, 0xE0, 32, chunk + 0xE0) == 0)
+				{
+					textBox6->AppendText(String::Concat(S"Write Failed!", S"\r\n"));
+					return 1;
+				}
+			}
+			else
+			{
+				for (j = 0; j < 0x100; j++)
+				{
+					addr = j | (i << 8) | (int_16 << 16);
+					val = image[addr];
+					method_246(port, drv, 112, 0x5555, 0xAA);
+					method_246(port, drv, 112, 0x2AAA, 0x55);
+					method_246(port, drv, 112, 0x5555, 0xA0);
+					method_246(port, drv, 112, addr, val);
+					method_247(port, drv, 112, addr, &readback);
+					if (readback != val)
+						method_247(port, drv, 112, addr, &readback);
+					if (readback != val)
+						method_247(port, drv, 112, addr, &readback);
+					if (readback != val)
+					{
+						j--;
+						retries++;
+						if (retries > 16)
+						{
+							textBox6->AppendText(S"Write Failed !");
+							textBox6->AppendText(S"\r\n");
+							return 1;
+						}
+					}
+					else if (retries > 0)
+					{
+						textBox6->AppendText(S"y");
+						retries = 0;
+					}
+				}
+			}
+			Sleep(20);
+		}
+		Sleep(200);
+		textBox6->AppendText(S"\r\n");
+		string_2 = S"Done! ";
+		string_3 = S"";
+		return 0;
+	}
+	private: int method_296()
+	{
+		unsigned char readback = 0;
+		unsigned int errors = 0;
+		int tries = 0;
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		unsigned int i;
+		unsigned int bank;
+		unsigned int page;
+		unsigned int rem;
+		unsigned int j;
+		unsigned int addr;
+		unsigned char value;
+		unsigned char* src;
+		unsigned char image[0x40000];
+		unsigned char buf[256];
+		memcpy(image, slots[1].image, 0x40000);
+		for (i = 0; i < 4; i++)
+		{
+			bank = 3 - i;
+			textBox6->AppendText(String::Concat(S"Writing Bank ", Convert::ToString(i), S": ."));
+			string_2 = String::Concat(S"Writing Bank ", Convert::ToString(i), S": ");
+			string_3 = S"";
+			method_294(bank);
+			for (page = 1; page < 0x100; page++)
+			{
+				if (GetAsyncKeyState(VK_ESCAPE))
+				{
+					textBox6->AppendText(String::Concat(S"\r\n", S"Aborted by User!", S"\r\n"));
+					return 1;
+				}
+				rem = page % 16;
+				if (rem == 0)
+				{
+					textBox6->AppendText(S".");
+					string_3 = String::Concat(string_3, S".");
+					Application::DoEvents();
+				}
+			retry:
+				if (tries == 2)
+				{
+					textBox6->AppendText(String::Concat(S"Write Failed!", S"\r\n"));
+					return 1;
+				}
+				if (port == 0)
+				{
+					src = &image[page * 0x100 + bank * 0x10000];
+					memcpy(buf, src, 0x100);
+					if (method_287(bank, page, 0, 56, buf) == 0)
+					{
+						tries++;
+						goto retry;
+					}
+					if (method_287(bank, page, 56, 56, buf + 56) == 0)
+					{
+						tries++;
+						goto retry;
+					}
+					if (method_287(bank, page, 112, 56, buf + 112) == 0)
+					{
+						tries++;
+						goto retry;
+					}
+					if (method_287(bank, page, 0xA8, 56, buf + 0xA8) == 0)
+					{
+						tries++;
+						goto retry;
+					}
+					if (method_287(bank, page, 0xE0, 32, buf + 0xE0) == 0)
+					{
+						tries++;
+						goto retry;
+					}
+				}
+				else
+				{
+					for (j = 0; j < 0x100; j++)
+					{
+						addr = j | (page << 8) | (bank << 16);
+						value = image[addr];
+						method_246(port, drv, 112, 0x5555, 0xAA);
+						method_246(port, drv, 112, 0x2AAA, 0x55);
+						method_246(port, drv, 112, 0x5555, 0xA0);
+						method_246(port, drv, 112, addr, value);
+						method_247(port, drv, 112, addr, &readback);
+						if (readback != value)
+							method_247(port, drv, 112, addr, &readback);
+						if (readback != value)
+							method_247(port, drv, 112, addr, &readback);
+						if (readback != value)
+						{
+							j--;
+							errors++;
+							if (errors > 16)
+							{
+								textBox6->AppendText(S"Write Failed !");
+								textBox6->AppendText(S"\r\n");
+								return 1;
+							}
+						}
+						else if (errors > 0)
+						{
+							textBox6->AppendText(S"y");
+							errors = 0;
+						}
+					}
+				}
+				Sleep(20);
+			}
+			textBox6->AppendText(S"\r\n");
+		}
+		for (i = 0; i < 4; i++)
+		{
+			bank = 3 - i;
+			page = 0;
+		retry2:
+			if (tries == 8)
+			{
+				textBox6->AppendText(String::Concat(S"Write Failed!", S"\r\n"));
+				return 1;
+			}
+			if (port == 0)
+			{
+				src = &image[page * 0x100 + bank * 0x10000];
+				memcpy(buf, src, 0x100);
+				if (method_287(bank, page, 0, 56, buf) == 0)
+				{
+					tries++;
+					goto retry2;
+				}
+				if (method_287(bank, page, 56, 56, buf + 56) == 0)
+				{
+					tries++;
+					goto retry2;
+				}
+				if (method_287(bank, page, 112, 56, buf + 112) == 0)
+				{
+					tries++;
+					goto retry2;
+				}
+				if (method_287(bank, page, 0xA8, 56, buf + 0xA8) == 0)
+				{
+					tries++;
+					goto retry2;
+				}
+				if (method_287(bank, page, 0xE0, 32, buf + 0xE0) == 0)
+				{
+					tries++;
+					goto retry2;
+				}
+			}
+			else
+			{
+				for (j = 0; j < 0x100; j++)
+				{
+					addr = j | (page << 8) | (bank << 16);
+					value = image[addr];
+					method_246(port, drv, 112, 0x5555, 0xAA);
+					method_246(port, drv, 112, 0x2AAA, 0x55);
+					method_246(port, drv, 112, 0x5555, 0xA0);
+					method_246(port, drv, 112, addr, value);
+					method_247(port, drv, 112, addr, &readback);
+					if (readback != value)
+						method_247(port, drv, 112, addr, &readback);
+					if (readback != value)
+						method_247(port, drv, 112, addr, &readback);
+					if (readback != value)
+					{
+						j--;
+						errors++;
+						if (errors > 16)
+						{
+							textBox6->AppendText(S"Write Failed !");
+							textBox6->AppendText(S"\r\n");
+							return 1;
+						}
+					}
+					else if (errors > 0)
+					{
+						textBox6->AppendText(S"y");
+						errors = 0;
+					}
+				}
+			}
+			Sleep(20);
+		}
+		Sleep(200);
+		string_2 = S"Done! ";
+		string_3 = S"";
+		return 0;
+	}
+	private: int method_297()
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		unsigned short id;
+		unsigned char hi;
+		unsigned char lo;
+		method_228(port, drv, 115, 0, 0x90);
+		method_228(port, drv, 115, 1, 0);
+		method_228(port, drv, 115, 2, 0);
+		method_228(port, drv, 115, 3, 0);
+		method_231(port, drv, 115, 1, 0, 3, 0);
+		Sleep(200);
+		method_229(port, drv, 115, 4, &lo);
+		method_229(port, drv, 115, 5, &hi);
+		id = hi | (lo << 8);
+		if (id == 0xBF43)
+			method_301();
+		return id;
+	}
+	private: int method_298()
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		unsigned char data[4] = {3, 0, 0, 0};
+		unsigned int bank;
+		unsigned int page;
+		unsigned int j;
+		unsigned int rem;
+		unsigned char* dst;
+		unsigned char image[0x40000];
+		unsigned char buf[256];
+		for (bank = 0; bank < 4; bank++)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Reading Bank ", Convert::ToString(bank), S": "));
+			string_2 = String::Concat(S"Reading Bank ", Convert::ToString(bank), S": ");
+			string_3 = S"";
+			data[1] = bank;
+			for (page = 0; page < 0x100; page++)
+			{
+				if (GetAsyncKeyState(VK_ESCAPE))
+				{
+					textBox6->AppendText(String::Concat(S"\r\n", S"Aborted by User!", S"\r\n"));
+					return 1;
+				}
+				data[2] = page;
+				rem = page % 16;
+				if (rem == 0)
+				{
+					textBox6->AppendText(S".");
+					string_3 = String::Concat(string_3, S".");
+					Application::DoEvents();
+				}
+				if (port == 0)
+				{
+					if (method_269(115, 0, 4, data) == 0)
+						return 1;
+					if (method_272(115, 0, 4, 1, 0) == 0)
+						return 1;
+					if (method_266(115, buf) == 0)
+						return 1;
+				}
+				else
+				{
+					method_228(port, drv, 115, 0, 3);
+					method_228(port, drv, 115, 1, bank);
+					method_228(port, drv, 115, 2, page);
+					method_228(port, drv, 115, 3, 0);
+					method_231(port, drv, 115, 0, 4, 1, 0);
+					for (j = 4; j < 0x104; j++)
+						method_229(port, drv, 115, j, &buf[j - 4]);
+				}
+				dst = &image[page * 0x100 + bank * 0x10000];
+				memcpy(dst, buf, 0x100);
+			}
+		}
+		textBox6->AppendText(S"\r\n");
+		string_2 = S"Done! ";
+		string_3 = S"";
+		memcpy(slots[2].image, image, 0x40000);
+		return 0;
+	}
+	private: int method_299()
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		textBox6->AppendText(String::Concat(S"\r\n", S"Sending Chip Erase to Port ", label123->Text, S"\r\n"));
+		method_228(port, drv, 115, 0, 6);
+		method_231(port, drv, 115, 0, 1, 0, 0);
+		if (method_232(port, drv, 115, 2) == 1)
+			return 0;
+		if (label118->Text == "0xBF")
+			method_228(port, drv, 115, 0, 96);
+		else if (label118->Text == "0x1F")
+			method_228(port, drv, 115, 0, 98);
+		else
+			method_228(port, drv, 115, 0, 0xC7);
+		method_231(port, drv, 115, 0, 1, 0, 0);
+		textBox6->AppendText(S"Erasing:");
+		string_2 = String::Concat(S"Erasing Chip: ");
+		string_3 = S"";
+		if (method_232(port, drv, 115, 0) == 1)
+			return 0;
+		textBox6->AppendText(S"\r\n");
+		return 1;
+	}
+	private: void method_300()
+	{
+		unsigned char data[4] = {6, 0, 0, 0};
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		if (port == 0)
+		{
+			method_269(115, 0, 4, data);
+			method_272(115, 0, 1, 0, 0);
+		}
+		else
+		{
+			method_228(port, drv, 115, 0, 6);
+			method_231(port, drv, 115, 0, 1, 0, 0);
+		}
+	}
+	private: void method_301()
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		method_228(port, drv, 115, 0, 80);
+		method_231(port, drv, 115, 0, 1, 0, 0);
+		method_228(port, drv, 115, 0, 1);
+		method_228(port, drv, 115, 1, 0);
+		method_231(port, drv, 115, 0, 2, 0, 0);
+	}
+	private: int method_302()
+	{
+		unsigned char unused[4] = {6, 0, 0, 0};
+		unsigned char data[260];
+		unsigned char image[0x40000];
+		unsigned int index;
+		unsigned char drv;
+		unsigned short port;
+		unsigned int bank;
+		unsigned int page;
+		unsigned int j;
+		unsigned int rem;
+		data[0] = 2;
+		data[1] = 0;
+		data[2] = 0;
+		data[3] = 0;
+		memcpy(image, slots[1].image, 0x40000);
+		index = comboBox1->SelectedIndex;
+		drv = channels[index].drive;
+		port = channels[index].port;
+		for (bank = 0; bank < 4; bank++)
+		{
+			textBox6->AppendText(String::Concat(S"Writing Bank ", Convert::ToString(bank), S": "));
+			string_2 = String::Concat(S"Writing Bank ", Convert::ToString(bank), S": ");
+			string_3 = S"";
+			data[1] = bank;
+			for (page = 0; page < 0x100; page++)
+			{
+				if (GetAsyncKeyState(VK_ESCAPE))
+				{
+					textBox6->AppendText(String::Concat(S"\r\n", S"Aborted by User!", S"\r\n"));
+					return 1;
+				}
+				rem = page % 16;
+				if (rem == 0)
+				{
+					textBox6->AppendText(S".");
+					string_3 = String::Concat(string_3, S".");
+					Application::DoEvents();
+				}
+				if (port == 0)
+				{
+					data[2] = page;
+					memcpy(data + 4, &image[page * 0x100 + bank * 0x10000], 0x100);
+					if (method_270(115, data) == 0)
+						return 1;
+				}
+				else
+				{
+					method_228(port, drv, 115, 0, 6);
+					method_231(port, drv, 115, 0, 1, 0, 0);
+					if (method_232(port, drv, 115, 2) == 1)
+						return 1;
+					method_228(port, drv, 115, 0, 2);
+					method_228(port, drv, 115, 1, bank);
+					method_228(port, drv, 115, 2, page);
+					method_228(port, drv, 115, 3, 0);
+					for (j = 0; j < 0x100; j++)
+						method_228(port, drv, 115, j + 4, image[j + page * 0x100 + bank * 0x10000]);
+					method_231(port, drv, 115, 1, 4, 0, 0);
+					if (method_232(port, drv, 115, 0) == 1)
+						return 1;
+				}
+			}
+			textBox6->AppendText(S"\r\n");
+			string_2 = S"Done! ";
+			string_3 = S"";
+		}
+		return 0;
+	}
+	private: int method_303()
+	{
+		unsigned short id = 0;
+		if (radioButton19->Checked == true)
+		{
+			id = method_305();
+			if (id == 0)
+			{
+				id = method_304();
+				if (id == 0)
+				{
+					id = method_306();
+					if (id != 0 && radioButton21->Visible == true)
+						radioButton21->Checked = true;
+				}
+				else
+					radioButton20->Checked = true;
+			}
+		}
+		else if (radioButton21->Checked == true)
+		{
+			id = method_306();
+			if (id == 0)
+			{
+				id = method_304();
+				if (id == 0)
+				{
+					id = method_305();
+					if (id != 0)
+						radioButton19->Checked = true;
+				}
+				else
+					radioButton20->Checked = true;
+			}
+		}
+		else
+		{
+			id = method_304();
+			if (id == 0)
+			{
+				id = method_306();
+				if (id == 0)
+				{
+					id = method_305();
+					if (id != 0)
+						radioButton19->Checked = true;
+				}
+				else if (radioButton21->Visible == true)
+					radioButton21->Checked = true;
+			}
+			if (id == 0xBF43)
+				method_316();
+		}
+		return id;
+	}
+	private: int method_304()
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		unsigned short id;
+		unsigned char hi;
+		unsigned char lo;
+		method_228(port, drv, 114, 0x8800, 0x90);
+		method_228(port, drv, 114, 0x8801, 0);
+		method_228(port, drv, 114, 0x8802, 0);
+		method_228(port, drv, 114, 0x8803, 0);
+		method_231(port, drv, 114, 4, 0, 2, 0);
+		Sleep(200);
+		method_229(port, drv, 114, 0x8804, &lo);
+		method_229(port, drv, 114, 0x8805, &hi);
+		id = hi | (lo << 8);
+		return id;
+	}
+	private: int method_305()
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		unsigned short id;
+		unsigned char hi;
+		unsigned char lo;
+		method_234(port, drv, 114, 0, 0x90);
+		method_234(port, drv, 114, 1, 0);
+		method_234(port, drv, 114, 2, 0);
+		method_234(port, drv, 114, 3, 0);
+		method_236(port, drv, 114, 4, 0, 2, 0);
+		Sleep(200);
+		method_235(port, drv, 114, 4, &lo);
+		method_235(port, drv, 114, 5, &hi);
+		id = hi | (lo << 8);
+		return id;
+	}
+	private: int method_306()
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		unsigned short id;
+		unsigned char hi;
+		unsigned char lo;
+		method_242(port, drv, 114, 0, 0x90);
+		method_242(port, drv, 114, 1, 0);
+		method_242(port, drv, 114, 2, 0);
+		method_242(port, drv, 114, 3, 0);
+		method_244(port, drv, 114, 4, 0, 2, 0);
+		Sleep(200);
+		method_243(port, drv, 114, 4, &lo);
+		method_243(port, drv, 114, 5, &hi);
+		id = hi | (lo << 8);
+		return id;
+	}
+	private: int method_307()
+	{
+		unsigned int result;
+		if (radioButton19->Checked == true)
+			result = method_309();
+		if (radioButton21->Checked == true)
+			result = method_310();
+		else
+			result = method_308();
+		return result;
+	}
+	private: int method_308()
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		unsigned char data[4] = {3, 0, 0, 0};
+		unsigned int bank;
+		unsigned int page;
+		unsigned int j;
+		unsigned int rem;
+		unsigned char* dst;
+		unsigned char image[0x40000];
+		unsigned char buf[256];
+		for (bank = 0; bank < 4; bank++)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Reading Bank ", Convert::ToString(bank), S": "));
+			string_2 = String::Concat(S"Reading Bank ", Convert::ToString(bank), S": ");
+			string_3 = S"";
+			data[1] = bank;
+			for (page = 0; page < 0x100; page++)
+			{
+				if (GetAsyncKeyState(VK_ESCAPE))
+				{
+					textBox6->AppendText(String::Concat(S"\r\n", S"Aborted by User!", S"\r\n"));
+					return 1;
+				}
+				data[2] = page;
+				rem = page % 16;
+				if (rem == 0)
+				{
+					textBox6->AppendText(S".");
+					string_3 = String::Concat(string_3, S".");
+					Application::DoEvents();
+				}
+				if (port == 0)
+				{
+					if (method_269(114, 0, 4, data) == 0)
+						return 1;
+					if (method_272(114, 4, 0, 0, 1) == 0)
+						return 1;
+					if (method_266(114, buf) == 0)
+						return 1;
+				}
+				else
+				{
+					method_228(port, drv, 114, 0x8800, 3);
+					method_228(port, drv, 114, 0x8801, bank);
+					method_228(port, drv, 114, 0x8802, page);
+					method_228(port, drv, 114, 0x8803, 0);
+					method_231(port, drv, 114, 4, 0, 0, 1);
+					for (j = 4; j < 0x104; j++)
+						method_229(port, drv, 114, j + 0x8800, &buf[j - 4]);
+				}
+				dst = &image[page * 0x100 + bank * 0x10000];
+				memcpy(dst, buf, 0x100);
+			}
+		}
+		textBox6->AppendText(S"\r\n");
+		string_2 = S"Done! ";
+		string_3 = S"";
+		memcpy(slots[2].image, image, 0x40000);
+		return 0;
+	}
+	private: int method_309()
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		unsigned char data[4] = {3, 0, 0, 0};
+		unsigned int bank;
+		unsigned int page;
+		unsigned int j;
+		unsigned int rem;
+		unsigned char* dst;
+		unsigned char image[0x40000];
+		unsigned char buf[256];
+		for (bank = 0; bank < 4; bank++)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Reading Bank ", Convert::ToString(bank), S": "));
+			string_2 = String::Concat(S"Reading Bank ", Convert::ToString(bank), S": ");
+			string_3 = S"";
+			data[1] = bank;
+			for (page = 0; page < 0x100; page++)
+			{
+				if (GetAsyncKeyState(VK_ESCAPE))
+				{
+					textBox6->AppendText(String::Concat(S"\r\n", S"Aborted by User!", S"\r\n"));
+					return 1;
+				}
+				data[2] = page;
+				rem = page % 16;
+				if (rem == 0)
+				{
+					textBox6->AppendText(S".");
+					string_3 = String::Concat(string_3, S".");
+					Application::DoEvents();
+				}
+				if (port == 0)
+				{
+					if (method_277(114, 0, 4, data) == 0)
+						return 1;
+					if (method_279(114, 4, 0, 0, 1) == 0)
+						return 1;
+					if (method_274(114, buf) == 0)
+						return 1;
+				}
+				else
+				{
+					method_234(port, drv, 114, 0x8800, 3);
+					method_234(port, drv, 114, 0x8801, bank);
+					method_234(port, drv, 114, 0x8802, page);
+					method_234(port, drv, 114, 0x8803, 0);
+					method_236(port, drv, 114, 4, 0, 0, 1);
+					for (j = 4; j < 0x104; j++)
+						method_235(port, drv, 114, j + 0x8800, &buf[j - 4]);
+				}
+				dst = &image[page * 0x100 + bank * 0x10000];
+				memcpy(dst, buf, 0x100);
+			}
+		}
+		textBox6->AppendText(S"\r\n");
+		string_2 = S"Done! ";
+		string_3 = S"";
+		memcpy(slots[2].image, image, 0x40000);
+		return 0;
+	}
+	private: int method_310()
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		unsigned char data[4] = {3, 0, 0, 0};
+		unsigned int bank;
+		unsigned int page;
+		unsigned int j;
+		unsigned int rem;
+		unsigned char* dst;
+		unsigned char image[0x40000];
+		unsigned char buf[256];
+		for (bank = 0; bank < 4; bank++)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Reading Bank ", Convert::ToString(bank), S": "));
+			string_2 = String::Concat(S"Reading Bank ", Convert::ToString(bank), S": ");
+			string_3 = S"";
+			data[1] = bank;
+			for (page = 0; page < 0x100; page++)
+			{
+				if (GetAsyncKeyState(VK_ESCAPE))
+				{
+					textBox6->AppendText(String::Concat(S"\r\n", S"Aborted by User!", S"\r\n"));
+					return 1;
+				}
+				data[2] = page;
+				rem = page % 16;
+				if (rem == 0)
+				{
+					textBox6->AppendText(S".");
+					string_3 = String::Concat(string_3, S".");
+					Application::DoEvents();
+				}
+				if (port == 0)
+				{
+					if (method_283(114, 0, 4, data) == 0)
+						return 1;
+					if (method_285(114, 4, 0, 0, 1) == 0)
+						return 1;
+					if (method_281(114, buf) == 0)
+						return 1;
+				}
+				else
+				{
+					method_242(port, drv, 114, 0x8800, 3);
+					method_242(port, drv, 114, 0x8801, bank);
+					method_242(port, drv, 114, 0x8802, page);
+					method_242(port, drv, 114, 0x8803, 0);
+					method_244(port, drv, 114, 4, 0, 0, 1);
+					for (j = 4; j < 0x104; j++)
+						method_235(port, drv, 114, j + 0x8800, &buf[j - 4]);
+				}
+				dst = &image[page * 0x100 + bank * 0x10000];
+				memcpy(dst, buf, 0x100);
+			}
+		}
+		textBox6->AppendText(S"\r\n");
+		string_2 = S"Done! ";
+		string_3 = S"";
+		memcpy(slots[2].image, image, 0x40000);
+		return 0;
+	}
+	private: int method_311()
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		textBox6->AppendText(String::Concat(S"\r\n", S"Sending Chip Erase to Port ", label123->Text, S"\r\n"));
+		method_228(port, drv, 114, 0x8800, 6);
+		method_231(port, drv, 114, 1, 0, 0, 0);
+		if (method_232(port, drv, 114, 2) == 1)
+			return 0;
+		if (String::Compare(label118->Text, S"0xBF") == 0)
+			method_228(port, drv, 114, 0x8800, 96);
+		else if (String::Compare(label118->Text, S"0x1F") == 0)
+			method_228(port, drv, 114, 0x8800, 98);
+		else
+			method_228(port, drv, 114, 0x8800, 0xC7);
+		method_231(port, drv, 114, 1, 0, 0, 0);
+		textBox6->AppendText(S"Erasing:");
+		string_2 = String::Concat(S"Erasing Chip: ");
+		string_3 = S"";
+		if (method_232(port, drv, 114, 0) == 1)
+			return 0;
+		textBox6->AppendText(S"\r\n");
+		return 1;
+	}
+	private: int method_312()
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		textBox6->AppendText(String::Concat(S"\r\n", S"Sending Chip Erase to Port ", label123->Text, S"\r\n"));
+		method_234(port, drv, 114, 0x8800, 6);
+		method_236(port, drv, 114, 1, 0, 0, 0);
+		if (method_237(port, drv, 114, 2) == 1)
+			return 0;
+		if (label118->Text == "0xBF")
+			method_234(port, drv, 114, 0x8800, 96);
+		else if (label118->Text == "0x1F")
+			method_234(port, drv, 114, 0x8800, 98);
+		else
+			method_234(port, drv, 114, 0x8800, 0xC7);
+		method_236(port, drv, 114, 1, 0, 0, 0);
+		textBox6->AppendText(S"Erasing:");
+		string_2 = String::Concat(S"Erasing Chip: ");
+		string_3 = S"";
+		if (method_237(port, drv, 114, 0) == 1)
+			return 0;
+		textBox6->AppendText(S"\r\n");
+		return 1;
+	}
+	private: int method_313()
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		textBox6->AppendText(String::Concat(S"\r\n", S"Sending Chip Erase to Port ", label123->Text, S"\r\n"));
+		method_242(port, drv, 114, 0x8800, 6);
+		method_244(port, drv, 114, 1, 0, 0, 0);
+		if (method_245(port, drv, 114, 2) == 1)
+			return 0;
+		if (label118->Text == "0xBF")
+			method_242(port, drv, 114, 0x8800, 96);
+		else if (label118->Text == "0x1F")
+			method_242(port, drv, 114, 0x8800, 98);
+		else
+			method_242(port, drv, 114, 0x8800, 0xC7);
+		method_244(port, drv, 114, 1, 0, 0, 0);
+		textBox6->AppendText(S"Erasing:");
+		string_2 = String::Concat(S"Erasing Chip: ");
+		string_3 = S"";
+		if (method_245(port, drv, 114, 0) == 1)
+			return 0;
+		textBox6->AppendText(S"\r\n");
+		return 1;
+	}
+	private: int method_314()
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		unsigned char st;
+		method_228(port, drv, 114, 0x8800, 5);
+		method_231(port, drv, 114, 1, 0, 1, 0);
+		method_229(port, drv, 114, 1, &st);
+		if (st == 0x8C)
+		{
+			textBox6->AppendText(String::Concat(S"Spi Status: 0x8C.. Already locked !", S"\r\n"));
+			return 0;
+		}
+		if (st == 0x8E)
+		{
+			textBox6->AppendText(String::Concat(S"Spi Status: 0x8E.. Already locked !", S"\r\n"));
+			return 0;
+		}
+		method_228(port, drv, 114, 0x8800, 6);
+		method_231(port, drv, 114, 1, 0, 0, 0);
+		method_228(port, drv, 114, 0x8800, 1);
+		method_228(port, drv, 114, 0x8801, 0x8C);
+		method_231(port, drv, 114, 2, 0, 0, 0);
+		Sleep(500);
+		method_228(port, drv, 114, 0x8800, 5);
+		method_231(port, drv, 114, 1, 0, 1, 0);
+		method_229(port, drv, 114, 1, &st);
+		if (st & 0x80)
+		{
+			textBox6->AppendText(String::Concat(S"Spi Status: 0x8C", S"\r\n"));
+			return 1;
+		}
+		return 0;
+	}
+	private: int method_315()
+	{
+		String* hex;
+		unsigned char st = 0x8C;
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		char buf[1];
+		method_228(port, drv, 114, 0x8800, 6);
+		method_231(port, drv, 114, 1, 0, 0, 0);
+		method_228(port, drv, 114, 0x8800, 1);
+		method_228(port, drv, 114, 0x8801, 0);
+		method_231(port, drv, 114, 2, 0, 0, 0);
+		method_228(port, drv, 114, 0x8800, 5);
+		method_231(port, drv, 114, 1, 0, 1, 0);
+		method_229(port, drv, 114, 1, &st);
+		sprintf(buf, "%02X", st);
+		hex = "";
+		hex = String::Concat(hex, new String(buf));
+		label122->Text = String::Concat(S"Spi Status register 0x", hex);
+		if ((st & 0x80) == 0)
+		{
+			Sleep(500);
+			method_228(port, drv, 114, 0x8800, 5);
+			method_231(port, drv, 114, 1, 0, 1, 0);
+			method_229(port, drv, 114, 1, &st);
+			if (st == 0)
+			{
+				textBox6->AppendText(String::Concat(S".", S"\r\n", S"Spi Status: 0x00", S"\r\n"));
+				button42->Text = "0x00";
+				button42->Enabled = true;
+				toolTip_0->SetToolTip(button42, S"Click to lock Spi status register");
+				return 1;
+			}
+		}
+		return 0;
+	}
+	private: void method_316()
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		method_228(port, drv, 114, 0x8800, 80);
+		method_231(port, drv, 114, 1, 0, 0, 0);
+		method_228(port, drv, 114, 0x8800, 1);
+		method_228(port, drv, 114, 0x8801, 0);
+		method_231(port, drv, 114, 2, 0, 0, 0);
+	}
+	private: int method_317()
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		unsigned char value;
+		method_228(port, drv, 114, 0x8800, 5);
+		method_231(port, drv, 114, 1, 0, 1, 0);
+		method_229(port, drv, 114, 1, &value);
+		return value;
+	}
+	private: int method_318()
+	{
+		if (radioButton19->Checked == true)
+		{
+			if (method_320() == 1)
+				return 1;
+		}
+		else
+		{
+			if (method_319() == 1)
+				return 1;
+		}
+		return 0;
+	}
+	private: int method_319()
+	{
+		unsigned char data[4] = {6, 0, 0, 0};
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		if (port == 0)
+		{
+			if (method_269(114, 0, 4, data) == 0)
+				return 1;
+			if (method_272(114, 1, 0, 0, 0) == 0)
+				return 1;
+		}
+		else
+		{
+			method_228(port, drv, 114, 0x8800, 6);
+			method_231(port, drv, 114, 1, 0, 0, 0);
+		}
+		return 0;
+	}
+	private: int method_320()
+	{
+		unsigned char data[4] = {6, 0, 0, 0};
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		if (port == 0)
+		{
+			if (method_277(114, 0, 4, data) == 0)
+				return 1;
+			if (method_279(114, 1, 0, 0, 0) == 0)
+				return 1;
+		}
+		else
+		{
+			method_234(port, drv, 114, 0x8800, 6);
+			method_236(port, drv, 114, 1, 0, 0, 0);
+		}
+		return 0;
+	}
+	private: int method_321()
+	{
+		unsigned short port;
+		unsigned char drv;
+		String* s;
+		unsigned char status = 0x8C;
+		unsigned int index;
+		unsigned char st;
+		char hex[1];                  // JungleFlasher's size: sprintf writes 3 bytes into it
+
+		index = comboBox1->SelectedIndex;
+		drv = channels[index].drive;
+		port = channels[index].port;
+		WriteReg8(port + 6, drv);
+		WriteReg8(port + 3, 0xD9);
+		WriteReg8(port + 7, 0x89);
+		Sleep(2);
+		WriteReg8(port + 6, drv);
+		st = ReadReg16(port + 7);
+		if (st != 114)
+		{
+			sprintf(hex, "%02X", status);
+			s = new String("");
+			s = String::Concat(s, new String(hex));
+			label122->Text = String::Concat(S"Status 0x", s);
+			return 0;
+		}
+		method_234(port, drv, 114, 0x8800, 6);
+		method_236(port, drv, 114, 1, 0, 0, 0);
+		method_234(port, drv, 114, 0x8800, 1);
+		method_234(port, drv, 114, 0x8801, 0);
+		method_236(port, drv, 114, 2, 0, 0, 0);
+		method_234(port, drv, 114, 0x8800, 5);
+		method_236(port, drv, 114, 1, 0, 1, 0);
+		method_235(port, drv, 114, 1, &status);
+		sprintf(hex, "%02X", status);
+		s = new String("");
+		s = String::Concat(s, new String(hex));
+		label122->Text = String::Concat(S"Spi Status register 0x", s);
+		if ((status & 0x80) == 0)
+		{
+			Sleep(500);
+			method_234(port, drv, 114, 0x8800, 5);
+			method_236(port, drv, 114, 1, 0, 1, 0);
+			method_235(port, drv, 114, 1, &status);
+			if (status == 0)
+			{
+				textBox6->AppendText(String::Concat(S"\r\n", S"Spi Status: 0x00", S"\r\n"));
+				button42->Text = new String("0x00");
+				button42->Enabled = true;
+				toolTip_0->SetToolTip(button42, S"Click to lock Spi status register");
+				MessageBeep(0);
+				Beep(500, 500);
+				MessageBeep(0);
+				Beep(750, 500);
+				MessageBeep(0);
+				Beep(500, 500);
+				return 1;
+			}
+		}
+		return 0;
+	}
+	private: int method_322()
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		unsigned char st;
+		method_234(port, drv, 114, 0x8800, 5);
+		method_236(port, drv, 114, 1, 0, 1, 0);
+		method_235(port, drv, 114, 1, &st);
+		if (st == 0x8C)
+		{
+			textBox6->AppendText(String::Concat(S"Spi Status: 0x8C.. Already locked !", S"\r\n"));
+			return 0;
+		}
+		if (st == 0x8E)
+		{
+			textBox6->AppendText(String::Concat(S"Spi Status: 0x8E.. Already locked !", S"\r\n"));
+			return 0;
+		}
+		method_234(port, drv, 114, 0x8800, 6);
+		method_236(port, drv, 114, 1, 0, 0, 0);
+		method_234(port, drv, 114, 0x8800, 1);
+		method_234(port, drv, 114, 0x8801, 0x8C);
+		method_236(port, drv, 114, 2, 0, 0, 0);
+		Sleep(500);
+		method_234(port, drv, 114, 0x8800, 5);
+		method_236(port, drv, 114, 1, 0, 1, 0);
+		method_235(port, drv, 114, 1, &st);
+		if (st & 0x80)
+		{
+			textBox6->AppendText(String::Concat(S"Spi Status: 0x8C", S"\r\n"));
+			return 1;
+		}
+		return 0;
+	}
+	private: int method_323()
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		unsigned char value;
+		method_234(port, drv, 114, 0x8800, 5);
+		method_236(port, drv, 114, 1, 0, 1, 0);
+		method_235(port, drv, 114, 1, &value);
+		return value;
+	}
+	private: int method_324()
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		unsigned char st;
+		method_234(port, drv, 114, 0x8800, 6);
+		method_236(port, drv, 114, 1, 0, 0, 0);
+		method_234(port, drv, 114, 0x8800, 1);
+		method_234(port, drv, 114, 0x8801, 0);
+		method_236(port, drv, 114, 2, 0, 0, 0);
+		method_234(port, drv, 114, 0x8800, 5);
+		method_236(port, drv, 114, 1, 0, 1, 0);
+		method_235(port, drv, 114, 1, &st);
+		if ((st & 0x80) == 0)
+		{
+			Sleep(500);
+			method_234(port, drv, 114, 0x8800, 5);
+			method_236(port, drv, 114, 1, 0, 1, 0);
+			method_235(port, drv, 114, 1, &st);
+			if (st == 0)
+				return 1;
+		}
+		return 0;
+	}
+	private: int method_325()
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		unsigned char value;
+		method_242(port, drv, 114, 0x8800, 5);
+		method_244(port, drv, 114, 1, 0, 1, 0);
+		method_243(port, drv, 114, 1, &value);
+		return value;
+	}
+	private: int method_326()
+	{
+		unsigned char unused[4] = {6, 0, 0, 0};
+		unsigned char data[260];
+		unsigned char image[0x40000];
+		unsigned int index;
+		unsigned char drv;
+		unsigned short port;
+		unsigned int bank;
+		unsigned int page;
+		unsigned int j;
+		unsigned int rem;
+		data[0] = 2;
+		data[1] = 0;
+		data[2] = 0;
+		data[3] = 0;
+		memcpy(image, slots[1].image, 0x40000);
+		index = comboBox1->SelectedIndex;
+		drv = channels[index].drive;
+		port = channels[index].port;
+		for (bank = 0; bank < 4; bank++)
+		{
+			textBox6->AppendText(String::Concat(S"Writing Bank ", Convert::ToString(bank), S": "));
+			string_2 = String::Concat(S"Writing Bank ", Convert::ToString(bank), S": ");
+			string_3 = S"";
+			data[1] = bank;
+			for (page = 0; page < 0x100; page++)
+			{
+				if (GetAsyncKeyState(VK_ESCAPE))
+				{
+					textBox6->AppendText(String::Concat(S"\r\n", S"Aborted by User!", S"\r\n"));
+					return 1;
+				}
+				rem = page % 16;
+				if (rem == 0)
+				{
+					textBox6->AppendText(S".");
+					string_3 = String::Concat(string_3, S".");
+					Application::DoEvents();
+				}
+				if (port == 0)
+				{
+					data[2] = page;
+					memcpy(data + 4, &image[page * 0x100 + bank * 0x10000], 0x100);
+					if (method_270(114, data) == 0)
+						return 1;
+				}
+				else
+				{
+					method_228(port, drv, 114, 0x8800, 6);
+					method_231(port, drv, 114, 1, 0, 0, 0);
+					if (method_232(port, drv, 114, 2) == 1)
+						return 1;
+					method_228(port, drv, 114, 0x8800, 2);
+					method_228(port, drv, 114, 0x8801, bank);
+					method_228(port, drv, 114, 0x8802, page);
+					method_228(port, drv, 114, 0x8803, 0);
+					for (j = 0; j < 0x100; j++)
+						method_228(port, drv, 114, j + 0x8804, image[j + page * 0x100 + bank * 0x10000]);
+					method_231(port, drv, 114, 4, 1, 0, 0);
+					if (method_232(port, drv, 114, 0) == 1)
+						return 1;
+				}
+			}
+			textBox6->AppendText(S"\r\n");
+			string_2 = S"Done! ";
+			string_3 = S"";
+		}
+		return 0;
+	}
+	private: int method_327()
+	{
+		unsigned char unused[4] = {6, 0, 0, 0};
+		unsigned char data[260];
+		unsigned char image[0x40000];
+		unsigned int index;
+		unsigned char drv;
+		unsigned short port;
+		unsigned int bank;
+		unsigned int page;
+		unsigned int j;
+		unsigned int rem;
+		data[0] = 2;
+		data[1] = 0;
+		data[2] = 0;
+		data[3] = 0;
+		memcpy(image, slots[1].image, 0x40000);
+		index = comboBox1->SelectedIndex;
+		drv = channels[index].drive;
+		port = channels[index].port;
+		for (bank = 0; bank < 4; bank++)
+		{
+			textBox6->AppendText(String::Concat(S"Writing Bank ", Convert::ToString(bank), S": "));
+			string_2 = String::Concat(S"Writing Bank ", Convert::ToString(bank), S": ");
+			string_3 = S"";
+			data[1] = bank;
+			for (page = 0; page < 0x100; page++)
+			{
+				if (GetAsyncKeyState(VK_ESCAPE))
+				{
+					textBox6->AppendText(String::Concat(S"\r\n", S"Aborted by User!", S"\r\n"));
+					return 1;
+				}
+				rem = page % 16;
+				if (rem == 0)
+				{
+					textBox6->AppendText(S".");
+					string_3 = String::Concat(string_3, S".");
+					Application::DoEvents();
+				}
+				if (port == 0)
+				{
+					data[2] = page;
+					memcpy(data + 4, &image[page * 0x100 + bank * 0x10000], 0x100);
+					if (method_278(114, data) == 0)
+						return 1;
+				}
+				else
+				{
+					method_234(port, drv, 114, 0x8800, 6);
+					method_236(port, drv, 114, 1, 0, 0, 0);
+					if (method_237(port, drv, 114, 2) == 1)
+						return 1;
+					method_234(port, drv, 114, 0x8800, 2);
+					method_234(port, drv, 114, 0x8801, bank);
+					method_234(port, drv, 114, 0x8802, page);
+					method_234(port, drv, 114, 0x8803, 0);
+					for (j = 0; j < 0x100; j++)
+						method_234(port, drv, 114, j + 0x8804, image[j + page * 0x100 + bank * 0x10000]);
+					method_236(port, drv, 114, 4, 1, 0, 0);
+					if (method_237(port, drv, 114, 0) == 1)
+						return 1;
+				}
+			}
+			textBox6->AppendText(S"\r\n");
+			string_2 = S"Done! ";
+			string_3 = S"";
+		}
+		return 0;
+	}
+	private: int method_328()
+	{
+		unsigned char unused[4] = {6, 0, 0, 0};
+		unsigned char data[260];
+		unsigned char image[0x40000];
+		unsigned int index;
+		unsigned char drv;
+		unsigned short port;
+		unsigned int bank;
+		unsigned int page;
+		unsigned int j;
+		unsigned int rem;
+		data[0] = 2;
+		data[1] = 0;
+		data[2] = 0;
+		data[3] = 0;
+		memcpy(image, slots[1].image, 0x40000);
+		index = comboBox1->SelectedIndex;
+		drv = channels[index].drive;
+		port = channels[index].port;
+		for (bank = 0; bank < 4; bank++)
+		{
+			textBox6->AppendText(String::Concat(S"Writing Bank ", Convert::ToString(bank), S": "));
+			string_2 = String::Concat(S"Writing Bank ", Convert::ToString(bank), S": ");
+			string_3 = S"";
+			data[1] = bank;
+			for (page = 0; page < 0x100; page++)
+			{
+				if (GetAsyncKeyState(VK_ESCAPE))
+				{
+					textBox6->AppendText(String::Concat(S"\r\n", S"Aborted by User!", S"\r\n"));
+					return 1;
+				}
+				rem = page % 16;
+				if (rem == 0)
+				{
+					textBox6->AppendText(S".");
+					string_3 = String::Concat(string_3, S".");
+					Application::DoEvents();
+				}
+				if (port == 0)
+				{
+					data[2] = page;
+					memcpy(data + 4, &image[page * 0x100 + bank * 0x10000], 0x100);
+					if (method_284(114, data) == 0)
+						return 1;
+				}
+				else
+				{
+					method_242(port, drv, 114, 0x8800, 6);
+					method_244(port, drv, 114, 1, 0, 0, 0);
+					if (method_245(port, drv, 114, 2) == 1)
+						return 1;
+					method_242(port, drv, 114, 0x8800, 2);
+					method_242(port, drv, 114, 0x8801, bank);
+					method_242(port, drv, 114, 0x8802, page);
+					method_242(port, drv, 114, 0x8803, 0);
+					for (j = 0; j < 0x100; j++)
+						method_242(port, drv, 114, j + 0x8804, image[j + page * 0x100 + bank * 0x10000]);
+					method_244(port, drv, 114, 4, 1, 0, 0);
+					if (method_245(port, drv, 114, 0) == 1)
+						return 1;
+				}
+			}
+			textBox6->AppendText(S"\r\n");
+			string_2 = S"Done! ";
+			string_3 = S"";
+		}
+		return 0;
+	}
+	private: int method_329()
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned char drv = channels[index].drive;
+		unsigned short port = channels[index].port;
+		textBox6->AppendText(String::Concat(S"\r\n", S"Sending Sector Erase to Port ", label123->Text, S"\r\n"));
+		method_234(port, drv, 114, 0x8800, 6);
+		method_236(port, drv, 114, 1, 0, 0, 0);
+		if (method_237(port, drv, 114, 2) == 1)
+			return 0;
+		method_234(port, drv, 114, 0x8800, 32);
+		method_234(port, drv, 114, 0x8801, 3);
+		method_234(port, drv, 114, 0x8802, 0xE0);
+		method_234(port, drv, 114, 0x8803, 0);
+		method_236(port, drv, 114, 4, 0, 0, 0);
+		if (method_237(port, drv, 114, 0) == 1)
+			return 0;
+		textBox6->AppendText(S"Erasing: 0x3E000");
+		string_2 = String::Concat(S"Erasing:  0x3E000");
+		string_3 = S"";
+		textBox6->AppendText(S"\r\n");
+		return 1;
+	}
+	private: int method_330(unsigned char* pByte_0)
+	{
+		unsigned char unused[4] = {6, 0, 0, 0};
+		unsigned char data[260];
+		unsigned char buf[0x1000];
+		unsigned int index;
+		unsigned char drv;
+		unsigned short port;
+		unsigned int bank;
+		unsigned int page;
+		unsigned int i;
+		data[0] = 2;
+		data[1] = 0;
+		data[2] = 0;
+		data[3] = 0;
+		memcpy(buf, pByte_0, 0x1000);
+		index = comboBox1->SelectedIndex;
+		drv = channels[index].drive;
+		port = channels[index].port;
+		textBox6->AppendText(String::Concat(S"Writing: 0x3E000 "));
+		string_2 = String::Concat(S"Writing: 0x3E000 ");
+		string_3 = S"";
+		bank = 3;
+		data[1] = bank;
+		for (page = 0xE0; page < 0xF0; page++)
+		{
+			if (GetAsyncKeyState(VK_ESCAPE))
+			{
+				textBox6->AppendText(String::Concat(S"\r\n", S"Aborted by User!", S"\r\n"));
+				return 0;
+			}
+			if (port == 0)
+			{
+				data[2] = page;
+				memcpy(data + 4, buf + (page - 0xE0) * 0x100, 0x100);
+				if (method_278(114, data) == 0)
+					return 0;
+			}
+			else
+			{
+				method_234(port, drv, 114, 0x8800, 6);
+				method_236(port, drv, 114, 1, 0, 0, 0);
+				if (method_237(port, drv, 114, 2) == 1)
+					return 0;
+				method_234(port, drv, 114, 0x8800, 2);
+				method_234(port, drv, 114, 0x8801, bank);
+				method_234(port, drv, 114, 0x8802, page);
+				method_234(port, drv, 114, 0x8803, 0);
+				for (i = 0; i < 0x100; i++)
+					method_234(port, drv, 114, i + 0x8804, buf[i + (page - 0xE0) * 0x100]);
+				method_236(port, drv, 114, 4, 1, 0, 0);
+				if (method_237(port, drv, 114, 0) == 1)
+					return 0;
+			}
+		}
+		textBox6->AppendText(S"\r\n");
+		string_2 = S"Done! ";
+		string_3 = S"";
+		return 1;
+	}
+	private: int method_331()
+	{
+		String* msg;
+		unsigned int dev;
+		unsigned int tries;
+		unsigned short port;
+		unsigned int index;
+		unsigned int result;
+		unsigned int done;
+		unsigned char inquiry[36];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		if (!bool_2)
+		{
+			msg = String::Concat(S"", S"You are about to send the mode-B command to your Hitachi Drive.", S"\n");
+			msg = String::Concat(msg, S"For Best results open drive tray now and power off the drive.", S"\n");
+			msg = String::Concat(msg, S"Then press OK to continue. When dots show, power on the drive.", S"\n");
+			msg = String::Concat(msg, S"Drive should respond to normal windows Inquiry and close.", S"\n");
+			if (radioButton17->Checked == true)
+				msg = String::Concat(msg, S"Wait 15 seconds for Windows to recognise drive..", S"\n");
+			msg = String::Concat(msg, S"\n", S"When done, it's important to confirm Mode-B with double press to", S"\n");
+			msg = String::Concat(msg, S"open and close drive tray.", S"\n\n");
+			msg = String::Concat(msg, S"Press Escape to cancel.");
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			result = MessageBox::Show(msg, S"Send Mode-B Command", MessageBoxButtons::OKCancel, MessageBoxIcon::Question);
+			UnhookWindowsHookEx(hForm1Hook);
+			if (result == 2)
+				return 1;
+		}
+		InitAtaContext(&ctx, port, 0, 1, 250);
+		memset(cdb, 0, 12);
+		cdb[0] = 0xE7;
+		cdb[1] = 'H';
+		cdb[2] = 'I';
+		cdb[3] = 'T';
+		cdb[4] = '0';
+		cdb[5] = 0x90;
+		cdb[6] = 0x90;
+		cdb[7] = 0xD0;
+		cdb[8] = 1;
+		while (AtapiNonData(cdb, 12, dev, 1, &ctx))
+		{
+			textBox6->AppendText(S".");
+			Application::DoEvents();
+			Sleep(250);
+			if (GetAsyncKeyState(VK_ESCAPE))
+			{
+				textBox6->AppendText(String::Concat(S"\r\n", S"Aborted by User!", S"\r\n"));
+				return 1;
+			}
+		}
+		memset(cdb, 0, 12);
+		cdb[0] = 18;
+		cdb[1] = 0;
+		cdb[2] = 0;
+		cdb[3] = 0;
+		cdb[4] = 36;
+		cdb[5] = 0;
+		if (AtapiDataIn(cdb, 12, dev, 0x200, inquiry, &done, 36, 1, &ctx))
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Inquiry command Failed !", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 1;
+		}
+		method_5(inquiry, 36, 0);
+		textBox6->AppendText(String::Concat(S"\r\n", S"Drive, answers normal Windows Inquiry 12 0 0 0 24 0", S"\r\n"));
+		textBox6->AppendText(String::Concat(string_0, S"\r\n"));
+		textBox6->AppendText(String::Concat(S"Mode-B Done! ", S"\r\n"));
+		if (inquiry[34] == '5')
+			radioButton4->Checked = true;
+		else if (inquiry[34] == '7')
+			radioButton5->Checked = true;
+		else if ((inquiry[34] == '4') & (inquiry[35] != '0'))
+			radioButton3->Checked = true;
+		else if ((inquiry[34] == '3') & (inquiry[35] == '6'))
+			radioButton2->Checked = true;
+		else
+			radioButton1->Checked = true;
+		tries = 0;
+retry:
+		memset(cdb, 0, 12);
+		cdb[0] = 27;
+		cdb[4] = 3;
+		if (AtapiNonData(cdb, 12, dev, 1, &ctx))
+		{
+			Sleep(200);
+			if (tries == 10)
+				return 1;
+			tries++;
+			goto retry;
+		}
+		if (port == 0 && checkBox15->CheckState == CheckState::Unchecked)
+		{
+			method_424(1);
+			bool_9 = true;
+			Sleep(10);
+			method_424(5);
+			Sleep(25);
+			method_424(7);
+			method_422();
+		}
+		return 0;
+	}
+	private: void button27_Click(System::Object* sender, System::EventArgs* e)
+	{
+		if (radioButton17->Checked == true)
+		{
+			textBox6->AppendText(String::Concat(S"Scanning for hardware changes", S"\r\n"));
+			if (ReenumerateDevices())
+				textBox6->AppendText(String::Concat(S"Scan returned an error!", S"\r\n"));
+		}
+	}
+	private: void method_332()
+	{
+		String* name;
+		int result;
+		char letter[40];
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		name = comboBox16->Text;
+		sprintf(letter, "%s", name);
+		textBox6->AppendText(String::Concat(S"Attempting to remove ", name, S"\r\n"));
+		result = RemoveDriveByLetter((unsigned char*)letter);
+		if (result == 1)
+			textBox6->AppendText(String::Concat(S"Removal of ", name, S" Failed!", S"\r\n"));
+		else
+			textBox6->AppendText(String::Concat(S"Done!", S"\r\n"));
+		method_360();
+	}
+	private: void method_333()
+	{
+		textBox6->AppendText(String::Concat(S"Enabling All CDROMS", S"\r\n"));
+		EnableCdromDevices();
+		textBox6->AppendText(String::Concat(S"Done!", S"\r\n"));
+		method_360();
+	}
+	private: void method_334()
+	{
+		String* name;
+		int result;
+		char letter[40];
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		name = comboBox16->Text;
+		sprintf(letter, "%s", name);
+		textBox6->AppendText(String::Concat(S"Attempting to disable ", name, S"\r\n"));
+		result = DisableDriveByLetter((unsigned char*)letter);
+		if (result == 1)
+			textBox6->AppendText(String::Concat(S"Disabling of ", name, S" Failed!", S"\r\n"));
+		else
+			textBox6->AppendText(String::Concat(S"Done!", S"\r\n"));
+		method_360();
+	}
+	private: void method_335(System::String* string_25)
+	{
+		int result;
+		char letter[40];
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		sprintf(letter, "%s", string_25->Substring(0, 1));
+		textBox6->AppendText(String::Concat(S"Attempting to disable ", string_25, S"\r\n"));
+		result = DisableDriveByLetter((unsigned char*)letter);
+		if (result == 1)
+			textBox6->AppendText(String::Concat(S"Disabling of ", string_25, S" Failed!", S"\r\n"));
+		else
+			textBox6->AppendText(String::Concat(S"Done!", S"\r\n"));
+		method_360();
+	}
+	private: void button11_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_336();
+	}
+	private: void method_336()
+	{
+		if (comboBox1->Items->Count == 0)
+			return;
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned int count = comboBox1->Items->Count;
+		unsigned short port = channels[index].port;
+		if (radioButton17->Checked == true && port == 0 && count != 0)
+		{
+			method_424(2);
+			bool_9 = false;
+			Sleep(10);
+		}
+		if (method_331())
+			return;
+		if (radioButton17->Checked == true)
+		{
+			if (port == 0 && count != 0)
+			{
+				method_424(1);
+				bool_9 = true;
+				Sleep(10);
+			}
+			Cursor = Cursors::WaitCursor;
+			Sleep(3000);
+			Application::DoEvents();
+			method_361();
+			Cursor = Cursors::Arrow;
+		}
+	}
+	private: void button23_Click(System::Object* sender, System::EventArgs* e)
+	{
+		String* msg;
+		int result;
+		msg = String::Concat(S"", S"You are about to scan for your Hitachi Drive and send USmodeB.", S"\n");
+		msg = String::Concat(msg, S"You will need to use the JungleUSB driver for this to work.", S"\n");
+		msg = String::Concat(msg, S"Connect the USB-2-SATA to the USB port with the drive connected", S"\n");
+		msg = String::Concat(msg, S"and powered on, wait 15 seconds, then press OK.", S"\n\n");
+		msg = String::Concat(msg, S"Press Escape to cancel.");
+		hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+			GetCurrentThreadId());
+		result = MessageBox::Show(msg, S"USmodeB", MessageBoxButtons::OKCancel, MessageBoxIcon::Question);
+		UnhookWindowsHookEx(hForm1Hook);
+		if (result == DialogResult::Cancel)
+			return;
+		if (method_361())
+			method_362();
+	}
+	private: void method_337()
+	{
+		unsigned int dev;
+		unsigned short port;
+		unsigned int count;
+		unsigned int index;
+		unsigned char cdb[12];
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return;
+		index = comboBox1->SelectedIndex;
+		count = comboBox1->Items->Count;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		if (radioButton17->Checked == true && port == 0 && count != 0)
+		{
+			method_424(2);
+			bool_9 = false;
+			Sleep(100);
+		}
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		memset(cdb, 0, 12);
+		cdb[0] = 27;
+		cdb[4] = 2;
+		if (AtapiNonData(cdb, 12, dev, 1, &ctx))
+		{
+			Sleep(1500);
+			if (AtapiNonData(cdb, 12, dev, 1, &ctx))
+				textBox6->AppendText(String::Concat(S"Drive Aborted the command", S"\r\n"));
+			else
+				textBox6->AppendText(String::Concat(S"Tray Opening", S"\r\n"));
+		}
+		else
+			textBox6->AppendText(String::Concat(S"Tray Opening", S"\r\n"));
+		if (radioButton17->Checked == true && port == 0 && count != 0)
+		{
+			method_424(1);
+			bool_9 = true;
+		}
+	}
+	private: void method_338()
+	{
+		unsigned int dev;
+		unsigned short port;
+		unsigned int count;
+		unsigned int index;
+		unsigned char cdb[12];
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return;
+		index = comboBox1->SelectedIndex;
+		count = comboBox1->Items->Count;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		if (radioButton17->Checked == true && port == 0 && count != 0)
+		{
+			method_424(2);
+			bool_9 = false;
+			Sleep(100);
+		}
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		memset(cdb, 0, 12);
+		cdb[0] = 27;
+		cdb[4] = 3;
+		if (AtapiNonData(cdb, 12, dev, 1, &ctx))
+		{
+			Sleep(1500);
+			if (AtapiNonData(cdb, 12, dev, 1, &ctx))
+				textBox6->AppendText(String::Concat(S"Drive Aborted the command", S"\r\n"));
+			else
+				textBox6->AppendText(String::Concat(S"Tray Closing", S"\r\n"));
+		}
+		else
+			textBox6->AppendText(String::Concat(S"Tray Closing", S"\r\n"));
+		if (radioButton17->Checked == true && port == 0 && count != 0)
+		{
+			method_424(1);
+			bool_9 = true;
+			Sleep(10);
+			method_424(5);
+			Sleep(25);
+			method_424(7);
+		}
+	}
+	private: int method_339()
+	{
+		unsigned int dev;
+		unsigned int index;
+		unsigned short port;
+		unsigned int done;
+		unsigned char sense[32];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 1000);
+		memset(cdb, 0, 12);
+		if (AtapiNonData(cdb, 12, dev, 1, &ctx))
+			return 1;
+		memset(cdb, 0, 12);
+		cdb[0] = 3;
+		cdb[4] = 18;
+		if (AtapiDataIn(cdb, 12, dev, 0x200, sense, &done, 20, 1, &ctx))
+			return 1;
+		if ((sense[2] & 15) == 0 && sense[12] == 0 && sense[13] == 0)
+			return 0;
+		return 1;
+	}
+	private: void method_340()
+	{
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		HANDLE hDrive;
+		char* letter;
+		unsigned char* sense;
+		DWORD returned;
+		char path[7];
+		unsigned char buffer[62];
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+			return;
+		memset(spt, 0, 62);
+		spt->Cdb[0] = 0x1B;             // START STOP UNIT
+		spt->Cdb[4] = 2;
+		spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		spt->CdbLength = 12;
+		spt->SenseInfoLength = 18;
+		spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+		spt->TimeOutValue = 15;
+		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) || (sense[2] & 0x0F))
+			textBox6->AppendText(String::Concat(S"Tray Open Failed", S"\r\n"));
+		CloseHandle(hDrive);
+	}
+	private: void method_341()
+	{
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		HANDLE hDrive;
+		char* letter;
+		unsigned char* sense;
+		DWORD returned;
+		char path[7];
+		unsigned char buffer[62];
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+			return;
+		memset(spt, 0, 62);
+		spt->Cdb[0] = 0x1B;             // START STOP UNIT
+		spt->Cdb[4] = 3;
+		spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		spt->CdbLength = 12;
+		spt->SenseInfoLength = 18;
+		spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+		spt->TimeOutValue = 15;
+		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) || (sense[2] & 0x0F))
+			textBox6->AppendText(String::Concat(S"Tray Close Failed", S"\r\n"));
+		CloseHandle(hDrive);
+	}
+	private: void method_342()
+	{
+		unsigned char bank[12] = {0x89, 0x89, 0x89, 0x86, 0x86, 0x86, 0x86, 0x86, 0x86, 0x86, 0x86, 0x86};
+		unsigned char addr[12] = {0xD8, 0xD9, 0xDA, 0xDD, 0xDE, 0xDF, 0xD9, 0xDA, 0xDB, 0xE9, 0xEA, 0xEB};
+		unsigned char data[12] = {0x23, 0x8E, 0x10, 0x23, 0x8E, 0x10, 0x44, 0x1C, 0x20, 0x44, 0x1C, 0x20};
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		int i;
+		HANDLE hDrive;
+		char* letter;
+		unsigned char* sense;
+		DWORD returned;
+		char path[7];
+		unsigned char buffer[62];
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+			return;
+		for (i = 0; i < 12; i++)
+		{
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0xF1;
+			spt->Cdb[1] = 1;
+			spt->Cdb[4] = bank[i];
+			spt->Cdb[5] = addr[i];
+			spt->Cdb[9] = data[i];
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+			spt->TimeOutValue = 15;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) ||
+				(sense[2] & 0x0F))
+			{
+				textBox6->AppendText(String::Concat(S"Command Failed", S"\r\n"));
+				return;
+			}
+		}
+		textBox6->AppendText(String::Concat(S"BurnMax Enabled !!!", S"\r\n"));
+		CloseHandle(hDrive);
+	}
+	private: void method_343()
+	{
+		unsigned char bank[12] = {0x86, 0x86, 0x86, 0x86, 0x86, 0x86, 0x86, 0x86, 0x86, 0x86, 0x86, 0x86};
+		unsigned char addr[12] = {0x82, 0x83, 0x84, 0xDD, 0xDE, 0xDF, 0xD9, 0xDA, 0xDB, 0xE9, 0xEA, 0xEB};
+		unsigned char data[12] = {0x23, 0x8E, 0x10, 0x23, 0x8E, 0x10, 0x44, 0x1C, 0x20, 0x44, 0x1C, 0x20};
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		int i;
+		HANDLE hDrive;
+		char* letter;
+		unsigned char* sense;
+		DWORD returned;
+		char path[7];
+		unsigned char buffer[62];
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+			return;
+		for (i = 0; i < 12; i++)
+		{
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0xF1;
+			spt->Cdb[1] = 1;
+			spt->Cdb[4] = bank[i];
+			spt->Cdb[5] = addr[i];
+			spt->Cdb[9] = data[i];
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+			spt->TimeOutValue = 15;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) ||
+				(sense[2] & 0x0F))
+			{
+				textBox6->AppendText(String::Concat(S"Command Failed", S"\r\n"));
+				return;
+			}
+		}
+		textBox6->AppendText(String::Concat(S"BurnMax Enabled !!!", S"\r\n"));
+		CloseHandle(hDrive);
+	}
+	private: void method_344()
+	{
+		unsigned char bank[12] = {0x8A, 0x8A, 0x8A, 0x8E, 0x8E, 0x8E, 0x8E, 0x8E, 0x8E, 0x8E, 0x8E, 0x8E};
+		unsigned char addr[12] = {0x5A, 0x5B, 0x5C, 0x5E, 0x5F, 0x60, 0x5A, 0x5B, 0x5C, 0x72, 0x73, 0x74};
+		unsigned char data[12] = {0x23, 0x8E, 0x10, 0x23, 0x8E, 0x10, 0x44, 0x1C, 0x20, 0x44, 0x1C, 0x20};
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		int i;
+		HANDLE hDrive;
+		char* letter;
+		unsigned char* sense;
+		DWORD returned;
+		char path[7];
+		unsigned char buffer[62];
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+			return;
+		for (i = 0; i < 12; i++)
+		{
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0xDF;
+			spt->Cdb[1] = 0x84;
+			spt->Cdb[4] = 1;
+			spt->Cdb[7] = bank[i];
+			spt->Cdb[8] = addr[i];
+			spt->Cdb[9] = data[i];
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+			spt->TimeOutValue = 15;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) ||
+				(sense[2] & 0x0F))
+			{
+				textBox6->AppendText(String::Concat(S"Command Failed", S"\r\n"));
+				return;
+			}
+		}
+		textBox6->AppendText(String::Concat(S"BurnMax Enabled !!!", S"\r\n"));
+		CloseHandle(hDrive);
+	}
+	private: void method_345()
+	{
+		unsigned char bank[15] = {0x88, 0x88, 0x88, 0x8D, 0x8D, 0x8D, 0x88, 0x88, 0x88, 0x88, 0x88, 0x88, 0x88, 0x88, 0x88};
+		unsigned char addr[15] = {0x24, 0x25, 0x26, 0xA2, 0xA3, 0xA4, 0x03, 0x03, 0x05, 0x20, 0x21, 0x22, 0x3C, 0x3D, 0x3E};
+		unsigned char data[15] = {0x23, 0x8E, 0x10, 0x23, 0x8E, 0x10, 0x44, 0x1C, 0x20, 0x44, 0x1C, 0x20, 0x44, 0x1C, 0x20};
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		int i;
+		HANDLE hDrive;
+		char* letter;
+		unsigned char* sense;
+		DWORD returned;
+		char path[7];
+		unsigned char buffer[62];
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+			return;
+		for (i = 0; i < 15; i++)
+		{
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0xDF;
+			spt->Cdb[1] = 0x84;
+			spt->Cdb[4] = 1;
+			spt->Cdb[7] = bank[i];
+			spt->Cdb[8] = addr[i];
+			spt->Cdb[9] = data[i];
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+			spt->TimeOutValue = 15;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) ||
+				(sense[2] & 0x0F))
+			{
+				textBox6->AppendText(String::Concat(S"Command Failed", S"\r\n"));
+				return;
+			}
+		}
+		textBox6->AppendText(String::Concat(S"BurnMax Enabled !!!", S"\r\n"));
+		CloseHandle(hDrive);
+	}
+	private: void method_346()
+	{
+		unsigned char bank[12] = {0x86, 0x86, 0x86, 0x86, 0x86, 0x86, 0x86, 0x86, 0x86, 0x86, 0x86, 0x86};
+		unsigned char addr[12] = {0x82, 0x83, 0x84, 0xDD, 0xDE, 0xDF, 0xD9, 0xDA, 0xDB, 0xE9, 0xEA, 0xEB};
+		unsigned char data[12] = {0x23, 0x8E, 0x10, 0x23, 0x8E, 0x10, 0x44, 0x1C, 0x20, 0x44, 0x1C, 0x20};
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		int i;
+		HANDLE hDrive;
+		char* letter;
+		unsigned char* sense;
+		DWORD returned;
+		char path[7];
+		unsigned char buffer[62];
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+			return;
+		for (i = 0; i < 12; i++)
+		{
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0xF1;
+			spt->Cdb[1] = 1;
+			spt->Cdb[4] = bank[i];
+			spt->Cdb[5] = addr[i];
+			spt->Cdb[9] = data[i];
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+			spt->TimeOutValue = 15;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) ||
+				(sense[2] & 0x0F))
+			{
+				textBox6->AppendText(String::Concat(S"Command Failed", S"\r\n"));
+				return;
+			}
+		}
+		textBox6->AppendText(String::Concat(S"BurnMax Enabled !!!", S"\r\n"));
+		CloseHandle(hDrive);
+	}
+	private: void method_347()
+	{
+		unsigned char bank[12] = {0x85, 0x85, 0x85, 0x86, 0x86, 0x86, 0x86, 0x86, 0x86, 0x86, 0x86, 0x86};
+		unsigned char addr[12] = {0xDE, 0xDF, 0xE0, 0xDD, 0xDE, 0xDF, 0xD9, 0xDA, 0xDB, 0xE9, 0xEA, 0xEB};
+		unsigned char data[12] = {0x23, 0x8E, 0x10, 0x23, 0x8E, 0x10, 0x44, 0x1C, 0x20, 0x44, 0x1C, 0x20};
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		int i;
+		HANDLE hDrive;
+		char* letter;
+		unsigned char* sense;
+		DWORD returned;
+		char path[7];
+		unsigned char buffer[62];
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+			return;
+		for (i = 0; i < 12; i++)
+		{
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0xF1;
+			spt->Cdb[1] = 1;
+			spt->Cdb[4] = bank[i];
+			spt->Cdb[5] = addr[i];
+			spt->Cdb[9] = data[i];
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+			spt->TimeOutValue = 15;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) ||
+				(sense[2] & 0x0F))
+			{
+				textBox6->AppendText(String::Concat(S"Command Failed", S"\r\n"));
+				return;
+			}
+		}
+		textBox6->AppendText(String::Concat(S"BurnMax Enabled !!!", S"\r\n"));
+		CloseHandle(hDrive);
+	}
+	private: void method_348()
+	{
+		unsigned char bank[12] = {0x88, 0x88, 0x88, 0x86, 0x86, 0x86, 0x86, 0x86, 0x86, 0x86, 0x86, 0x86};
+		unsigned char addr[12] = {0xA0, 0xA1, 0xA2, 0xDD, 0xDE, 0xDF, 0xD9, 0xDA, 0xDB, 0xE9, 0xEA, 0xEB};
+		unsigned char data[12] = {0x23, 0x8E, 0x10, 0x23, 0x8E, 0x10, 0x44, 0x1C, 0x20, 0x44, 0x1C, 0x20};
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		int i;
+		HANDLE hDrive;
+		char* letter;
+		unsigned char* sense;
+		DWORD returned;
+		char path[7];
+		unsigned char buffer[62];
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+			return;
+		for (i = 0; i < 12; i++)
+		{
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0xF1;
+			spt->Cdb[1] = 1;
+			spt->Cdb[4] = bank[i];
+			spt->Cdb[5] = addr[i];
+			spt->Cdb[9] = data[i];
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+			spt->TimeOutValue = 15;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) ||
+				(sense[2] & 0x0F))
+			{
+				textBox6->AppendText(String::Concat(S"Command Failed", S"\r\n"));
+				return;
+			}
+		}
+		textBox6->AppendText(String::Concat(S"BurnMax Enabled !!!", S"\r\n"));
+		CloseHandle(hDrive);
+	}
+	private: void method_349()
+	{
+		unsigned char bank[12] = {0x8A, 0x8A, 0x8A, 0x86, 0x86, 0x86, 0x86, 0x86, 0x86, 0x86, 0x86, 0x86};
+		unsigned char addr[12] = {0x52, 0x53, 0x54, 0xDC, 0xDD, 0xDE, 0xD8, 0xD9, 0xDA, 0xE8, 0xE9, 0xEA};
+		unsigned char data[12] = {0x23, 0x8E, 0x10, 0x23, 0x8E, 0x10, 0x44, 0x1C, 0x20, 0x44, 0x1C, 0x20};
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		int i;
+		HANDLE hDrive;
+		char* letter;
+		unsigned char* sense;
+		DWORD returned;
+		char path[7];
+		unsigned char buffer[62];
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+			return;
+		for (i = 0; i < 12; i++)
+		{
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0xF1;
+			spt->Cdb[1] = 1;
+			spt->Cdb[4] = bank[i];
+			spt->Cdb[5] = addr[i];
+			spt->Cdb[9] = data[i];
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+			spt->TimeOutValue = 15;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) ||
+				(sense[2] & 0x0F))
+			{
+				textBox6->AppendText(String::Concat(S"Command Failed", S"\r\n"));
+				return;
+			}
+		}
+		textBox6->AppendText(String::Concat(S"BurnMax Enabled !!!", S"\r\n"));
+		CloseHandle(hDrive);
+	}
+	private: void method_350()
+	{
+		unsigned char bank[15] = {0x87, 0x87, 0x87, 0x89, 0x89, 0x89, 0x87, 0x87, 0x87, 0x87, 0x87, 0x87, 0x87, 0x87, 0x87};
+		unsigned char addr[15] = {0x2F, 0x30, 0x31, 0xCA, 0xCB, 0xCC, 0x0E, 0x0F, 0x10, 0x2B, 0x2C, 0x2D, 0x47, 0x48, 0x49};
+		unsigned char data[15] = {0x23, 0x8E, 0x10, 0x23, 0x8E, 0x10, 0x44, 0x1C, 0x20, 0x44, 0x1C, 0x20, 0x44, 0x1C, 0x20};
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		int i;
+		HANDLE hDrive;
+		char* letter;
+		unsigned char* sense;
+		DWORD returned;
+		char path[7];
+		unsigned char buffer[62];
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+			return;
+		for (i = 0; i < 15; i++)
+		{
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0xF1;
+			spt->Cdb[1] = 1;
+			spt->Cdb[4] = bank[i];
+			spt->Cdb[5] = addr[i];
+			spt->Cdb[9] = data[i];
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+			spt->TimeOutValue = 15;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) ||
+				(sense[2] & 0x0F))
+			{
+				textBox6->AppendText(String::Concat(S"Command Failed", S"\r\n"));
+				return;
+			}
+		}
+		textBox6->AppendText(String::Concat(S"BurnMax Enabled !!!", S"\r\n"));
+		CloseHandle(hDrive);
+	}
+	private: void method_351()
+	{
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		int addr;
+		HANDLE hDrive;
+		char* letter;
+		FILE* file;
+		String* drive;
+		DWORD returned;
+		unsigned char data[128];
+		char path[7];
+		unsigned char* sense;
+		unsigned char buffer[62];
+
+		file = fopen("c:\\BurnMax_old.bin", "wb");
+		if (comboBox16->Text == "")
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		drive = comboBox16->Text->Substring(0, 1);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive != INVALID_HANDLE_VALUE)
+		{
+			for (addr = 0x8000; addr < 0x9000; addr += 0x80)
+			{
+				memset(data, '0', 128);
+				memset(spt, 0, 62);
+				spt->Cdb[0] = 0xDF;
+				spt->Cdb[1] = 0x85;
+				spt->Cdb[3] = 0xFF;
+				spt->Cdb[7] = (addr & 0xFF00) >> 8;
+				spt->Cdb[8] = addr & 0xFF;
+				spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+				spt->CdbLength = 12;
+				spt->SenseInfoLength = 18;
+				spt->DataIn = SCSI_IOCTL_DATA_IN;
+				spt->DataTransferLength = 0x80;
+				spt->TimeOutValue = 15;
+				spt->DataBuffer = data;
+				spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+				if (DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+				{
+					fwrite(data, 0x80, 1, file);
+				}
+				else
+				{
+					textBox6->AppendText(String::Concat(S"CDB failed", S"\r\n"));
+					return;
+				}
+			}
+		}
+		else
+		{
+			textBox6->AppendText(String::Concat(S"Failed to open drive", S"\r\n"));
+		}
+		fclose(file);
+		CloseHandle(hDrive);
+	}
+	private: void method_352()
+	{
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		int addr;
+		HANDLE hDrive;
+		char* letter;
+		FILE* file;
+		String* drive;
+		DWORD returned;
+		unsigned char data[16];
+		char path[7];
+		unsigned char* sense;
+		unsigned char buffer[62];
+
+		file = fopen("c:\\BurnMax_new.bin", "wb");
+		if (comboBox16->Text == "")
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		drive = comboBox16->Text->Substring(0, 1);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive != INVALID_HANDLE_VALUE)
+		{
+			for (addr = 0x8000; addr < 0x9000; addr++)
+			{
+				memset(data, '0', 16);
+				memset(spt, 0, 62);
+				spt->Cdb[0] = 0xF1;
+				spt->Cdb[1] = 2;
+				spt->Cdb[4] = (addr & 0xFF00) >> 8;
+				spt->Cdb[5] = addr & 0xFF;
+				spt->Cdb[6] = 1;
+				spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+				spt->CdbLength = 12;
+				spt->SenseInfoLength = 18;
+				spt->DataIn = SCSI_IOCTL_DATA_IN;
+				spt->DataTransferLength = 4;
+				spt->TimeOutValue = 15;
+				spt->DataBuffer = data;
+				spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+				if (DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+				{
+					fwrite(data + 3, 1, 1, file);
+				}
+				else
+				{
+					textBox6->AppendText(String::Concat(S"CDB failed", S"\r\n"));
+					return;
+				}
+			}
+		}
+		else
+		{
+			textBox6->AppendText(String::Concat(S"Failed to open drive", S"\r\n"));
+		}
+		fclose(file);
+		CloseHandle(hDrive);
+	}
+	private: void method_353()
+	{
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		char* letter;
+		HANDLE hDrive;
+		String* drive;
+		DWORD returned;
+		unsigned char data[2052];
+		char path[7];
+		unsigned char* sense;
+		unsigned char buffer[62];
+
+		if (comboBox16->Text == "")
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		drive = comboBox16->Text->Substring(0, 1);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive != INVALID_HANDLE_VALUE)
+		{
+			memset(data, '0', 2052);
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0xAD;
+			spt->Cdb[6] = 1;
+			spt->Cdb[8] = 8;
+			spt->Cdb[9] = 4;
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_IN;
+			spt->DataTransferLength = 2052;
+			spt->TimeOutValue = 15;
+			spt->DataBuffer = data;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+			{
+				method_5(data, 2052, 0);
+				textBox6->AppendText(String::Concat(string_0, S"\r\n"));
+			}
+			else
+			{
+				textBox6->AppendText(String::Concat(S"CDB failed", S"\r\n"));
+				return;
+			}
+		}
+		else
+		{
+			textBox6->AppendText(String::Concat(S"Failed to open drive", S"\r\n"));
+		}
+	}
+	private: void method_354()
+	{
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		char* letter;
+		HANDLE hDrive;
+		String* drive;
+		DWORD returned;
+		unsigned char data[12];
+		char path[7];
+		unsigned char* sense;
+		unsigned char buffer[62];
+
+		if (comboBox16->Text == "")
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		drive = comboBox16->Text->Substring(0, 1);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive != INVALID_HANDLE_VALUE)
+		{
+			memset(data, '0', 12);
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0xAD;
+			spt->Cdb[7] = 0x20;
+			spt->Cdb[9] = 12;
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_IN;
+			spt->DataTransferLength = 12;
+			spt->TimeOutValue = 15;
+			spt->DataBuffer = data;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+			{
+				method_5(data, 12, 0);
+				textBox6->AppendText(String::Concat(string_0, S"\r\n"));
+			}
+			else
+			{
+				textBox6->AppendText(String::Concat(S"CDB failed", S"\r\n"));
+				return;
+			}
+		}
+		else
+		{
+			textBox6->AppendText(String::Concat(S"Failed to open drive", S"\r\n"));
+		}
+	}
+	private: void method_355()
+	{
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		char* letter;
+		HANDLE hDrive;
+		String* drive;
+		DWORD returned;
+		unsigned char data[56];
+		char path[7];
+		unsigned char* sense;
+		unsigned char buffer[62];
+
+		if (comboBox16->Text == "")
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		drive = comboBox16->Text->Substring(0, 1);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive != INVALID_HANDLE_VALUE)
+		{
+			memset(data, '0', 56);
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0x03;
+			spt->Cdb[4] = 18;
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_IN;
+			spt->DataTransferLength = 18;
+			spt->TimeOutValue = 15;
+			spt->DataBuffer = data;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+			{
+				method_5(data, 18, 0);
+				textBox6->AppendText(String::Concat(string_0, S"\r\n"));
+			}
+			else
+			{
+				textBox6->AppendText(String::Concat(S"Inquiry failed", S"\r\n"));
+			}
+		}
+		else
+		{
+			textBox6->AppendText(String::Concat(S"Failed to open drive ", S"\r\n"));
+		}
+		CloseHandle(hDrive);
+	}
+	private: void button19_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_337();
+	}
+	private: void button20_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_338();
+	}
+	private: void button3_Click(System::Object* sender, System::EventArgs* e)
+	{
+		Cursor = Cursors::WaitCursor;
+		method_361();
+		Cursor = Cursors::Arrow;
+	}
+	private: void button22_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_363();
+	}
+	private: void method_356()
+	{
+		method_358(0);
+		textBox6->AppendText(String::Concat(S"Loading Hitachi Dump to Source Buffer", S"\r\n"));
+	}
+	private: void method_357()
+	{
+		method_358(1);
+		textBox6->AppendText(String::Concat(S"Loading Hitachi Dump to Target Buffer ", S"\r\n"));
+	}
+	private: void method_358(int int_16)
+	{
+		String* path;
+		SaveFileDialog* dlg;
+		String* full;
+		String* fileName;
+		int n = 0;
+		FILE* file;
+		char* name2;
+		char* name1;
+		if (bool_2)
+		{
+			path = String::Concat(string_10, S"\\Hit-OFW.bin");
+			for (n = 1; n < 10; n++)
+			{
+				if (!File::Exists(path))
+				{
+					name1 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+					file = fopen(name1, "wb");
+					if (file)
+					{
+						fwrite(slots[2].image, 0x40000, 1, file);
+						fclose(file);
+						textBox6->AppendText(String::Concat(S"\r\n", S"Hitachi-On Dump file saved to ", path, S"\r\n"));
+						method_37(path, 0, slots[2].image);
+						return;
+					}
+				}
+				else
+					path = String::Concat(string_10, S"\\Hit-OFW_", Convert::ToString(n), S".bin");
+			}
+		}
+		dlg = new SaveFileDialog();
+		dlg->Filter = S"Firmware Images (*.bin)|*.bin|All Files (*.*)|*.*";
+		dlg->DefaultExt = S".bin";
+		dlg->FileName = S"Hit-OFW.bin";
+		dlg->RestoreDirectory = false;
+		if (bool_2)
+			dlg->InitialDirectory = string_10;
+		if (dlg->ShowDialog() == DialogResult::OK)
+		{
+			full = Path::GetFullPath(dlg->FileName);
+			fileName = Path::GetFileName(dlg->FileName);
+			name2 = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(full);
+			file = fopen(name2, "wb");
+			if (!file)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(fileName, S"Can't open file", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hForm1Hook);
+				return;
+			}
+			fwrite(slots[2].image, 0x40000, 1, file);
+			fclose(file);
+			textBox6->AppendText(String::Concat(S"\r\n", S"Hitachi Dump file saved to ", fileName, S"\r\n"));
+			method_37(full, int_16, slots[2].image);
+		}
+		else
+			method_37(S"", int_16, slots[2].image);
+	}
+	private: void method_359()
+	{
+		String* allDrives;
+		String* cdDrives;
+		String* text;
+		String* text2;
+		int count = 0;
+		int found = 0;
+		int selected = 0;
+		bool hitachi = false;
+		char drive[1];                  // JungleFlasher's size: sprintf writes 3 bytes into it
+		char path[7];
+		unsigned char inquiry[56];
+		unsigned char buffer[62];
+		DWORD returned;
+		HANDLE hDrive;
+		int i;
+
+		int_10 = 0;
+		int letter = 'A';
+		comboBox16->Items->Clear();
+		comboBox16->Text = S"";
+		SCSI_PASS_THROUGH_DIRECT* spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		unsigned char* sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		DWORD mask = GetLogicalDrives();
+		for (i = 0; i <= 26; i++)
+		{
+			if (mask & 1)
+			{
+				sprintf(drive, "%c:", letter);
+				count++;
+				int type = GetDriveType(drive);
+				allDrives = String::Concat(allDrives, S" ", new String(drive));
+				switch (type)
+				{
+				case DRIVE_CDROM:
+					sprintf(path, "\\\\.\\%c:", letter);
+					cdDrives = String::Concat(cdDrives, S" ", new String(drive));
+					hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
+						OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+					if (hDrive != INVALID_HANDLE_VALUE)
+					{
+						text = S"";
+						text = String::Concat(S"Inquiry failed to drive ", Convert::ToString(i));
+						memset(inquiry, '0', 56);
+						memset(spt, 0, 62);
+						spt->Cdb[0] = 0x12;     // INQUIRY
+						spt->Cdb[4] = 56;
+						spt->Cdb[5] = 0xC0;
+						spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+						spt->CdbLength = 12;
+						spt->SenseInfoLength = 18;
+						spt->DataIn = SCSI_IOCTL_DATA_IN;
+						spt->DataTransferLength = 56;
+						spt->TimeOutValue = 15;
+						spt->DataBuffer = inquiry;
+						spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+						try
+						{
+							DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL);
+						}
+						catch (Exception* ex)
+						{
+							text2 = ex->Message;
+							CloseHandle(hDrive);
+							continue;
+						}
+						found++;
+						method_5(inquiry, 56, 0);
+						unsigned char* product = inquiry + 8;
+						String* model = method_176(product, 28);
+						comboBox16->Items->Add(String::Concat(new String(drive), S"\\ [", model, S"]"));
+						if (inquiry[24] == 'G' && inquiry[25] == 'D' && inquiry[26] == 'R' && inquiry[27] == '3' &&
+							inquiry[28] == '1' && inquiry[29] == '2' && inquiry[30] == '0' && inquiry[31] == 'L')
+						{
+							selected = found - 1;
+							hitachi = true;
+							if (inquiry[34] == '5')
+								radioButton4->Checked = true;
+							else if (inquiry[34] == '7')
+								radioButton5->Checked = true;
+							else if ((inquiry[34] == '4') & (inquiry[35] != '0'))
+								radioButton3->Checked = true;
+							else if ((inquiry[34] == '3') & (inquiry[35] == '6'))
+								radioButton2->Checked = true;
+							else
+								radioButton1->Checked = true;
+						}
+					}
+					CloseHandle(hDrive);
+					break;
+				}
+			}
+			mask >>= 1;
+			letter++;
+			if (!mask)
+				break;
+		}
+		textBox6->AppendText(String::Concat(S"Found ", Convert::ToString(count), S" windows drives", allDrives, S"\r\n"));
+		textBox6->AppendText(String::Concat(S"Found ", Convert::ToString(found), S" CD/DVD drives", cdDrives,
+			S"\r\n\r\n"));
+		if (found > 0)
+			comboBox16->SelectedIndex = selected;
+		int_10 = found;
+	}
+	private: void method_360()
+	{
+		String* allDrives;
+		String* cdDrives;
+		String* text;
+		String* text2;
+		int count = 0;
+		int found = 0;
+		int selected = 0;
+		bool hitachi = false;
+		char drive[1];                  // JungleFlasher's size: sprintf writes 3 bytes into it
+		char path[7];
+		unsigned char inquiry[56];
+		unsigned char buffer[62];
+		DWORD returned;
+		HANDLE hDrive;
+		int i;
+
+		int_10 = 0;
+		int letter = 'A';
+		comboBox16->Items->Clear();
+		comboBox16->Text = S"";
+		SCSI_PASS_THROUGH_DIRECT* spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		unsigned char* sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		DWORD mask = GetLogicalDrives();
+		for (i = 0; i <= 26; i++)
+		{
+			if (mask & 1)
+			{
+				sprintf(drive, "%c:", letter);
+				count++;
+				int type = GetDriveType(drive);
+				allDrives = String::Concat(allDrives, S" ", new String(drive));
+				switch (type)
+				{
+				case DRIVE_CDROM:
+					sprintf(path, "\\\\.\\%c:", letter);
+					cdDrives = String::Concat(cdDrives, S" ", new String(drive));
+					hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
+						OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+					if (hDrive != INVALID_HANDLE_VALUE)
+					{
+						text = S"";
+						text = String::Concat(S"Inquiry failed to drive ", Convert::ToString(i));
+						memset(inquiry, '0', 56);
+						memset(spt, 0, 62);
+						spt->Cdb[0] = 0x12;     // INQUIRY
+						spt->Cdb[4] = 56;
+						spt->Cdb[5] = 0xC0;
+						spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+						spt->CdbLength = 12;
+						spt->SenseInfoLength = 18;
+						spt->DataIn = SCSI_IOCTL_DATA_IN;
+						spt->DataTransferLength = 56;
+						spt->TimeOutValue = 15;
+						spt->DataBuffer = inquiry;
+						spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+						try
+						{
+							DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL);
+						}
+						catch (Exception* ex)
+						{
+							text2 = ex->Message;
+							CloseHandle(hDrive);
+							continue;
+						}
+						found++;
+						method_5(inquiry, 56, 0);
+						unsigned char* product = inquiry + 8;
+						String* model = method_176(product, 28);
+						comboBox16->Items->Add(String::Concat(new String(drive), S"\\ [", model, S"]"));
+						if (inquiry[24] == 'G' && inquiry[25] == 'D' && inquiry[26] == 'R' && inquiry[27] == '3' &&
+							inquiry[28] == '1' && inquiry[29] == '2' && inquiry[30] == '0' && inquiry[31] == 'L')
+						{
+							selected = found - 1;
+							hitachi = true;
+							if (inquiry[34] == '5')
+								radioButton4->Checked = true;
+							else if (inquiry[34] == '7')
+								radioButton5->Checked = true;
+							else if ((inquiry[34] == '4') & (inquiry[35] != '0'))
+								radioButton3->Checked = true;
+							else if ((inquiry[34] == '3') & (inquiry[35] == '6'))
+								radioButton2->Checked = true;
+							else
+								radioButton1->Checked = true;
+						}
+					}
+					CloseHandle(hDrive);
+					break;
+				}
+			}
+			mask >>= 1;
+			letter++;
+			if (!mask)
+				break;
+		}
+		if (found > 0)
+			comboBox16->SelectedIndex = selected;
+		int_10 = found;
+	}
 
 	private:
 		// Lists the drive letters, sends an INQUIRY to each CD/DVD drive, and selects the first Hitachi
@@ -4011,96 +27751,5300 @@ namespace JungleFlasher
 			}
 		}
 
-	private: int method_362() { PilotStub(); return 0; }
-	private: void method_363() { PilotStub(); }
-	private: void menuItem_0_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_1_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_8_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_9_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_10_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_39_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_40_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_41_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_42_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_44_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_45_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_46_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_47_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_49_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_43_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button26_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_364() { PilotStub(); }
-	private: int method_365(unsigned int uint_0, unsigned int uint_1) { PilotStub(); return 0; }
-	private: int method_366(unsigned int uint_0) { PilotStub(); return 0; }
-	private: int method_367(unsigned int uint_0) { PilotStub(); return 0; }
-	private: void method_368(unsigned int uint_0) { PilotStub(); }
-	private: int method_369(unsigned char* pByte_0, unsigned char* pByte_1, int* pInt_0) { PilotStub(); return 0; }
-	private: int method_370(unsigned char* pByte_0, unsigned char* pByte_1, int* pInt_0) { PilotStub(); return 0; }
-	private: int method_371(unsigned char* pByte_0, unsigned char* pByte_1, int* pInt_0) { PilotStub(); return 0; }
-	private: int method_372(unsigned char* pByte_0, unsigned char* pByte_1, int* pInt_0) { PilotStub(); return 0; }
-	private: int method_373(unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_374(unsigned char* pByte_0) { PilotStub(); return 0; }
-	private: int method_375(unsigned char* pByte_0, unsigned char* pByte_1, unsigned int uint_0) { PilotStub(); return 0; }
-	private: void method_376() { PilotStub(); }
-	private: void method_377() { PilotStub(); }
-	private: void radioButton11_CheckedChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void radioButton18_CheckedChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void radioButton6_CheckedChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void radioButton7_CheckedChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void radioButton8_CheckedChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void radioButton9_CheckedChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void radioButton10_CheckedChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void radioButton16_CheckedChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void radioButton5_CheckedChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_378() { PilotStub(); }
-	private: void checkBox1_CheckedChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button12_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_379() { PilotStub(); }
-	private: void button24_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_380() { PilotStub(); }
-	private: void method_381() { PilotStub(); }
-	private: int method_382() { PilotStub(); return 0; }
-	private: int method_383() { PilotStub(); return 0; }
-	private: int method_384() { PilotStub(); return 0; }
-	private: void method_385() { PilotStub(); }
-	private: void method_386() { PilotStub(); }
-	private: void method_387() { PilotStub(); }
-	private: void method_388() { PilotStub(); }
-	private: void method_389() { PilotStub(); }
-	private: void method_390() { PilotStub(); }
-	private: void method_391(unsigned char* pByte_0, unsigned char* pByte_1, int int_16) { PilotStub(); }
-	private: void method_392(unsigned char* pByte_0, unsigned char* pByte_1, int int_16) { PilotStub(); }
-	private: int method_393(unsigned int uint_0, unsigned int uint_1, unsigned int uint_2, unsigned int uint_3) { PilotStub(); return 0; }
-	private: int method_394(unsigned int uint_0, unsigned int uint_1, unsigned int uint_2, unsigned int uint_3) { PilotStub(); return 0; }
-	private: int method_395(unsigned int uint_0, unsigned int uint_1, unsigned int uint_2, unsigned int uint_3) { PilotStub(); return 0; }
-	private: int method_396(unsigned int uint_0, unsigned int uint_1, unsigned int uint_2, unsigned int uint_3) { PilotStub(); return 0; }
-	private: int method_397(unsigned int uint_0, unsigned int uint_1, unsigned int uint_2, unsigned int uint_3) { PilotStub(); return 0; }
-	private: int method_398(unsigned int uint_0, unsigned int uint_1, unsigned int uint_2, unsigned int uint_3) { PilotStub(); return 0; }
-	private: int method_399(unsigned int uint_0, unsigned int uint_1, unsigned int uint_2, unsigned int uint_3) { PilotStub(); return 0; }
-	private: int method_400(unsigned int uint_0, unsigned int uint_1, unsigned int uint_2, unsigned int uint_3) { PilotStub(); return 0; }
-	private: int method_401(unsigned int uint_0, unsigned int uint_1, unsigned int uint_2, unsigned int uint_3) { PilotStub(); return 0; }
-	private: int method_402(unsigned int uint_0, unsigned int uint_1, unsigned int uint_2, unsigned int uint_3) { PilotStub(); return 0; }
-	private: int method_403(unsigned char* pByte_0, unsigned int uint_0, unsigned int uint_1) { PilotStub(); return 0; }
-	private: int method_404(unsigned char* pByte_0, unsigned int uint_0, unsigned int uint_1) { PilotStub(); return 0; }
-	private: int method_405(unsigned char* pByte_0, unsigned int uint_0, unsigned int uint_1) { PilotStub(); return 0; }
-	private: int method_406(unsigned char* pByte_0, unsigned int uint_0, unsigned int uint_1) { PilotStub(); return 0; }
-	private: int method_407(unsigned char* pByte_0, unsigned int uint_0, unsigned int uint_1) { PilotStub(); return 0; }
-	private: int method_408(unsigned char* pByte_0, unsigned int uint_0, unsigned int uint_1) { PilotStub(); return 0; }
-	private: int method_409(unsigned char* pByte_0, unsigned int uint_0, unsigned int uint_1) { PilotStub(); return 0; }
-	private: int method_410() { PilotStub(); return 0; }
-	private: int method_411() { PilotStub(); return 0; }
-	private: void method_412() { PilotStub(); }
-	private: void method_413() { PilotStub(); }
-	private: void method_414() { PilotStub(); }
-	private: void method_415() { PilotStub(); }
-	private: int method_416(char* pSbyte_0, int int_16, char* pSbyte_1, int int_17) { PilotStub(); return 0; }
-	private: int method_417(char* pSbyte_0, int int_16, char* pSbyte_1, int int_17) { PilotStub(); return 0; }
-	private: int method_418(char sbyte_0, unsigned short ushort_0) { PilotStub(); return 0; }
-	private: void method_419(char sbyte_0, unsigned char* pByte_0) { PilotStub(); }
-	private: int method_420() { PilotStub(); return 0; }
-	private: int method_421() { PilotStub(); return 0; }
-	private: int method_422() { PilotStub(); return 0; }
-	private: int method_423() { PilotStub(); return 0; }
-	private: int method_424(unsigned char byte_0) { PilotStub(); return 0; }
+	private: int method_362()
+	{
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		HANDLE hDrive;
+		char* letter;
+		unsigned char inquiry[56];
+		DWORD returned;
+		char path[7];
+		unsigned char* sense;
+		unsigned char buffer[62];
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 1;
+		}
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return 1;
+		sprintf(path, "\\\\.\\%c:", *letter);
+	retry:
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+		{
+			textBox6->AppendText(S".");
+			Application::DoEvents();
+			Sleep(250);
+			if (GetAsyncKeyState(VK_ESCAPE))
+			{
+				textBox6->AppendText(String::Concat(S"\r\n", S"Aborted by User!", S"\r\n"));
+				return 1;
+			}
+			goto retry;
+		}
+		memset(spt, 0, 62);
+		spt->Cdb[0] = 0xE7;             // Hitachi Mode B: E7 'HIT0' 90 90 D0 01
+		spt->Cdb[1] = 'H';
+		spt->Cdb[2] = 'I';
+		spt->Cdb[3] = 'T';
+		spt->Cdb[4] = '0';
+		spt->Cdb[5] = 0x90;
+		spt->Cdb[6] = 0x90;
+		spt->Cdb[7] = 0xD0;
+		spt->Cdb[8] = 1;
+		spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		spt->CdbLength = 12;
+		spt->SenseInfoLength = 18;
+		spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+		spt->TimeOutValue = 15;
+		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+		{
+			textBox6->AppendText(String::Concat(S"Send Mode-B Failed", S"\r\n"));
+			CloseHandle(hDrive);
+			return 1;
+		}
+		memset(inquiry, '0', 56);
+		memset(spt, 0, 62);
+		spt->Cdb[0] = 0x12;             // INQUIRY
+		spt->Cdb[4] = 56;
+		spt->Cdb[5] = 0;
+		spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		spt->CdbLength = 12;
+		spt->SenseInfoLength = 18;
+		spt->DataIn = SCSI_IOCTL_DATA_IN;
+		spt->DataTransferLength = 56;
+		spt->TimeOutValue = 15;
+		spt->DataBuffer = inquiry;
+		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		if (DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+		{
+			method_5(inquiry, 56, 0);
+			textBox6->AppendText(String::Concat(comboBox16->Text, S" returns with normal Windows Inquiry", S"\r\n"));
+			textBox6->AppendText(string_0);
+			if (inquiry[24] == 'G' && inquiry[25] == 'D' && inquiry[26] == 'R' && inquiry[27] == '3' &&
+				inquiry[28] == '1' && inquiry[29] == '2' && inquiry[30] == '0' && inquiry[31] == 'L')
+			{
+				if (inquiry[34] == '5')
+					radioButton4->Checked = true;
+				else if (inquiry[34] == '7')
+					radioButton5->Checked = true;
+				else if ((inquiry[34] == '4') & (inquiry[35] != '0'))
+					radioButton3->Checked = true;
+				else if ((inquiry[34] == '3') & (inquiry[35] == '6'))
+					radioButton2->Checked = true;
+				else
+					radioButton1->Checked = true;
+			}
+		}
+		else
+		{
+			textBox6->AppendText(String::Concat(S"Inquiry failed", S"\r\n"));
+		}
+		CloseHandle(hDrive);
+		return 0;
+	}
+	private: void method_363()
+	{
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		char* letter;
+		HANDLE hDrive;
+		String* drive;
+		DWORD returned;
+		unsigned char inquiry[56];
+		char path[7];
+		unsigned char* sense;
+		unsigned char buffer[62];
+
+		if (comboBox16->Text == "")
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		drive = comboBox16->Text->Substring(0, 1);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive != INVALID_HANDLE_VALUE)
+		{
+			memset(inquiry, '0', 56);
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0x12;         // INQUIRY
+			spt->Cdb[4] = 56;
+			spt->Cdb[5] = 0;
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_IN;
+			spt->DataTransferLength = 56;
+			spt->TimeOutValue = 15;
+			spt->DataBuffer = inquiry;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+			{
+				method_5(inquiry, 56, 0);
+				textBox6->AppendText(String::Concat(comboBox16->Text, S" returns Inquiry", S"\r\n"));
+				textBox6->AppendText(String::Concat(string_0, S"\r\n"));
+				if (inquiry[24] == 'G' && inquiry[25] == 'D' && inquiry[26] == 'R' && inquiry[27] == '3' &&
+					inquiry[28] == '1' && inquiry[29] == '2' && inquiry[30] == '0' && inquiry[31] == 'L')
+				{
+					if (inquiry[34] == '5')
+						radioButton4->Checked = true;
+					else if (inquiry[34] == '7')
+						radioButton5->Checked = true;
+					else if ((inquiry[34] == '4') & (inquiry[35] != '0'))
+						radioButton3->Checked = true;
+					else if ((inquiry[34] == '3') & (inquiry[35] == '6'))
+						radioButton2->Checked = true;
+					else
+						radioButton1->Checked = true;
+				}
+			}
+			else
+			{
+				textBox6->AppendText(String::Concat(S"Inquiry failed", S"\r\n"));
+			}
+		}
+		else
+		{
+			textBox6->AppendText(String::Concat(S"Failed to open drive ", S"\r\n"));
+		}
+		CloseHandle(hDrive);
+	}
+	private: void menuItem_0_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_340();
+	}
+	private: void menuItem_1_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_341();
+	}
+	private: void menuItem_8_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_332();
+	}
+	private: void menuItem_9_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_334();
+	}
+	private: void menuItem_10_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_333();
+	}
+	private: void menuItem_39_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_346();
+	}
+	private: void menuItem_40_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_342();
+	}
+	private: void menuItem_41_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_343();
+	}
+	private: void menuItem_42_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_344();
+	}
+	private: void menuItem_44_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_348();
+	}
+	private: void menuItem_45_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_349();
+	}
+	private: void menuItem_46_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_347();
+	}
+	private: void menuItem_47_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_350();
+	}
+	private: void menuItem_49_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_345();
+	}
+	private: void menuItem_43_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_351();
+		method_352();
+	}
+	private: void button26_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_364();
+	}
+	private: void method_364()
+	{
+		String* msg;
+		FreeKey* freeKey;
+		String* msg2;
+		int sectors[64] = {0};
+		unsigned int rev;
+		int result;
+		int i;
+		unsigned int correct;
+		unsigned int start;
+		unsigned int count;
+		unsigned int size;
+		unsigned int dots;
+		unsigned int checksum;
+		unsigned char backup[0x40000];
+		unsigned char sector3F[0x1000];
+		method_376();
+		textBox6->AppendText(String::Concat(string_21, S" Hitachi ", string_19, S" by "));
+		textBox6->AppendText(String::Concat(string_20, S" ", string_22, S"\r\n"));
+		if (int_15 == 0)
+			method_380();
+		else if (int_15 == 1)
+			method_381();
+		if (checkBox7->CheckState == CheckState::Unchecked)
+		{
+			start = 0x48800;
+			count = 32;
+			size = 0x2000;
+			dots = 1;
+		}
+		else
+		{
+			start = 0x244000;
+			count = 0x100;
+			size = 0x400;
+			dots = 8;
+		}
+		if ((int_13 == 0) & (int_14 == 0) & (int_12 != 79) & (int_15 == 0))
+		{
+			msg = S"";
+			msg = String::Concat(msg, S"If the drive is modified with a firmware that employs f/w stealth", S"\r\n");
+			msg = String::Concat(msg, S"a Classic Dump will appear to be stock firmware. For a true dump", S"\r\n");
+			msg = String::Concat(msg, S"use one of the other transfer methods.", S"\r\n");
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			result = MessageBox::Show(msg, S"Classic Dump", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
+			UnhookWindowsHookEx(hForm1Hook);
+			int t0 = clock();
+			if (method_394(start, count, size, dots))
+				return;
+			rev = method_374(slots[2].image);
+			if (method_367(rev))
+				return;
+			rev = method_374(slots[2].image);
+			method_368(rev);
+			int t1 = clock();
+			int elapsed = t1 - t0;
+			textBox6->AppendText(String::Concat(S"\r\n", S"Dumped in ", Convert::ToString(elapsed), S"mS", S"\r\n"));
+			method_356();
+		}
+		else if ((int_13 == 0) & (int_14 == 0) & (int_12 != 79) & (int_15 == 1))
+		{
+			msg = S"";
+			msg = String::Concat(msg, S"If the drive is modified with a firmware that employs f/w stealth", S"\r\n");
+			msg = String::Concat(msg, S"a Classic Dump will appear to be stock firmware. For a true dump", S"\r\n");
+			msg = String::Concat(msg, S"use one of the other transfer methods.", S"\r\n\r\n");
+			msg = String::Concat(msg, S"Also, classic mode works in mode-a over PortIO as there is no", S"\r\n");
+			msg = String::Concat(msg, S"requirement for a windows drive letter and will return data.", S"\r\n");
+			msg = String::Concat(msg, S"A classic dump is no guarantee the drive is in mode-b.", S"\r\n");
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			result = MessageBox::Show(msg, S"Classic Dump", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
+			UnhookWindowsHookEx(hForm1Hook);
+			int t0 = clock();
+			if (method_395(start, count, size, dots))
+				return;
+			rev = method_374(slots[2].image);
+			if (method_367(rev))
+				return;
+			rev = method_374(slots[2].image);
+			method_368(rev);
+			int t1 = clock();
+			int elapsed = t1 - t0;
+			textBox6->AppendText(String::Concat(S"\r\n", S"Dumped in ", Convert::ToString(elapsed), S"mS", S"\r\n"));
+			method_356();
+		}
+		else if (int_14 == 0)
+		{
+			if (method_382())
+				return;
+			int t0 = clock();
+			if (method_393(start, count, size, dots))
+				return;
+			rev = method_374(slots[2].image);
+			if (method_367(rev))
+				return;
+			int t1 = clock();
+			int elapsed = t1 - t0;
+			textBox6->AppendText(String::Concat(S"\r\n", S"Dumped in ", Convert::ToString(elapsed), S"mS", S"\r\n"));
+			method_356();
+		}
+		else if (int_14 == 1)
+		{
+			memset(slotInfo[0], 0, 0x958);
+			method_40();
+			if (method_382())
+				return;
+			textBox6->AppendText(String::Concat(S"Dumping Flash:"));
+			if (method_393(start, count, size, dots))
+				return;
+			rev = method_374(slots[2].image);
+			if (method_367(rev))
+				return;
+			method_37(S"", 1, slots[2].image);
+			freeKey = new FreeKey();
+			freeKey->keyFamily = slotInfo[1]->type;
+			freeKey->keyModel = slotInfo[1]->subtype;
+			freeKey->driveFamily = slotInfo[1]->spoofType;
+			freeKey->driveModel = slotInfo[1]->spoofSubtype;
+			freeKey->textBox1->Text = textBox11->Text;
+			if (freeKey->pByte_0)
+				free(freeKey->pByte_0);
+			freeKey->pByte_0 = (unsigned char*)malloc(16);
+			memcpy(freeKey->pByte_0, slotInfo[1]->key, 16);
+			if (freeKey->pByte_1)
+				free(freeKey->pByte_1);
+			freeKey->pByte_1 = (unsigned char*)malloc(96);
+			memcpy(freeKey->pByte_1, slotInfo[1]->inquiry, 96);
+			if (freeKey->pByte_2)
+				free(freeKey->pByte_2);
+			freeKey->pByte_2 = (unsigned char*)malloc(0xB4);
+			memcpy(freeKey->pByte_2, slotInfo[1]->identify, 0xB4);
+			if (slotInfo[1]->spoofType == 4)
+			{
+				method_9(slotInfo[1]->inquiry + 42, 20);
+				freeKey->textBox2->Text = string_0;
+				if (freeKey->pByte_4)
+					free(freeKey->pByte_4);
+				freeKey->pByte_4 = (unsigned char*)malloc(20);
+				memset(freeKey->pByte_4, 32, 20);
+				memcpy(freeKey->pByte_4, slotInfo[1]->inquiry + 42, 20);
+			}
+			if (freeKey->ShowDialog(this) == DialogResult::OK)
+			{
+				memcpy(slotInfo[1]->key, freeKey->pByte_0, 16);
+				memcpy(slotInfo[1]->inquiry, freeKey->pByte_1, 96);
+				memcpy(slotInfo[1]->spoofOsig, slotInfo[1]->inquiry + 8, 28);
+				memcpy(slotInfo[1]->identify, freeKey->pByte_2, 0xB4);
+				slotInfo[1]->spoofType = freeKey->driveFamily;
+				slotInfo[1]->spoofSubtype = freeKey->driveModel;
+				if (slotInfo[1]->type != slotInfo[1]->spoofType || slotInfo[1]->subtype != slotInfo[1]->spoofSubtype)
+					slotInfo[1]->fwChecksum = 0;
+				bool_10 = true;
+				method_47();
+				method_41();
+			}
+			else
+				return;
+			int diffs = method_370(slots[2].image, slots[1].image, sectors);
+			if (diffs > 3)
+			{
+				textBox6->AppendText(String::Concat(S"Too many Sector Differences Found, Flash aborted !!", S"\r\n"));
+				return;
+			}
+			memcpy(backup, slots[2].image, 0x40000);
+			memcpy(slots[2].image + 0x3F030, flashTestPattern, 48);
+			memcpy(sector3F, slots[2].image + 0x3F000, 0x1000);
+			textBox6->AppendText(String::Concat(S"Flash Stability Test", S"\r\n"));
+			method_391(slots[2].image, slots[3].image, 0x40000);
+			method_403(slots[3].image, 0x9003F000, 0x1000);
+			textBox6->AppendText(String::Concat(S"Dumping Sector 9003F000:"));
+			if (method_393(0x2440FC, 4, 0x400, 1))
+				return;
+			if (memcmp(slots[2].image, sector3F, 0x1000))
+			{
+				textBox6->AppendText(String::Concat(S"\r\n", S"Read back mis-compare, Restore Aborted", S"\r\n"));
+				return;
+			}
+			textBox6->AppendText(String::Concat(S"\r\n", S"Read back & compare, complete, Flashing Stable!", S"\r\n"));
+			textBox6->AppendText(String::Concat(S"Repairing Test Sector.", S"\r\n"));
+			memcpy(slots[2].image, backup, 0x40000);
+			method_391(slots[2].image, slots[3].image, 0x40000);
+			method_403(slots[3].image, 0x9003F000, 0x1000);
+			textBox6->AppendText(String::Concat(S"Done !", S"\r\n"));
+			if (!bool_2)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				result = MessageBox::Show(String::Concat(S"Flashing stabilty test reports stable.", S"\n\n", S"Do you wish to Continue ?"),
+					S"Flash Keys", MessageBoxButtons::YesNo, MessageBoxIcon::Question, MessageBoxDefaultButton::Button2);
+				UnhookWindowsHookEx(hForm1Hook);
+				if (result == 7)
+				{
+					textBox6->AppendText(String::Concat(S"Flash Keys Aborted !", S"\r\n"));
+					return;
+				}
+			}
+			method_391(slots[1].image, slots[3].image, 0x40000);
+			if (sectors[diffs - 1] == 0x9003E000)
+			{
+				method_403(slots[3].image, 0x9003E000, 0x1000);
+				diffs--;
+			}
+			for (i = 0; i < diffs; i++)
+			{
+				method_403(slots[3].image, sectors[i], 0x1000);
+				Application::DoEvents();
+			}
+			textBox6->AppendText(String::Concat(S"Done !", S"\r\n"));
+			textBox6->AppendText(String::Concat(S"Write verify test..", S"\r\n"));
+			textBox6->AppendText(String::Concat(S"Dumping Flash:"));
+			if (method_393(start, count, size, dots))
+				return;
+			if (memcmp(slots[2].image, slots[1].image, 0x40000))
+			{
+				textBox6->AppendText(String::Concat(S"\r\n", S"Read back mis-compare, Flash process has errors", S"\r\n"));
+				return;
+			}
+			textBox6->AppendText(String::Concat(S"\r\n", S"Read back & compare completed, Write Verified!", S"\r\n"));
+			textBox6->AppendText(String::Concat(S"Flash Complete !", S"\r\n"));
+		}
+		else if (int_14 == 2)
+		{
+			if (method_382())
+				return;
+			textBox6->AppendText(String::Concat(S"Dumping Flash:"));
+			if (method_393(start, count, size, dots))
+				return;
+			rev = method_374(slots[2].image);
+			if (method_367(rev))
+				return;
+			method_37(S"", 1, slots[2].image);
+			if (slotInfo[0]->type == 0)
+				method_50(5);
+			if (slotInfo[0]->type == 0)
+				return;
+			slotInfo[1]->fwChecksum = 0;
+			textBox6->AppendText(String::Concat(S"Setting Master Checksum."));
+			method_46();
+			method_47();
+			method_41();
+			int diffs = method_370(slots[2].image, slots[1].image, sectors);
+			if (diffs > 4)
+			{
+				textBox6->AppendText(String::Concat(S"Too many Sector Differences Found, Flash aborted !!", S"\r\n"));
+				return;
+			}
+			memcpy(backup, slots[2].image, 0x40000);
+			memcpy(slots[2].image + 0x3F030, flashTestPattern, 48);
+			memcpy(sector3F, slots[2].image + 0x3F000, 0x1000);
+			textBox6->AppendText(String::Concat(S"Flash Stability Test", S"\r\n"));
+			method_391(slots[2].image, slots[3].image, 0x40000);
+			method_403(slots[3].image, 0x9003F000, 0x1000);
+			textBox6->AppendText(String::Concat(S"Dumping Sector 9003F000:"));
+			if (method_393(0x2440FC, 4, 0x400, 1))
+				return;
+			if (memcmp(slots[2].image, sector3F, 0x1000))
+			{
+				textBox6->AppendText(String::Concat(S"\r\n", S"Read back mis-compare, Restore Aborted", S"\r\n"));
+				return;
+			}
+			textBox6->AppendText(String::Concat(S"\r\n", S"Read back & compare, complete, Flashing Stable!", S"\r\n"));
+			textBox6->AppendText(String::Concat(S"Repairing Test Sector.", S"\r\n"));
+			memcpy(slots[2].image, backup, 0x40000);
+			method_391(slots[2].image, slots[3].image, 0x40000);
+			method_403(slots[3].image, 0x9003F000, 0x1000);
+			textBox6->AppendText(String::Concat(S"Done !", S"\r\n"));
+			if (!bool_2)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				result = MessageBox::Show(String::Concat(S"Flashing stabilty test reports stable.", S"\n\n", S"Do you wish to Continue ?"),
+					S"Flash ID Strings", MessageBoxButtons::YesNo, MessageBoxIcon::Question, MessageBoxDefaultButton::Button2);
+				UnhookWindowsHookEx(hForm1Hook);
+				if (result == 7)
+				{
+					textBox6->AppendText(String::Concat(S"Flash ID Strings Aborted !", S"\r\n"));
+					return;
+				}
+			}
+			method_391(slots[1].image, slots[3].image, 0x40000);
+			if (sectors[diffs - 1] == 0x9003E000)
+			{
+				method_403(slots[3].image, 0x9003E000, 0x1000);
+				diffs--;
+			}
+			for (i = 0; i < diffs; i++)
+			{
+				method_403(slots[3].image, sectors[i], 0x1000);
+				Application::DoEvents();
+			}
+			textBox6->AppendText(String::Concat(S"Done !", S"\r\n"));
+			textBox6->AppendText(String::Concat(S"Write verify test..", S"\r\n"));
+			textBox6->AppendText(String::Concat(S"Dumping Flash:"));
+			if (method_393(start, count, size, dots))
+				return;
+			if (memcmp(slots[2].image, slots[1].image, 0x40000))
+			{
+				textBox6->AppendText(String::Concat(S"\r\n", S"Read back mis-compare, Flash process has errors", S"\r\n"));
+				return;
+			}
+			textBox6->AppendText(String::Concat(S"\r\n", S"Read back & compare completed, Write Verified!", S"\r\n"));
+			textBox6->AppendText(String::Concat(S"Flash Complete !", S"\r\n"));
+		}
+		else if (int_14 == 3)
+		{
+			if (method_382())
+				return;
+			textBox6->AppendText(String::Concat(S"Dumping Flash:"));
+			if (method_393(start, count, size, dots))
+				return;
+			rev = method_374(slots[2].image);
+			if (method_367(rev))
+				return;
+			method_37(S"", 0, slots[2].image);
+			checksum = (slots[2].image[0x3E7FF] << 24) | (slots[2].image[0x3E7FE] << 16) | (slots[2].image[0x3E7FD] << 8)
+				| slots[2].image[0x3E7FC];
+			if (checksum == 0)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(String::Concat(S"Master Checksum is Set, this is normal for a modded drive.", S"\n",
+					S"Restore Drive to Stock first"), S"Flash iXtreme", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+				UnhookWindowsHookEx(hForm1Hook);
+				textBox6->AppendText(String::Concat(S"Flash Aborted", S"\r\n"));
+				return;
+			}
+			rev = method_374(slots[2].image);
+			if (method_365(rev, checksum))
+				return;
+			method_377();
+			int diffs = method_369(slots[2].image, slots[1].image, sectors);
+			if (diffs > 16)
+			{
+				textBox6->AppendText(String::Concat(S"Too many Sector Differences Found, Flash aborted !!", S"\r\n"));
+				return;
+			}
+			memcpy(backup, slots[2].image, 0x40000);
+			memcpy(slots[2].image + 0x3F030, flashTestPattern, 48);
+			memcpy(sector3F, slots[2].image + 0x3F000, 0x1000);
+			textBox6->AppendText(String::Concat(S"Flash Stability Test", S"\r\n"));
+			method_391(slots[2].image, slots[3].image, 0x40000);
+			method_403(slots[3].image, 0x9003F000, 0x1000);
+			textBox6->AppendText(String::Concat(S"Dumping Sector 9003F000:"));
+			if (method_393(0x2440FC, 4, 0x400, 1))
+				return;
+			if (memcmp(slots[2].image, sector3F, 0x1000))
+			{
+				textBox6->AppendText(String::Concat(S"\r\n", S"Read back mis-compare, Flash Aborted", S"\r\n"));
+				return;
+			}
+			textBox6->AppendText(String::Concat(S"\r\n", S"Read back & compare completed, Flashing Stable!", S"\r\n"));
+			textBox6->AppendText(String::Concat(S"Repairing Test Sector.", S"\r\n"));
+			memcpy(slots[2].image, backup, 0x40000);
+			method_391(slots[2].image, slots[3].image, 0x40000);
+			method_403(slots[3].image, 0x9003F000, 0x1000);
+			textBox6->AppendText(String::Concat(S"Done !", S"\r\n"));
+			if (!bool_2)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				result = MessageBox::Show(String::Concat(S"Flashing stabilty test reports stable.", S"\n\n", S"Do you wish to Continue ?"),
+					S"Flash iXtreme", MessageBoxButtons::YesNo, MessageBoxIcon::Question, MessageBoxDefaultButton::Button2);
+				UnhookWindowsHookEx(hForm1Hook);
+				if (result == 7)
+				{
+					textBox6->AppendText(String::Concat(S"Flash Aborted !", S"\r\n"));
+					return;
+				}
+			}
+			method_391(slots[1].image, slots[3].image, 0x40000);
+			if (sectors[diffs - 1] == 0x9003E000)
+			{
+				method_403(slots[3].image, 0x9003E000, 0x1000);
+				diffs--;
+			}
+			for (i = 0; i < diffs; i++)
+			{
+				method_403(slots[3].image, sectors[i], 0x1000);
+				Application::DoEvents();
+			}
+			textBox6->AppendText(String::Concat(S"Done !", S"\r\n"));
+			textBox6->AppendText(String::Concat(S"Write verify test..", S"\r\n"));
+			textBox6->AppendText(String::Concat(S"Dumping Flash:"));
+			if (method_393(start, count, size, dots))
+				return;
+			if (memcmp(slots[2].image, slots[1].image, 0x40000))
+			{
+				textBox6->AppendText(String::Concat(S"\r\n", S"Read back mis-compare, Flash process has errors", S"\r\n"));
+				return;
+			}
+			textBox6->AppendText(String::Concat(S"\r\n", S"Read back & compare completed, Write Verified!", S"\r\n"));
+			textBox6->AppendText(String::Concat(S"Flash Complete !", S"\r\n"));
+		}
+		else if (int_14 == 4)
+		{
+			if (method_382())
+				return;
+			textBox6->AppendText(String::Concat(S"Dumping Flash:"));
+			if (method_393(start, count, size, dots))
+				return;
+			method_37(S"", 0, slots[2].image);
+			rev = method_374(slots[2].image);
+			if (method_367(rev))
+				return;
+			checksum = (slots[2].image[0x3E7FF] << 24) | (slots[2].image[0x3E7FE] << 16) | (slots[2].image[0x3E7FD] << 8)
+				| slots[2].image[0x3E7FC];
+			if (checksum)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(String::Concat(S"Master Checksum is not Set, this is not normal for a modded drive.", S"\n",
+					S"Drive is not likely Hacked"), S"Flash Restore", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+				UnhookWindowsHookEx(hForm1Hook);
+				textBox6->AppendText(String::Concat(S"Restore Aborted", S"\r\n"));
+				return;
+			}
+			rev = method_374(slots[2].image);
+			if (method_366(rev))
+				return;
+			method_377();
+			int diffs = method_371(slots[2].image, slots[1].image, sectors);
+			if (diffs > 16)
+			{
+				textBox6->AppendText(String::Concat(S"Too many Sector Differences Found, Flash aborted !!", S"\r\n"));
+				return;
+			}
+			memcpy(backup, slots[2].image, 0x40000);
+			memcpy(slots[2].image + 0x3F030, flashTestPattern, 48);
+			memcpy(sector3F, slots[2].image + 0x3F000, 0x1000);
+			textBox6->AppendText(String::Concat(S"Flash Stability Test", S"\r\n"));
+			method_391(slots[2].image, slots[3].image, 0x40000);
+			method_403(slots[3].image, 0x9003F000, 0x1000);
+			textBox6->AppendText(String::Concat(S"Dumping Sector 9003F000:"));
+			if (method_393(0x2440FC, 4, 0x400, 1))
+				return;
+			if (memcmp(slots[2].image, sector3F, 0x1000))
+			{
+				textBox6->AppendText(String::Concat(S"\r\n", S"Read back mis-compare, Restore Aborted", S"\r\n"));
+				return;
+			}
+			textBox6->AppendText(String::Concat(S"\r\n", S"Read back & compare completed, Flashing Stable!", S"\r\n"));
+			textBox6->AppendText(String::Concat(S"Repairing Test Sector.", S"\r\n"));
+			memcpy(slots[2].image, backup, 0x40000);
+			method_391(slots[2].image, slots[3].image, 0x40000);
+			method_403(slots[3].image, 0x9003F000, 0x1000);
+			textBox6->AppendText(String::Concat(S"Done !", S"\r\n"));
+			if (!bool_2)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				result = MessageBox::Show(String::Concat(S"Flashing stabilty test reports stable.", S"\n\n", S"Do you wish to Continue ?"),
+					S"Restore Firmware", MessageBoxButtons::YesNo, MessageBoxIcon::Question, MessageBoxDefaultButton::Button2);
+				UnhookWindowsHookEx(hForm1Hook);
+				if (result == 7)
+				{
+					textBox6->AppendText(String::Concat(S"Restore Aborted !", S"\r\n"));
+					return;
+				}
+			}
+			method_391(slots[1].image, slots[3].image, 0x40000);
+			for (i = 0; i < diffs; i++)
+			{
+				method_403(slots[3].image, sectors[i], 0x1000);
+				Application::DoEvents();
+			}
+			textBox6->AppendText(String::Concat(S"Done !", S"\r\n"));
+			textBox6->AppendText(String::Concat(S"Write verify test..", S"\r\n"));
+			textBox6->AppendText(String::Concat(S"Dumping Flash:"));
+			if (method_393(start, count, size, dots))
+				return;
+			if (memcmp(slots[2].image, slots[1].image, 0x40000))
+			{
+				textBox6->AppendText(String::Concat(S"\r\n", S"Read back mis-compare, Flash process has errors", S"\r\n"));
+				return;
+			}
+			textBox6->AppendText(String::Concat(S"\r\n", S"Read back & compare completed, Write Verified!", S"\r\n"));
+			textBox6->AppendText(String::Concat(S"Flash Complete !", S"\r\n"));
+			textBox6->AppendText(String::Concat(S"\r\n", S"Setting Checksum!", S"\r\n"));
+			checksum = (slots[2].image[0x3E7FF] << 24) | (slots[2].image[0x3E7FE] << 16) | (slots[2].image[0x3E7FD] << 8)
+				| slots[2].image[0x3E7FC];
+			correct = method_373(slots[2].image);
+			slots[2].image[0x3E7FC] = correct & 0xFF;
+			slots[2].image[0x3E7FD] = (correct & 0xFF00) >> 8;
+			slots[2].image[0x3E7FE] = (correct & 0xFF0000) >> 16;
+			slots[2].image[0x3E7FF] = (correct & 0xFF000000) >> 24;
+			if (checksum == 0 && !bool_2)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				MessageBox::Show(String::Concat(S"Master Checksum is still Set, this is normal for a modded drive.", S"\n",
+					S"However Checksum should be set for a full restore!"), S"Fix Checksum", MessageBoxButtons::OK,
+					MessageBoxIcon::Asterisk);
+				UnhookWindowsHookEx(hForm1Hook);
+			}
+			method_391(slots[2].image, slots[3].image, 0x40000);
+			method_403(slots[3].image, 0x9003E000, 0x1000);
+			memcpy(sector3F, slots[2].image + 0x3E000, 0x1000);
+			textBox6->AppendText(String::Concat(S"Dumping Sector 9003E000:"));
+			if (method_393(0x2440F8, 4, 0x400, 1))
+				return;
+			if (memcmp(slots[2].image, sector3F, 0x1000))
+			{
+				textBox6->AppendText(String::Concat(S"\r\n", S"Read back mis-compare, Flash Spoof ID's Failed", S"\r\n"));
+				return;
+			}
+			textBox6->AppendText(String::Concat(S"\r\n", S"Read back & compare completed, Write Verified!", S"\r\n"));
+			textBox6->AppendText(String::Concat(S"Flash Checksum Complete !", S"\r\n"));
+		}
+		else if (int_14 == 5)
+		{
+			if (method_382())
+				return;
+			if (method_393(start, count, size, dots))
+				return;
+			rev = method_374(slots[2].image);
+			if (method_367(rev))
+				return;
+			checksum = (slots[2].image[0x3E7FF] << 24) | (slots[2].image[0x3E7FE] << 16) | (slots[2].image[0x3E7FD] << 8)
+				| slots[2].image[0x3E7FC];
+			correct = method_373(slots[2].image);
+			if (checksum == 0)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				result = MessageBox::Show(String::Concat(S"Master Checksum is Set, this is normal for a modded drive.", S"\n",
+					S"Do you wish to Continue ?"), S"Fix Checksum", MessageBoxButtons::YesNo, MessageBoxIcon::Question,
+					MessageBoxDefaultButton::Button2);
+				UnhookWindowsHookEx(hForm1Hook);
+				if (result == 7)
+					return;
+			}
+			if (checksum == correct)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				result = MessageBox::Show(String::Concat(S"The Correct Checksum is already set !", S"\n",
+					S"Continue and set Master Checksum ?"), S"Fix Checksum", MessageBoxButtons::YesNo, MessageBoxIcon::Question,
+					MessageBoxDefaultButton::Button2);
+				UnhookWindowsHookEx(hForm1Hook);
+				if (result == 7)
+					return;
+				slots[2].image[0x3E7FC] = 0;
+				slots[2].image[0x3E7FD] = 0;
+				slots[2].image[0x3E7FE] = 0;
+				slots[2].image[0x3E7FF] = 0;
+			}
+			if ((checksum != correct) & (checksum == 0))
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				result = MessageBox::Show(String::Concat(S"The current Checksum is incorrect, but is set to Master Checksum!", S"\n\n",
+					S"Continue and flash Checksum ?"), S"Fix Checksum", MessageBoxButtons::YesNo, MessageBoxIcon::Question,
+					MessageBoxDefaultButton::Button2);
+				UnhookWindowsHookEx(hForm1Hook);
+				if (result == 7)
+					return;
+				slots[2].image[0x3E7FC] = correct & 0xFF;
+				slots[2].image[0x3E7FD] = (correct & 0xFF00) >> 8;
+				slots[2].image[0x3E7FE] = (correct & 0xFF0000) >> 16;
+				slots[2].image[0x3E7FF] = (correct & 0xFF000000) >> 24;
+			}
+			if ((checksum != correct) & (checksum != 0))
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				result = MessageBox::Show(String::Concat(S"The current Checksum is incorrect, AND is NOT set to Master Checksum!", S"\n",
+					S"Drive will not boot next time if not corrected !!", S"\n", S"Continue and flash Checksum ?"), S"Fix Checksum",
+					MessageBoxButtons::YesNo, MessageBoxIcon::Question, MessageBoxDefaultButton::Button2);
+				UnhookWindowsHookEx(hForm1Hook);
+				if (result == 7)
+					return;
+				slots[2].image[0x3E7FC] = correct & 0xFF;
+				slots[2].image[0x3E7FD] = (correct & 0xFF00) >> 8;
+				slots[2].image[0x3E7FE] = (correct & 0xFF0000) >> 16;
+				slots[2].image[0x3E7FF] = (correct & 0xFF000000) >> 24;
+			}
+			memcpy(backup, slots[2].image, 0x40000);
+			memcpy(slots[2].image + 0x3F030, flashTestPattern, 48);
+			memcpy(sector3F, slots[2].image + 0x3F000, 0x1000);
+			textBox6->AppendText(String::Concat(S"Flash Stability Test", S"\r\n"));
+			method_391(slots[2].image, slots[3].image, 0x40000);
+			method_403(slots[3].image, 0x9003F000, 0x1000);
+			textBox6->AppendText(String::Concat(S"Dumping Sector 9003F000:"));
+			if (method_393(0x2440FC, 4, 0x400, 1))
+				return;
+			if (memcmp(slots[2].image, sector3F, 0x1000))
+			{
+				textBox6->AppendText(String::Concat(S"\r\n", S"Read back mis-compare, Restore Aborted", S"\r\n"));
+				return;
+			}
+			textBox6->AppendText(String::Concat(S"\r\n", S"Read back & compare completed, Flashing Stable!", S"\r\n"));
+			textBox6->AppendText(String::Concat(S"Repairing Test Sector.", S"\r\n"));
+			memcpy(slots[2].image, backup, 0x40000);
+			method_391(slots[2].image, slots[3].image, 0x40000);
+			method_403(slots[3].image, 0x9003F000, 0x1000);
+			textBox6->AppendText(String::Concat(S"Done !", S"\r\n"));
+			if (!bool_2)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				result = MessageBox::Show(String::Concat(S"Flashing stabilty test reports stable.", S"\n\n", S"Do you wish to Continue ?"),
+					S"Fix Checksum", MessageBoxButtons::YesNo, MessageBoxIcon::Question, MessageBoxDefaultButton::Button2);
+				UnhookWindowsHookEx(hForm1Hook);
+				if (result == 7)
+				{
+					textBox6->AppendText(String::Concat(S"Fix Checksum Aborted !", S"\r\n"));
+					return;
+				}
+			}
+			method_391(slots[2].image, slots[3].image, 0x40000);
+			method_403(slots[3].image, 0x9003E000, 0x1000);
+			memcpy(sector3F, slots[2].image + 0x3E000, 0x1000);
+			textBox6->AppendText(String::Concat(S"Dumping Sector 9003E000:"));
+			if (method_393(0x2440F8, 4, 0x400, 1))
+				return;
+			if (memcmp(slots[2].image, sector3F, 0x1000))
+			{
+				textBox6->AppendText(String::Concat(S"\r\n", S"Read back mis-compare, Flash Spoof ID's Failed", S"\r\n"));
+				return;
+			}
+			textBox6->AppendText(String::Concat(S"\r\n", S"Read back & compare completed, Write Verified!", S"\r\n"));
+			textBox6->AppendText(String::Concat(S"Flash Checksum Complete !", S"\r\n"));
+		}
+		else if (!SaveTarget->Enabled)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No Firmware is loaded to Target buffer", S"Free Flash", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+		}
+		else if (int_14 == 6)
+		{
+			if (method_382())
+				return;
+			textBox6->AppendText(String::Concat(S"Dumping Flash:"));
+			if (method_393(start, count, size, dots))
+				return;
+			rev = method_374(slots[2].image);
+			if (method_367(rev))
+				return;
+			textBox6->AppendText(String::Concat(S"\r\n"));
+			rev = method_374(slots[2].image);
+			unsigned int targetRev = method_374(slots[1].image);
+			if (rev != targetRev)
+			{
+				textBox6->AppendText(String::Concat(S"Rev of Attached Drive and Target buffer do Not Match!", S"\r\n"));
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				result = MessageBox::Show(String::Concat(S"Rev of Attached Drive and Target buffer do Not Match!", S"\n\n",
+					S"Are you absolutely sure you wish to Continue ?"), S"Free Flash Firmware", MessageBoxButtons::YesNo,
+					MessageBoxIcon::Question, MessageBoxDefaultButton::Button2);
+				UnhookWindowsHookEx(hForm1Hook);
+				if (result == 7)
+				{
+					textBox6->AppendText(String::Concat(S"User Aborted !", S"\r\n"));
+					return;
+				}
+				textBox6->AppendText(String::Concat(S"Rev of Attached Drive and Target buffer are a Match!", S"\r\n"));
+			}
+			int diffs = method_372(slots[2].image, slots[1].image, sectors);
+			msg2 = String::Concat(S"Sector Compare detected ", Convert::ToString(diffs), S" Differences!");
+			msg2 = String::Concat(msg2, String::Concat(S"\n\n", S"Are you sure you wish to Continue ?"));
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			result = MessageBox::Show(msg2, S"Free Flash Firmware", MessageBoxButtons::YesNo, MessageBoxIcon::Question,
+				MessageBoxDefaultButton::Button2);
+			UnhookWindowsHookEx(hForm1Hook);
+			if (result == 7)
+			{
+				textBox6->AppendText(String::Concat(S"Free Flash Aborted by User !", S"\r\n"));
+				return;
+			}
+			memcpy(backup, slots[2].image, 0x40000);
+			memcpy(slots[2].image + 0x3F030, flashTestPattern, 48);
+			memcpy(sector3F, slots[2].image + 0x3F000, 0x1000);
+			textBox6->AppendText(String::Concat(S"Flash Stability Test", S"\r\n"));
+			method_391(slots[2].image, slots[3].image, 0x40000);
+			method_403(slots[3].image, 0x9003F000, 0x1000);
+			textBox6->AppendText(String::Concat(S"Dumping Sector 9003F000:"));
+			if (method_393(0x2440FC, 4, 0x400, 1))
+				return;
+			if (memcmp(slots[2].image, sector3F, 0x1000))
+			{
+				textBox6->AppendText(String::Concat(S"\r\n", S"Read back mis-compare, Restore Aborted", S"\r\n"));
+				return;
+			}
+			textBox6->AppendText(String::Concat(S"\r\n", S"Read back & compare completed, Flashing Stable!", S"\r\n"));
+			textBox6->AppendText(String::Concat(S"Repairing Test Sector.", S"\r\n"));
+			memcpy(slots[2].image, backup, 0x40000);
+			method_391(slots[2].image, slots[3].image, 0x40000);
+			method_403(slots[3].image, 0x9003F000, 0x1000);
+			textBox6->AppendText(String::Concat(S"Done !", S"\r\n"));
+			if (!bool_2)
+			{
+				hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+					GetCurrentThreadId());
+				result = MessageBox::Show(String::Concat(S"Flashing stabilty test reports stable.", S"\n\n", S"Do you wish to Continue ?"),
+					S"Restore Firmware", MessageBoxButtons::YesNo, MessageBoxIcon::Question, MessageBoxDefaultButton::Button2);
+				UnhookWindowsHookEx(hForm1Hook);
+				if (result == 7)
+				{
+					textBox6->AppendText(String::Concat(S"Free Flash Aborted by User !", S"\r\n"));
+					return;
+				}
+			}
+			method_391(slots[1].image, slots[3].image, 0x40000);
+			for (i = 0; i < diffs; i++)
+				method_403(slots[3].image, sectors[i], 0x1000);
+			textBox6->AppendText(String::Concat(S"Done !", S"\r\n"));
+			textBox6->AppendText(String::Concat(S"Write verify test..", S"\r\n"));
+			textBox6->AppendText(String::Concat(S"Dumping Flash:"));
+			if (method_393(start, count, size, dots))
+				return;
+			memcpy(slots[1].image + 0x4000, slots[2].image + 0x4000, 0x1000);
+			if (memcmp(slots[2].image, slots[1].image, 0x40000))
+			{
+				textBox6->AppendText(String::Concat(S"\r\n", S"Read back mis-compare, Flash process has errors", S"\r\n"));
+				return;
+			}
+			textBox6->AppendText(String::Concat(S"\r\n", S"Read back & compare completed, Write Verified!", S"\r\n"));
+			textBox6->AppendText(String::Concat(S"Flash Complete !", S"\r\n"));
+		}
+	}
+	private: int method_365(unsigned int uint_0, unsigned int uint_1)
+	{
+		String* args[];
+		String* path;
+		String* expected;
+		String* hash;
+		char* file;
+		FILE* fp;
+		args = Environment::GetCommandLineArgs();
+		path = Path::GetDirectoryName(args[0]);
+		expected = S"";
+		if ((uint_0 == 0x2F0D9D76) & (uint_1 == 0xC78D10D))
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is Stock, rev 0032", S"\r\n"));
+			path = String::Concat(path, S"\\firmware\\LTPlus-32-2.0.bin");
+			expected = S"b0967f0c91d94983bdc491b584376164";
+		}
+		else if ((uint_0 == 0x1F90D17E) & (uint_1 == 0x101594D5))
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is Stock, rev 0036", S"\r\n"));
+			path = String::Concat(path, S"\\firmware\\LTPlus-36-2.0.bin");
+			expected = S"a7417f533673b4378d5899aa2703f80e";
+		}
+		else if ((uint_0 == 0x673151C9) & (uint_1 == 0x21A5CF5E))
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is Stock, rev 0040", S"\r\n"));
+			path = String::Concat(path, S"\\firmware\\LTPlus-40-2.0.bin");
+			expected = S"dbc02297fe8416c10d722e8febef3529";
+		}
+		else if ((uint_0 == 0xFC84038C) & (uint_1 == 0xDF4B94EC))
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is Stock, rev 0046", S"\r\n"));
+			path = String::Concat(path, S"\\firmware\\LTPlus-46-2.0.bin");
+			expected = S"7b4277d66791adefca382dda7776c3fb";
+		}
+		else if ((uint_0 == 0x10C5FD1) & (uint_1 == 0x33681CB6))
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is Stock, rev 0047", S"\r\n"));
+			path = String::Concat(path, S"\\firmware\\LTPlus-47-2.0.bin");
+			expected = S"d0aa72da4a0663ba90dcd464ba70417f";
+		}
+		else if ((uint_0 == 0xB2CE9A7E) & (uint_1 == 0x7F153102))
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is Stock, rev 0058", S"\r\n"));
+			path = String::Concat(path, S"\\firmware\\LTPlus-58-2.0.bin");
+			expected = S"3a5b12f9570dea10d5fcceab8f866777";
+		}
+		else if ((uint_0 == 0xF14E0C6) & (uint_1 == 0x671788B9))
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is Stock, rev 0059", S"\r\n"));
+			path = String::Concat(path, S"\\firmware\\LTPlus-59-2.0.bin");
+			expected = S"eddd064142a0fc770bc6077e49de9791";
+		}
+		else if ((uint_0 == 0x2DF679D5) & (uint_1 == 0xDA7F6CAA))
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is Stock, rev 0078", S"\r\n"));
+			path = String::Concat(path, S"\\firmware\\LTPlus-78-4b00-3.0.bin");
+			expected = S"8def3de4f7b43c49d5e2c70bbd7ca02f";
+		}
+		else if ((uint_0 == 0x9FC72E42) & (uint_1 == 0x16345FB6))
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is Stock, rev 0078", S"\r\n"));
+			path = String::Concat(path, S"\\firmware\\LTPlus-78-4c30-3.0.bin");
+			expected = S"234f01b84a4c1114082e94ebacf856d5";
+		}
+		else if ((uint_0 == 0xC098682C) & (uint_1 == 0x252BD54A))
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is Stock, rev 0078", S"\r\n"));
+			path = String::Concat(path, S"\\firmware\\LTPlus-78-4d20-3.0.bin");
+			expected = S"56633315e7ad292781dde92b9502682c";
+		}
+		else if ((uint_0 == 0x5857B477) & (uint_1 == 0x6D957603))
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is Stock, rev 0078", S"\r\n"));
+			path = String::Concat(path, S"\\firmware\\LTPlus-78-4e10-3.0.bin");
+			expected = S"5851cf7254417842aa99e8fbdf741a29";
+		}
+		else if ((uint_0 == 0xA068C006) & (uint_1 == 0x657C07E1))
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is Stock, rev 0079", S"\r\n"));
+			path = String::Concat(path, S"\\firmware\\LTPlus-79-4b00-3.0.bin");
+			expected = S"ca7d8743b2574f99121791ee3e09d3ed";
+		}
+		else if ((uint_0 == 0x30579292) & (uint_1 == 0x2688ED20))
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"LTPlus is Stock, rev 0079", S"\r\n"));
+			path = String::Concat(path, S"\\firmware\\LTPlus-79-4c30-3.0.bin");
+			expected = S"ba28a150680f636fbde8e493def1a51c";
+		}
+		else if ((uint_0 == 0x3C24A460) & (uint_1 == 0xAC7F040C))
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is Stock, rev 0079", S"\r\n"));
+			path = String::Concat(path, S"\\firmware\\LTPlus-79-4d20-3.0.bin");
+			expected = S"a10b48a812341119e1b7b926151ce3d1";
+		}
+		else if ((uint_0 == 0xCAC9FAA7) & (uint_1 == 0x34D6C96))
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is Stock, rev 0079", S"\r\n"));
+			path = String::Concat(path, S"\\firmware\\LTPlus-79-4e10-3.0.bin");
+			expected = S"f746451ff81bbf8546449223f9e88a10";
+		}
+		else if ((uint_0 == 0x2F0D9D76) & (uint_1 != 0xC78D10D))
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Drive is Non-Stock rev 0032 But Master Checksum is not Set", S"\n", S"Use Fix Checksum to set Master Checksum, then", S"\n",
+				S"Use Restore Firmware to Restore to Stock!"), S"Non-Stock f/w", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 1;
+		}
+		else if ((uint_0 == 0x1F90D17E) & (uint_1 != 0x101594D5))
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Drive is Non-Stock rev 0036 But Master Checksum is not Set", S"\n", S"Use Fix Checksum to set Master Checksum, then", S"\n",
+				S"Use Restore Firmware to Restore to Stock!"), S"Non-Stock f/w", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 1;
+		}
+		else if ((uint_0 == 0x673151C9) & (uint_1 != 0x21A5CF5E))
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Drive is Non-Stock rev 0036 But Master Checksum is not Set", S"\n", S"Use Fix Checksum to set Master Checksum, then", S"\n",
+				S"Use Restore Firmware to Restore to Stock!"), S"Non-Stock f/w", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 1;
+		}
+		else if ((uint_0 == 0xFC84038C) & (uint_1 != 0xDF4B94EC))
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Drive is Non-Stock rev 0040 But Master Checksum is not Set", S"\n", S"Use Fix Checksum to set Master Checksum, then", S"\n",
+				S"Use Restore Firmware to Restore to Stock!"), S"Non-Stock f/w", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 1;
+		}
+		else if ((uint_0 == 0x10C5FD1) & (uint_1 != 0x33681CB6))
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Drive is Non-Stock rev 0047 But Master Checksum is not Set", S"\n", S"Use Fix Checksum to set Master Checksum, then", S"\n",
+				S"Use Restore Firmware to Restore to Stock!"), S"Non-Stock f/w", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 1;
+		}
+		else if ((uint_0 == 0xB2CE9A7E) & (uint_1 != 0x7F153102))
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Drive is Non-Stock rev 0058 But Master Checksum is not Set", S"\n", S"Use Fix Checksum to set Master Checksum, then", S"\n",
+				S"Use Restore Firmware to Restore to Stock!"), S"Non-Stock f/w", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 1;
+		}
+		else if ((uint_0 == 0xF14E0C6) & (uint_1 != 0x671788B9))
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Drive is Non-Stock rev 0059 But Master Checksum is not Set", S"\n", S"Use Fix Checksum to set Master Checksum, then", S"\n",
+				S"Use Restore Firmware to Restore to Stock!"), S"Non-Stock f/w", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 1;
+		}
+		else if ((uint_0 == 0x2DF679D5) & (uint_1 != 0xDA7F6CAA))
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Drive is Non-Stock rev 0078 But Master Checksum is not Set", S"\n", S"Use Fix Checksum to set Master Checksum, then", S"\n",
+				S"Use Restore Firmware to Restore to Stock!"), S"Non-Stock f/w", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 1;
+		}
+		else if ((uint_0 == 0x9FC72E42) & (uint_1 != 0x16345FB6))
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Drive is Non-Stock rev 0078 But Master Checksum is not Set", S"\n", S"Use Fix Checksum to set Master Checksum, then", S"\n",
+				S"Use Restore Firmware to Restore to Stock!"), S"Non-Stock f/w", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 1;
+		}
+		else if ((uint_0 == 0xC098682C) & (uint_1 != 0x252BD54A))
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Drive is Non-Stock rev 0078 But Master Checksum is not Set", S"\n", S"Use Fix Checksum to set Master Checksum, then", S"\n",
+				S"Use Restore Firmware to Restore to Stock!"), S"Non-Stock f/w", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 1;
+		}
+		else if ((uint_0 == 0x5857B477) & (uint_1 != 0x6D957603))
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Drive is Non-Stock rev 0078 But Master Checksum is not Set", S"\n", S"Use Fix Checksum to set Master Checksum, then", S"\n",
+				S"Use Restore Firmware to Restore to Stock!"), S"Non-Stock f/w", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 1;
+		}
+		else if ((uint_0 == 0xA068C006) & (uint_1 != 0x657C07E1))
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Drive is Non-Stock rev 0079 But Master Checksum is not Set", S"\n", S"Use Fix Checksum to set Master Checksum, then", S"\n",
+				S"Use Restore Firmware to Restore to Stock!"), S"Non-Stock f/w", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 1;
+		}
+		else if ((uint_0 == 0x30579292) & (uint_1 != 0x2688ED20))
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Drive is Non-Stock rev 0079 But Master Checksum is not Set", S"\n", S"Use Fix Checksum to set Master Checksum, then", S"\n",
+				S"Use Restore Firmware to Restore to Stock!"), S"Non-Stock f/w", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 1;
+		}
+		else if ((uint_0 == 0x3C24A460) & (uint_1 != 0xAC7F040C))
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Drive is Non-Stock rev 0079 But Master Checksum is not Set", S"\n", S"Use Fix Checksum to set Master Checksum, then", S"\n",
+				S"Use Restore Firmware to Restore to Stock!"), S"Non-Stock f/w", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 1;
+		}
+		else if ((uint_0 == 0xCAC9FAA7) & (uint_1 != 0x34D6C96))
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Drive is Non-Stock rev 0079 But Master Checksum is not Set", S"\n", S"Use Fix Checksum to set Master Checksum, then", S"\n",
+				S"Use Restore Firmware to Restore to Stock!"), S"Non-Stock f/w", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 1;
+		}
+		else
+			return 1;
+		file = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+		fp = fopen(file, "rb");
+		if (fp == NULL)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Can't open file", S" ", path), S"Auto-Load LT-Plus", MessageBoxButtons::OK);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 1;
+		}
+		md5wrapper md5;
+		std::string digest = md5.getHashFromFile(file);
+		hash = S"";
+		hash = new String(digest.c_str());
+		if (String::Compare(hash, expected) != 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"LT-Plus file failed MD5 hash check!", S"Flash LT-Plus", MessageBoxButtons::OK);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 1;
+		}
+		textBox6->AppendText(String::Concat(S"Auto-"));
+		method_36(path, 1);
+		return 0;
+	}
+	private: int method_366(unsigned int uint_0)
+	{
+		String* args[];
+		String* path;
+		String* expected;
+		String* actual;
+		char* name;
+		FILE* file;
+		args = Environment::GetCommandLineArgs();
+		path = Path::GetDirectoryName(args[0]);
+		expected = S"";
+		if (uint_0 == 0x2F0D9D76)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is rev 0032", S"\r\n"));
+			path = String::Concat(path, S"\\firmware\\orig32.bin");
+			expected = S"058074454a168a18129d44c4b504ae51";
+		}
+		else if (uint_0 == 0x1F90D17E)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is rev 0036", S"\r\n"));
+			path = String::Concat(path, S"\\firmware\\orig36.bin");
+			expected = S"0de3e5f4a183ccad27b88c484770511e";
+		}
+		else if (uint_0 == 0x673151C9)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is rev 0040", S"\r\n"));
+			path = String::Concat(path, S"\\firmware\\orig40.bin");
+			expected = S"c7ed7f4594262037abfc1dafd2319e02";
+		}
+		else if (uint_0 == 0xFC84038C)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is rev 0046", S"\r\n"));
+			path = String::Concat(path, S"\\firmware\\orig46.bin");
+			expected = S"8d6a1b95ca4ec5862be291446264aae7";
+		}
+		else if (uint_0 == 0x010C5FD1)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is rev 0047", S"\r\n"));
+			path = String::Concat(path, S"\\firmware\\orig47.bin");
+			expected = S"a784664c1e38cb928014c60aa0ddbf9e";
+		}
+		else if (uint_0 == 0xB2CE9A7E)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is rev 0058", S"\r\n"));
+			path = String::Concat(path, S"\\firmware\\orig58.bin");
+			expected = S"6c4fb9606c3594e061b09cb90629c149";
+		}
+		else if (uint_0 == 0x0F14E0C6)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is rev 0059", S"\r\n"));
+			path = String::Concat(path, S"\\firmware\\orig59.bin");
+			expected = S"8788995e164450f026f7bc0ac828e353";
+		}
+		else if (uint_0 == 0x2DF679D5)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is rev 0078-4B00", S"\r\n"));
+			path = String::Concat(path, S"\\firmware\\orig78-4b00.bin");
+			expected = S"8b77fdc3478e8491da7b84a5225fd5d3";
+		}
+		else if (uint_0 == 0x9FC72E42)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is rev 0078-4C30", S"\r\n"));
+			path = String::Concat(path, S"\\firmware\\orig78-4c30.bin");
+			expected = S"35cf4723847cdcb3e0fec8ec983058b5";
+		}
+		else if (uint_0 == 0xC098682C)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is rev 0078-4D20", S"\r\n"));
+			path = String::Concat(path, S"\\firmware\\orig78-4d20.bin");
+			expected = S"ec14386c45bcb8f2915a122c0b84ca73";
+		}
+		else if (uint_0 == 0x5857B477)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is rev 0078-4E10", S"\r\n"));
+			path = String::Concat(path, S"\\firmware\\orig78-4e10.bin");
+			expected = S"7446249cfbd63642632e2481e0dc7b7d";
+		}
+		else if (uint_0 == 0xA068C006)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is rev 0079-4B00", S"\r\n"));
+			path = String::Concat(path, S"\\firmware\\orig79-4b00.bin");
+			expected = S"bb08e540dcabb44cb15551d10e6a4b03";
+		}
+		else if (uint_0 == 0x30579292)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is rev 0079-4C30", S"\r\n"));
+			path = String::Concat(path, S"\\firmware\\orig79-4c30.bin");
+			expected = S"53f8bb9c57b2e1f3d643adfe6fa3ff30";
+		}
+		else if (uint_0 == 0x3C24A460)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is rev 0079-4D20", S"\r\n"));
+			path = String::Concat(path, S"\\firmware\\orig79-4d20.bin");
+			expected = S"df7bcaa6c29063e3da95800d7694d5d9";
+		}
+		else if (uint_0 == 0xCAC9FAA7)
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is rev 0079-4E10", S"\r\n"));
+			path = String::Concat(path, S"\\firmware\\orig79-4e10.bin");
+			expected = S"a61fa8b34dfe21531d1428346d68149d";
+		}
+		else
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive rev undetermined, Aborting!", S"\r\n"));
+			return 1;
+		}
+		name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+		file = fopen(name, "rb");
+		if (!file)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Can't open file", S" ", path), S"Auto-Load Stock f/w", MessageBoxButtons::OK);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 1;
+		}
+		md5wrapper md5;
+		std::string hash = md5.getHashFromFile(name);
+		actual = S"";
+		actual = new String(hash.c_str());
+		if (String::Compare(actual, expected) != 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"Orig bin file failed MD5 hash check!", S"Restore Firmware", MessageBoxButtons::OK);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 1;
+		}
+		textBox6->AppendText(String::Concat(S"Auto-"));
+		method_36(path, 1);
+		return 0;
+	}
+	private: int method_367(unsigned int uint_0)
+	{
+		String* args[];
+		String* dir;
+		String* text;
+		args = Environment::GetCommandLineArgs();
+		dir = Path::GetDirectoryName(args[0]);
+		text = S"";
+		if (uint_0 == 0x2F0D9D76)
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is rev 0032", S"\r\n"));
+		else if (uint_0 == 0x1F90D17E)
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is rev 0036", S"\r\n"));
+		else if (uint_0 == 0x673151C9)
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is rev 0040", S"\r\n"));
+		else if (uint_0 == 0xFC84038C)
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is rev 0046", S"\r\n"));
+		else if (uint_0 == 0x010C5FD1)
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is rev 0047", S"\r\n"));
+		else if (uint_0 == 0xB2CE9A7E)
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is rev 0058", S"\r\n"));
+		else if (uint_0 == 0x0F14E0C6)
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is rev 0059", S"\r\n"));
+		else if (uint_0 == 0x2DF679D5)
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is rev 0078-4B00", S"\r\n"));
+		else if (uint_0 == 0x9FC72E42)
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is rev 0078-4C30", S"\r\n"));
+		else if (uint_0 == 0xC098682C)
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is rev 0078-4D20", S"\r\n"));
+		else if (uint_0 == 0x5857B477)
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is rev 0078-4E10", S"\r\n"));
+		else if (uint_0 == 0xA068C006)
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is rev 0079-4B00", S"\r\n"));
+		else if (uint_0 == 0x30579292)
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is rev 0079-4C30", S"\r\n"));
+		else if (uint_0 == 0x3C24A460)
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is rev 0079-4D20", S"\r\n"));
+		else if (uint_0 == 0xCAC9FAA7)
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive is rev 0079-4E10", S"\r\n"));
+		else
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Drive rev undetermined, Aborting!", S"\r\n"));
+			return 1;
+		}
+		return 0;
+	}
+	private: void method_368(unsigned int uint_0)
+	{
+		if ((uint_0 == 0x2F0D9D76) | (uint_0 == 0x673151C9))
+			radioButton1->Checked = true;
+		else if (uint_0 == 0x1F90D17E)
+			radioButton2->Checked = true;
+		else if ((uint_0 == 0xFC84038C) | (uint_0 == 0x010C5FD1))
+			radioButton3->Checked = true;
+		else if ((uint_0 == 0xB2CE9A7E) | (uint_0 == 0x0F14E0C6))
+			radioButton4->Checked = true;
+		else if ((uint_0 == 0x2DF679D5) | (uint_0 == 0x9FC72E42) | (uint_0 == 0xC098682C) | (uint_0 == 0x5857B477)
+			| (uint_0 == 0xA068C006) | (uint_0 == 0x30579292) | (uint_0 == 0x3C24A460) | (uint_0 == 0xCAC9FAA7))
+			radioButton5->Checked = true;
+	}
+	private: int method_369(unsigned char* pByte_0, unsigned char* pByte_1, int* pInt_0)
+	{
+		int i;
+		int count = 0;
+		unsigned char addr[4];
+		listBox5->Items->Clear();
+		if (method_375(pByte_0, pByte_1, 0x3E000))
+		{
+			pInt_0[count] = 0x9003E000;
+			count++;
+		}
+		for (i = 0; i < 0x40000; i += 0x1000)
+		{
+			if ((i == 0x4000) | (i == 0x3E000))
+				continue;
+			if (method_375(pByte_0, pByte_1, i))
+			{
+				pInt_0[count] = i + 0x90000000;
+				count++;
+			}
+		}
+		textBox6->AppendText(String::Concat(Convert::ToString(count), S" Sector Differences Found", S"\r\n"));
+		for (i = 0; i < count; i++)
+		{
+			addr[3] = pInt_0[i] & 0xFF;
+			addr[2] = (pInt_0[i] & 0xFF00) >> 8;
+			addr[1] = (pInt_0[i] & 0xFF0000) >> 16;
+			addr[0] = (pInt_0[i] & 0xFF000000) >> 24;
+			listBox5->Items->Add(method_171(addr, 4, 0));
+		}
+		Application::DoEvents();
+		return count;
+	}
+	private: int method_370(unsigned char* pByte_0, unsigned char* pByte_1, int* pInt_0)
+	{
+		int i;
+		int count = 0;
+		unsigned char addr[4];
+		listBox5->Items->Clear();
+		for (i = 0; i < 0x40000; i += 0x1000)
+		{
+			if (method_375(pByte_0, pByte_1, i))
+			{
+				pInt_0[count] = i + 0x90000000;
+				count++;
+			}
+		}
+		textBox6->AppendText(String::Concat(Convert::ToString(count), S" Sector Differences Found", S"\r\n"));
+		for (i = 0; i < count; i++)
+		{
+			addr[3] = pInt_0[i] & 0xFF;
+			addr[2] = (pInt_0[i] & 0xFF00) >> 8;
+			addr[1] = (pInt_0[i] & 0xFF0000) >> 16;
+			addr[0] = (pInt_0[i] & 0xFF000000) >> 24;
+			listBox5->Items->Add(method_171(addr, 4, 0));
+		}
+		Application::DoEvents();
+		return count;
+	}
+	private: int method_371(unsigned char* pByte_0, unsigned char* pByte_1, int* pInt_0)
+	{
+		int count = 0;
+		int i;
+		unsigned char addr[4];
+		listBox5->Items->Clear();
+		for (i = 0x6000; i < 0x40000; i += 0x1000)
+		{
+			if ((i == 0x1D000) | (i == 0x24000) | (i == 0x25000) | (i == 0x3F000))
+				continue;
+			if (method_375(pByte_0, pByte_1, i))
+			{
+				pInt_0[count] = i + 0x90000000;
+				count++;
+			}
+		}
+		if (method_375(pByte_0, pByte_1, 0x3000))
+		{
+			pInt_0[count] = 0x90003000;
+			count++;
+		}
+		if (method_375(pByte_0, pByte_1, 0x1D000))
+		{
+			pInt_0[count] = 0x9001D000;
+			count++;
+		}
+		if (method_375(pByte_0, pByte_1, 0x24000))
+		{
+			pInt_0[count] = 0x90024000;
+			count++;
+		}
+		if (method_375(pByte_0, pByte_1, 0x25000))
+		{
+			pInt_0[count] = 0x90025000;
+			count++;
+		}
+		if (method_375(pByte_0, pByte_1, 0x3F000))
+		{
+			pInt_0[count] = 0x9003F000;
+			count++;
+		}
+		if (method_375(pByte_0, pByte_1, 0x5000))
+		{
+			pInt_0[count] = 0x90005000;
+			count++;
+		}
+		textBox6->AppendText(String::Concat(Convert::ToString(count), S" Sector Differences Found", S"\r\n"));
+		for (i = 0; i < count; i++)
+		{
+			addr[3] = pInt_0[i] & 0xFF;
+			addr[2] = (pInt_0[i] & 0xFF00) >> 8;
+			addr[1] = (pInt_0[i] & 0xFF0000) >> 16;
+			addr[0] = (pInt_0[i] & 0xFF000000) >> 24;
+			listBox5->Items->Add(method_171(addr, 4, 0));
+		}
+		Application::DoEvents();
+		return count;
+	}
+	private: int method_372(unsigned char* pByte_0, unsigned char* pByte_1, int* pInt_0)
+	{
+		int i;
+		int count = 0;
+		int result;
+		unsigned char addr[4];
+		listBox5->Items->Clear();
+		for (i = 0; i < 0x40000; i += 0x1000)
+		{
+			if (i == 0x4000)
+			{
+				if (method_375(pByte_0, pByte_1, i))
+				{
+					hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+						GetCurrentThreadId());
+					result = MessageBox::Show("Key Sector shows differences, Do you want to sector 0x90004000 in the list for flashing?",
+						S"Free Flash Firmware", MessageBoxButtons::YesNo, MessageBoxIcon::Question, MessageBoxDefaultButton::Button2);
+					UnhookWindowsHookEx(hForm1Hook);
+					if (result == 6)
+					{
+						pInt_0[count] = i + 0x90000000;
+						count++;
+					}
+				}
+				continue;
+			}
+			if (method_375(pByte_0, pByte_1, i))
+			{
+				pInt_0[count] = i + 0x90000000;
+				count++;
+			}
+		}
+		textBox6->AppendText(String::Concat(Convert::ToString(count), S" Sector Differences Found", S"\r\n"));
+		for (i = 0; i < count; i++)
+		{
+			addr[3] = pInt_0[i] & 0xFF;
+			addr[2] = (pInt_0[i] & 0xFF00) >> 8;
+			addr[1] = (pInt_0[i] & 0xFF0000) >> 16;
+			addr[0] = (pInt_0[i] & 0xFF000000) >> 24;
+			listBox5->Items->Add(method_171(addr, 4, 0));
+		}
+		Application::DoEvents();
+		return count;
+	}
+	private: int method_373(unsigned char* pByte_0)
+	{
+		unsigned int word = 0;
+		unsigned int sum = 0;
+		unsigned int i;
+		unsigned int diff;
+		unsigned char cs[4];
+		for (i = 0x6000; i < 0x3E800; i += 4)
+		{
+			sum += word;
+			word = (pByte_0[i + 3] << 24) | (pByte_0[i + 2] << 16) | (pByte_0[i + 1] << 8) | pByte_0[i];
+		}
+		sum = 0 - sum;
+		cs[3] = sum & 0xFF;
+		cs[2] = (sum & 0xFF00) >> 8;
+		cs[1] = (sum & 0xFF0000) >> 16;
+		cs[0] = (sum & 0xFF000000) >> 24;
+		textBox6->AppendText(String::Concat(S"\r\n", S"Calculated Checksum ", method_171(cs, 4, 0), S"\r\n"));
+		diff = sum - word;
+		cs[3] = pByte_0[0x3E7FC];
+		cs[2] = pByte_0[0x3E7FD];
+		cs[1] = pByte_0[0x3E7FE];
+		cs[0] = pByte_0[0x3E7FF];
+		textBox6->AppendText(String::Concat(S"Actual Checksum     ", method_171(cs, 4, 0), S"\r\n"));
+		return sum;
+	}
+	private: int method_374(unsigned char* pByte_0)
+	{
+		unsigned int word = 0;
+		unsigned int sum = 0;
+		for (unsigned int i = 0xB000; i < 0x1B000; i += 4)
+		{
+			sum += word;
+			word = (pByte_0[i + 3] << 24) | (pByte_0[i + 2] << 16) | (pByte_0[i + 1] << 8) | pByte_0[i];
+		}
+		sum = 0 - sum;
+		return sum;
+	}
+	private: int method_375(unsigned char* pByte_0, unsigned char* pByte_1, unsigned int uint_0)
+	{
+		unsigned char* a = pByte_0 + uint_0;
+		unsigned char* b = pByte_1 + uint_0;
+		for (int i = 0; i < 0x1000; i++)
+		{
+			if (a[i] != b[i])
+				return 1;
+		}
+		return 0;
+	}
+	private: void method_376()
+	{
+		if (radioButton1->Checked == true)
+		{
+			int_12 = 32;
+			string_19 = S"0032/0040";
+		}
+		else if (radioButton2->Checked == true)
+		{
+			int_12 = 36;
+			string_19 = S"0036";
+		}
+		else if (radioButton3->Checked == true)
+		{
+			int_12 = 47;
+			string_19 = S"0046/0047";
+		}
+		else if (radioButton4->Checked == true)
+		{
+			int_12 = 59;
+			string_19 = S"0058/0059";
+		}
+		else if (radioButton5->Checked == true)
+		{
+			int_12 = 79;
+			string_19 = S"0078/0079";
+		}
+		if (radioButton15->Checked == true)
+		{
+			int_13 = 0;
+			string_20 = S"Classic Ram Peek";
+		}
+		else if (radioButton14->Checked == true)
+		{
+			int_13 = 1;
+			string_20 = S"Ram Upload";
+		}
+		else if (radioButton13->Checked == true)
+		{
+			int_13 = 2;
+			string_20 = S"Mode Select";
+		}
+		else if (radioButton12->Checked == true)
+		{
+			int_13 = 3;
+			string_20 = S"Ram Poke";
+		}
+		if (radioButton11->Checked == true)
+		{
+			int_14 = 0;
+			string_21 = S"Dumping f/w of";
+		}
+		else if (radioButton6->Checked == true)
+		{
+			int_14 = 1;
+			string_21 = S"Flashing Keys to";
+		}
+		else if (radioButton7->Checked == true)
+		{
+			int_14 = 2;
+			string_21 = S"Flashing Spoof ID's to";
+		}
+		else if (radioButton8->Checked == true)
+		{
+			int_14 = 3;
+			string_21 = S"Flashing Hacked f/w to";
+		}
+		else if (radioButton9->Checked == true)
+		{
+			int_14 = 4;
+			string_21 = S"Restoring Stock f/w to";
+		}
+		else if (radioButton10->Checked == true)
+		{
+			int_14 = 5;
+			string_21 = S"Fixing Checksum of";
+		}
+		else if (radioButton16->Checked == true)
+		{
+			int_14 = 6;
+			string_21 = S"Free flashing to";
+		}
+		if ((int_13 == 0) & (int_14 == 0) & (int_12 != 79))
+			string_19 = S"Pre 78";
+		if (radioButton17->Checked == true)
+		{
+			int_15 = 0;
+			string_22 = S"Method via WIN32 API";
+		}
+		else if (radioButton18->Checked == true)
+		{
+			int_15 = 1;
+			string_22 = S"Method over Port IO";
+		}
+	}
+	private: void method_377()
+	{
+		char text[260] = {0};
+		int i;
+		String* hex;
+		memcpy(slots[1].image + 0x4000, slots[0].image + 0x4000, 0x1000);
+		memcpy(slotInfo[1]->key, slotInfo[0]->key, 16);
+		memcpy(slotInfo[1]->serial, slotInfo[0]->serial, 20);
+		hex = S"";
+		sprintf(text, "");
+		for (i = 0; i < 16; i++)
+			sprintf(text, "%s%.2X", text, slotInfo[1]->key[i]);
+		textBox11->Text = String::Concat(hex, new String(text));
+		textBox1->Text = textBox11->Text;
+		method_5(slotInfo[1]->serial, 20, 0);
+		textBox13->Text = string_0;
+	}
+	private: void radioButton11_CheckedChanged(System::Object* sender, System::EventArgs* e)
+	{
+		button26->Text = S"Read to Source";
+		listBox5->Items->Clear();
+		button26->Enabled = true;
+		method_378();
+	}
+	private: void radioButton18_CheckedChanged(System::Object* sender, System::EventArgs* e)
+	{
+		unsigned int index = comboBox1->SelectedIndex;
+		unsigned int count = comboBox1->Items->Count;
+		unsigned short port = channels[index].port;
+		if (bool_1 == true && port == 0 && count != 0)
+		{
+			if (radioButton18->Checked == true)
+			{
+				method_424(2);
+				bool_9 = false;
+				Sleep(10);
+			}
+			else if (bool_5 && !bool_9)
+			{
+				method_424(1);
+				bool_9 = true;
+				Sleep(10);
+				method_424(5);
+				Sleep(25);
+				method_424(7);
+			}
+		}
+		Sleep(200);
+		method_378();
+	}
+	private: void radioButton6_CheckedChanged(System::Object* sender, System::EventArgs* e)
+	{
+		if (radioButton6->Checked == true)
+		{
+			button26->Text = S"Manual Spoof";
+			listBox5->Items->Clear();
+			listBox5->Items->Add(S"Calculated at");
+			listBox5->Items->Add(S"Run time.....");
+			button26->Enabled = true;
+		}
+	}
+	private: void radioButton7_CheckedChanged(System::Object* sender, System::EventArgs* e)
+	{
+		if (radioButton7->Checked == true)
+		{
+			button26->Text = S"Auto Spoof";
+			listBox5->Items->Clear();
+			listBox5->Items->Add(S"Calculated at");
+			listBox5->Items->Add(S"Run time.....");
+			button26->Enabled = true;
+		}
+	}
+	private: void radioButton8_CheckedChanged(System::Object* sender, System::EventArgs* e)
+	{
+		if (radioButton8->Checked == true)
+		{
+			button26->Text = S"Flash LT-Plus";
+			listBox5->Items->Clear();
+			listBox5->Items->Add(S"Calculated at");
+			listBox5->Items->Add(S"Run time.....");
+			button26->Enabled = true;
+		}
+	}
+	private: void radioButton9_CheckedChanged(System::Object* sender, System::EventArgs* e)
+	{
+		if (radioButton9->Checked == true)
+		{
+			button26->Text = S"Restore to Stock";
+			listBox5->Items->Clear();
+			listBox5->Items->Add(S"Calculated at");
+			listBox5->Items->Add(S"Run time.....");
+			button26->Enabled = true;
+		}
+	}
+	private: void radioButton10_CheckedChanged(System::Object* sender, System::EventArgs* e)
+	{
+		if (radioButton10->Checked == true)
+		{
+			button26->Text = S"Fix Checksum";
+			listBox5->Items->Clear();
+			listBox5->Items->Add(S"0x9003E000");
+			button26->Enabled = true;
+		}
+	}
+	private: void radioButton16_CheckedChanged(System::Object* sender, System::EventArgs* e)
+	{
+		if (radioButton16->Checked == true)
+		{
+			button26->Text = S"Free Flash";
+			listBox5->Items->Clear();
+			listBox5->Items->Add(S"Calculated at");
+			listBox5->Items->Add(S"Run time.....");
+			button26->Enabled = true;
+		}
+	}
+	private: void radioButton5_CheckedChanged(System::Object* sender, System::EventArgs* e)
+	{
+		method_378();
+	}
+	private: void method_378()
+	{
+		if (radioButton5->Checked == true)
+		{
+			radioButton15->Enabled = false;
+			radioButton14->Checked = true;
+			radioButton13->Enabled = false;
+			radioButton12->Enabled = false;
+		}
+		else if ((radioButton5->Checked == false) & (radioButton17->Checked == true))
+		{
+			if (radioButton11->Checked == true)
+			{
+				radioButton15->Enabled = true;
+				if (radioButton14->Checked != true)
+					radioButton15->Checked = true;
+				radioButton13->Enabled = true;
+				if (radioButton16->Enabled == true)
+					radioButton12->Enabled = true;
+			}
+			else
+			{
+				radioButton15->Enabled = false;
+				radioButton14->Checked = true;
+				radioButton13->Enabled = true;
+				if (radioButton16->Enabled == true)
+					radioButton12->Enabled = true;
+			}
+		}
+		else if ((radioButton5->Checked == false) & (radioButton18->Checked == true))
+		{
+			if (radioButton11->Checked == true)
+			{
+				radioButton15->Enabled = true;
+				radioButton14->Checked = true;
+				radioButton13->Enabled = false;
+				radioButton12->Enabled = false;
+			}
+			else
+			{
+				radioButton15->Enabled = false;
+				radioButton14->Checked = true;
+				radioButton13->Enabled = false;
+				radioButton12->Enabled = false;
+			}
+		}
+	}
+	private: void checkBox1_CheckedChanged(System::Object* sender, System::EventArgs* e)
+	{
+		if (checkBox1->CheckState == CheckState::Checked)
+		{
+			button24->Enabled = false;
+			button12->Text = S"79 Unlock";
+			textBox6->AppendText(String::Concat(S"79 Unlock set to Automatic.", S"\r\n"));
+		}
+		else
+		{
+			button24->Enabled = true;
+			button12->Text = S"Execute";
+			textBox6->AppendText(String::Concat(S"79 Unlock set to manual mode.", S"\r\n"));
+		}
+	}
+	private: void button12_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_379();
+	}
+	private: void method_379()
+	{
+		if (checkBox1->CheckState == CheckState::Unchecked)
+		{
+			if (radioButton18->Checked == true)
+				method_388();
+			else if (radioButton17->Checked == true)
+				method_387();
+		}
+		if (checkBox1->CheckState == CheckState::Checked)
+		{
+			if (radioButton18->Checked == true)
+				method_390();
+			else if (radioButton17->Checked == true)
+				method_389();
+		}
+	}
+	private: void button24_Click(System::Object* sender, System::EventArgs* e)
+	{
+		if (radioButton18->Checked == true)
+			method_386();
+		else if (radioButton17->Checked == true)
+			method_385();
+	}
+	private: void method_380()
+	{
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		HANDLE hDrive;
+		char* letter;
+		unsigned char* sense;
+		DWORD returned;
+		char path[7];
+		unsigned char buffer[62];
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+			return;
+		memset(spt, 0, 62);
+		spt->Cdb[0] = 0x1B;             // START STOP UNIT: stop the disc
+		spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		spt->CdbLength = 12;
+		spt->SenseInfoLength = 18;
+		spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+		spt->TimeOutValue = 15;
+		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) ||
+			(sense[2] & 0x0F))
+		{
+			// JungleFlasher does nothing when the stop fails
+		}
+		else
+		{
+			textBox6->AppendText(String::Concat(S"Stopping the Disk - No disk is required, remove next time...",
+				S"\r\n"));
+			Sleep(7000);
+		}
+		CloseHandle(hDrive);
+	}
+	private: void method_381()
+	{
+		unsigned int dev;
+		unsigned int index;
+		unsigned short port;
+		unsigned int done;
+		unsigned char sense[18];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		memset(cdb, 0, 12);
+		cdb[0] = 0;                     // TEST UNIT READY
+		AtapiNonData(cdb, 12, dev, 1, &ctx);
+		memset(cdb, 0, 12);
+		memset(sense, 0, 18);
+		cdb[0] = 3;                     // REQUEST SENSE
+		cdb[4] = 18;
+		if (AtapiDataIn(cdb, 12, dev, 0x200, sense, &done, 18, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"Error Grabbing Sence Data...", S"\r\n"));
+			return;
+		}
+		if ((sense[2] & 0x0F) == 2 && sense[12] == 0x3A && sense[13] == 0)     // 2/3A/00: no medium
+		{
+			textBox6->AppendText(String::Concat(S"No Disc in Drive, proceeding.", S"\r\n"));
+			return;
+		}
+		if ((sense[2] & 0x0F) == 2 && sense[12] == 4 && sense[13] == 1)        // 2/04/01: becoming ready
+			textBox6->AppendText(String::Concat(S"Disc in Tray - No disc is required, Ejecting, remove next time...", S"\r\n"));
+		else if ((sense[2] & 0x0F) == 0 && sense[12] == 0 && sense[13] == 0)   // no sense: ready
+			textBox6->AppendText(String::Concat(S"Disc in Tray - No disc is required, Ejecting, remove next time...", S"\r\n"));
+		else if ((sense[2] & 0x0F) == 6 && sense[12] == 0x28 && sense[13] == 0)   // 6/28/00: medium changed
+			textBox6->AppendText(String::Concat(S"Unit Not ready... Ejecting", S"\r\n"));
+		else
+			return;
+		cdb[0] = 0x1B;                  // START STOP UNIT, LoEj: eject (the CDB is not cleared first)
+		cdb[4] = 2;
+		if (AtapiNonData(cdb, 12, dev, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"Error Sending Stop Unit Command...", S"\r\n"));
+			return;
+		}
+		Sleep(2000);
+	}
+	private: int method_382()
+	{
+		if (int_15 == 0 && method_383())
+			return 1;
+		if (int_15 == 1 && method_384())
+			return 1;
+		return 0;
+	}
+	private: int method_383()
+	{
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		HANDLE hDrive;
+		unsigned int i;
+		char* letter;
+		String* drive;
+		unsigned char data[8];
+		DWORD returned;
+		char path[7];
+		unsigned char* sense;
+		unsigned char buffer[62];
+		unsigned char unlock[12];
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 1;
+		}
+		if (int_12 == 47)
+			memcpy(unlock, hitachiUnlock47, 12);
+		else if (int_12 == 59)
+			memcpy(unlock, hitachiUnlock59, 12);
+		else
+			return 0;
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		drive = comboBox16->Text->Substring(0, 1);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return 1;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+			return 1;
+		for (i = 0; i < 12; i++)
+		{
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0xE7;         // E7 'HIT' CC: poke one byte into the drive's RAM at 0x80000000 + i
+			spt->Cdb[1] = 'H';
+			spt->Cdb[2] = 'I';
+			spt->Cdb[3] = 'T';
+			spt->Cdb[4] = 0xCC;
+			spt->Cdb[5] = unlock[i];
+			spt->Cdb[8] = ((i + 0x80000000) & 0xFF000000) >> 24;
+			spt->Cdb[9] = ((i + 0x80000000) & 0xFF0000) >> 16;
+			spt->Cdb[10] = ((i + 0x80000000) & 0xFF00) >> 8;
+			spt->Cdb[11] = (i + 0x80000000) & 0xFF;
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+			spt->TimeOutValue = 15;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+			{
+				textBox6->AppendText(String::Concat(S"Ram Poke Failed", S"\r\n"));
+				CloseHandle(hDrive);
+				return 1;
+			}
+		}
+		memset(spt, 0, 62);
+		spt->Cdb[0] = 0x55;             // MODE SELECT(10): execute mode on
+		spt->Cdb[1] = 0x10;
+		spt->Cdb[8] = 8;
+		memset(data, 0, 8);
+		data[1] = 6;
+		spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		spt->CdbLength = 12;
+		spt->SenseInfoLength = 18;
+		spt->DataIn = SCSI_IOCTL_DATA_OUT;
+		spt->DataTransferLength = 8;
+		spt->TimeOutValue = 15;
+		spt->DataBuffer = data;
+		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) &&
+			!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) &&
+			!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+		{
+			textBox6->AppendText(String::Concat(S"Enable Execute Failed", S"\r\n"));
+			CloseHandle(hDrive);
+			return 1;
+		}
+		memset(spt, 0, 62);
+		spt->Cdb[0] = 0x55;             // MODE SELECT(10) 'HL': run the poked code
+		spt->Cdb[1] = 0x10;
+		spt->Cdb[3] = 'H';
+		spt->Cdb[4] = 'L';
+		spt->Cdb[6] = 1;
+		spt->Cdb[11] = 1;
+		spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		spt->CdbLength = 12;
+		spt->SenseInfoLength = 18;
+		spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+		spt->TimeOutValue = 15;
+		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+		{
+			textBox6->AppendText(String::Concat(S"UnLock Failed", S"\r\n"));
+			CloseHandle(hDrive);
+			return 1;
+		}
+		textBox6->AppendText(String::Concat(S"UnLocked!", S"\r\n"));
+		CloseHandle(hDrive);
+		return 0;
+	}
+	private: int method_384()
+	{
+		unsigned int i;
+		unsigned int dev;
+		unsigned int index;
+		unsigned short port;
+		unsigned int done;
+		unsigned char data[8];
+		unsigned char cdb[12];
+		unsigned char unlock[12];
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		if (int_12 == 47)
+			memcpy(unlock, hitachiUnlock47, 12);
+		else if (int_12 == 59)
+			memcpy(unlock, hitachiUnlock59, 12);
+		else
+			return 0;
+		for (i = 0; i < 12; i++)
+		{
+			memset(cdb, 0, 12);
+			cdb[0] = 0xE7;              // E7 'HIT' CC: poke one byte into the drive's RAM at 0x80000000 + i
+			cdb[1] = 'H';
+			cdb[2] = 'I';
+			cdb[3] = 'T';
+			cdb[4] = 0xCC;
+			cdb[5] = unlock[i];
+			cdb[8] = ((i + 0x80000000) & 0xFF000000) >> 24;
+			cdb[9] = ((i + 0x80000000) & 0xFF0000) >> 16;
+			cdb[10] = ((i + 0x80000000) & 0xFF00) >> 8;
+			cdb[11] = (i + 0x80000000) & 0xFF;
+			if (AtapiNonData(cdb, 12, dev, 1, &ctx))
+			{
+				textBox6->AppendText(String::Concat(S"Ram Poke Failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				return 1;
+			}
+		}
+		Sleep(100);
+		memset(cdb, 0, 12);
+		memset(data, 0, 8);
+		cdb[0] = 0x55;                  // MODE SELECT(10): execute mode on
+		cdb[1] = 0x10;
+		cdb[8] = 8;
+		data[1] = 6;
+		if (AtapiDataOut(cdb, 12, dev, 0x200, data, &done, 8, 1, &ctx) &&
+			AtapiDataOut(cdb, 12, dev, 0x200, data, &done, 8, 1, &ctx) &&
+			AtapiDataOut(cdb, 12, dev, 0x200, data, &done, 8, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"Enable Execute Failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			return 1;
+		}
+		Sleep(100);
+		memset(cdb, 0, 12);
+		memset(data, 0, 8);
+		cdb[0] = 0x55;                  // MODE SELECT(10) 'HL': run the poked code
+		cdb[1] = 0x10;
+		cdb[3] = 'H';
+		cdb[4] = 'L';
+		cdb[8] = 8;
+		data[1] = 6;
+		AtapiDataOut(cdb, 12, dev, 0x200, data, &done, 8, 1, &ctx);
+		textBox6->AppendText(String::Concat(S"UnLocked!", S"\r\n"));
+		memset(cdb, 0, 12);
+		cdb[0] = 0x55;                  // bare MODE SELECT(10): execute mode off
+		if (AtapiNonData(cdb, 12, dev, 1, &ctx) && AtapiNonData(cdb, 12, dev, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"Disable Execute Failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			return 1;
+		}
+		Cursor = Cursors::Arrow;
+		return 0;
+	}
+	private: void method_385()
+	{
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		HANDLE hDrive;
+		String* message;
+		char* letter;
+		unsigned char* sense;
+		DWORD returned;
+		char path[7];
+		unsigned char buffer[62];
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+			return;
+		if (String::Compare(button24->Text, S"Play") == 0)
+		{
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0xA5;         // PLAY AUDIO(12) from LBA 0x12B
+			spt->Cdb[8] = 1;
+			spt->Cdb[9] = 43;
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+			spt->TimeOutValue = 3;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) ||
+				(sense[2] & 0x0F))
+			{
+				textBox6->AppendText(String::Concat(S"Failed to Play 79Unlock Audio CD", S"\r\n"));
+				CloseHandle(hDrive);
+				return;
+			}
+			textBox6->AppendText(String::Concat(S"Played 79Unlock Audio CD", S"\r\n"));
+			button24->Text = S"Pause";
+			CloseHandle(hDrive);
+			Sleep(200);
+		}
+		else if (String::Compare(button24->Text, S"Pause") == 0)
+		{
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0x4B;         // PAUSE/RESUME: pause
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+			spt->TimeOutValue = 3;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) ||
+				(sense[2] & 0x0F))
+			{
+				textBox6->AppendText(String::Concat(S"Failed to Pause 79Unlock Audio CD", S"\r\n"));
+				CloseHandle(hDrive);
+				return;
+			}
+			button24->Text = S"Play";
+			textBox6->AppendText(String::Concat(S"Paused 79Unlock Audio CD", S"\r\n"));
+			message = String::Concat(S"", S"Now! You Need to Physically eject the 79Unlock CD, then, click the", S"/n");
+			message = String::Concat(message, S"'Unlock' button to execute the unlock code in Ram.", S"/n/n");
+			message = String::Concat(message, S"Select the IO Port the 79 is on, click 'Open' button in Port Properties",
+				S"/n");
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(message, S"79 Unlock", MessageBoxButtons::OK, MessageBoxIcon::Information);
+			UnhookWindowsHookEx(hForm1Hook);
+			CloseHandle(hDrive);
+		}
+	}
+	private: void method_386()
+	{
+		unsigned int dev;
+		unsigned int index;
+		unsigned short port;
+		unsigned char cdb[12];
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		if (String::Compare(button24->Text, S"Play") == 0)
+		{
+			memset(cdb, 0, 12);
+			cdb[0] = 0xA5;              // PLAY AUDIO(12) from LBA 0x12B
+			cdb[8] = 1;
+			cdb[9] = 43;
+			if (AtapiNonData(cdb, 12, dev, 1, &ctx))
+			{
+				textBox6->AppendText(String::Concat(S"Failed to Play 79Unlock Audio CD", S"\r\n"));
+				return;
+			}
+			textBox6->AppendText(String::Concat(S"Played 79Unlock Audio CD", S"\r\n"));
+			button24->Text = S"Pause";
+			Sleep(200);
+		}
+		else if (String::Compare(button24->Text, S"Pause") == 0)
+		{
+			memset(cdb, 0, 12);
+			cdb[0] = 0x4B;              // PAUSE/RESUME: pause
+			if (AtapiNonData(cdb, 12, dev, 1, &ctx))
+			{
+				textBox6->AppendText(String::Concat(S"Failed to Pause 79Unlock Audio CD", S"\r\n"));
+				return;
+			}
+			button24->Text = S"Play";
+			textBox6->AppendText(String::Concat(S"Paused 79Unlock Audio CD", S"\r\n"));
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Now! You Need to Physically eject the 79Unlock CD, then, click the", S"\n",
+				S"'Unlock' button to execute the unlock code in Ram.", S"\n\n",
+				S"Select the IO Port the 79 is on, click 'Open' button in Port Properties."), S"79 Unlock",
+				MessageBoxButtons::OK, MessageBoxIcon::Information);
+			UnhookWindowsHookEx(hForm1Hook);
+		}
+	}
+	private: void method_387()
+	{
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		HANDLE hDrive;
+		char* letter;
+		unsigned char* sense;
+		DWORD returned;
+		unsigned char data[8];
+		char path[7];
+		unsigned char buffer[62];
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+			return;
+		textBox6->AppendText(String::Concat(S"\r\n", S"Sending 79 Unlock Command!", S"\r\n"));
+		memset(spt, 0, 62);
+		spt->Cdb[0] = 0x55;             // MODE SELECT(10): execute mode on
+		spt->Cdb[1] = 0x10;
+		spt->Cdb[8] = 8;
+		memset(data, 0, 8);
+		data[1] = 6;
+		spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		spt->CdbLength = 12;
+		spt->SenseInfoLength = 18;
+		spt->DataIn = SCSI_IOCTL_DATA_OUT;
+		spt->DataTransferLength = 8;
+		spt->TimeOutValue = 15;
+		spt->DataBuffer = data;
+		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+		{
+			textBox6->AppendText(String::Concat(S"Setting bit 3 of 0x5B6 failed", S"\r\n"));
+			CloseHandle(hDrive);
+			return;
+		}
+		memset(spt, 0, 62);
+		spt->Cdb[0] = 0xE7;             // E7 'HIT' 3B 07: execute the code in RAM
+		spt->Cdb[1] = 'H';
+		spt->Cdb[2] = 'I';
+		spt->Cdb[3] = 'T';
+		spt->Cdb[4] = 0x3B;
+		spt->Cdb[5] = 7;
+		spt->Cdb[11] = 1;
+		spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		spt->CdbLength = 12;
+		spt->SenseInfoLength = 18;
+		spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+		spt->TimeOutValue = 3;
+		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) ||
+			(sense[2] & 0x0F))
+		{
+			textBox6->AppendText(String::Concat(S"Ram Execucte command failed", S"\r\n"));
+			CloseHandle(hDrive);
+			return;
+		}
+		textBox6->AppendText(String::Concat(S"Done!", S"\r\n"));
+		Cursor = Cursors::Arrow;
+		CloseHandle(hDrive);
+	}
+	private: void method_388()
+	{
+		unsigned int dev;
+		unsigned int index;
+		unsigned short port;
+		unsigned int done;
+		unsigned char data[8];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		memset(cdb, 0, 12);
+		memset(data, 0, 8);
+		cdb[0] = 0x55;                  // MODE SELECT(10): execute mode on
+		cdb[1] = 0x10;
+		cdb[8] = 8;
+		data[1] = 6;
+		if (AtapiDataOut(cdb, 12, dev, 0x200, data, &done, 8, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"UnLock Failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			return;
+		}
+		memset(cdb, 0, 12);
+		cdb[0] = 0xE7;                  // E7 'HIT' 3B 07: execute the code in RAM
+		cdb[1] = 'H';
+		cdb[2] = 'I';
+		cdb[3] = 'T';
+		cdb[4] = 0x3B;
+		cdb[5] = 7;
+		cdb[11] = 1;
+		if (AtapiNonData(cdb, 12, dev, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"UnLock Failed..", S"\r\n"));
+			return;
+		}
+		textBox6->AppendText(String::Concat(S"UnLocked!", S"\r\n"));
+		Cursor = Cursors::Arrow;
+	}
+	private: void method_389()
+	{
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		HANDLE hDrive;
+		RegistryKey* key;
+		unsigned char* sense;
+		char* letter;
+		String* delay;
+		DWORD returned;
+		unsigned char data[8];
+		char path[7];
+		unsigned char buffer[62];
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return;
+		}
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		key = Registry::CurrentUser->CreateSubKey(S"JungleFlasher");
+		if (key->GetValue(S"Delay79"))
+			delay = key->GetValue(S"Delay79")->ToString();
+		else if (!key->GetValue(S"Delay79"))
+		{
+			key->SetValue(S"Delay79", S"500");
+			delay = S"500";
+		}
+		key->Close();
+		int delayMs = Convert::ToInt32(delay);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+			return;
+		textBox6->AppendText(String::Concat(S"Playing 79Unlock Audio CD", S"\r\n"));
+		memset(spt, 0, 62);
+		spt->Cdb[0] = 0xA5;             // PLAY AUDIO(12) from LBA 0x12B
+		spt->Cdb[8] = 1;
+		spt->Cdb[9] = 43;
+		spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		spt->CdbLength = 12;
+		spt->SenseInfoLength = 18;
+		spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+		spt->TimeOutValue = 15;
+		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) ||
+			(sense[2] & 0x0F))
+		{
+			textBox6->AppendText(String::Concat(S"Failed to Play 79Unlock Audio CD", S"\r\n"));
+			CloseHandle(hDrive);
+			return;
+		}
+		Sleep(delayMs);
+		textBox6->AppendText(String::Concat(S"Pausing 79Unlock Audio CD, after ", Convert::ToString(delayMs), S"mS",
+			S"\r\n"));
+		memset(spt, 0, 62);
+		spt->Cdb[0] = 0x4B;             // PAUSE/RESUME: pause
+		spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		spt->CdbLength = 12;
+		spt->SenseInfoLength = 18;
+		spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+		spt->TimeOutValue = 15;
+		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) ||
+			(sense[2] & 0x0F))
+		{
+			textBox6->AppendText(String::Concat(S"Failed to Pause 79Unlock Audio CD", S"\r\n"));
+			CloseHandle(hDrive);
+			return;
+		}
+		textBox6->AppendText(String::Concat(S"Ejecting 79Unlock Audio CD", S"\r\n"));
+		memset(spt, 0, 62);
+		spt->Cdb[0] = 0x1B;             // START STOP UNIT: eject
+		spt->Cdb[4] = 2;
+		spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		spt->CdbLength = 12;
+		spt->SenseInfoLength = 18;
+		spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+		spt->TimeOutValue = 15;
+		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) ||
+			(sense[2] & 0x0F))
+		{
+			textBox6->AppendText(String::Concat(S"Failed to Eject 79Unlock Audio CD", S"\r\n"));
+			CloseHandle(hDrive);
+			return;
+		}
+		Sleep(2000);
+		textBox6->AppendText(String::Concat(S"Setting bit 3 @ 0x5BD", S"\r\n"));
+		memset(spt, 0, 62);
+		spt->Cdb[0] = 0x55;             // MODE SELECT(10): execute mode on
+		spt->Cdb[1] = 0x10;
+		spt->Cdb[8] = 8;
+		memset(data, 0, 8);
+		data[1] = 6;
+		spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		spt->CdbLength = 12;
+		spt->SenseInfoLength = 18;
+		spt->DataIn = SCSI_IOCTL_DATA_OUT;
+		spt->DataTransferLength = 8;
+		spt->TimeOutValue = 15;
+		spt->DataBuffer = data;
+		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+		{
+			textBox6->AppendText(String::Concat(S"Failed to set bit 3 @ 0x5B6 failed", S"\r\n"));
+			CloseHandle(hDrive);
+			return;
+		}
+		textBox6->AppendText(String::Concat(S"Executing code in Ram", S"\r\n"));
+		memset(spt, 0, 62);
+		spt->Cdb[0] = 0xE7;             // E7 'HIT' 3B 07: execute the code in RAM
+		spt->Cdb[1] = 'H';
+		spt->Cdb[2] = 'I';
+		spt->Cdb[3] = 'T';
+		spt->Cdb[4] = 0x3B;
+		spt->Cdb[5] = 7;
+		spt->Cdb[11] = 1;
+		spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		spt->CdbLength = 12;
+		spt->SenseInfoLength = 18;
+		spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+		spt->TimeOutValue = 15;
+		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) ||
+			(sense[2] & 0x0F))
+		{
+			textBox6->AppendText(String::Concat(S"Ram Execute command failed", S"\r\n"));
+			CloseHandle(hDrive);
+			return;
+		}
+		textBox6->AppendText(String::Concat(S"Done!", S"\r\n"));
+		Cursor = Cursors::Arrow;
+		CloseHandle(hDrive);
+	}
+	private: void method_390()
+	{
+		unsigned int dev;
+		RegistryKey* key;
+		unsigned int retry;
+		String* delay;
+		unsigned int index;
+		unsigned short port;
+		unsigned int done;
+		unsigned char data[8];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		key = Registry::CurrentUser->CreateSubKey(S"JungleFlasher");
+		if (key->GetValue(S"Delay79"))
+			delay = key->GetValue(S"Delay79")->ToString();
+		else if (!key->GetValue(S"Delay79"))
+		{
+			key->SetValue(S"Delay79", S"500");
+			delay = S"500";
+		}
+		key->Close();
+		int delayMs = Convert::ToInt32(delay);
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		textBox6->AppendText(String::Concat(S"Playing 79Unlock Audio CD", S"\r\n"));
+		retry = 0;
+	play:
+		memset(cdb, 0, 12);
+		cdb[0] = 0xA5;                  // PLAY AUDIO(12) from LBA 0x12B
+		cdb[8] = 1;
+		cdb[9] = 43;
+		if (AtapiNonData(cdb, 12, dev, 1, &ctx))
+		{
+			if (retry < 5)
+			{
+				retry++;
+				goto play;
+			}
+			textBox6->AppendText(String::Concat(S"Failed to Play 79Unlock Audio CD", S"\r\n"));
+			return;
+		}
+		Sleep(delayMs);
+		textBox6->AppendText(String::Concat(S"Pausing 79Unlock Audio CD, after ", Convert::ToString(delayMs), S"mS",
+			S"\r\n"));
+		memset(cdb, 0, 12);
+		cdb[0] = 0x4B;                  // PAUSE/RESUME: pause
+		if (AtapiNonData(cdb, 12, dev, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"Failed to Pause 79Unlock Audio CD", S"\r\n"));
+			return;
+		}
+		textBox6->AppendText(String::Concat(S"Ejecting 79Unlock Audio CD", S"\r\n"));
+		memset(cdb, 0, 12);
+		cdb[0] = 0x1B;                  // START STOP UNIT: eject
+		cdb[4] = 2;
+		if (AtapiNonData(cdb, 12, dev, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"Failed to Eject 79Unlock Audio CD", S"\r\n"));
+			return;
+		}
+		Sleep(2000);
+		memset(cdb, 0, 12);
+		memset(data, 0, 8);
+		cdb[0] = 0x55;                  // MODE SELECT(10): execute mode on
+		cdb[1] = 0x10;
+		cdb[8] = 8;
+		data[1] = 6;
+		if (AtapiDataOut(cdb, 12, dev, 0x200, data, &done, 8, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"Failed to set bit 3 @ 0x5B6 failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			return;
+		}
+		memset(cdb, 0, 12);
+		cdb[0] = 0xE7;                  // E7 'HIT' 3B 07: execute the code in RAM
+		cdb[1] = 'H';
+		cdb[2] = 'I';
+		cdb[3] = 'T';
+		cdb[4] = 0x3B;
+		cdb[5] = 7;
+		cdb[11] = 1;
+		if (AtapiNonData(cdb, 12, dev, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"Ram Execute command failed", S"\r\n"));
+			return;
+		}
+		textBox6->AppendText(String::Concat(S"Done!", S"\r\n"));
+		Cursor = Cursors::Arrow;
+	}
+	private: void method_391(unsigned char* pByte_0, unsigned char* pByte_1, int int_16)
+	{
+		int perm[32] = {22, 27, 3, 10, 14, 16, 1, 28, 26, 7, 15, 21, 5, 19, 29, 12,
+			2, 11, 24, 20, 13, 18, 4, 30, 9, 17, 23, 0, 6, 31, 8, 25};
+		int i;
+		unsigned int word;
+		for (i = 0; i < int_16; i += 4)
+		{
+			word = (pByte_0[i] << 24) | (pByte_0[i + 1] << 16) | (pByte_0[i + 2] << 8) | pByte_0[i + 3];
+			word = word ^ 0x8B8B8B8B;
+			word = method_32(word, perm);
+			pByte_1[i] = word >> 24;
+			pByte_1[i + 1] = word >> 16;
+			pByte_1[i + 2] = word >> 8;
+			pByte_1[i + 3] = word;
+		}
+	}
+	private: void method_392(unsigned char* pByte_0, unsigned char* pByte_1, int int_16)
+	{
+		int perm[32] = {2, 8, 17, 24, 30, 23, 0, 13, 5, 31, 20, 12, 18, 10, 6, 26,
+			21, 27, 11, 16, 14, 28, 7, 1, 22, 3, 19, 9, 29, 15, 25, 4};
+		int i;
+		unsigned int word;
+		for (i = 0; i < int_16; i += 4)
+		{
+			word = (pByte_0[i] << 24) | (pByte_0[i + 1] << 16) | (pByte_0[i + 2] << 8) | pByte_0[i + 3];
+			word = method_32(word, perm);
+			word = word ^ 0x8B8B8B8B;
+			pByte_1[i] = word >> 24;
+			pByte_1[i + 1] = word >> 16;
+			pByte_1[i + 2] = word >> 8;
+			pByte_1[i + 3] = word;
+		}
+	}
+	private: int method_393(unsigned int uint_0, unsigned int uint_1, unsigned int uint_2, unsigned int uint_3)
+	{
+		if (int_13 == 1 && int_15 == 0)
+		{
+			if (method_396(uint_0, uint_1, uint_2, uint_3))
+				return 1;
+		}
+		else if (int_13 == 2 && int_15 == 0)
+		{
+			if (method_401(uint_0, uint_1, uint_2, uint_3))
+				return 1;
+		}
+		else if (int_13 == 3 && int_15 == 0)
+		{
+			if (method_399(uint_0, uint_1, uint_2, uint_3))
+				return 1;
+		}
+		else if (int_13 == 1 && int_15 == 1)
+		{
+			if (method_398(uint_0, uint_1, uint_2, uint_3))
+				return 1;
+		}
+		else if (int_13 == 2 && int_15 == 1)
+		{
+			if (method_402(uint_0, uint_1, uint_2, uint_3))
+				return 1;
+		}
+		else if (int_13 == 3 && int_15 == 1)
+		{
+			if (method_400(uint_0, uint_1, uint_2, uint_3))
+				return 1;
+		}
+		else
+			return 1;
+		return 0;
+	}
+	private: int method_394(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
+	{
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		unsigned int i;
+		HANDLE hDrive;
+		char* letter;
+		unsigned int n;
+		unsigned int dot;
+		unsigned char* dest;
+		unsigned char image[0x40000];
+		DWORD returned;
+		unsigned char data[0x8000];
+		char path[7];
+		unsigned char* sense;
+		unsigned char buffer[62];
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 1;
+		}
+		n = 0;
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return 1;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+			return 1;
+		Cursor = Cursors::WaitCursor;
+		for (i = start; i < start + count; i++)
+		{
+			memset(data, '0', 0x8000);
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0xE7;         // E7 'HIT' 01: read drive memory
+			spt->Cdb[1] = 'H';
+			spt->Cdb[2] = 'I';
+			spt->Cdb[3] = 'T';
+			spt->Cdb[4] = 1;
+			spt->Cdb[6] = ((i * size) & 0xFF000000) >> 24;
+			spt->Cdb[7] = ((i * size) & 0xFF0000) >> 16;
+			spt->Cdb[8] = ((i * size) & 0xFF00) >> 8;
+			spt->Cdb[9] = (i * size) & 0xFF;
+			spt->Cdb[10] = (size & 0xFF00) >> 8;
+			spt->Cdb[11] = size & 0xFF;
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_IN;
+			spt->DataTransferLength = size;
+			spt->TimeOutValue = 15;
+			spt->DataBuffer = data;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+			{
+				textBox6->AppendText(String::Concat(S"Classic Dump Failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				CloseHandle(hDrive);
+				return 1;
+			}
+			dest = image + n * size;
+			memcpy(dest, data, size);
+			n++;
+			dot = i % dotEvery;
+			if (!dot)
+			{
+				textBox6->AppendText(S".");
+				Application::DoEvents();
+			}
+		}
+		Cursor = Cursors::Arrow;
+		memcpy(slots[2].image, image, 0x40000);
+		CloseHandle(hDrive);
+		return 0;
+	}
+	private: int method_395(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
+	{
+		unsigned int i;
+		unsigned int n;
+		unsigned int dev;
+		unsigned int index;
+		unsigned int dot;
+		unsigned char* dest;
+		unsigned short port;
+		unsigned char image[0x40000];
+		unsigned int done;
+		unsigned char cdb[12];
+		unsigned char data[0x8000];
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		n = 0;
+		Cursor = Cursors::WaitCursor;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		for (i = start; i < start + count; i++)
+		{
+			memset(data, 0, 0x8000);
+			memset(cdb, 0, 12);
+			cdb[0] = 0xE7;              // E7 'HIT' 01: read drive memory
+			cdb[1] = 'H';
+			cdb[2] = 'I';
+			cdb[3] = 'T';
+			cdb[4] = 1;
+			cdb[6] = ((i * size) & 0xFF000000) >> 24;
+			cdb[7] = ((i * size) & 0xFF0000) >> 16;
+			cdb[8] = ((i * size) & 0xFF00) >> 8;
+			cdb[9] = (i * size) & 0xFF;
+			cdb[10] = (size & 0xFF00) >> 8;
+			cdb[11] = size & 0xFF;
+			if (AtapiDataIn(cdb, 12, dev, 0x200, data, &done, size, 1, &ctx))
+			{
+				textBox6->AppendText(String::Concat(S"Classic Dump Failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				return 1;
+			}
+			dest = image + n * size;
+			memcpy(dest, data, size);
+			n++;
+			dot = i % dotEvery;
+			if (!dot)
+			{
+				textBox6->AppendText(S".");
+				Application::DoEvents();
+			}
+		}
+		Cursor = Cursors::Arrow;
+		memcpy(slots[2].image, image, 0x40000);
+		return 0;
+	}
+	private: int method_396(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
+	{
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		unsigned int len;
+		unsigned int sum;
+		HANDLE hDrive;
+		unsigned int i;
+		unsigned int k;
+		char* letter;
+		unsigned int n;
+		String* drive;
+		unsigned int dot;
+		unsigned char* dest;
+		unsigned char image[0x40000];
+		unsigned char data[0x8000];
+		DWORD returned;
+		char path[7];
+		unsigned char* sense;
+		unsigned char buffer[62];
+		unsigned char code[0x180];
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 1;
+		}
+		if (int_12 == 79)
+			memcpy(code, hitachiRead79, 0x180);
+		else if (int_12 == 59)
+			memcpy(code, hitachiRead59, 0x180);
+		else if (int_12 == 47)
+			memcpy(code, hitachiRead47, 0x180);
+		else if (int_12 == 36)
+			memcpy(code, hitachiRead36, 0x180);
+		else if (int_12 == 32)
+			memcpy(code, hitachiRead32, 0x180);
+		n = 0;
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		drive = comboBox16->Text->Substring(0, 1);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return 1;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+		{
+			textBox6->AppendText(String::Concat(S"Failed to open drive ", drive, S"\r\n"));
+			return 1;
+		}
+		Cursor = Cursors::WaitCursor;
+		len = 0x180;                    // the whole routine first, then only its first 20 bytes
+		for (i = start; i < start + count; i++)
+		{
+			*(unsigned int*)(code + 2) = size;
+			*(unsigned int*)(code + 11) = i * size;
+			sum = 0;
+			for (k = 0; k < len - 2; k++)
+				sum += code[k];
+			sum = 0x10000 - (sum & 0xFFFF);
+			code[len - 2] = sum & 0xFF;
+			code[len - 1] = (sum & 0xFF00) >> 8;
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0xE7;         // E7 'HIT' 3B 06: upload to RAM
+			spt->Cdb[1] = 'H';
+			spt->Cdb[2] = 'I';
+			spt->Cdb[3] = 'T';
+			spt->Cdb[4] = 0x3B;
+			spt->Cdb[5] = 6;
+			spt->Cdb[10] = (len & 0xFF00) >> 8;
+			spt->Cdb[11] = len & 0xFF;
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_OUT;
+			spt->DataTransferLength = len;
+			spt->TimeOutValue = 15;
+			spt->DataBuffer = code;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+			{
+				textBox6->AppendText(String::Concat(S"Ram Upload - Upload Failed", S"\r\n"));
+				CloseHandle(hDrive);
+				return 1;
+			}
+			memset(data, '0', 0x8000);
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0xE7;         // E7 'HIT' 3B 07: execute it
+			spt->Cdb[1] = 'H';
+			spt->Cdb[2] = 'I';
+			spt->Cdb[3] = 'T';
+			spt->Cdb[4] = 0x3B;
+			spt->Cdb[5] = 7;
+			spt->Cdb[11] = 1;
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_IN;
+			spt->DataTransferLength = size;
+			spt->TimeOutValue = 15;
+			spt->DataBuffer = data;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+			{
+				textBox6->AppendText(String::Concat(S"Ram Upload - Execute Failed", S"\r\n"));
+				CloseHandle(hDrive);
+				return 1;
+			}
+			len = 20;
+			dest = image + n * size;
+			memcpy(dest, data, size);
+			n++;
+			dot = i % dotEvery;
+			if (!dot)
+			{
+				textBox6->AppendText(S".");
+				Application::DoEvents();
+			}
+		}
+		Cursor = Cursors::Arrow;
+		memcpy(slots[2].image, image, 0x40000);
+		CloseHandle(hDrive);
+		return 0;
+	}
+	private: int method_397(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
+	{
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		unsigned int len;
+		unsigned int sum;
+		HANDLE hDrive;
+		unsigned int i;
+		unsigned int k;
+		char* letter;
+		unsigned int n;
+		FILE* file;
+		String* drive;
+		unsigned int dot;
+		unsigned char* dest;
+		unsigned char image[0x40000];
+		unsigned char data[0x8000];
+		DWORD returned;
+		char path[7];
+		unsigned char* sense;
+		unsigned char buffer[62];
+		unsigned char code[0x180];
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 1;
+		}
+		if (int_12 == 79)
+			memcpy(code, hitachiRead79, 0x180);
+		else if (int_12 == 59)
+			memcpy(code, hitachiRead59, 0x180);
+		else if (int_12 == 47)
+			memcpy(code, hitachiRead47, 0x180);
+		else if (int_12 == 36)
+			memcpy(code, hitachiRead36, 0x180);
+		else if (int_12 == 32)
+			memcpy(code, hitachiRead32, 0x180);
+		n = 0;
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		drive = comboBox16->Text->Substring(0, 1);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return 1;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+		{
+			textBox6->AppendText(String::Concat(S"Failed to open drive ", drive, S"\r\n"));
+			return 1;
+		}
+		Cursor = Cursors::WaitCursor;
+		len = 0x180;                    // the whole routine first, then only its first 20 bytes
+		for (i = start; i < start + count; i++)
+		{
+			*(unsigned int*)(code + 2) = size;
+			*(unsigned int*)(code + 11) = start * size;
+			sum = 0;
+			for (k = 0; k < len - 2; k++)
+				sum += code[k];
+			sum = 0x10000 - (sum & 0xFFFF);
+			code[len - 2] = sum & 0xFF;
+			code[len - 1] = (sum & 0xFF00) >> 8;
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0xE7;         // E7 'HIT' 3B 06: upload to RAM
+			spt->Cdb[1] = 'H';
+			spt->Cdb[2] = 'I';
+			spt->Cdb[3] = 'T';
+			spt->Cdb[4] = 0x3B;
+			spt->Cdb[5] = 6;
+			spt->Cdb[10] = (len & 0xFF00) >> 8;
+			spt->Cdb[11] = len & 0xFF;
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_OUT;
+			spt->DataTransferLength = len;
+			spt->TimeOutValue = 15;
+			spt->DataBuffer = code;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+			{
+				textBox6->AppendText(String::Concat(S"Ram Upload - Upload Failed", S"\r\n"));
+				CloseHandle(hDrive);
+				return 1;
+			}
+			memset(data, '0', 0x8000);
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0xE7;         // E7 'HIT' 3B 07: execute it
+			spt->Cdb[1] = 'H';
+			spt->Cdb[2] = 'I';
+			spt->Cdb[3] = 'T';
+			spt->Cdb[4] = 0x3B;
+			spt->Cdb[5] = 7;
+			spt->Cdb[11] = 1;
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_IN;
+			spt->DataTransferLength = size;
+			spt->TimeOutValue = 15;
+			spt->DataBuffer = data;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+			{
+				textBox6->AppendText(String::Concat(S"Ram Upload - Execute Failed", S"\r\n"));
+				CloseHandle(hDrive);
+				return 1;
+			}
+			len = 20;
+			dest = image + n * size;
+			memcpy(dest, data, size);
+			n++;
+			dot = i % dotEvery;
+			if (!dot)
+			{
+				textBox6->AppendText(S".");
+				Application::DoEvents();
+			}
+		}
+		Cursor = Cursors::Arrow;
+		file = fopen("c:\\ram.bin", "wb");
+		fwrite(image, size * count, 1, file);
+		fclose(file);
+		CloseHandle(hDrive);
+		return 0;
+	}
+	private: int method_398(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
+	{
+		unsigned int len;
+		unsigned int sum;
+		unsigned int i;
+		unsigned int k;
+		unsigned int n;
+		unsigned int dev;
+		unsigned int index;
+		unsigned int dot;
+		unsigned char* dest;
+		unsigned short port;
+		unsigned char image[0x40000];
+		unsigned char data[0x8000];
+		unsigned int done;
+		unsigned char cdb[12];
+		GStruct3 ctx;
+		unsigned char code[0x180];
+		unsigned int cdbLen = 12;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		if (int_12 == 79)
+			memcpy(code, hitachiRead79, 0x180);
+		else if (int_12 == 59)
+			memcpy(code, hitachiRead59, 0x180);
+		else if (int_12 == 47)
+			memcpy(code, hitachiRead47, 0x180);
+		else if (int_12 == 36)
+			memcpy(code, hitachiRead36, 0x180);
+		else if (int_12 == 32)
+			memcpy(code, hitachiRead32, 0x180);
+		n = 0;
+		Cursor = Cursors::WaitCursor;
+		len = 0x180;                    // the whole routine first, then only its first 20 bytes
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		for (i = start; i < start + count; i++)
+		{
+			*(unsigned int*)(code + 2) = size;
+			*(unsigned int*)(code + 11) = i * size;
+			sum = 0;
+			for (k = 0; k < len - 2; k++)
+				sum += code[k];
+			sum = 0x10000 - (sum & 0xFFFF);
+			code[len - 2] = sum & 0xFF;
+			code[len - 1] = (sum & 0xFF00) >> 8;
+			memset(cdb, 0, 12);
+			cdb[0] = 0xE7;              // E7 'HIT' 3B 06: upload to RAM
+			cdb[1] = 'H';
+			cdb[2] = 'I';
+			cdb[3] = 'T';
+			cdb[4] = 0x3B;
+			cdb[5] = 6;
+			cdb[10] = (len & 0xFF00) >> 8;
+			cdb[11] = len & 0xFF;
+			if (AtapiDataOut(cdb, 12, dev, 0x200, code, &done, len, 1, &ctx))
+			{
+				textBox6->AppendText(String::Concat(S"Ram Upload - Upload Failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				return 1;
+			}
+			memset(cdb, 0, 12);
+			memset(data, 0, 0x8000);
+			cdb[0] = 0xE7;              // E7 'HIT' 3B 07: execute it
+			cdb[1] = 'H';
+			cdb[2] = 'I';
+			cdb[3] = 'T';
+			cdb[4] = 0x3B;
+			cdb[5] = 7;
+			cdb[11] = 1;
+			if (AtapiDataIn(cdb, 12, dev, 0x200, data, &done, size, 1, &ctx))
+			{
+				textBox6->AppendText(String::Concat(S"Ram Upload - Execute Failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				return 1;
+			}
+			len = 20;
+			dest = image + n * size;
+			memcpy(dest, data, size);
+			n++;
+			dot = i % dotEvery;
+			if (!dot)
+			{
+				textBox6->AppendText(S".");
+				Application::DoEvents();
+			}
+		}
+		Cursor = Cursors::Arrow;
+		memcpy(slots[2].image, image, 0x40000);
+		return 0;
+	}
+	private: int method_399(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
+	{
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		HANDLE hDrive;
+		unsigned int j;
+		unsigned int sum;
+		unsigned int i;
+		unsigned int k;
+		char* letter;
+		unsigned int n;
+		unsigned int pokeLen;
+		unsigned int dot;
+		unsigned char* dest;
+		unsigned char image[0x40000];
+		unsigned char data[0x8000];
+		unsigned char data8[8];
+		DWORD returned;
+		char path[7];
+		unsigned char* sense;
+		unsigned char buffer[62];
+		unsigned char code[0x180];
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 1;
+		}
+		if (int_12 == 79)
+			memcpy(code, hitachiRead79, 0x180);
+		else if (int_12 == 59)
+			memcpy(code, hitachiRead59, 0x180);
+		else if (int_12 == 47)
+			memcpy(code, hitachiRead47, 0x180);
+		else if (int_12 == 36)
+			memcpy(code, hitachiRead36, 0x180);
+		else if (int_12 == 32)
+			memcpy(code, hitachiRead32, 0x180);
+		n = 0;
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return 1;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+			return 1;
+		Cursor = Cursors::WaitCursor;
+		pokeLen = 0x180;
+		for (i = start; i < start + count; i++)
+		{
+			*(unsigned int*)(code + 2) = size;
+			*(unsigned int*)(code + 11) = i * size;
+			sum = 0;
+			for (k = 0; k < 0x17E; k++)
+				sum += code[k];
+			sum = 0x10000 - (sum & 0xFFFF);
+			code[0x17E] = sum & 0xFF;
+			code[0x17F] = (sum & 0xFF00) >> 8;
+			for (j = 0; j < pokeLen; j++)
+			{
+				memset(spt, 0, 62);
+				spt->Cdb[0] = 0xE7;     // E7 'HIT' CC: poke a byte to 0x80000000 + j
+				spt->Cdb[1] = 'H';
+				spt->Cdb[2] = 'I';
+				spt->Cdb[3] = 'T';
+				spt->Cdb[4] = 0xCC;
+				spt->Cdb[5] = code[j];
+				spt->Cdb[8] = ((j + 0x80000000) & 0xFF000000) >> 24;
+				spt->Cdb[9] = ((j + 0x80000000) & 0xFF0000) >> 16;
+				spt->Cdb[10] = ((j + 0x80000000) & 0xFF00) >> 8;
+				spt->Cdb[11] = (j + 0x80000000) & 0xFF;
+				spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+				spt->CdbLength = 12;
+				spt->SenseInfoLength = 18;
+				spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+				spt->TimeOutValue = 15;
+				spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+				if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+				{
+					textBox6->AppendText(String::Concat(S"Ram Poke Failed", S"\r\n"));
+					CloseHandle(hDrive);
+					return 1;
+				}
+			}
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0x55;         // MODE SELECT(10): execute mode on
+			spt->Cdb[1] = 0x10;
+			spt->Cdb[8] = 8;
+			memset(data8, 0, 8);
+			data8[1] = 6;
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_OUT;
+			spt->DataTransferLength = 8;
+			spt->TimeOutValue = 15;
+			spt->DataBuffer = data8;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) &&
+				!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) &&
+				!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+			{
+				textBox6->AppendText(String::Concat(S"Set (59E) bit 3 via Mode Select(10) failed", S"\r\n"));
+				CloseHandle(hDrive);
+				return 1;
+			}
+			memset(data, '0', size);
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0x55;         // MODE SELECT(10) 'HL': run the code, read its output
+			spt->Cdb[1] = 0x10;
+			spt->Cdb[3] = 'H';
+			spt->Cdb[4] = 'L';
+			spt->Cdb[6] = 1;
+			spt->Cdb[11] = 1;
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_IN;
+			spt->DataTransferLength = size;
+			spt->TimeOutValue = 15;
+			spt->DataBuffer = data;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+			{
+				textBox6->AppendText(String::Concat(S"Ram Poke Dump Failed", S"\r\n"));
+				CloseHandle(hDrive);
+				return 1;
+			}
+			dest = image + n * size;
+			memcpy(dest, data, size);
+			n++;
+			dot = i % dotEvery;
+			if (!dot)
+			{
+				textBox6->AppendText(S".");
+				Application::DoEvents();
+			}
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0x55;         // bare MODE SELECT(10): execute mode off
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+			spt->TimeOutValue = 15;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) &&
+				!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+			{
+				textBox6->AppendText(String::Concat(S"Disable Execute Failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				CloseHandle(hDrive);
+				return 1;
+			}
+			pokeLen = 16;
+		}
+		Cursor = Cursors::Arrow;
+		memcpy(slots[2].image, image, 0x40000);
+		CloseHandle(hDrive);
+		return 0;
+	}
+	private: int method_400(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
+	{
+		unsigned int j;
+		unsigned int dev;
+		unsigned int sum;
+		unsigned int i;
+		unsigned int k;
+		unsigned int n;
+		unsigned int pokeLen;
+		unsigned int index;
+		unsigned int dot;
+		unsigned char* dest;
+		unsigned short port;
+		unsigned char image[0x40000];
+		unsigned char data[0x8000];
+		unsigned int done;
+		unsigned char data8[8];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+		unsigned char code[0x180];
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		if (int_12 == 79)
+			memcpy(code, hitachiRead79, 0x180);
+		else if (int_12 == 59)
+			memcpy(code, hitachiRead59, 0x180);
+		else if (int_12 == 47)
+			memcpy(code, hitachiRead47, 0x180);
+		else if (int_12 == 36)
+			memcpy(code, hitachiRead36, 0x180);
+		else if (int_12 == 32)
+			memcpy(code, hitachiRead32, 0x180);
+		n = 0;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		Cursor = Cursors::WaitCursor;
+		pokeLen = 0x180;
+		memset(cdb, 0, 12);
+		cdb[0] = 0x55;                  // bare MODE SELECT(10): execute mode off
+		if (AtapiNonData(cdb, 12, dev, 1, &ctx) && AtapiNonData(cdb, 12, dev, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"Disable Execute Failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			return 1;
+		}
+		for (i = start; i < start + count; i++)
+		{
+			*(unsigned int*)(code + 2) = size;
+			*(unsigned int*)(code + 11) = i * size;
+			sum = 0;
+			for (k = 0; k < 0x17E; k++)
+				sum += code[k];
+			sum = 0x10000 - (sum & 0xFFFF);
+			code[0x17E] = sum & 0xFF;
+			code[0x17F] = (sum & 0xFF00) >> 8;
+			for (j = 0; j < pokeLen; j++)
+			{
+				memset(cdb, 0, 12);
+				cdb[0] = 0xE7;          // E7 'HIT' CC: poke a byte to 0x80000000 + j
+				cdb[1] = 'H';
+				cdb[2] = 'I';
+				cdb[3] = 'T';
+				cdb[4] = 0xCC;
+				cdb[5] = code[j];
+				cdb[8] = ((j + 0x80000000) & 0xFF000000) >> 24;
+				cdb[9] = ((j + 0x80000000) & 0xFF0000) >> 16;
+				cdb[10] = ((j + 0x80000000) & 0xFF00) >> 8;
+				cdb[11] = (j + 0x80000000) & 0xFF;
+				if (AtapiNonData(cdb, 12, dev, 1, &ctx))
+				{
+					textBox6->AppendText(String::Concat(S"Ram Poke Failed", S"\r\n"));
+					Cursor = Cursors::Arrow;
+					return 1;
+				}
+			}
+			memset(cdb, 0, 12);
+			memset(data8, 0, 8);
+			cdb[0] = 0x55;              // MODE SELECT(10): execute mode on
+			cdb[1] = 0x10;
+			cdb[8] = 8;
+			data8[1] = 6;
+			if (AtapiDataOut(cdb, 12, dev, 0x200, data8, &done, 8, 1, &ctx))
+			{
+				textBox6->AppendText(String::Concat(S"Execute Enable Failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				return 1;
+			}
+			memset(cdb, 0, 12);
+			cdb[0] = 0x55;              // MODE SELECT(10) 'HL': run the code, read its output
+			cdb[1] = 0x10;
+			cdb[3] = 'H';
+			cdb[4] = 'L';
+			cdb[6] = 1;
+			cdb[11] = 1;
+			if (AtapiDataIn(cdb, 12, dev, 0x200, data, &done, size, 1, &ctx))
+			{
+				textBox6->AppendText(String::Concat(S"Execute Failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				return 1;
+			}
+			dest = image + n * size;
+			memcpy(dest, data, size);
+			n++;
+			dot = i % dotEvery;
+			if (!dot)
+			{
+				textBox6->AppendText(S".");
+				Application::DoEvents();
+			}
+			memset(cdb, 0, 12);
+			memset(data8, 0, 8);
+			cdb[0] = 0x55;              // the same MODE SELECT(10) again
+			cdb[1] = 0x10;
+			cdb[8] = 8;
+			data8[1] = 6;
+			if (AtapiDataOut(cdb, 12, dev, 0x200, data8, &done, 8, 1, &ctx))
+			{
+				textBox6->AppendText(String::Concat(S"Execute Disable Failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				return 1;
+			}
+			pokeLen = 16;
+		}
+		Cursor = Cursors::Arrow;
+		memcpy(slots[2].image, image, 0x40000);
+		return 0;
+	}
+	private: int method_401(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
+	{
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		HANDLE hDrive;
+		unsigned int sum;
+		unsigned int i;
+		unsigned int k;
+		char* letter;
+		unsigned int n;
+		unsigned char* sense;
+		unsigned int dot;
+		unsigned char* dest;
+		unsigned char image[0x40000];
+		unsigned char data[0x8000];
+		unsigned char param[16];
+		DWORD returned;
+		char path[7];
+		unsigned char buffer[62];
+		unsigned char code[0x180];
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 1;
+		}
+		if (int_12 == 79)
+			memcpy(code, hitachiRead79, 0x180);
+		else if (int_12 == 59)
+			memcpy(code, hitachiRead59, 0x180);
+		else if (int_12 == 47)
+			memcpy(code, hitachiRead47, 0x180);
+		else if (int_12 == 36)
+			memcpy(code, hitachiRead36, 0x180);
+		else if (int_12 == 32)
+			memcpy(code, hitachiRead32, 0x180);
+		n = 0;
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return 1;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+			return 1;
+		Cursor = Cursors::WaitCursor;
+		for (i = start; i < start + count; i++)
+		{
+			*(unsigned int*)(code + 2) = size;
+			*(unsigned int*)(code + 11) = i * size;
+			sum = 0;
+			for (k = 0; k < 0x17E; k++)
+				sum += code[k];
+			sum = 0x10000 - (sum & 0xFFFF);
+			code[0x17E] = sum & 0xFF;
+			code[0x17F] = (sum & 0xFF00) >> 8;
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0x55;         // bare MODE SELECT(10): execute mode off
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+			spt->TimeOutValue = 15;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) &&
+				!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+			{
+				textBox6->AppendText(String::Concat(S"Disable Execute Failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				CloseHandle(hDrive);
+				return 1;
+			}
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0x55;         // MODE SELECT(10): configure the upload
+			spt->Cdb[1] = 0x10;
+			spt->Cdb[8] = 16;
+			spt->Cdb[11] = 1;
+			memset(param, 0, 16);
+			param[9] = 6;
+			param[10] = 'H';
+			param[11] = 'L';
+			param[12] = 0;
+			param[13] = 0;
+			param[14] = 1;
+			param[15] = 0x80;
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_OUT;
+			spt->DataTransferLength = 16;
+			spt->TimeOutValue = 15;
+			spt->DataBuffer = param;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) ||
+				(sense[2] & 0x0F))
+			{
+				textBox6->AppendText(String::Concat(S"Configure Upload Failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				CloseHandle(hDrive);
+				return 1;
+			}
+			memset(spt, 0, 62);
+			memset(uploadBufScsi, 0, 0x188);
+			spt->Cdb[0] = 0x55;         // MODE SELECT(10) 'HL' + the routine: upload it
+			spt->Cdb[1] = 0x10;
+			spt->Cdb[7] = 1;
+			spt->Cdb[8] = 0x88;
+			spt->Cdb[11] = 1;
+			memset(uploadBufScsi, 0, 0x188);
+			uploadBufScsi[4] = 'H';
+			uploadBufScsi[5] = 'L';
+			memcpy(uploadBufScsi + 8, code, 0x180);
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_OUT;
+			spt->DataTransferLength = 0x188;
+			spt->TimeOutValue = 15;
+			spt->DataBuffer = uploadBufScsi;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) ||
+				(sense[2] & 0x0F))
+			{
+				textBox6->AppendText(String::Concat(S"Upload buffer failed", S"\r\n"));
+				CloseHandle(hDrive);
+				Cursor = Cursors::Arrow;
+				return 1;
+			}
+			memset(data, 0, 0x8000);
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0x55;         // MODE SELECT(10) 'HL': run the code, read its output
+			spt->Cdb[1] = 0x10;
+			spt->Cdb[3] = 'H';
+			spt->Cdb[4] = 'L';
+			spt->Cdb[6] = 1;
+			spt->Cdb[11] = 1;
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_IN;
+			spt->DataTransferLength = size;
+			spt->TimeOutValue = 15;
+			spt->DataBuffer = data;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+			{
+				textBox6->AppendText(String::Concat(S"Ram Execute Failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				CloseHandle(hDrive);
+				return 1;
+			}
+			dest = image + n * size;
+			memcpy(dest, data, size);
+			n++;
+			dot = i % dotEvery;
+			if (!dot)
+			{
+				textBox6->AppendText(S".");
+				Application::DoEvents();
+			}
+		}
+		Cursor = Cursors::Arrow;
+		memcpy(slots[2].image, image, 0x40000);
+		CloseHandle(hDrive);
+		return 0;
+	}
+	private: int method_402(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
+	{
+		unsigned int sum;
+		unsigned int dev;
+		unsigned int i;
+		unsigned int k;
+		unsigned int n;
+		unsigned int index;
+		unsigned int dot;
+		unsigned char* dest;
+		unsigned short port;
+		unsigned int total = size * count;
+		unsigned char image[0x40000];
+		unsigned char data[0x8000];
+		unsigned int done;
+		unsigned char param[22];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+		unsigned char code[0x180];
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		if (int_12 == 79)
+			memcpy(code, hitachiRead79, 0x180);
+		else if (int_12 == 59)
+			memcpy(code, hitachiRead59, 0x180);
+		else if (int_12 == 47)
+			memcpy(code, hitachiRead47, 0x180);
+		else if (int_12 == 36)
+			memcpy(code, hitachiRead36, 0x180);
+		else if (int_12 == 32)
+			memcpy(code, hitachiRead32, 0x180);
+		n = 0;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		Cursor = Cursors::WaitCursor;
+		for (i = start; i < start + count; i++)
+		{
+			*(unsigned int*)(code + 2) = size;
+			*(unsigned int*)(code + 11) = i * size;
+			sum = 0;
+			for (k = 0; k < 0x17E; k++)
+				sum += code[k];
+			sum = 0x10000 - (sum & 0xFFFF);
+			code[0x17E] = sum & 0xFF;
+			code[0x17F] = (sum & 0xFF00) >> 8;
+			memset(cdb, 0, 12);
+			cdb[0] = 0x55;              // bare MODE SELECT(10): execute mode off
+			if (AtapiNonData(cdb, 12, dev, 1, &ctx) && AtapiNonData(cdb, 12, dev, 1, &ctx))
+			{
+				textBox6->AppendText(String::Concat(S"Disable Execute Failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				return 1;
+			}
+			memset(cdb, 0, 12);
+			cdb[0] = 0x55;              // MODE SELECT(10): configure the upload
+			cdb[1] = 0x10;
+			cdb[8] = 16;
+			cdb[11] = 1;
+			memset(param, 0, 22);
+			param[9] = 6;
+			param[10] = 'H';
+			param[11] = 'L';
+			param[12] = 0;
+			param[13] = 0;
+			param[14] = 1;
+			param[15] = 0x80;
+			if (AtapiDataOut(cdb, 12, dev, 0x200, param, &done, 16, 1, &ctx))
+			{
+				textBox6->AppendText(String::Concat(S"Configure Upload Failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				return 1;
+			}
+			memset(cdb, 0, 12);
+			cdb[0] = 0x55;              // MODE SELECT(10) 'HL' + the routine: upload it
+			cdb[1] = 0x10;
+			cdb[7] = 1;
+			cdb[8] = 0x88;
+			cdb[11] = 1;
+			memset(uploadBufAta, 0, 0x188);
+			uploadBufAta[4] = 'H';
+			uploadBufAta[5] = 'L';
+			memcpy(uploadBufAta + 8, code, 0x180);
+			if (AtapiDataOut(cdb, 12, dev, 0x200, uploadBufAta, &done, 0x188, 1, &ctx))
+			{
+				textBox6->AppendText(String::Concat(S"Upload buffer failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				return 1;
+			}
+			memset(cdb, 0, 12);
+			cdb[0] = 0x55;              // MODE SELECT(10) 'HL': run the code, read its output
+			cdb[1] = 0x10;
+			cdb[3] = 'H';
+			cdb[4] = 'L';
+			cdb[6] = 1;
+			cdb[11] = 1;
+			if (AtapiDataIn(cdb, 12, dev, 0x200, data, &done, size, 1, &ctx))
+			{
+				textBox6->AppendText(String::Concat(S"Execute Failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				return 1;
+			}
+			dest = image + n * size;
+			memcpy(dest, data, size);
+			n++;
+			dot = i % dotEvery;
+			if (!dot)
+			{
+				textBox6->AppendText(S".");
+				Application::DoEvents();
+			}
+		}
+		Cursor = Cursors::Arrow;
+		memcpy(slots[2].image, image, total);
+		return 0;
+	}
+	private: int method_403(unsigned char* pByte_0, unsigned int uint_0, unsigned int uint_1)
+	{
+		if (int_13 == 1 && int_15 == 0)
+		{
+			if (method_404(pByte_0, uint_0, uint_1))
+				return 1;
+		}
+		else if (int_13 == 2 && int_15 == 0)
+		{
+			if (method_406(pByte_0, uint_0, uint_1))
+				return 1;
+		}
+		else if (int_13 == 3 && int_15 == 0)
+		{
+			if (method_408(pByte_0, uint_0, uint_1))
+				return 1;
+		}
+		else if (int_13 == 1 && int_15 == 1)
+		{
+			if (method_405(pByte_0, uint_0, uint_1))
+				return 1;
+		}
+		else if (int_13 == 2 && int_15 == 1)
+		{
+			if (method_407(pByte_0, uint_0, uint_1))
+				return 1;
+		}
+		else if (int_13 == 3 && int_15 == 1)
+		{
+			if (method_409(pByte_0, uint_0, uint_1))
+				return 1;
+		}
+		else
+			return 1;
+		return 0;
+	}
+	private: int method_404(unsigned char* image, unsigned int addr, unsigned int len)
+	{
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		unsigned int total;
+		unsigned char* buf;
+		unsigned int i;
+		HANDLE hDrive;
+		unsigned int sum;
+		unsigned char* p;
+		char* letter;
+		String* drive;
+		unsigned char* src;
+		unsigned char* sense;
+		DWORD returned;
+		unsigned char addrBytes[4];
+		char path[7];
+		unsigned char buffer[62];
+		unsigned short test = 0xFF;
+
+		if (comboBox16->Items->Count == 0)
+		{
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);        // JungleFlasher never set the hook here
+			return 1;
+		}
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		drive = comboBox16->Text->Substring(0, 1);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return 1;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+		{
+			textBox6->AppendText(String::Concat(S"Failed to open drive ", drive, S"\r\n"));
+			return 1;
+		}
+		addrBytes[3] = addr & 0xFF;
+		addrBytes[2] = (addr & 0xFF00) >> 8;
+		addrBytes[1] = (addr & 0xFF0000) >> 16;
+		addrBytes[0] = (addr & 0xFF000000) >> 24;
+		method_6(addrBytes, 4, 0);
+		textBox6->AppendText(String::Concat(S"Flashing Sector", S" ", string_0, S"\r\n"));
+		total = len + 0x888;            // header, two code blocks, the sector and a checksum, rounded up to 4
+		if (total & 3)
+			total = total + (4 - (total & 3));
+		buf = (unsigned char*)malloc(total);
+		if (!buf)
+		{
+			CloseHandle(hDrive);
+			return 1;
+		}
+		memset(buf, 0, total);
+		if (*(unsigned char*)&test == 0)    // a big-endian host: swap addr and len (never true on x86)
+		{
+			i = addr;
+			((unsigned char*)&addr)[0] = ((unsigned char*)&i)[3];
+			((unsigned char*)&addr)[1] = ((unsigned char*)&i)[2];
+			((unsigned char*)&addr)[2] = ((unsigned char*)&i)[1];
+			((unsigned char*)&addr)[3] = ((unsigned char*)&i)[0];
+			((unsigned char*)&i)[0] = ((unsigned char*)&len)[3];
+			((unsigned char*)&i)[1] = ((unsigned char*)&len)[2];
+			((unsigned char*)&i)[2] = ((unsigned char*)&len)[1];
+			((unsigned char*)&i)[3] = ((unsigned char*)&len)[0];
+		}
+		else
+			i = len;
+		*(unsigned int*)(hitachiFlashHeader + 8) = addr;
+		*(unsigned int*)(hitachiFlashHeader + 30) = addr;
+		*(unsigned int*)(hitachiFlashHeader + 48) = i;
+		if (int_12 == 79)
+			hitachiFlashHeader[64] = 0xF1;
+		else if (int_12 == 59)
+			hitachiFlashHeader[64] = 0xDD;
+		else if (int_12 == 47)
+			hitachiFlashHeader[64] = 0xD9;
+		else if (int_12 == 36)
+			hitachiFlashHeader[64] = 0xD1;
+		else if (int_12 == 32)
+			hitachiFlashHeader[64] = 0xD5;
+		memcpy(buf, hitachiFlashHeader, 74);
+		p = buf + 74;
+		memcpy(p, hitachiFlashCode1, 0x470);
+		p = buf + 0x4BA;
+		memcpy(p, hitachiFlashCode2, 0x3CC);
+		p = buf + 0x886;
+		src = image + (addr - 0x90000000);
+		memcpy(p, src, len);
+		sum = 0;
+		for (i = 0; i < total - 2; i++)
+			sum += buf[i];
+		sum = 0x10000 - (sum & 0xFFFF);
+		buf[total - 2] = sum & 0xFF;
+		buf[total - 1] = (sum & 0xFF00) >> 8;
+		memset(spt, 0, 62);
+		spt->Cdb[0] = 0xE7;             // E7 'HIT' 3B 06: upload to RAM
+		spt->Cdb[1] = 'H';
+		spt->Cdb[2] = 'I';
+		spt->Cdb[3] = 'T';
+		spt->Cdb[4] = 0x3B;
+		spt->Cdb[5] = 6;
+		spt->Cdb[10] = (total & 0xFF00) >> 8;
+		spt->Cdb[11] = total & 0xFF;
+		spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		spt->CdbLength = 12;
+		spt->SenseInfoLength = 18;
+		spt->DataIn = SCSI_IOCTL_DATA_OUT;
+		spt->DataTransferLength = total;
+		spt->TimeOutValue = 15;
+		spt->DataBuffer = buf;
+		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Sector Upload Failed", S"\r\n"));
+			CloseHandle(hDrive);
+			return 1;
+		}
+		memset(spt, 0, 62);
+		spt->Cdb[0] = 0xE7;             // E7 'HIT' 3B 07: execute it
+		spt->Cdb[1] = 'H';
+		spt->Cdb[2] = 'I';
+		spt->Cdb[3] = 'T';
+		spt->Cdb[4] = 0x3B;
+		spt->Cdb[5] = 7;
+		spt->Cdb[11] = 1;
+		spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		spt->CdbLength = 12;
+		spt->SenseInfoLength = 18;
+		spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+		spt->TimeOutValue = 15;
+		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH, spt, 62, spt, 62, &returned, NULL) ||
+			(sense[2] & 0x0F))
+		{
+			textBox6->AppendText(String::Concat(S"Flash Code Execute Failed!", S"\r\n"));
+			CloseHandle(hDrive);
+			return 1;
+		}
+		CloseHandle(hDrive);
+		free(buf);
+		return 0;
+	}
+	private: int method_405(unsigned char* image, unsigned int addr, unsigned int len)
+	{
+		unsigned char* buf;
+		unsigned int total;
+		unsigned int i;
+		unsigned int sum;
+		unsigned char* p;
+		unsigned int dev;
+		unsigned int index;
+		unsigned char* src;
+		unsigned short port;
+		unsigned int done;
+		unsigned char cdb[12];
+		GStruct3 ctx;
+		unsigned char addrBytes[4];
+		unsigned short test = 0xFF;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		addrBytes[3] = addr & 0xFF;
+		addrBytes[2] = (addr & 0xFF00) >> 8;
+		addrBytes[1] = (addr & 0xFF0000) >> 16;
+		addrBytes[0] = (addr & 0xFF000000) >> 24;
+		method_6(addrBytes, 4, 0);
+		textBox6->AppendText(String::Concat(S"Flashing Sector", S" ", string_0, S"\r\n"));
+		total = len + 0x888;            // header, two code blocks, the sector and a checksum, rounded up to 4
+		if (total & 3)
+			total = total + (4 - (total & 3));
+		buf = (unsigned char*)malloc(total);
+		if (!buf)
+			return 1;
+		memset(buf, 0, total);
+		if (*(unsigned char*)&test == 0)    // a big-endian host: swap addr and len (never true on x86)
+		{
+			i = addr;
+			((unsigned char*)&addr)[0] = ((unsigned char*)&i)[3];
+			((unsigned char*)&addr)[1] = ((unsigned char*)&i)[2];
+			((unsigned char*)&addr)[2] = ((unsigned char*)&i)[1];
+			((unsigned char*)&addr)[3] = ((unsigned char*)&i)[0];
+			((unsigned char*)&i)[0] = ((unsigned char*)&len)[3];
+			((unsigned char*)&i)[1] = ((unsigned char*)&len)[2];
+			((unsigned char*)&i)[2] = ((unsigned char*)&len)[1];
+			((unsigned char*)&i)[3] = ((unsigned char*)&len)[0];
+		}
+		else
+			i = len;
+		*(unsigned int*)(hitachiFlashHeader + 8) = addr;
+		*(unsigned int*)(hitachiFlashHeader + 30) = addr;
+		*(unsigned int*)(hitachiFlashHeader + 48) = i;
+		if (int_12 == 79)
+			hitachiFlashHeader[64] = 0xF1;
+		else if (int_12 == 59)
+			hitachiFlashHeader[64] = 0xDD;
+		else if (int_12 == 47)
+			hitachiFlashHeader[64] = 0xD9;
+		else if (int_12 == 36)
+			hitachiFlashHeader[64] = 0xD1;
+		else if (int_12 == 32)
+			hitachiFlashHeader[64] = 0xD5;
+		memcpy(buf, hitachiFlashHeader, 74);
+		p = buf + 74;
+		memcpy(p, hitachiFlashCode1, 0x470);
+		p = buf + 0x4BA;
+		memcpy(p, hitachiFlashCode2, 0x3CC);
+		p = buf + 0x886;
+		src = image + (addr - 0x90000000);
+		memcpy(p, src, len);
+		sum = 0;
+		for (i = 0; i < total - 2; i++)
+			sum += buf[i];
+		sum = 0x10000 - (sum & 0xFFFF);
+		buf[total - 2] = sum & 0xFF;
+		buf[total - 1] = (sum & 0xFF00) >> 8;
+		Cursor = Cursors::WaitCursor;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		memset(cdb, 0, 12);
+		cdb[0] = 0xE7;                  // E7 'HIT' 3B 06: upload to RAM
+		cdb[1] = 'H';
+		cdb[2] = 'I';
+		cdb[3] = 'T';
+		cdb[4] = 0x3B;
+		cdb[5] = 6;
+		cdb[10] = (total & 0xFF00) >> 8;
+		cdb[11] = total & 0xFF;
+		if (AtapiDataOut(cdb, 12, dev, 0x200, buf, &done, total, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"Ram Upload Dump Failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			return 1;
+		}
+		memset(cdb, 0, 12);
+		cdb[0] = 0xE7;                  // E7 'HIT' 3B 07: execute it
+		cdb[1] = 'H';
+		cdb[2] = 'I';
+		cdb[3] = 'T';
+		cdb[4] = 0x3B;
+		cdb[5] = 7;
+		cdb[11] = 1;
+		if (AtapiNonData(cdb, 12, dev, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"Flash Code Execute Failed!", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			free(buf);
+			return 1;
+		}
+		Cursor = Cursors::Arrow;
+		free(buf);
+		return 0;
+	}
+	private: int method_406(unsigned char* image, unsigned int addr, unsigned int len)
+	{
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		unsigned char* buf;
+		unsigned int total;
+		unsigned int j;
+		HANDLE hDrive;
+		unsigned int i;
+		unsigned int sum;
+		unsigned char* p;
+		char* letter;
+		String* drive;
+		unsigned int dot;
+		unsigned char* src;
+		unsigned char data8[8];
+		DWORD returned;
+		unsigned char addrBytes[4];
+		char path[7];
+		unsigned char* sense;
+		unsigned char buffer[62];
+		unsigned short test = 0xFF;
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 1;
+		}
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		drive = comboBox16->Text->Substring(0, 1);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return 1;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+		{
+			textBox6->AppendText(String::Concat(S"Failed to open drive ", drive, S"\r\n"));
+			return 1;
+		}
+		Cursor = Cursors::WaitCursor;
+		addrBytes[3] = addr & 0xFF;
+		addrBytes[2] = (addr & 0xFF00) >> 8;
+		addrBytes[1] = (addr & 0xFF0000) >> 16;
+		addrBytes[0] = (addr & 0xFF000000) >> 24;
+		method_6(addrBytes, 4, 0);
+		textBox6->AppendText(String::Concat(S"Flashing Sector", S" ", string_0, S"\r\n"));
+		total = len + 0x888;            // header, two code blocks, the sector and a checksum, rounded up to 4
+		if (total & 3)
+			total = total + (4 - (total & 3));
+		buf = (unsigned char*)malloc(total);
+		if (!buf)
+		{
+			textBox6->AppendText(String::Concat(S"Malloc failed!", S"\r\n"));
+			CloseHandle(hDrive);
+			Cursor = Cursors::Arrow;
+			return 1;
+		}
+		memset(buf, 0, total);
+		if (*(unsigned char*)&test == 0)    // a big-endian host: swap addr and len (never true on x86)
+		{
+			i = addr;
+			((unsigned char*)&addr)[0] = ((unsigned char*)&i)[3];
+			((unsigned char*)&addr)[1] = ((unsigned char*)&i)[2];
+			((unsigned char*)&addr)[2] = ((unsigned char*)&i)[1];
+			((unsigned char*)&addr)[3] = ((unsigned char*)&i)[0];
+			((unsigned char*)&i)[0] = ((unsigned char*)&len)[3];
+			((unsigned char*)&i)[1] = ((unsigned char*)&len)[2];
+			((unsigned char*)&i)[2] = ((unsigned char*)&len)[1];
+			((unsigned char*)&i)[3] = ((unsigned char*)&len)[0];
+		}
+		else
+			i = len;
+		*(unsigned int*)(hitachiFlashHeader + 8) = addr;
+		*(unsigned int*)(hitachiFlashHeader + 30) = addr;
+		*(unsigned int*)(hitachiFlashHeader + 48) = i;
+		if (int_12 == 79)
+			hitachiFlashHeader[64] = 0xF1;
+		else if (int_12 == 59)
+			hitachiFlashHeader[64] = 0xDD;
+		else if (int_12 == 47)
+			hitachiFlashHeader[64] = 0xD9;
+		else if (int_12 == 36)
+			hitachiFlashHeader[64] = 0xD1;
+		else if (int_12 == 32)
+			hitachiFlashHeader[64] = 0xD5;
+		memcpy(buf, hitachiFlashHeader, 74);
+		p = buf + 74;
+		memcpy(p, hitachiFlashCode1, 0x470);
+		p = buf + 0x4BA;
+		memcpy(p, hitachiFlashCode2, 0x3CC);
+		p = buf + 0x886;
+		src = image + (addr - 0x90000000);
+		memcpy(p, src, len);
+		sum = 0;
+		for (i = 0; i < total - 2; i++)
+			sum += buf[i];
+		sum = 0x10000 - (sum & 0xFFFF);
+		buf[total - 2] = sum & 0xFF;
+		buf[total - 1] = (sum & 0xFF00) >> 8;
+		for (j = 0; j < total; j++)
+		{
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0xE7;         // E7 'HIT' CC: poke a byte to 0x80000000 + j
+			spt->Cdb[1] = 'H';
+			spt->Cdb[2] = 'I';
+			spt->Cdb[3] = 'T';
+			spt->Cdb[4] = 0xCC;
+			spt->Cdb[5] = buf[j];
+			spt->Cdb[8] = ((j + 0x80000000) & 0xFF000000) >> 24;
+			spt->Cdb[9] = ((j + 0x80000000) & 0xFF0000) >> 16;
+			spt->Cdb[10] = ((j + 0x80000000) & 0xFF00) >> 8;
+			spt->Cdb[11] = (j + 0x80000000) & 0xFF;
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+			spt->TimeOutValue = 15;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+			{
+				textBox6->AppendText(String::Concat(S"Ram Poke Upload Failed", S"\r\n"));
+				CloseHandle(hDrive);
+				Cursor = Cursors::Arrow;
+				free(buf);
+				return 1;
+			}
+			dot = j % 0x100;
+			if (!dot)
+			{
+				textBox6->AppendText(S".");
+				Application::DoEvents();
+			}
+		}
+		memset(spt, 0, 62);
+		spt->Cdb[0] = 0x55;             // MODE SELECT(10): execute mode on
+		spt->Cdb[1] = 0x10;
+		spt->Cdb[8] = 8;
+		memset(data8, 0, 8);
+		data8[1] = 6;
+		spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		spt->CdbLength = 12;
+		spt->SenseInfoLength = 18;
+		spt->DataIn = SCSI_IOCTL_DATA_OUT;
+		spt->DataTransferLength = 8;
+		spt->TimeOutValue = 15;
+		spt->DataBuffer = data8;
+		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+		{
+			textBox6->AppendText(String::Concat(S"Set (59E) bit 3 via Mode Select(10) failed", S"\r\n"));
+			CloseHandle(hDrive);
+			Cursor = Cursors::Arrow;
+			free(buf);
+			return 1;
+		}
+		memset(spt, 0, 62);
+		spt->Cdb[0] = 0x55;             // MODE SELECT(10) 'HL': run the code
+		spt->Cdb[1] = 0x10;
+		spt->Cdb[3] = 'H';
+		spt->Cdb[4] = 'L';
+		spt->Cdb[6] = 1;
+		spt->Cdb[11] = 1;
+		spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		spt->CdbLength = 12;
+		spt->SenseInfoLength = 18;
+		spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+		spt->TimeOutValue = 15;
+		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+		{
+			textBox6->AppendText(String::Concat(S"Flash Code Execute Failed!", S"\r\n"));
+			CloseHandle(hDrive);
+			Cursor = Cursors::Arrow;
+			free(buf);
+			return 1;
+		}
+		CloseHandle(hDrive);
+		Cursor = Cursors::Arrow;
+		free(buf);
+		return 0;
+	}
+	private: int method_407(unsigned char* image, unsigned int addr, unsigned int len)
+	{
+		unsigned char* buf;
+		unsigned int total;
+		unsigned int j;
+		unsigned int i;
+		unsigned int sum;
+		unsigned int dev;
+		unsigned char* p;
+		unsigned int index;
+		unsigned int dot;
+		unsigned char* src;
+		unsigned short port;
+		unsigned int done;
+		unsigned char data8[8];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+		unsigned char addrBytes[4];
+		unsigned short test = 0xFF;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		addrBytes[3] = addr & 0xFF;
+		addrBytes[2] = (addr & 0xFF00) >> 8;
+		addrBytes[1] = (addr & 0xFF0000) >> 16;
+		addrBytes[0] = (addr & 0xFF000000) >> 24;
+		method_6(addrBytes, 4, 0);
+		textBox6->AppendText(String::Concat(S"Flashing Sector", S" ", string_0, S"\r\n"));
+		total = len + 0x888;            // header, two code blocks, the sector and a checksum, rounded up to 4
+		if (total & 3)
+			total = total + (4 - (total & 3));
+		buf = (unsigned char*)malloc(total);
+		if (!buf)
+			return 1;
+		memset(buf, 0, total);
+		if (*(unsigned char*)&test == 0)    // a big-endian host: swap addr and len (never true on x86)
+		{
+			i = addr;
+			((unsigned char*)&addr)[0] = ((unsigned char*)&i)[3];
+			((unsigned char*)&addr)[1] = ((unsigned char*)&i)[2];
+			((unsigned char*)&addr)[2] = ((unsigned char*)&i)[1];
+			((unsigned char*)&addr)[3] = ((unsigned char*)&i)[0];
+			((unsigned char*)&i)[0] = ((unsigned char*)&len)[3];
+			((unsigned char*)&i)[1] = ((unsigned char*)&len)[2];
+			((unsigned char*)&i)[2] = ((unsigned char*)&len)[1];
+			((unsigned char*)&i)[3] = ((unsigned char*)&len)[0];
+		}
+		else
+			i = len;
+		*(unsigned int*)(hitachiFlashHeader + 8) = addr;
+		*(unsigned int*)(hitachiFlashHeader + 30) = addr;
+		*(unsigned int*)(hitachiFlashHeader + 48) = i;
+		if (int_12 == 79)
+			hitachiFlashHeader[64] = 0xF1;
+		else if (int_12 == 59)
+			hitachiFlashHeader[64] = 0xDD;
+		else if (int_12 == 47)
+			hitachiFlashHeader[64] = 0xD9;
+		else if (int_12 == 36)
+			hitachiFlashHeader[64] = 0xD1;
+		else if (int_12 == 32)
+			hitachiFlashHeader[64] = 0xD5;
+		memcpy(buf, hitachiFlashHeader, 74);
+		p = buf + 74;
+		memcpy(p, hitachiFlashCode1, 0x470);
+		p = buf + 0x4BA;
+		memcpy(p, hitachiFlashCode2, 0x3CC);
+		p = buf + 0x886;
+		src = image + (addr - 0x90000000);
+		memcpy(p, src, len);
+		sum = 0;
+		for (i = 0; i < total - 2; i++)
+			sum += buf[i];
+		sum = 0x10000 - (sum & 0xFFFF);
+		buf[total - 2] = sum & 0xFF;
+		buf[total - 1] = (sum & 0xFF00) >> 8;
+		Cursor = Cursors::WaitCursor;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		memset(cdb, 0, 12);
+		cdb[0] = 0x55;                  // bare MODE SELECT(10): execute mode off
+		if (AtapiNonData(cdb, 12, dev, 1, &ctx) && AtapiNonData(cdb, 12, dev, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"Disable Execute Failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			return 1;
+		}
+		for (j = 0; j < total; j++)
+		{
+			memset(cdb, 0, 12);
+			cdb[0] = 0xE7;              // E7 'HIT' CC: poke a byte to 0x80000000 + j
+			cdb[1] = 'H';
+			cdb[2] = 'I';
+			cdb[3] = 'T';
+			cdb[4] = 0xCC;
+			cdb[5] = buf[j];
+			cdb[8] = ((j + 0x80000000) & 0xFF000000) >> 24;
+			cdb[9] = ((j + 0x80000000) & 0xFF0000) >> 16;
+			cdb[10] = ((j + 0x80000000) & 0xFF00) >> 8;
+			cdb[11] = (j + 0x80000000) & 0xFF;
+			if (AtapiNonData(cdb, 12, dev, 1, &ctx))
+			{
+				textBox6->AppendText(String::Concat(S"Ram Poke Failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				return 1;
+			}
+			dot = j % 0x100;
+			if (!dot)
+			{
+				textBox6->AppendText(S".");
+				Application::DoEvents();
+			}
+		}
+		memset(cdb, 0, 12);
+		memset(data8, 0, 8);
+		cdb[0] = 0x55;                  // MODE SELECT(10): execute mode on
+		cdb[1] = 0x10;
+		cdb[8] = 8;
+		data8[1] = 6;
+		if (AtapiDataOut(cdb, 12, dev, 0x200, data8, &done, 8, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"Execute Enable Failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			return 1;
+		}
+		memset(cdb, 0, 12);
+		cdb[0] = 0x55;                  // MODE SELECT(10) 'HL': run the code
+		cdb[1] = 0x10;
+		cdb[3] = 'H';
+		cdb[4] = 'L';
+		cdb[6] = 1;
+		cdb[11] = 1;
+		if (AtapiNonData(cdb, 12, dev, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"Execute Failed..", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			return 1;
+		}
+		free(buf);
+		Cursor = Cursors::Arrow;
+		return 0;
+	}
+	private: int method_408(unsigned char* image, unsigned int addr, unsigned int len)
+	{
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		unsigned int total;
+		unsigned char* buf;
+		unsigned int i;
+		HANDLE hDrive;
+		unsigned int sum;
+		unsigned int chunk;
+		unsigned char* p;
+		unsigned int chunks;
+		char* letter;
+		unsigned char* sense;
+		String* drive;
+		unsigned char* src;
+		unsigned char param[16];
+		DWORD returned;
+		unsigned char addrBytes[4];
+		char path[7];
+		unsigned char buffer[62];
+		unsigned short test = 0xFF;
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 1;
+		}
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		drive = comboBox16->Text->Substring(0, 1);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return 1;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+		{
+			textBox6->AppendText(String::Concat(S"Failed to open drive ", drive, S"\r\n"));
+			return 1;
+		}
+		Cursor = Cursors::WaitCursor;
+		addrBytes[3] = addr & 0xFF;
+		addrBytes[2] = (addr & 0xFF00) >> 8;
+		addrBytes[1] = (addr & 0xFF0000) >> 16;
+		addrBytes[0] = (addr & 0xFF000000) >> 24;
+		method_6(addrBytes, 4, 0);
+		textBox6->AppendText(String::Concat(S"Flashing Sector", S" ", string_0, S"\r\n"));
+		total = len + 0x888;            // header, two code blocks, the sector and a checksum, rounded up to 4
+		if (total & 3)
+			total = total + (4 - (total & 3));
+		buf = (unsigned char*)malloc(total);
+		if (!buf)
+		{
+			CloseHandle(hDrive);
+			return 1;
+		}
+		memset(buf, 0, total);
+		if (*(unsigned char*)&test == 0)    // a big-endian host: swap addr and len (never true on x86)
+		{
+			i = addr;
+			((unsigned char*)&addr)[0] = ((unsigned char*)&i)[3];
+			((unsigned char*)&addr)[1] = ((unsigned char*)&i)[2];
+			((unsigned char*)&addr)[2] = ((unsigned char*)&i)[1];
+			((unsigned char*)&addr)[3] = ((unsigned char*)&i)[0];
+			((unsigned char*)&i)[0] = ((unsigned char*)&len)[3];
+			((unsigned char*)&i)[1] = ((unsigned char*)&len)[2];
+			((unsigned char*)&i)[2] = ((unsigned char*)&len)[1];
+			((unsigned char*)&i)[3] = ((unsigned char*)&len)[0];
+		}
+		else
+			i = len;
+		*(unsigned int*)(hitachiFlashHeader + 8) = addr;
+		*(unsigned int*)(hitachiFlashHeader + 30) = addr;
+		*(unsigned int*)(hitachiFlashHeader + 48) = i;
+		if (int_12 == 79)
+			hitachiFlashHeader[64] = 0xF1;
+		else if (int_12 == 59)
+			hitachiFlashHeader[64] = 0xDD;
+		else if (int_12 == 47)
+			hitachiFlashHeader[64] = 0xD9;
+		else if (int_12 == 36)
+			hitachiFlashHeader[64] = 0xD1;
+		else if (int_12 == 32)
+			hitachiFlashHeader[64] = 0xD5;
+		memcpy(buf, hitachiFlashHeader, 74);
+		p = buf + 74;
+		memcpy(p, hitachiFlashCode1, 0x470);
+		p = buf + 0x4BA;
+		memcpy(p, hitachiFlashCode2, 0x3CC);
+		p = buf + 0x886;
+		src = image + (addr - 0x90000000);
+		memcpy(p, src, len);
+		sum = 0;
+		for (i = 0; i < total - 2; i++)
+			sum += buf[i];
+		sum = 0x10000 - (sum & 0xFFFF);
+		buf[total - 2] = sum & 0xFF;
+		buf[total - 1] = (sum & 0xFF00) >> 8;
+		memset(spt, 0, 62);
+		spt->Cdb[0] = 0x55;             // bare MODE SELECT(10): execute mode off
+		spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		spt->CdbLength = 12;
+		spt->SenseInfoLength = 18;
+		spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+		spt->TimeOutValue = 15;
+		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) &&
+			!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+		{
+			textBox6->AppendText(String::Concat(S"Disable Execute Failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			CloseHandle(hDrive);
+			free(buf);
+			return 1;
+		}
+		memset(spt, 0, 62);
+		spt->Cdb[0] = 0x55;             // MODE SELECT(10): configure the upload
+		spt->Cdb[1] = 0x10;
+		spt->Cdb[8] = 16;
+		spt->Cdb[11] = 1;
+		memset(param, 0, 16);
+		param[9] = 6;
+		param[10] = 'H';
+		param[11] = 'L';
+		param[12] = (total & 0xFF000000) >> 24;
+		param[13] = (total & 0xFF0000) >> 16;
+		param[14] = (total & 0xFF00) >> 8;
+		param[15] = total & 0xFF;
+		spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		spt->CdbLength = 12;
+		spt->SenseInfoLength = 18;
+		spt->DataIn = SCSI_IOCTL_DATA_OUT;
+		spt->DataTransferLength = 16;
+		spt->TimeOutValue = 15;
+		spt->DataBuffer = param;
+		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) ||
+			(sense[2] & 0x0F))
+		{
+			textBox6->AppendText(String::Concat(S"Configure Upload Failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			CloseHandle(hDrive);
+			free(buf);
+			return 1;
+		}
+		chunks = total / 0x7F8;
+		if (total % 0x7F8)
+			chunks++;
+		sum = 0;
+		for (i = 0; i < chunks; i++)
+		{
+			if (i != chunks - 1)
+				chunk = 0x800;
+			else
+				chunk = total % 0x7F8 + 8;
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0x55;         // MODE SELECT(10) 'HL' + a chunk: upload it
+			spt->Cdb[1] = 0x10;
+			spt->Cdb[7] = (chunk & 0xFF00) >> 8;
+			spt->Cdb[8] = chunk & 0xFF;
+			spt->Cdb[11] = 1;
+			memset(uploadChunk, 0, 0x800);
+			uploadChunk[4] = 'H';
+			uploadChunk[5] = 'L';
+			memcpy(uploadChunk + 8, buf + i * 0x7F8, chunk - 8);
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_OUT;
+			spt->DataTransferLength = chunk;
+			spt->TimeOutValue = 15;
+			spt->DataBuffer = uploadChunk;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) ||
+				(sense[2] & 0x0F))
+			{
+				textBox6->AppendText(String::Concat(S"Upload buffer failed", S"\r\n"));
+				CloseHandle(hDrive);
+				Cursor = Cursors::Arrow;
+				free(buf);
+				return 1;
+			}
+		}
+		memset(spt, 0, 62);
+		spt->Cdb[0] = 0x55;             // MODE SELECT(10) 'HL': run the code
+		spt->Cdb[1] = 0x10;
+		spt->Cdb[3] = 'H';
+		spt->Cdb[4] = 'L';
+		spt->Cdb[6] = 1;
+		spt->Cdb[11] = 1;
+		spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		spt->CdbLength = 12;
+		spt->SenseInfoLength = 18;
+		spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+		spt->TimeOutValue = 15;
+		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+		{
+			textBox6->AppendText(String::Concat(S"Ram Execute Failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			CloseHandle(hDrive);
+			free(buf);
+			return 1;
+		}
+		Cursor = Cursors::Arrow;
+		CloseHandle(hDrive);
+		free(buf);
+		return 0;
+	}
+	private: int method_409(unsigned char* image, unsigned int addr, unsigned int len)
+	{
+		unsigned int total;
+		unsigned char* buf;
+		unsigned int i;
+		unsigned int sum;
+		unsigned int dev;
+		unsigned int chunk;
+		unsigned char* p;
+		unsigned int chunks;
+		unsigned int index;
+		unsigned char* src;
+		unsigned short port;
+		unsigned int done;
+		unsigned char param[16];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+		unsigned char addrBytes[4];
+		unsigned short test = 0xFF;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channels[index].port;
+		if (channels[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		addrBytes[3] = addr & 0xFF;
+		addrBytes[2] = (addr & 0xFF00) >> 8;
+		addrBytes[1] = (addr & 0xFF0000) >> 16;
+		addrBytes[0] = (addr & 0xFF000000) >> 24;
+		method_6(addrBytes, 4, 0);
+		textBox6->AppendText(String::Concat(S"Flashing Sector", S" ", string_0, S"\r\n"));
+		total = len + 0x888;            // header, two code blocks, the sector and a checksum, rounded up to 4
+		if (total & 3)
+			total = total + (4 - (total & 3));
+		buf = (unsigned char*)malloc(total);
+		if (!buf)
+			return 1;
+		memset(buf, 0, total);
+		if (*(unsigned char*)&test == 0)    // a big-endian host: swap addr and len (never true on x86)
+		{
+			i = addr;
+			((unsigned char*)&addr)[0] = ((unsigned char*)&i)[3];
+			((unsigned char*)&addr)[1] = ((unsigned char*)&i)[2];
+			((unsigned char*)&addr)[2] = ((unsigned char*)&i)[1];
+			((unsigned char*)&addr)[3] = ((unsigned char*)&i)[0];
+			((unsigned char*)&i)[0] = ((unsigned char*)&len)[3];
+			((unsigned char*)&i)[1] = ((unsigned char*)&len)[2];
+			((unsigned char*)&i)[2] = ((unsigned char*)&len)[1];
+			((unsigned char*)&i)[3] = ((unsigned char*)&len)[0];
+		}
+		else
+			i = len;
+		*(unsigned int*)(hitachiFlashHeader + 8) = addr;
+		*(unsigned int*)(hitachiFlashHeader + 30) = addr;
+		*(unsigned int*)(hitachiFlashHeader + 48) = i;
+		if (int_12 == 79)
+			hitachiFlashHeader[64] = 0xF1;
+		else if (int_12 == 59)
+			hitachiFlashHeader[64] = 0xDD;
+		else if (int_12 == 47)
+			hitachiFlashHeader[64] = 0xD9;
+		else if (int_12 == 36)
+			hitachiFlashHeader[64] = 0xD1;
+		else if (int_12 == 32)
+			hitachiFlashHeader[64] = 0xD5;
+		memcpy(buf, hitachiFlashHeader, 74);
+		p = buf + 74;
+		memcpy(p, hitachiFlashCode1, 0x470);
+		p = buf + 0x4BA;
+		memcpy(p, hitachiFlashCode2, 0x3CC);
+		p = buf + 0x886;
+		src = image + (addr - 0x90000000);
+		memcpy(p, src, len);
+		sum = 0;
+		for (i = 0; i < total - 2; i++)
+			sum += buf[i];
+		sum = 0x10000 - (sum & 0xFFFF);
+		buf[total - 2] = sum & 0xFF;
+		buf[total - 1] = (sum & 0xFF00) >> 8;
+		Cursor = Cursors::WaitCursor;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		memset(cdb, 0, 12);
+		cdb[0] = 0x55;                  // bare MODE SELECT(10): execute mode off
+		if (AtapiNonData(cdb, 12, dev, 1, &ctx) && AtapiNonData(cdb, 12, dev, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"Disable Execute Failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			return 1;
+		}
+		memset(cdb, 0, 12);
+		cdb[0] = 0x55;                  // MODE SELECT(10): configure the upload
+		cdb[1] = 0x10;
+		cdb[8] = 16;
+		cdb[11] = 1;
+		memset(param, 0, 16);
+		param[9] = 6;
+		param[10] = 'H';
+		param[11] = 'L';
+		param[12] = (total & 0xFF000000) >> 24;
+		param[13] = (total & 0xFF0000) >> 16;
+		param[14] = (total & 0xFF00) >> 8;
+		param[15] = total & 0xFF;
+		if (AtapiDataOut(cdb, 12, dev, 0x200, param, &done, 16, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"Configure Upload Failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			free(buf);
+			return 1;
+		}
+		chunks = total / 0x7F8;
+		if (total % 0x7F8)
+			chunks++;
+		sum = 0;
+		for (i = 0; i < chunks; i++)
+		{
+			if (i != chunks - 1)
+				chunk = 0x800;
+			else
+				chunk = total % 0x7F8 + 8;
+			memset(cdb, 0, 12);
+			cdb[0] = 0x55;              // MODE SELECT(10) 'HL' + a chunk: upload it
+			cdb[1] = 0x10;
+			cdb[7] = (chunk & 0xFF00) >> 8;
+			cdb[8] = chunk & 0xFF;
+			cdb[11] = 1;
+			memset(uploadChunkAta, 0, 0x800);
+			uploadChunkAta[4] = 'H';
+			uploadChunkAta[5] = 'L';
+			memcpy(uploadChunkAta + 8, buf + i * 0x7F8, chunk - 8);
+			if (AtapiDataOut(cdb, 12, dev, 0x200, uploadChunkAta, &done, chunk, 1, &ctx))
+			{
+				textBox6->AppendText(String::Concat(S"Upload buffer failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				free(buf);
+				return 1;
+			}
+		}
+		memset(cdb, 0, 12);
+		memset(param, 0, 16);
+		cdb[0] = 0x55;                  // MODE SELECT(10) 'HL': run the code
+		cdb[1] = 0x10;
+		cdb[3] = 'H';
+		cdb[4] = 'L';
+		cdb[6] = 1;
+		cdb[11] = 1;
+		if (AtapiNonData(cdb, 12, dev, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"Mode Select Execute Failed!", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			free(buf);
+			return 1;
+		}
+		Cursor = Cursors::Arrow;
+		free(buf);
+		return 0;
+	}
+	private: int method_410()
+	{
+		struct usb_device* dev;
+		struct usb_bus* bus;
+		struct usb_bus* busses;
+
+		usb_init();
+		usb_find_busses();
+		usb_find_devices();
+		busses = usb_get_busses();
+		usb_set_debug(4);
+		for (bus = busses; bus; bus = bus->next)
+		{
+			for (dev = bus->devices; dev; dev = dev->next)
+			{
+				if (dev->descriptor.idVendor == 0x11D4 && dev->descriptor.idProduct == 0x8333)
+				{
+					bool_5 = true;
+					usbState.flag12 = 1;
+					pictureBox8->Visible = true;
+					pictureBox9->Visible = true;
+					pictureBox10->Visible = false;
+					pictureBox11->Visible = false;
+					return 1;
+				}
+			}
+		}
+		bool_5 = false;
+		usbState.flag12 = 0;
+		usbState.handle2 = 0;
+		pictureBox8->Visible = false;
+		pictureBox9->Visible = false;
+		pictureBox10->Visible = true;
+		pictureBox11->Visible = true;
+		return 0;
+	}
+	private: int method_411()
+	{
+		struct usb_device* dev;
+		struct usb_bus* bus;
+		struct usb_bus* busses;
+
+		usb_init();
+		usb_find_busses();
+		usb_find_devices();
+		busses = usb_get_busses();
+		usb_set_debug(4);
+		for (bus = busses; bus; bus = bus->next)
+		{
+			for (dev = bus->devices; dev; dev = dev->next)
+			{
+				if (dev->descriptor.idVendor == 0x11D4 && dev->descriptor.idProduct == 0x8337)
+				{
+					bool_7 = true;
+					usbState.flag13 = 1;
+					if (!usbState.flag12)
+					{
+						pictureBox8->Visible = true;
+						pictureBox9->Visible = true;
+						pictureBox10->Visible = false;
+						pictureBox11->Visible = false;
+					}
+					return 1;
+				}
+			}
+		}
+		bool_7 = false;
+		usbState.flag13 = 0;
+		usbState.handle3 = 0;
+		if (!usbState.flag12)
+		{
+			pictureBox8->Visible = false;
+			pictureBox9->Visible = false;
+			pictureBox10->Visible = true;
+			pictureBox11->Visible = true;
+		}
+		return 0;
+	}
+	private: void method_412()
+	{
+		char cmd[64] = {0};
+		char reply[64] = {0};
+		int cmdLen = 1;
+		int replyLen = 4;
+		cmd[0] = 0;
+		if (method_416(cmd, cmdLen, reply, replyLen) == 1)
+		{
+			textBox6->AppendText(String::Concat(S"Version ", Convert::ToString(reply[2]), S"."));
+			textBox6->AppendText(String::Concat(Convert::ToString(reply[3]), S"\r\n"));
+			string_23 = String::Concat(Convert::ToString(reply[2]), S".", Convert::ToString(reply[3]));
+		}
+	}
+	private: void method_413()
+	{
+		char cmd[64] = {0};
+		char reply[64] = {0};
+		int cmdLen = 1;
+		int replyLen = 4;
+		cmd[0] = 0;
+		if (method_417(cmd, cmdLen, reply, replyLen) == 1)
+		{
+			textBox6->AppendText(String::Concat(S"Version ", Convert::ToString(reply[2]), S"."));
+			textBox6->AppendText(String::Concat(Convert::ToString(reply[3]), S"\r\n"));
+			string_24 = String::Concat(Convert::ToString(reply[2]), S".", Convert::ToString(reply[3]));
+		}
+	}
+	private: void method_414()
+	{
+		char cmd[64] = {0};
+		char reply[64] = {0};
+		int cmdLen = 1;
+		int replyLen = 4;
+		cmd[0] = 0;
+		if (method_416(cmd, cmdLen, reply, replyLen) == 1)
+			string_23 = String::Concat(Convert::ToString(reply[2]), S".", Convert::ToString(reply[3]));
+	}
+	private: void method_415()
+	{
+		char cmd[64] = {0};
+		char reply[64] = {0};
+		int cmdLen = 1;
+		int replyLen = 4;
+		cmd[0] = 0;
+		if (method_417(cmd, cmdLen, reply, replyLen) == 1)
+			string_24 = String::Concat(Convert::ToString(reply[2]), S".", Convert::ToString(reply[3]));
+	}
+	private: int method_416(char* out, int outLen, char* in, int inLen)
+	{
+		if (!usbState.altProduct)
+		{
+			if (!usbState.handle2)
+			{
+				method_420();
+				usbState.handle = usbState.handle2;
+			}
+		}
+		else if (!usbState.handle)
+		{
+			method_421();
+			usbState.handle = usbState.handle3;
+		}
+		if (usb_bulk_write(usbState.handle, 1, out, outLen, 10000) == outLen)
+		{
+			if (inLen)
+			{
+				if (usb_bulk_read(usbState.handle, 0x81, in, inLen, 5000) == inLen)
+					return 1;
+				return 0;
+			}
+			return 1;
+		}
+		return 0;
+	}
+	private: int method_417(char* out, int outLen, char* in, int inLen)
+	{
+		if (!usbState.handle3)
+			method_421();
+		if (usb_bulk_write(usbState.handle3, 1, out, outLen, 10000) == outLen)
+		{
+			if (inLen)
+			{
+				if (usb_bulk_read(usbState.handle3, 0x81, in, inLen, 5000) == inLen)
+					return 1;
+				return 0;
+			}
+			return 1;
+		}
+		return 0;
+	}
+	private: int method_418(char sbyte_0, unsigned short ushort_0)
+	{
+		char cmd[64] = {0};
+		char reply[64] = {0};
+		int cmdLen = 3;
+		int replyLen = 1;
+		cmd[0] = sbyte_0 + 16;
+		cmd[2] = (ushort_0 & 0xFF00) >> 8;
+		cmd[1] = ushort_0 & 0xFF;
+		if (method_416(cmd, cmdLen, reply, replyLen) == 1)
+		{
+			if (replyLen == 1 && reply[0] == sbyte_0 + 16)
+				return 1;
+			printf("write Partial\r\n");
+			return 0;
+		}
+		printf("write Failed\r\n");
+		return 0;
+	}
+	private: void method_419(char sbyte_0, unsigned char* pByte_0)
+	{
+		char cmd[64] = {0};
+		char reply[64] = {0};
+		int cmdLen = 1;
+		int replyLen = 3;
+		cmd[0] = sbyte_0 + 32;
+		if (method_416(cmd, cmdLen, reply, replyLen) == 1)
+		{
+			if (replyLen == 3 && reply[0] == sbyte_0 + 32)
+			{
+				pByte_0[0] = reply[1];
+				pByte_0[1] = reply[2];
+				return;
+			}
+			printf("read Partial\r\n");
+		}
+		else
+			printf("read Failed\r\n");
+	}
+	private: int method_420()
+	{
+		struct usb_device* dev;
+		struct usb_bus* bus;
+		struct usb_bus* busses;
+
+		if (!usbState.flag12)
+			return 0;
+		usb_init();
+		usb_find_busses();
+		usb_find_devices();
+		busses = usb_get_busses();
+		usb_set_debug(4);
+		for (bus = busses; bus; bus = bus->next)
+		{
+			for (dev = bus->devices; dev; dev = dev->next)
+			{
+				if (dev->descriptor.idVendor == 0x11D4 && dev->descriptor.idProduct == 0x8333)
+				{
+					usbState.handle2 = usb_open(dev);
+					usbState.handle = usbState.handle2;
+				}
+			}
+		}
+		if (!usbState.handle2)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"error: device not found!", S"LibUSB", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 0;
+		}
+		if (usb_set_configuration(usbState.handle2, 1) < 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"error: setting config failed", S"LibUSB", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+			UnhookWindowsHookEx(hForm1Hook);
+			usb_close(usbState.handle);
+			usbState.handle2 = 0;
+			return 0;
+		}
+		if (usb_claim_interface(usbState.handle2, 0) < 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"error: claiming interface failed", S"LibUSB", MessageBoxButtons::OK,
+				MessageBoxIcon::Exclamation);
+			UnhookWindowsHookEx(hForm1Hook);
+			usb_close(usbState.handle2);
+			usbState.handle2 = 0;
+			return 0;
+		}
+		method_414();
+		method_424(2);
+		bool_9 = false;
+		return 1;
+	}
+	private: int method_421()
+	{
+		struct usb_device* dev;
+		struct usb_bus* bus;
+		struct usb_bus* busses;
+
+		if (!usbState.flag13)
+			return 0;
+		usb_init();
+		usb_find_busses();
+		usb_find_devices();
+		busses = usb_get_busses();
+		usb_set_debug(4);
+		for (bus = busses; bus; bus = bus->next)
+		{
+			for (dev = bus->devices; dev; dev = dev->next)
+			{
+				if (dev->descriptor.idVendor == 0x11D4 && dev->descriptor.idProduct == 0x8337)
+				{
+					usbState.handle3 = usb_open(dev);
+					usbState.handle = usbState.handle3;
+				}
+			}
+		}
+		if (!usbState.handle3)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"error: device not found!", S"LibUSB", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+			UnhookWindowsHookEx(hForm1Hook);
+			return 0;
+		}
+		if (usb_set_configuration(usbState.handle3, 1) < 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"error: setting config failed", S"LibUSB", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+			UnhookWindowsHookEx(hForm1Hook);
+			usb_close(usbState.handle3);
+			usbState.handle3 = 0;
+			return 0;
+		}
+		if (usb_claim_interface(usbState.handle3, 0) < 0)
+		{
+			hForm1Hook = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"error: claiming interface failed", S"LibUSB", MessageBoxButtons::OK,
+				MessageBoxIcon::Exclamation);
+			UnhookWindowsHookEx(hForm1Hook);
+			usb_close(usbState.handle3);
+			usbState.handle3 = 0;
+			return 0;
+		}
+		method_415();
+		return 1;
+	}
+	private: int method_422()
+	{
+		if (!usbState.flag12)
+			return 1;
+		if (!usbState.handle2)
+		{
+			usbState.handle = 0;
+			return 1;
+		}
+		if (!usbState.handle2)
+		{
+			usbState.handle = 0;
+			return 1;
+		}
+		if (usb_release_interface(usbState.handle2, 0) < 0)
+			return 0;
+		if (usb_close(usbState.handle2) < 0)
+			return 0;
+		usbState.handle2 = 0;
+		usbState.handle = 0;
+		return 1;
+	}
+	private: int method_423()
+	{
+		if (!usbState.flag13)
+			return 1;
+		if (!usbState.handle3)
+		{
+			usbState.handle = 0;
+			return 1;
+		}
+		if (!usbState.handle3)
+		{
+			usbState.handle = 0;
+			return 1;
+		}
+		if (usb_release_interface(usbState.handle3, 0) < 0)
+			return 0;
+		if (usb_close(usbState.handle3) < 0)
+			return 0;
+		usbState.handle3 = 0;
+		usbState.handle = 0;
+		return 1;
+	}
+	private: int method_424(unsigned char byte_0)
+	{
+		char cmd[64] = {0};
+		char reply[64] = {0};
+		int cmdLen = 1;
+		int replyLen = 1;
+		if (byte_0 == 1)
+			cmd[0] = 1;
+		else if (byte_0 == 2)
+			cmd[0] = 2;
+		else if (byte_0 == 5)
+			cmd[0] = 5;
+		else if (byte_0 == 6)
+			cmd[0] = 6;
+		else if (byte_0 == 7)
+			cmd[0] = 7;
+		else if (byte_0 == 8)
+			cmd[0] = 8;
+		else if (byte_0 == 88)
+			cmd[0] = 9;
+		else if (byte_0 == 9)
+			cmd[0] = 0xA8;
+		else if (byte_0 == 10)
+			cmd[0] = 0xFD;
+		else if (byte_0 == 11)
+			cmd[0] = 0xFE;
+		else
+			return 0;
+		if (method_416(cmd, cmdLen, reply, replyLen) == 1)
+		{
+			if (replyLen == 1 && reply[0] == cmd[0])
+				return 1;
+			return 0;
+		}
+		return 0;
+	}
 	};
 }

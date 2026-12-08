@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Print methods of the reference as ildasm shows them, for writing their MC++.
 
-usage: show_il.py [--il work\\il\\jf.il] [--short] <name> [<name> ...]
+usage: show_il.py [--il work\\il\\jf.il] [--short | --compact] <name> [<name> ...]
 
 <name> is a method's name (method_361), or Type::name (ns0.Form1::method_361, <Module>::smethod_30) when
 several types have one by that name. --short drops the noise from signatures (the CallConvCdecl and
@@ -60,10 +60,46 @@ def shorten(text):
     return text
 
 
+def compact(text, width=118):
+    """The method in few lines: its signature on one line, the locals, then the instructions packed several
+    to a line (`IL_0012 ldc.i4.s 13`, separated by `|`), with call signatures reduced to the callee's name."""
+    text = shorten(text)
+    lines = [l.strip() for l in text.splitlines()]
+    # Join an instruction's continuation lines (multi-line call signatures, switch tables) to it.
+    joined = []
+    for l in lines:
+        if not l or l.startswith('//') or l in ('{', '}') or l.startswith(('.maxstack', '.vtentry', '} // end')):
+            continue
+        if joined and not re.match(r'^(IL_[0-9a-f]+:|\.|\}|\{|catch|finally|fault|filter)', l):
+            joined[-1] += ' ' + l
+        else:
+            joined.append(l)
+    out, row = [], ''
+    for l in joined:
+        if not l.startswith('IL_'):
+            if row:
+                out.append(row)
+                row = ''
+            out.append(re.sub(r'\s+', ' ', l))
+            continue
+        l = re.sub(r'^IL_([0-9a-f]+):\s*', r'\1 ', l)
+        l = re.sub(r'(call|callvirt|newobj|ldftn)\s+(instance\s+)?\S+(\s+\*)?\s+([^\s(]+)\(.*\)$', r'\1 \4', l)
+        l = re.sub(r'\s+', ' ', l)
+        if row and len(row) + len(l) + 3 > width:
+            out.append(row)
+            row = ''
+        row = l if not row else row + ' | ' + l
+    if row:
+        out.append(row)
+    return '\n'.join(out)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--il', default=r'work\il\jf.il')
     ap.add_argument('--short', action='store_true')
+    ap.add_argument('--compact', action='store_true',
+                    help='--short, packed several instructions to a line, call signatures dropped')
     ap.add_argument('names', nargs='+')
     a = ap.parse_args()
     ms = methods(a.il)
@@ -73,7 +109,7 @@ def main():
             print('===== %s: not found' % want)
         for k in hits:
             print('=====', k)
-            print(shorten(ms[k]) if a.short else ms[k])
+            print(compact(ms[k]) if a.compact else shorten(ms[k]) if a.short else ms[k])
 
 
 if __name__ == '__main__':

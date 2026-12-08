@@ -7,12 +7,15 @@ compiled IL is identical to the release's, function by function.
 
 - **Done:** the reference (release minus obfuscation, `tools/jfref`), its IL-identical rebuild
   (`build.ps1`, 870/870), the VS .NET 2003 pilot (baseline commit `5c4d68c`), and
-  **`docs/DECOMPILATION.md` phase A** (2026-12-08): `src/` is the whole program, every method written or
-  stubbed with the reference's signature, and it builds; 114 of 114 written bodies match, 74.7% of the IL
-  (`reports/src_match.txt`).
-- **Next: phase B**, function by function, in the order DECOMPILATION.md gives (the drive-facing code
-  first: `ata.cpp`'s register and ATA layer, `portio.cpp`, then storage/SetupAPI, then `Form1`'s drive
-  flows). Its per-function workflow and the playbook are in that file.
+  **`docs/DECOMPILATION.md` phases A and B** (2026-12-08): `src/` is the whole program with every method
+  written, it builds, and all 870 of 870 method bodies match the reference, 100% of the IL, with no
+  issues outside the bodies (`reports/src_match.txt`).
+- **Next: phase C**, the whole program (DECOMPILATION.md): definition order, data layout, resources, and
+  the match report's "Other differences" (the seven libusb signatures, one native name). Its comparator
+  is still to be written.
+- **The user's goal after matching: phase E.** Once phase C makes the whole program match, tag that
+  commit as the known good starting point and add a VS .NET 2003 solution that builds it (proven by
+  `match_il.py`, designer checked), so the user can modify JungleFlasher on a branch.
 - Keep this section current when a phase ends.
 
 ## Starting a session

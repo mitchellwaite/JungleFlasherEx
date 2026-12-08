@@ -6,10 +6,36 @@
 # written ones get readable names, paired below.
 <Module> = <Module>
 <Module>::WinMain = <Module>::smethod_89
+# The debug STL's special members that no IL calls (<xlocale> and <xstring> under _DEBUG instantiate them):
+# paired here, the 18 functions they call through calls.
+<Module>::std.allocator<void>.__ctor = <Module>::smethod_39
+<Module>::std._DebugHeapString.__ctor = <Module>::smethod_40
+<Module>::std._Timevec.__ctor = <Module>::smethod_41
+<Module>::std.locale.__ctor = <Module>::smethod_44
+<Module>::std.basic_string<char,std::char_traits<char>,std::_DebugHeapAllocator<char> >.__dtor = <Module>::smethod_48
 # ata.cpp
 <Module>::UsbReadBlock2 = <Module>::smethod_4
 <Module>::UsbWriteBlock = <Module>::smethod_5
 <Module>::GetTime = <Module>::smethod_6
+<Module>::ReadReg8 = <Module>::smethod_0
+<Module>::ReadReg16 = <Module>::smethod_1
+<Module>::WriteReg8 = <Module>::smethod_2
+<Module>::WriteReg16 = <Module>::smethod_3
+<Module>::WaitReg = <Module>::smethod_7
+<Module>::AtaCommand = <Module>::smethod_8
+<Module>::PioDataIn = <Module>::smethod_9
+<Module>::PioDataOut = <Module>::smethod_10
+<Module>::AtaNonData = <Module>::smethod_11
+<Module>::AtaDataIn = <Module>::smethod_12
+<Module>::AtaDataOut = <Module>::smethod_13
+<Module>::AtapiPacket = <Module>::smethod_14
+<Module>::AtapiNonData = <Module>::smethod_15
+<Module>::AtapiDataIn = <Module>::smethod_16
+<Module>::AtapiDataOut = <Module>::smethod_17
+<Module>::PrintAtaErrorCode = <Module>::smethod_18
+<Module>::PrintAtaResult = <Module>::smethod_19
+<Module>::SetAtaRegs = <Module>::smethod_20
+<Module>::InitAtaContext = <Module>::smethod_21
 # usbdev.cpp: the Xecuter X360USB PRO over libusb-win32
 <Module>::UsbReadReg8 = <Module>::smethod_22
 <Module>::UsbReadReg16 = <Module>::smethod_23
@@ -22,8 +48,23 @@
 <Module>::UsbTransfer = <Module>::smethod_30
 # hooks.cpp
 <Module>::CBTProc = <Module>::smethod_33
+<Module>::CBTProcMain = <Module>::smethod_31
+<Module>::CBTProcDvdKey = <Module>::smethod_32
+<Module>::CBTProcSpoof = <Module>::smethod_34
+<Module>::CBTProcRgh = <Module>::smethod_35
 # setupdi.cpp
 <Module>::FindPciAtaChannels = <Module>::smethod_85
+<Module>::FindHdcChannels = <Module>::smethod_81
+<Module>::FindVt6421Channels = <Module>::smethod_82
+<Module>::FindViaChannels = <Module>::smethod_83
+<Module>::FindScsiChannels = <Module>::smethod_84
+<Module>::FindPciSataChannels = <Module>::smethod_86
+<Module>::GetWinfordIoProblem = <Module>::smethod_87
+# crypto.cpp: rijndael-alg-fst.c v3.0
+<Module>::rijndaelKeySetupEnc = <Module>::smethod_142
+<Module>::rijndaelKeySetupDec = <Module>::smethod_143
+<Module>::rijndaelEncrypt = <Module>::smethod_144
+<Module>::rijndaelDecrypt = <Module>::smethod_145
 # md5.cpp, md5wrapper.cpp: MD5 (RFC 1321 as class MD5) and the md5wrapper helper
 <Module>::MD5.MD5Init = <Module>::smethod_100
 <Module>::MD5.MD5Update = <Module>::smethod_101
@@ -44,11 +85,44 @@
 <Module>::md5wrapper.getHashFromFile#2 = <Module>::smethod_116
 # devinst.cpp
 <Module>::GetDrivesDevInstByDeviceNumber = <Module>::smethod_123
+<Module>::EnumComPorts = <Module>::smethod_118
+<Module>::ReadUsbLocation = <Module>::smethod_119
+<Module>::ReadUsbDriverKey = <Module>::smethod_120
+<Module>::ReenumerateDevices = <Module>::smethod_121
+<Module>::RemoveDriveByLetter = <Module>::smethod_122
+<Module>::DisableDriveByLetter = <Module>::smethod_124
+<Module>::EnableCdromDevices = <Module>::smethod_125
+<Module>::SetCdromDevicesState = <Module>::smethod_126
+# usbhub.cpp
+<Module>::GetStringDescriptor = <Module>::smethod_127
+<Module>::GetDeviceStrings = <Module>::smethod_128
+<Module>::EnumerateHubPorts = <Module>::smethod_129
+<Module>::EnumerateHostController = <Module>::smethod_130
+<Module>::EnumerateUsbDevices = <Module>::smethod_131
 # portio.cpp
 <Module>::PortioReadByte = <Module>::smethod_133
 <Module>::GetExeFolder = <Module>::smethod_146
 <Module>::InstallDriver = <Module>::smethod_147
 <Module>::OpenPortio = <Module>::smethod_149
+<Module>::PortioWrite50 = <Module>::smethod_132
+<Module>::PortioWrite58 = <Module>::smethod_134
+<Module>::PortioWrite54 = <Module>::smethod_135
+<Module>::PortioRead64 = <Module>::smethod_136
+<Module>::PortioWrite5C = <Module>::smethod_137
+<Module>::PortioWrite0C = <Module>::smethod_138
+<Module>::PortioQuery98 = <Module>::smethod_139
+<Module>::PortioReadWord90 = <Module>::smethod_140
+<Module>::PortioWriteWord8C = <Module>::smethod_141
+<Module>::RemoveDriver = <Module>::smethod_148
+<Module>::ClosePortio = <Module>::smethod_150
+<Module>::InPortByte = <Module>::smethod_151
+<Module>::InPortWord = <Module>::smethod_152
+<Module>::InPciData = <Module>::smethod_153
+<Module>::OutPortByte = <Module>::smethod_154
+<Module>::OutPortWord = <Module>::smethod_155
+<Module>::OutPciAddress = <Module>::smethod_156
+<Module>::LastPciBus = <Module>::smethod_157
+<Module>::SetAtaPorts = <Module>::smethod_158
 #
 # The classes: generated with the reference's member names (tools\gen_class.py --all), so they pair by name;
 # members renamed when written are paired below.

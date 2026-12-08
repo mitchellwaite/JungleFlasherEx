@@ -106,10 +106,26 @@ namespace JungleFlasher
 			this->ResumeLayout(false);
 		}
 
-	private: void linkLabel2_LinkClicked(System::Object* sender, System::Windows::Forms::LinkLabelLinkClickedEventArgs* e) { PilotStub(); }
-	private: void method_0() { PilotStub(); }
-	private: void Welcome_Load(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_1(System::Object* sender, System::EventArgs* e) { PilotStub(); }
+	private: void linkLabel2_LinkClicked(System::Object* sender, System::Windows::Forms::LinkLabelLinkClickedEventArgs* e)
+	{
+		method_0();
+	}
+	private: void method_0()
+	{
+		linkLabel2->LinkVisited = true;
+		System::Diagnostics::Process::Start(S"irc://irc.efnet.org/JungleFlasher");
+	}
+	private: void Welcome_Load(System::Object* sender, System::EventArgs* e)
+	{
+		timer_0->Tick += new System::EventHandler(this, &Welcome::method_1);
+		timer_0->Interval = 4000;
+		timer_0->Start();
+	}
+	private: void method_1(System::Object* sender, System::EventArgs* e)
+	{
+		timer_0->Stop();
+		Close();
+	}
 	public: static Welcome() { timer_0 = new System::Windows::Forms::Timer(); }
 	};
 }

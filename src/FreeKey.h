@@ -432,7 +432,76 @@ namespace JungleFlasher
 				 ok2 = true;
 				 UpdateButton();
 			 }
-	private: void button4_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
+	private: void button4_Click(System::Object* sender, System::EventArgs* e)
+	{
+		OpenFileDialog* dlg;
+		FILE* file;
+		String* path;
+		int size;
+		char* name;
+		unsigned char key[16];
+		ok0 = false;
+		dlg = new OpenFileDialog();
+		dlg->Filter = S"Key file (*.bin)|*.bin|All Files (*.*)|*.*";
+		dlg->FileName = S"Key.bin";
+		dlg->DefaultExt = S".bin";
+		dlg->CheckFileExists = true;
+		dlg->CheckPathExists = true;
+		dlg->RestoreDirectory = false;
+		if (bool_4)
+			dlg->InitialDirectory = string_0;
+		if (dlg->ShowDialog() == DialogResult::OK)
+		{
+			path = System::IO::Path::GetFullPath(dlg->FileName);
+			name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+			file = fopen(name, "rb");
+			if (!file)
+			{
+				hFreeKeyHook = SetWindowsHookExA(WH_CBT, &CBTProcSpoof, 0, GetCurrentThreadId());
+				MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hFreeKeyHook);
+				textBox8->Text = "";
+				ok0 = false;
+				return;
+			}
+			fseek(file, 0, SEEK_END);
+			size = ftell(file);
+			rewind(file);
+			if (size != 16)
+			{
+				hFreeKeyHook = SetWindowsHookExA(WH_CBT, &CBTProcSpoof, 0, GetCurrentThreadId());
+				MessageBox::Show(S"Key file should be 16 bytes", S"Loading File", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hFreeKeyHook);
+				fclose(file);
+				textBox8->Text = "";
+				ok0 = false;
+				return;
+			}
+			if (fread(key, 16, 1, file) != 1)
+			{
+				hFreeKeyHook = SetWindowsHookExA(WH_CBT, &CBTProcSpoof, 0, GetCurrentThreadId());
+				MessageBox::Show(S"Key file should be 16 bytes", S"Loading File", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hFreeKeyHook);
+				fclose(file);
+				textBox8->Text = "";
+				ok0 = false;
+				return;
+			}
+			button1->Enabled = true;
+			textBox8->Text = dlg->FileName;
+			if (pByte_0)
+				free(pByte_0);
+			pByte_0 = (unsigned char*)malloc(16);
+			memcpy(pByte_0, key, 16);
+			fclose(file);
+			textBox1->Clear();
+			method_3(pByte_0, 16, 0);
+			textBox1->Text = string_2;
+			string_1 = dlg->FileName;
+			ok0 = true;
+			UpdateButton();
+		}
+	}
 	private: void UpdateButton()           // method_0
 			 {
 				 if (ok0 & ok3 & ok1 & ok2)
@@ -440,13 +509,140 @@ namespace JungleFlasher
 				 else
 					 button1->Enabled = false;
 			 }
-	private: int method_1(void* pVoid_0, char* pSbyte_0, int int_0) { PilotStub(); return 0; }
-	private: void method_2(unsigned char* pByte_6, unsigned int uint_0) { PilotStub(); }
-	private: void method_3(unsigned char* pByte_6, unsigned int uint_0, unsigned int uint_1) { PilotStub(); }
-	private: void textBox1_KeyPress(System::Object* sender, System::Windows::Forms::KeyPressEventArgs* e) { PilotStub(); }
-	private: void button2_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_4() { PilotStub(); }
-	private: int method_5(unsigned char* pByte_6, unsigned int uint_0) { PilotStub(); return 0; }
+	private: int method_1(void* pVoid_0, char* pSbyte_0, int int_0)
+	{
+		int i;
+		int n;
+		unsigned char val;
+		int last;
+		memset(pVoid_0, 0, int_0);
+		last = strlen(pSbyte_0) - 1;
+		for (i = last; i >= 0; i--)
+		{
+			if (pSbyte_0[i] >= 48 && pSbyte_0[i] <= 57)
+				val = pSbyte_0[i] - 48;
+			else if (pSbyte_0[i] >= 97 && pSbyte_0[i] <= 102)
+				val = pSbyte_0[i] - 96 + 9;
+			else if (pSbyte_0[i] >= 65 && pSbyte_0[i] <= 70)
+				val = pSbyte_0[i] - 64 + 9;
+			else
+				return 1;
+			n = last - i;
+			if (n & 1)
+				val = val << 4;
+			n = n >> 1;
+			if (n >= int_0 || n < 0)
+				break;
+			((unsigned char*)pVoid_0)[n] = ((unsigned char*)pVoid_0)[n] | val;
+		}
+		return 0;
+	}
+	private: void method_2(unsigned char* pByte_6, unsigned int uint_0)
+	{
+		String* hex;
+		String* text;
+		char buf[1];
+		for (unsigned int i = 0; i < uint_0; i++)
+		{
+			if (pByte_6[i] >= 32 && pByte_6[i] <= 126)
+			{
+				if (pByte_6[i] >= 97 && pByte_6[i] <= 122)
+					pByte_6[i] = pByte_6[i] - 32;
+				sprintf(buf, "%c", pByte_6[i]);
+				hex = "";
+				hex = String::Concat(hex, new String(buf));
+				text = String::Concat(text, hex);
+			}
+			else
+				text = String::Concat(text, S" ");
+		}
+		string_2 = text;
+	}
+	private: void method_3(unsigned char* pByte_6, unsigned int uint_0, unsigned int uint_1)
+	{
+		String* hex;
+		String* text;
+		char buf[2];
+		for (unsigned int i = 0; i < uint_0; i++)
+		{
+			sprintf(buf, "%02X", pByte_6[i]);
+			hex = "";
+			hex = String::Concat(hex, new String(buf));
+			text = String::Concat(text, hex);
+		}
+		string_2 = text;
+	}
+	private: void textBox1_KeyPress(System::Object* sender, System::Windows::Forms::KeyPressEventArgs* e)
+	{
+		button1->Enabled = false;
+		button2->Enabled = true;
+	}
+	private: void button2_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_4();
+	}
+	private: void method_4()
+	{
+		String* text;
+		String* hexByte;
+		unsigned char val;
+		char* p;
+		unsigned char key[16];
+		int i;
+		ok0 = false;
+		text = Convert::ToString(textBox1->Text);
+		if (textBox1->TextLength != 32)
+		{
+			hFreeKeyHook = SetWindowsHookExA(WH_CBT, &CBTProcSpoof, 0, GetCurrentThreadId());
+			MessageBox::Show(S"Key must be 16 Bytes (32 chars)", S"Edit DVD key", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hFreeKeyHook);
+			return;
+		}
+		for (i = 0; i < 32; i += 2)
+		{
+			hexByte = text->Substring(i, 2);
+			p = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(hexByte);
+			if (method_1(&val, p, 2))
+			{
+				hFreeKeyHook = SetWindowsHookExA(WH_CBT, &CBTProcSpoof, 0, GetCurrentThreadId());
+				MessageBox::Show(Parent, S"Key must be Hexdecimal, [0 - 9, A - F]", S"Edit DVD key", MessageBoxButtons::OK,
+					MessageBoxIcon::Hand);
+				UnhookWindowsHookEx(hFreeKeyHook);
+				return;
+			}
+			key[i / 2] = val;
+		}
+		if (textBox1->TextLength == 0)
+		{
+			textBox1->Text = "Typed Key";
+			string_1 = textBox1->Text;
+		}
+		pByte_0 = (unsigned char*)malloc(16);
+		memcpy(pByte_0, key, 16);
+		button1->Enabled = true;
+		button2->Enabled = false;
+		textBox1->Clear();
+		method_3(pByte_0, 16, 0);
+		textBox1->Text = string_2;
+		ok0 = true;
+		UpdateButton();
+	}
+	private: int method_5(unsigned char* pByte_6, unsigned int uint_0)
+	{
+		for (unsigned int i = 0; i < uint_0; i++)
+		{
+			if (pByte_6[i] == 32)
+				continue;
+			if (pByte_6[i] >= 48 && pByte_6[i] <= 57)
+				continue;
+			if (pByte_6[i] >= 97 && pByte_6[i] <= 122)
+				continue;
+			if (pByte_6[i] >= 65 && pByte_6[i] <= 90)
+				continue;
+			return 1;
+		}
+		return 0;
+	}
 	private: System::Void comboBox1_SelectedIndexChanged(System::Object *  sender, System::EventArgs *  e)
 			 {
 #include "../work/src_gen/freekey_arrays.inc"
@@ -621,7 +817,7 @@ namespace JungleFlasher
 				 {
 				 	comboBox1->SelectedIndex = 16;
 				 	label2->Text = S"";
-				 	hFreeKeyHook = SetWindowsHookExA(WH_CBT, &smethod_34, 0, GetCurrentThreadId());
+				 	hFreeKeyHook = SetWindowsHookExA(WH_CBT, &CBTProcSpoof, 0, GetCurrentThreadId());
 				 	MessageBox::Show(String::Concat(S"Cross spoofing between versions of Lite-On encrypted", S"\n",
 				 		S"iXtreme is not supported.", S"\n\n", S"Please load correct version."), S"Spoofing iXtreme",
 				 		MessageBoxButtons::OK, MessageBoxIcon::Error);
@@ -633,17 +829,211 @@ namespace JungleFlasher
 				 	label2->Text = S"";
 				 }
 			 }
-	private: void textBox1_TextChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button6_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button5_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_6() { PilotStub(); }
-	private: void method_7() { PilotStub(); }
-	private: void textBox2_KeyPress(System::Object* sender, System::Windows::Forms::KeyPressEventArgs* e) { PilotStub(); }
-	private: void textBox4_KeyPress(System::Object* sender, System::Windows::Forms::KeyPressEventArgs* e) { PilotStub(); }
-	private: void textBox1_Leave(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void textBox2_Leave(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void textBox4_Leave(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_8(System::Object* sender, System::Windows::Forms::MouseEventArgs* e) { PilotStub(); }
-	private: void button1_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
+	private: void textBox1_TextChanged(System::Object* sender, System::EventArgs* e)
+	{
+		ok0 = false;
+		UpdateButton();
+	}
+	private: void button6_Click(System::Object* sender, System::EventArgs* e)
+	{
+		OpenFileDialog* dlg;
+		FILE* file;
+		String* path;
+		int size;
+		char* name;
+		unsigned char inquiry[96];
+		ok1 = false;
+		dlg = new OpenFileDialog();
+		dlg->Filter = S"Inquiry file (*.bin)|*.bin|All Files (*.*)|*.*";
+		dlg->FileName = S"Inquiry.bin";
+		dlg->DefaultExt = S".bin";
+		dlg->CheckFileExists = true;
+		dlg->CheckPathExists = true;
+		dlg->RestoreDirectory = false;
+		if (bool_4)
+			dlg->InitialDirectory = string_0;
+		if (dlg->ShowDialog() == DialogResult::OK)
+		{
+			path = System::IO::Path::GetFullPath(dlg->FileName);
+			name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+			file = fopen(name, "rb");
+			if (!file)
+			{
+				hFreeKeyHook = SetWindowsHookExA(WH_CBT, &CBTProcSpoof, 0, GetCurrentThreadId());
+				MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hFreeKeyHook);
+				textBox8->Text = "";
+				ok0 = false;
+				return;
+			}
+			fseek(file, 0, SEEK_END);
+			size = ftell(file);
+			rewind(file);
+			if (size != 96)
+			{
+				hFreeKeyHook = SetWindowsHookExA(WH_CBT, &CBTProcSpoof, 0, GetCurrentThreadId());
+				MessageBox::Show(S"Inquiry file should be 96 bytes", S"Loading File", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hFreeKeyHook);
+				fclose(file);
+				textBox3->Text = "";
+				ok1 = false;
+				return;
+			}
+			if (fread(inquiry, 96, 1, file) != 1)
+			{
+				hFreeKeyHook = SetWindowsHookExA(WH_CBT, &CBTProcSpoof, 0, GetCurrentThreadId());
+				MessageBox::Show(S"Inquiry file should be 96 bytes", S"Loading File", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hFreeKeyHook);
+				fclose(file);
+				textBox3->Text = "";
+				ok1 = false;
+				return;
+			}
+			textBox3->Text = dlg->FileName;
+			if (pByte_4)
+				free(pByte_4);
+			pByte_4 = (unsigned char*)malloc(20);
+			memset(pByte_4, 32, 20);
+			memcpy(pByte_4, inquiry + 42, 20);
+			memcpy(pByte_1 + 42, pByte_4, 20);
+			memcpy(pByte_2 + 20, pByte_4, 20);
+			if (pByte_5)
+				free(pByte_5);
+			pByte_5 = (unsigned char*)malloc(4);
+			memset(pByte_5, 32, 4);
+			memcpy(pByte_5, inquiry + 38, 4);
+			memcpy(pByte_1 + 38, pByte_5, 4);
+			fclose(file);
+			textBox2->Clear();
+			method_2(pByte_4, 20);
+			textBox2->Text = string_2;
+			textBox4->Clear();
+			method_2(pByte_5, 4);
+			textBox4->Text = string_2;
+			string_1 = dlg->FileName;
+			ok1 = true;
+			ok2 = true;
+			UpdateButton();
+		}
+	}
+	private: void button5_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_6();
+		method_7();
+	}
+	private: void method_6()
+	{
+		String* text;
+		unsigned char* p;
+		unsigned char barcode[20];
+		ok1 = false;
+		text = Convert::ToString(textBox2->Text);
+		if (textBox2->TextLength != 20)
+		{
+			hFreeKeyHook = SetWindowsHookExA(WH_CBT, &CBTProcSpoof, 0, GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Cover Barcode must be 20 chars ( 17 alpha-numeric and 3 spaces)", S"\n",
+				S"e.g. [D608CG833907010F0___]"), S"Edit Drive Barcode", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hFreeKeyHook);
+			return;
+		}
+		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(text);
+		memcpy(barcode, p, 20);
+		if (method_5(barcode, 20))
+		{
+			hFreeKeyHook = SetWindowsHookExA(WH_CBT, &CBTProcSpoof, 0, GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"Cover Barcode must be 20 chars.. ( 17 alpha-numeric and 3 spaces)", S"\n",
+				S"e.g. [D608CG833907010F0___]"), S"Edit Drive Barcode", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hFreeKeyHook);
+			return;
+		}
+		if (textBox2->TextLength == 0)
+		{
+			textBox2->Text = "Typed Key";
+			string_1 = textBox2->Text;
+		}
+		if (pByte_4)
+			free(pByte_4);
+		pByte_4 = (unsigned char*)malloc(20);
+		memcpy(pByte_4, barcode, 20);
+		memcpy(pByte_1 + 42, pByte_4, 20);
+		memcpy(pByte_2 + 20, pByte_4, 20);
+		button5->Enabled = false;
+		textBox2->Clear();
+		method_2(pByte_4, 20);
+		textBox2->Text = string_2;
+		ok1 = true;
+		UpdateButton();
+	}
+	private: void method_7()
+	{
+		String* text;
+		unsigned char* p;
+		unsigned char rev[4];
+		ok2 = false;
+		text = Convert::ToString(textBox4->Text);
+		if (textBox4->TextLength != 4)
+		{
+			hFreeKeyHook = SetWindowsHookExA(WH_CBT, &CBTProcSpoof, 0, GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"H/W rev is 4 charachers", S"\n", S"e.g. [A0A1]"), S"Edit Drive Barcode",
+				MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hFreeKeyHook);
+			return;
+		}
+		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(text);
+		memcpy(rev, p, 4);
+		if (method_5(rev, 4))
+		{
+			hFreeKeyHook = SetWindowsHookExA(WH_CBT, &CBTProcSpoof, 0, GetCurrentThreadId());
+			MessageBox::Show(String::Concat(S"H/W rev is 4 charachers", S"\n", S"e.g. [A0A1]"), S"Edit H/W Rev",
+				MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hFreeKeyHook);
+			return;
+		}
+		if (textBox4->TextLength == 0)
+		{
+			textBox4->Text = "Typed Key";
+			string_1 = textBox4->Text;
+		}
+		if (pByte_5)
+			free(pByte_5);
+		pByte_5 = (unsigned char*)malloc(4);
+		memcpy(pByte_5, rev, 4);
+		memcpy(pByte_1 + 38, rev, 4);
+		button5->Enabled = false;
+		textBox4->Clear();
+		method_2(rev, 4);
+		textBox4->Text = string_2;
+		ok2 = true;
+		UpdateButton();
+	}
+	private: void textBox2_KeyPress(System::Object* sender, System::Windows::Forms::KeyPressEventArgs* e)
+	{
+		button1->Enabled = false;
+		button5->Enabled = true;
+	}
+	private: void textBox4_KeyPress(System::Object* sender, System::Windows::Forms::KeyPressEventArgs* e)
+	{
+		button1->Enabled = false;
+		button5->Enabled = true;
+	}
+	private: void textBox1_Leave(System::Object* sender, System::EventArgs* e)
+	{
+		method_4();
+	}
+	private: void textBox2_Leave(System::Object* sender, System::EventArgs* e)
+	{
+		method_6();
+	}
+	private: void textBox4_Leave(System::Object* sender, System::EventArgs* e)
+	{
+		method_7();
+	}
+	private: void method_8(System::Object* sender, System::Windows::Forms::MouseEventArgs* e)
+	{
+		method_4();
+	}
+	private: void button1_Click(System::Object* sender, System::EventArgs* e)
+	{
+	}
 	};
 }

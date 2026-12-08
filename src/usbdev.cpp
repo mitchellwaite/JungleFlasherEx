@@ -1,25 +1,17 @@
-// Pilot: JungleFlasher's libusb-win32 device layer (reference: <Module>::smethod_22 to 30, in that
-// order), for the Xecuter X360USB PRO (Form1's WndProc logs "XECUTER X360USB PRO attached."): vendor
-// ID 0x11D4, product ID 0x8333 or 0x8337, driven with 64-byte bulk packets on endpoints 0x01/0x81. The
-// first byte of each packet is the command, and the reply echoes it. A second copy of the block read and the block write (smethod_4 and 5) is in pilot.cpp,
-// next to smethod_6, as in the reference's method order.
+// JungleFlasher's libusb-win32 device layer (reference: <Module>::smethod_22 to 30, in that order), for
+// the Xecuter X360USB PRO (Form1's WndProc logs "XECUTER X360USB PRO attached."): vendor ID 0x11D4,
+// product ID 0x8333 or 0x8337, driven with 64-byte bulk packets on endpoints 0x01/0x81. The first byte
+// of each packet is the command, and the reply echoes it. A second copy of the block read and the block
+// write (smethod_4 and 5) is in ata.cpp, next to smethod_6, as in the reference's method order.
 
 #include <windows.h>
 #include <string.h>
 #include "usb.h"
+#include "structs.h"
 
 #using <mscorlib.dll>
 
 #pragma comment(lib, "libusb0.lib")
-
-struct UsbState {                       // ns0.GStruct10, 16 bytes
-	usb_dev_handle *handle;             // +0: the open device (smethod_29)
-	usb_dev_handle *handle2;            // +4, +8: used by Form1
-	usb_dev_handle *handle3;
-	unsigned char flag12;               // +12, +13: used by Form1
-	unsigned char flag13;
-	unsigned char altProduct;           // +14: 1 = product ID 0x8337, else 0x8333
-};
 
 UsbState usbState;                      // gstruct10_0
 

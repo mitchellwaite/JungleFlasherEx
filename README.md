@@ -43,7 +43,7 @@ the 870 bodies and changed 195 headers. Those rewrites are probably harmless, bu
 | Byte-identical to the released exe | No: the obfuscation isn't reproducible and the strong-name signature needs the author's private key. VS .NET 2003 doesn't change that. | Ruled out |
 | **IL-identical rebuild** (every managed method body unchanged; only the native CRT layer replaced) | **Yes**, with ildasm 4.8, ilasm 2.0/4.0 and Python | **Done** against the reference (`build.ps1`: 870/870 bodies have the release's IL; headers differ only where ilasm can't do what VS2003 did). Not yet run-tested. |
 | Readable C# that compiles and behaves the same, proven by differential tests | Yes, with work. The fixes are mechanical but numerous. | Planned: [docs/PLAN.md](docs/PLAN.md) |
-| MC++ source recompiled to the same IL as the release, function by function (decomp-project style) | **Yes**, with VS .NET 2003 (`cl` 13.10.3077) in the user's Windows XP VM | **Phase A done**: `src/` is the whole program, every method written or stubbed with the reference's signature, and it builds. 114 written bodies compile to the reference's IL byte for byte (apart from token numbers): 74.7% of the program's IL, including `std::string` code with destructor unwinding, native callbacks, the two 42,201-store `FreeKey` methods, the PCI scan, the libusb layer, `switch` statements and all 12 forms' designer code (`tools/match_il.py`). The plan for the rest: [docs/DECOMPILATION.md](docs/DECOMPILATION.md). |
+| MC++ source recompiled to the same IL as the release, function by function (decomp-project style) | **Yes**, with VS .NET 2003 (`cl` 13.10.3077) in the user's Windows XP VM | **Phases A and B done**: `src/` is the whole program with every method written, and all 870 method bodies compile to the reference's IL byte for byte (apart from token numbers): 100% of the program's IL, including `std::string` code with destructor unwinding, native callbacks, the two 42,201-store `FreeKey` methods, the PCI scan, the libusb layer, the drive flows, `switch` statements and all 12 forms' designer code (`tools/match_il.py`). Next is the whole program (phase C): [docs/DECOMPILATION.md](docs/DECOMPILATION.md). |
 
 The recommended path is in [docs/PLAN.md](docs/PLAN.md): with the reference, its IL-identical rebuild
 (the oracle) and the VS2003 source tree building, smoke-test the rebuild in a VM, recover names, write the program
@@ -66,6 +66,10 @@ boundary.
 | `tools/gen_class.py` | Writes a class as MC++ from the reference: with `--all`, the whole header (fields in metadata order with their access, every method in order, stubbed unless written by hand, the designer's constructor and `Dispose`, `InitializeComponent` from `designer_to_mcpp.py`); with `--globals`, stubs for global functions with their exact signatures |
 | `tools/designer_to_mcpp.py` | Turns ILSpy's C# of a form's `InitializeComponent` back into the MC++ the VS .NET 2003 designer wrote |
 | `tools/show_il.py` | Prints methods of the reference (from `work/il/jf.il`), optionally with the signature noise removed, for writing their MC++ |
+| `tools/il_diff.py` | Shows how look-alike methods of the reference differ from one of them, so one is written and the rest generated |
+| `tools/drive_calls.py` | Lists `Form1`'s methods with the drive-layer functions and imports they call, marking the ones the match report lists as MATCH |
+| `tools/apply_methods.py` | Puts a batch of written methods in place of their stubs in a form's header (`--replace` also replaces written ones) |
+| `tools/gen_globals.py` | Writes C++ definitions of the reference's native data globals (key tables, uploaded drive code) with their initial bytes, under `work/src_gen` |
 | `src/` | JungleFlasher as MC++ for VS .NET 2003: one translation unit per group of global functions and per form (the forms' classes in their headers, as the designer lays them out), `build.cmd` (runs in the XP VM) and `pairs.txt` (the anchors for `match_il.py`). Was `pilot/` until phase A. |
 | `tools/cil.py` | Minimal CIL instruction decoder used by `verify_reference.py` |
 | `tools/inspect_pe.py` | PE, Rich-header, CLR and metadata summary of a mixed-mode exe |
@@ -124,6 +128,12 @@ work\venv\Scripts\python.exe tools\gen_arrays.py work\ref\JungleFlasher.exe "<Mo
 ```
 
 ```powershell
+work\venv\Scripts\python.exe tools\gen_globals.py work\ref\JungleFlasher.exe work\il\jf.il work\src_gen\form1_data.inc '@src\form1_data.txt'
+```
+
+(`src/form1_data.txt` lists Form1's data globals by name, `structN_k=name`; it holds no data.)
+
+```powershell
 .\vm\vm.ps1 'src\build.cmd' -TimeoutSec 900
 ```
 
@@ -131,7 +141,7 @@ work\venv\Scripts\python.exe tools\gen_arrays.py work\ref\JungleFlasher.exe "<Mo
 work\venv\Scripts\python.exe tools\match_il.py work\ref\JungleFlasher.exe work\src\jf.exe src\pairs.txt reports\src_match.txt
 ```
 
-A full build takes about two minutes; `.\vm\vm.ps1 'src\build.cmd FreeKey'` compiles one translation
+A full build takes about five minutes; `.\vm\vm.ps1 'src\build.cmd FreeKey'` compiles one translation
 unit. The class headers were generated once (phase A: `gen_class.py --all`, with `designer_to_mcpp.py`'s
 `InitializeComponent`) and are edited by hand since: a stub is replaced by its method in place.
 `reports/pilot_match.txt` is the pilot's last report, from before `pilot/` became `src/`.

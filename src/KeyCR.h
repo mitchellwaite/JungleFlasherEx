@@ -150,15 +150,276 @@ namespace JungleFlasher
 			this->ResumeLayout(false);
 		}
 
-	private: void label1_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button4_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button5_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void textBox8_TextChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void textBox5_TextChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void KeyCR_Load(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void textBox8_DragEnter(System::Object* sender, System::Windows::Forms::DragEventArgs* e) { PilotStub(); }
-	private: void textBox5_DragEnter(System::Object* sender, System::Windows::Forms::DragEventArgs* e) { PilotStub(); }
-	private: void textBox8_DragDrop(System::Object* sender, System::Windows::Forms::DragEventArgs* e) { PilotStub(); }
-	private: void textBox5_DragDrop(System::Object* sender, System::Windows::Forms::DragEventArgs* e) { PilotStub(); }
+	private: void label1_Click(System::Object* sender, System::EventArgs* e)
+	{
+	}
+	private: void button4_Click(System::Object* sender, System::EventArgs* e)
+	{
+		OpenFileDialog* dlg;
+		FILE* file;
+		String* path;
+		int size;
+		char* name;
+		unsigned char key[16];
+		bool_0 = false;
+		dlg = new OpenFileDialog();
+		dlg->Filter = S"Key file (*.bin)|*.bin|All Files (*.*)|*.*";
+		dlg->FileName = S"Key.bin";
+		dlg->DefaultExt = S".bin";
+		dlg->CheckFileExists = true;
+		dlg->CheckPathExists = true;
+		dlg->RestoreDirectory = false;
+		if (bool_4)
+			dlg->InitialDirectory = string_0;
+		if (dlg->ShowDialog() == DialogResult::OK)
+		{
+			path = System::IO::Path::GetFullPath(dlg->FileName);
+			name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+			file = fopen(name, "rb");
+			if (!file)
+			{
+				hKeyCRHook = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
+				MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hKeyCRHook);
+				textBox8->Text = "";
+				bool_0 = false;
+				return;
+			}
+			fseek(file, 0, SEEK_END);
+			size = ftell(file);
+			rewind(file);
+			if (size != 16)
+			{
+				hKeyCRHook = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
+				MessageBox::Show(S"Key file should be 16 bytes", S"Loading File", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hKeyCRHook);
+				fclose(file);
+				textBox8->Text = "";
+				bool_0 = false;
+				return;
+			}
+			if (fread(key, 16, 1, file) != 1)
+			{
+				hKeyCRHook = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
+				MessageBox::Show(S"Key file should be 16 bytes", S"Loading File", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hKeyCRHook);
+				fclose(file);
+				textBox8->Text = "";
+				bool_0 = false;
+				return;
+			}
+			bool_0 = true;
+			textBox8->Text = dlg->FileName;
+			memcpy(pByte_0 + 0x1EFF0, key, 16);
+			fclose(file);
+		}
+	}
+	private: void button5_Click(System::Object* sender, System::EventArgs* e)
+	{
+		OpenFileDialog* dlg;
+		FILE* file;
+		String* path;
+		int size;
+		char* name;
+		unsigned char cr[9538];
+		bool_1 = false;
+		dlg = new OpenFileDialog();
+		dlg->Filter = S"CR File (*.bin)|*.bin|All Files (*.*)|*.*";
+		dlg->FileName = S"C-R.bin";
+		dlg->DefaultExt = S".bin";
+		dlg->CheckFileExists = true;
+		dlg->CheckPathExists = true;
+		dlg->RestoreDirectory = false;
+		if (bool_4)
+			dlg->InitialDirectory = string_0;
+		if (dlg->ShowDialog() == DialogResult::OK)
+		{
+			path = System::IO::Path::GetFullPath(dlg->FileName);
+			name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+			file = fopen(name, "rb");
+			if (!file)
+			{
+				hKeyCRHook = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
+				MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hKeyCRHook);
+				textBox5->Text = "";
+				bool_1 = false;
+				return;
+			}
+			fseek(file, 0, SEEK_END);
+			size = ftell(file);
+			rewind(file);
+			if (size != 9538)
+			{
+				hKeyCRHook = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
+				MessageBox::Show(S"CR file should be 9538 bytes", S"Loading File", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hKeyCRHook);
+				fclose(file);
+				textBox5->Text = "";
+				bool_1 = false;
+				return;
+			}
+			if (fread(cr, 9538, 1, file) != 1)
+			{
+				hKeyCRHook = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
+				MessageBox::Show(S"CR file should be 9538 bytes", S"Loading File", MessageBoxButtons::OK);
+				UnhookWindowsHookEx(hKeyCRHook);
+				fclose(file);
+				textBox5->Text = "";
+				bool_1 = false;
+				return;
+			}
+			bool_1 = true;
+			textBox5->Text = dlg->FileName;
+			memcpy(pByte_0 + 0x2D900, cr, 9538);
+			fclose(file);
+		}
+	}
+	private: void textBox8_TextChanged(System::Object* sender, System::EventArgs* e)
+	{
+		if (bool_0 && bool_1)
+			button1->Enabled = true;
+		else
+			button1->Enabled = false;
+	}
+	private: void textBox5_TextChanged(System::Object* sender, System::EventArgs* e)
+	{
+		if (bool_0 && bool_1)
+			button1->Enabled = true;
+		else
+			button1->Enabled = false;
+	}
+	private: void KeyCR_Load(System::Object* sender, System::EventArgs* e)
+	{
+		if (pByte_0)
+			free(pByte_0);
+		pByte_0 = (unsigned char*)malloc(0x40000);
+	}
+	private: void textBox8_DragEnter(System::Object* sender, System::Windows::Forms::DragEventArgs* e)
+	{
+		String* files[];
+		if (e->Data->GetDataPresent(DataFormats::FileDrop))
+			e->Effect = DragDropEffects::All;
+		else
+			e->Effect = DragDropEffects::None;
+		files = __try_cast<String*[]>(e->Data->GetData(DataFormats::FileDrop));
+		if (files->Length > 1)
+			e->Effect = DragDropEffects::None;
+	}
+	private: void textBox5_DragEnter(System::Object* sender, System::Windows::Forms::DragEventArgs* e)
+	{
+		String* files[];
+		if (e->Data->GetDataPresent(DataFormats::FileDrop))
+			e->Effect = DragDropEffects::All;
+		else
+			e->Effect = DragDropEffects::None;
+		files = __try_cast<String*[]>(e->Data->GetData(DataFormats::FileDrop));
+		if (files->Length > 1)
+			e->Effect = DragDropEffects::None;
+	}
+	private: void textBox8_DragDrop(System::Object* sender, System::Windows::Forms::DragEventArgs* e)
+	{
+		String* files[];
+		String* path;
+		FILE* file;
+		int size;
+		char* name;
+		unsigned char key[16];
+		bool_0 = false;
+		textBox8->Clear();
+		files = __try_cast<String*[]>(e->Data->GetData(DataFormats::FileDrop));
+		path = files[0];
+		path = System::IO::Path::GetFullPath(files[0]);
+		name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+		file = fopen(name, "rb");
+		if (!file)
+		{
+			hKeyCRHook = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
+			MessageBox::Show(files[0], S"Can't open file", MessageBoxButtons::OK);
+			UnhookWindowsHookEx(hKeyCRHook);
+			textBox8->Text = "";
+			bool_0 = false;
+			return;
+		}
+		fseek(file, 0, SEEK_END);
+		size = ftell(file);
+		rewind(file);
+		if (size != 16)
+		{
+			hKeyCRHook = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
+			MessageBox::Show(S"Key file should be 16 bytes", S"Loading File", MessageBoxButtons::OK);
+			UnhookWindowsHookEx(hKeyCRHook);
+			fclose(file);
+			textBox8->Text = "";
+			bool_0 = false;
+			return;
+		}
+		if (fread(key, 16, 1, file) != 1)
+		{
+			hKeyCRHook = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
+			MessageBox::Show(S"Key file should be 16 bytes", S"Loading File", MessageBoxButtons::OK);
+			UnhookWindowsHookEx(hKeyCRHook);
+			fclose(file);
+			textBox8->Text = "";
+			bool_0 = false;
+			return;
+		}
+		bool_0 = true;
+		textBox8->Text = files[0];
+		memcpy(pByte_0 + 0x1EFF0, key, 16);
+		fclose(file);
+	}
+	private: void textBox5_DragDrop(System::Object* sender, System::Windows::Forms::DragEventArgs* e)
+	{
+		String* files[];
+		String* path;
+		FILE* file;
+		int size;
+		char* name;
+		unsigned char cr[9538];
+		bool_1 = false;
+		textBox5->Clear();
+		files = __try_cast<String*[]>(e->Data->GetData(DataFormats::FileDrop));
+		path = files[0];
+		path = System::IO::Path::GetFullPath(files[0]);
+		name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+		file = fopen(name, "rb");
+		if (!file)
+		{
+			hKeyCRHook = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
+			MessageBox::Show(files[0], S"Can't open file", MessageBoxButtons::OK);
+			UnhookWindowsHookEx(hKeyCRHook);
+			textBox5->Text = "";
+			bool_1 = false;
+			return;
+		}
+		fseek(file, 0, SEEK_END);
+		size = ftell(file);
+		rewind(file);
+		if (size != 9538)
+		{
+			hKeyCRHook = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
+			MessageBox::Show(S"CR file should be 9538 bytes", S"Loading File", MessageBoxButtons::OK);
+			UnhookWindowsHookEx(hKeyCRHook);
+			fclose(file);
+			textBox5->Text = "";
+			bool_1 = false;
+			return;
+		}
+		if (fread(cr, 9538, 1, file) != 1)
+		{
+			hKeyCRHook = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
+			MessageBox::Show(S"CR file should be 9538 bytes", S"Loading File", MessageBoxButtons::OK);
+			UnhookWindowsHookEx(hKeyCRHook);
+			fclose(file);
+			textBox5->Text = "";
+			bool_1 = false;
+			return;
+		}
+		bool_1 = true;
+		textBox5->Text = files[0];
+		memcpy(pByte_0 + 0x2D900, cr, 9538);
+		fclose(file);
+	}
 	};
 }

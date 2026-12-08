@@ -10,6 +10,8 @@
 #using <System.Windows.Forms.dll>
 #using <System.Xml.dll>
 
+#include "Job_history.h"                       // button1_Click and dataGrid1_DoubleClick open it
+
 void PilotStub();
 
 namespace JungleFlasher
@@ -418,23 +420,504 @@ namespace JungleFlasher
 			this->ResumeLayout(false);
 		}
 
-	private: void method_0() { PilotStub(); }
-	private: void DataBaseView_Load(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button1_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void menuItem_0_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void dataGrid1_MouseUp(System::Object* sender, System::Windows::Forms::MouseEventArgs* e) { PilotStub(); }
-	private: void dataGrid1_CurrentCellChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void dataGrid1_MouseDown(System::Object* sender, System::Windows::Forms::MouseEventArgs* e) { PilotStub(); }
-	private: void method_1(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_2() { PilotStub(); }
-	private: void method_3(int int_1) { PilotStub(); }
-	private: void textBox1_KeyDown(System::Object* sender, System::Windows::Forms::KeyEventArgs* e) { PilotStub(); }
-	private: void dataGrid1_DoubleClick(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button2_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void method_4() { PilotStub(); }
-	private: void method_5() { PilotStub(); }
-	private: void button4_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void button3_Click(System::Object* sender, System::EventArgs* e) { PilotStub(); }
-	private: void textBox1_TextChanged(System::Object* sender, System::EventArgs* e) { PilotStub(); }
+	private: void method_0()
+	{
+		Microsoft::Win32::RegistryKey* dbKey;
+		String* indexText;
+		Microsoft::Win32::RegistryKey* key;
+		String* keyText;
+		String* keyLoc;
+		String* vendor;
+		String* model;
+		String* rev;
+		String* driveType;
+		String* jobName;
+		String* created;
+		String* spoof;
+		String* updated;
+		String* osig;
+		String* fileLoc;
+		DataRow* row;
+		int i;
+		int count;
+		dbKey = Microsoft::Win32::Registry::CurrentUser->CreateSubKey(S"JF_KeyDB");
+		if (dbKey->GetValue(S"Index"))
+		{
+			indexText = dbKey->GetValue(S"Index")->ToString();
+			count = Convert::ToInt32(indexText) + 1;
+		}
+		dbKey->Close();
+		for (i = 1; i < count; i++)
+		{
+			key = Microsoft::Win32::Registry::CurrentUser->CreateSubKey(String::Concat(S"JF_KeyDB\\", Convert::ToString(i)));
+			if (key->GetValue(S"Key"))
+			{
+				if (key->GetValue(S"Deleted"))
+					continue;
+				keyText = key->GetValue(S"Key")->ToString();
+				keyLoc = key->GetValue(S"KeyLoc")->ToString();
+				vendor = key->GetValue(S"Vendor")->ToString();
+				model = key->GetValue("Model")->ToString();
+				rev = key->GetValue(S"Rev")->ToString();
+				driveType = key->GetValue(S"Type")->ToString();
+				jobName = key->GetValue(S"JobName")->ToString();
+				created = key->GetValue("Created")->ToString();
+				if (key->GetValue(S"Spoof"))
+					spoof = key->GetValue(S"Spoof")->ToString();
+				else
+					spoof = S"";
+				if (key->GetValue(S"Updated"))
+					updated = key->GetValue(S"Updated")->ToString();
+				else
+					updated = S"";
+				osig = key->GetValue(S"Osig")->ToString();
+				if (key->GetValue(S"LastFile"))
+					fileLoc = key->GetValue(S"LastFile")->ToString();
+				else
+					fileLoc = String::Concat(key->GetValue(S"WorkingDir")->ToString(), S"\\");
+				key->Close();
+				row = dataTable_0->NewRow();
+				row->Item[S"ID"] = Convert::ToString(i);
+				row->Item[S"Job_Name"] = jobName;
+				row->Item[S"Key"] = keyText;
+				row->Item[S"Model"] = model;
+				row->Item[S"Rev"] = rev;
+				row->Item[S"Vendor"] = vendor;
+				row->Item[S"FileLoc"] = fileLoc;
+				row->Item[S"KeyLoc"] = keyLoc;
+				row->Item[S"Type"] = driveType;
+				row->Item[S"Spoof"] = spoof;
+				row->Item[S"Osig"] = osig;
+				row->Item[S"Created"] = created;
+				row->Item[S"Updated"] = updated;
+				dataTable_0->Rows->Add(row);
+			}
+		}
+	}
+	private: void DataBaseView_Load(System::Object* sender, System::EventArgs* e)
+	{
+		DataGridTableStyle* tableStyle;
+		DataGridColumnStyle* colId;
+		DataGridColumnStyle* colJobName;
+		DataGridColumnStyle* colKey;
+		DataGridColumnStyle* colVendor;
+		DataGridColumnStyle* colModel;
+		DataGridColumnStyle* colRev;
+		method_0();
+		dataGrid1->DataSource = dataSet_0->Tables->Item[S"Table1"];
+		tableStyle = new DataGridTableStyle();
+		tableStyle->MappingName = S"Table1";
+		colId = new DataGridTextBoxColumn();
+		colJobName = new DataGridTextBoxColumn();
+		colKey = new DataGridTextBoxColumn();
+		colVendor = new DataGridTextBoxColumn();
+		colModel = new DataGridTextBoxColumn();
+		colRev = new DataGridTextBoxColumn();
+		colId->MappingName = "ID";
+		colId->HeaderText = "ID";
+		colId->Width = 30;
+		tableStyle->GridColumnStyles->Add(colId);
+		colJobName->MappingName = "Job_Name";
+		colJobName->HeaderText = S"Job Name";
+		colJobName->Width = 65;
+		tableStyle->GridColumnStyles->Add(colJobName);
+		colKey->MappingName = "Key";
+		colKey->HeaderText = "Key";
+		colKey->Width = 235;
+		tableStyle->GridColumnStyles->Add(colKey);
+		colVendor->MappingName = "Vendor";
+		colVendor->HeaderText = "Vendor";
+		colVendor->Width = 65;
+		tableStyle->GridColumnStyles->Add(colVendor);
+		colModel->MappingName = "Model";
+		colModel->HeaderText = "Model";
+		colModel->Width = 60;
+		tableStyle->GridColumnStyles->Add(colModel);
+		colRev->MappingName = "Rev";
+		colRev->HeaderText = "Rev";
+		colRev->Width = 44;
+		tableStyle->RowHeadersVisible = false;
+		tableStyle->GridColumnStyles->Add(colRev);
+		dataGrid1->TableStyles->Add(tableStyle);
+		label6->DataBindings->Add(S"Text", dataTable_0, S"Vendor");
+		label7->DataBindings->Add(S"Text", dataTable_0, S"Model");
+		label8->DataBindings->Add(S"Text", dataTable_0, S"Rev");
+		label9->DataBindings->Add(S"Text", dataTable_0, S"Created");
+		label10->DataBindings->Add(S"Text", dataTable_0, S"Updated");
+		label11->DataBindings->Add(S"Text", dataTable_0, S"ID");
+		label16->DataBindings->Add(S"Text", dataTable_0, S"Type");
+		label37->DataBindings->Add(S"Text", dataTable_0, S"KeyLoc");
+		label40->DataBindings->Add(S"Text", dataTable_0, S"Spoof");
+		label44->DataBindings->Add(S"Text", dataTable_0, S"Osig");
+		textBox2->DataBindings->Add(S"Text", dataTable_0, S"Job_Name");
+		textBox9->DataBindings->Add(S"Text", dataTable_0, S"Key");
+		textBox15->DataBindings->Add(S"Text", dataTable_0, S"FileLoc");
+		if (int_0 > 0)
+		{
+			method_3(int_0);
+			dataGrid1->CurrentRowIndex = 0;
+			dataGrid1->Select(dataGrid1->CurrentRowIndex);
+		}
+	}
+	private: void button1_Click(System::Object* sender, System::EventArgs* e)
+	{
+		Job_history* history = new Job_history();
+		history->KeyNumber = Convert::ToInt32(label11->Text);
+		history->ShowDialog(this);
+	}
+	private: void menuItem_0_Click(System::Object* sender, System::EventArgs* e)
+	{
+		Microsoft::Win32::RegistryKey* key = Microsoft::Win32::Registry::CurrentUser->CreateSubKey(String::Concat(S"JF_KeyDB\\",
+			label11->Text));
+		key->SetValue(S"Deleted", S"1");
+		key->Close();
+		dataTable_0->Clear();
+		method_0();
+	}
+	private: void dataGrid1_MouseUp(System::Object* sender, System::Windows::Forms::MouseEventArgs* e)
+	{
+		if (e->Button == MouseButtons::Left)
+			dataGrid1->Select(dataGrid1->CurrentRowIndex);
+	}
+	private: void dataGrid1_CurrentCellChanged(System::Object* sender, System::EventArgs* e)
+	{
+		dataGrid1->Select(dataGrid1->CurrentRowIndex);
+	}
+	private: void dataGrid1_MouseDown(System::Object* sender, System::Windows::Forms::MouseEventArgs* e)
+	{
+		System::Windows::Forms::DataGrid::HitTestInfo* hit;
+		DataGridCell cell;
+		if (e->Button == MouseButtons::Right)
+		{
+			dataGrid1->UnSelect(dataGrid1->CurrentRowIndex);
+			hit = dataGrid1->HitTest(e->X, e->Y);
+			cell.RowNumber = hit->Row;
+			cell.ColumnNumber = hit->Column;
+			dataGrid1->CurrentCell = cell;
+			dataGrid1->CurrentRowIndex = hit->Row;
+			dataGrid1->Select(dataGrid1->CurrentRowIndex);
+		}
+	}
+	private: void method_1(System::Object* sender, System::EventArgs* e)
+	{
+		method_2();
+	}
+	private: void method_2()
+	{
+		dataSet_0->Tables->Item[S"Table1"]->DefaultView->RowFilter = String::Format(S"Job_Name like '{0}%'", textBox1->Text);
+		if (dataSet_0->Tables->Item[S"Table1"]->DefaultView->Count == 0)
+		{
+			MessageBox::Show(S"No matching Jobs Found", S"Filter", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
+			dataSet_0->Tables->Item[S"Table1"]->DefaultView->RowFilter = S"";
+		}
+	}
+	private: void method_3(int int_1)
+	{
+		dataSet_0->Tables->Item[S"Table1"]->DefaultView->RowFilter = String::Format(S"ID = {0}", Convert::ToString(int_1));
+		if (dataSet_0->Tables->Item[S"Table1"]->DefaultView->Count == 0)
+		{
+			MessageBox::Show(S"No matching Jobs Found", S"Filter", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
+			dataSet_0->Tables->Item[S"Table1"]->DefaultView->RowFilter = S"";
+		}
+	}
+	private: void textBox1_KeyDown(System::Object* sender, System::Windows::Forms::KeyEventArgs* e)
+	{
+		if (e->KeyCode == Keys::Enter)
+			method_2();
+	}
+	private: void dataGrid1_DoubleClick(System::Object* sender, System::EventArgs* e)
+	{
+		Job_history* history = new Job_history();
+		history->KeyNumber = Convert::ToInt32(label11->Text);
+		history->ShowDialog(this);
+	}
+	private: void button2_Click(System::Object* sender, System::EventArgs* e)
+	{
+		OpenFileDialog* dlg;
+		HWND hWnd;
+		HWND hEdit;
+		hWnd = FindWindowA(0, "JungleFlasher 0.1.96 Beta");
+		if (!hWnd)
+		{
+			hWnd = FindWindowA("WindowsForms10.Window.8.app4", 0);
+			if (!hWnd)
+				hWnd = FindWindowA("WindowsForms10.Window.8.app.0.378734a", 0);
+		}
+		hEdit = FindWindowExA(hWnd, 0, 0, "EasyToFindSource");
+		if (System::IO::File::Exists(textBox15->Text))
+		{
+			SendMessageA(hEdit, WM_SETTEXT, 0,
+				(LPARAM)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(textBox15->Text));
+			this->DialogResult = System::Windows::Forms::DialogResult::OK;
+			Close();
+		}
+		else if (System::IO::Directory::Exists(System::IO::Path::GetDirectoryName(textBox15->Text)))
+		{
+			dlg = new OpenFileDialog();
+			dlg->Filter = S"Firmware file (*.bin)|*.bin|All Files (*.*)|*.*";
+			dlg->FileName = S"Orig.bin";
+			dlg->DefaultExt = S".bin";
+			dlg->CheckFileExists = true;
+			dlg->CheckPathExists = true;
+			dlg->RestoreDirectory = false;
+			dlg->InitialDirectory = textBox15->Text;
+			if (dlg->ShowDialog() == DialogResult::OK)
+			{
+				SendMessageA(hEdit, WM_SETTEXT, 0,
+					(LPARAM)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(dlg->FileName));
+				this->DialogResult = System::Windows::Forms::DialogResult::OK;
+				Close();
+			}
+		}
+	}
+	private: void method_4()
+	{
+		Microsoft::Win32::RegistryKey* dbKey;
+		String* indexText;
+		Microsoft::Win32::RegistryKey* serList;
+		String* serCount;
+		String* serNames[];
+		String* csv;
+		Microsoft::Win32::RegistryKey* key;
+		String* keyText;
+		String* keyLoc;
+		String* vendor;
+		String* model;
+		String* rev;
+		String* driveType;
+		String* jobName;
+		String* created;
+		String* spoof;
+		String* updated;
+		String* osig;
+		String* workingDir;
+		String* lastFile;
+		String* serial;
+		SaveFileDialog* dlg;
+		String* path;
+		FILE* file;
+		char* name;
+		char* text;
+		time_t now;
+		tm* local;
+		int count;
+		int i;
+		int j;
+		dbKey = Microsoft::Win32::Registry::CurrentUser->CreateSubKey(S"JF_KeyDB");
+		if (dbKey->GetValue(S"Index"))
+		{
+			indexText = dbKey->GetValue(S"Index")->ToString();
+			count = Convert::ToInt32(indexText) + 1;
+		}
+		dbKey->Close();
+		serList = Microsoft::Win32::Registry::CurrentUser->CreateSubKey(S"JF_KeyDB\\SerList");
+		serCount = serList->ValueCount.ToString();
+		serNames = serList->GetValueNames();
+		csv = S",,JungleFlasher Key Database,";
+		time(&now);
+		local = localtime(&now);
+		csv = String::Concat(csv, Convert::ToString(new String(asctime(local)))->Substring(0, 24));
+		csv = String::Concat(csv, S",", indexText, S" keys present!", S"\n");
+		for (i = 1; i < count; i++)
+		{
+			key = Microsoft::Win32::Registry::CurrentUser->CreateSubKey(String::Concat(S"JF_KeyDB\\", Convert::ToString(i)));
+			if (key->GetValue(S"Key"))
+			{
+				keyText = key->GetValue(S"Key")->ToString();
+				keyLoc = key->GetValue(S"KeyLoc")->ToString();
+				vendor = key->GetValue(S"Vendor")->ToString();
+				model = key->GetValue("Model")->ToString();
+				rev = key->GetValue(S"Rev")->ToString();
+				driveType = key->GetValue(S"Type")->ToString();
+				jobName = key->GetValue(S"JobName")->ToString();
+				created = key->GetValue("Created")->ToString();
+				if (key->GetValue(S"Spoof"))
+					spoof = key->GetValue(S"Spoof")->ToString();
+				else
+					spoof = S"";
+				if (key->GetValue(S"Updated"))
+					updated = key->GetValue(S"Updated")->ToString();
+				else
+					updated = S"";
+				osig = key->GetValue(S"Osig")->ToString();
+				workingDir = key->GetValue(S"WorkingDir")->ToString();
+				if (key->GetValue(S"LastFile"))
+					lastFile = key->GetValue(S"LastFile")->ToString();
+				else
+					lastFile = S"";
+				key->Close();
+				serial = S"";
+				for (j = 0; j < Convert::ToInt32(serCount); j++)
+				{
+					if (String::Compare(serList->GetValue(serNames[j])->ToString(), Convert::ToString(i)) == 0)
+					{
+						serial = serNames[j];
+						break;
+					}
+				}
+				csv = String::Concat(csv, Convert::ToString(i), S",");
+				csv = String::Concat(csv, jobName, S",");
+				csv = String::Concat(csv, created, S",");
+				csv = String::Concat(csv, workingDir, S",");
+				csv = String::Concat(csv, osig, S",");
+				if (String::Compare(spoof, S"") != 0)
+					csv = String::Concat(csv, spoof, S",");
+				else
+					csv = String::Concat(csv, S",");
+				csv = String::Concat(csv, vendor, S",");
+				csv = String::Concat(csv, model, S",");
+				csv = String::Concat(csv, rev, S",");
+				csv = String::Concat(csv, driveType, S",");
+				csv = String::Concat(csv, keyText, S",");
+				csv = String::Concat(csv, keyLoc, S",");
+				if (String::Compare(updated, S"") != 0)
+					csv = String::Concat(csv, updated, S",");
+				else
+					csv = String::Concat(csv, S"n/a,");
+				if (String::Compare(lastFile, S"") != 0)
+					csv = String::Concat(csv, lastFile, S",");
+				else
+					csv = String::Concat(csv, S"n/a,");
+				if (String::Compare(serial, S"") != 0)
+					csv = String::Concat(csv, serial, S"\n");
+				else
+					csv = String::Concat(csv, S"n/a\n");
+			}
+		}
+		serList->Close();
+		dlg = new SaveFileDialog();
+		dlg->Filter = S"KeyDb Backup file (*.csv)|*.csv|All Files (*.*)|*.*";
+		dlg->DefaultExt = S".csv";
+		dlg->FileName = S"KeyDB.csv";
+		dlg->OverwritePrompt = false;
+		if (dlg->ShowDialog() == DialogResult::OK)
+		{
+			path = System::IO::Path::GetFullPath(dlg->FileName);
+			name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+			file = fopen(name, "w+");
+			if (!file)
+			{
+				MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
+				return;
+			}
+			text = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(csv);
+			fputs(text, file);
+			fclose(file);
+		}
+	}
+	private: void method_5()
+	{
+		OpenFileDialog* dlg;
+		String* path;
+		String* countText;
+		String* table[,];
+		String* cell;
+		Microsoft::Win32::RegistryKey* key;
+		String* indexText;
+		String* newIndex;
+		FILE* file;
+		char* name;
+		char* token;
+		char* countToken;
+		char line[1024];
+		int i;
+		int j;
+		dlg = new OpenFileDialog();
+		dlg->Filter = S"KeyDB Backup file (*.csv)|*.csv|All Files (*.*)|*.*";
+		dlg->FileName = S"KeyDB.csv";
+		dlg->DefaultExt = S".csv";
+		dlg->CheckFileExists = true;
+		dlg->CheckPathExists = true;
+		dlg->RestoreDirectory = false;
+		if (dlg->ShowDialog() == DialogResult::OK)
+		{
+			Cursor = Cursors::AppStarting;
+			path = System::IO::Path::GetFullPath(dlg->FileName);
+			name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
+			file = fopen(name, "r");
+			if (!file)
+			{
+				MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
+				return;
+			}
+			fgets(line, 1024, file);
+			token = strtok(line, ",");
+			token = strtok(0, ",");
+			token = strtok(0, ",");
+			countToken = strtok(token, " ");
+			countText = String::Concat(S"", new String(countToken));
+			table = new String*[Convert::ToInt32(countText), 15];
+			for (i = 0; i < Convert::ToInt32(countText); i++)
+			{
+				fgets(line, 1024, file);
+				token = strtok(line, ",");
+				cell = String::Concat(S"", new String(token));
+				table[i, 0] = cell;
+				for (j = 1; j < 15; j++)
+				{
+					token = strtok(0, ",\n");
+					cell = String::Concat(S"", new String(token));
+					table[i, j] = cell;
+				}
+			}
+			key = Microsoft::Win32::Registry::CurrentUser->CreateSubKey(S"JF_KeyDB");
+			if (key->GetValue(S"Index"))
+				indexText = key->GetValue(S"Index")->ToString();
+			else
+				indexText = "0";
+			newIndex = Convert::ToString(Convert::ToInt32(countText) + Convert::ToInt32(indexText));
+			key->SetValue(S"Index", Convert::ToString(newIndex));
+			key->Close();
+			for (i = 0; i < Convert::ToInt32(countText); i++)
+			{
+				key = Microsoft::Win32::Registry::CurrentUser->CreateSubKey(String::Concat("JF_KeyDB\\",
+					Convert::ToString(i + 1 + Convert::ToInt32(indexText))));
+				key->SetValue(S"Index", Convert::ToString(i + 1 + Convert::ToInt32(indexText)));
+				key->SetValue(S"JobName", table[i, 1]);
+				key->SetValue(S"Created", table[i, 2]);
+				key->SetValue(S"WorkingDir", table[i, 3]);
+				key->SetValue(S"Osig", table[i, 4]);
+				key->SetValue(S"Spoof", table[i, 5]);
+				key->SetValue(S"Vendor", table[i, 6]);
+				key->SetValue(S"Model", table[i, 7]);
+				key->SetValue(S"Rev", table[i, 8]);
+				key->SetValue(S"Type", table[i, 9]);
+				key->SetValue(S"Key", table[i, 10]);
+				key->SetValue(S"KeyLoc", table[i, 11]);
+				key->SetValue(S"Updated", table[i, 12]);
+				key->SetValue(S"Lastfile", table[i, 13]);
+				key->Close();
+			}
+			for (i = 0; i < Convert::ToInt32(countText); i++)
+			{
+				key = Microsoft::Win32::Registry::CurrentUser->CreateSubKey("JF_KeyDB\\KeyList");
+				key->SetValue(table[i, 10], Convert::ToString(i + 1 + Convert::ToInt32(indexText)));
+				key->Close();
+			}
+			for (i = 0; i < Convert::ToInt32(countText); i++)
+			{
+				if (String::Compare(table[i, 14], S"n/a") != 0)
+				{
+					key = Microsoft::Win32::Registry::CurrentUser->CreateSubKey("JF_KeyDB\\SerList");
+					key->SetValue(table[i, 14], Convert::ToString(i + 1 + Convert::ToInt32(indexText)));
+					key->Close();
+				}
+			}
+			Cursor = Cursors::Arrow;
+		}
+	}
+	private: void button4_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_5();
+		dataTable_0->Clear();
+		method_0();
+	}
+	private: void button3_Click(System::Object* sender, System::EventArgs* e)
+	{
+		method_4();
+	}
+	private: void textBox1_TextChanged(System::Object* sender, System::EventArgs* e)
+	{
+	}
 	};
 }
