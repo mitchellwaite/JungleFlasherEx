@@ -1,0 +1,153 @@
+# JungleFlasherDecomp
+
+A workbench for decompiling JungleFlasher 0.1.96, the closed-source tool the Xbox 360 scene uses to
+read, flash and pair DVD drives, into something that can be rebuilt, read and verified.
+
+**Why:** console repair. When a console's board dies but its drive is good, or the drive dies but the
+board is good, the working drive has to be paired to the other console (its DVD key moved over).
+JungleFlasher is the tool that does this across drive models, it is abandoned, and it has no source.
+The goal is source that is maintainable *and* trusted to send exactly the drive commands the original
+sends, because a wrong command can brick a drive.
+
+## Short answers
+
+**Is it a weird .NET/C++ hybrid? Yes.** It is a mixed-mode *Managed Extensions for C++* (MC++)
+assembly: VS .NET 2003 (VC 7.1, build 3077), .NET 1.1, **Debug** configuration, obfuscated with an
+evaluation copy of 9Rays Spices.Net. Two things make it awkward:
+
+- All of the application's own code (870 method bodies) is IL, but it's C++ compiled to IL. Native structs
+  are opaque sized blobs, 661 globals are raw bytes in `.rdata`/`.data` (string literals, lookup tables,
+  drive code blobs), and the code calls the C runtime directly, unwinds C++ destructors through
+  `__CxxCallUnwindDtor`, and hands out callback pointers through vtfixup thunks.
+- The rest is native: the statically linked VS2003 debug CRT, 93 linker import thunks, and a native
+  entry point (`_WinMainCRTStartup`).
+
+C# can't express any of that, so ILSpy's "save as project" gives 148,000 lines that don't build, and
+wouldn't run correctly if they did. Details: [docs/ANALYSIS.md](docs/ANALYSIS.md).
+
+**What is the reference?** The release with only the obfuscation undone, built here by `tools/jfref`
+(`work/ref/JungleFlasher.exe`). It replaces each string-decryptor call with the decrypted string, puts the
+14 proxied bodies back, restores the resource names and removes the obfuscator's types. Every other byte
+of code is left as VS .NET 2003 compiled it: `tools/verify_reference.py`, which decrypts the release's
+strings independently, finds **all 870 IL bodies byte-identical to the release's apart from token
+numbers** (headers, code and exception sections). Only the names come from the de4dot build in
+`jfdeobfuscated`, which isn't usable as the reference itself: its control-flow cleanup rewrote 512 of
+the 870 bodies and changed 195 headers. Those rewrites are probably harmless, but unproven. Details:
+[docs/ANALYSIS.md §5](docs/ANALYSIS.md#5-obfuscation-release-and-what-de4dot-changed).
+
+**Can it be recompiled to match? It depends on what "match" means** (details:
+[docs/FEASIBILITY.md](docs/FEASIBILITY.md)):
+
+| Level | Feasible? | Status |
+| --- | --- | --- |
+| Byte-identical to the released exe | No: the obfuscation isn't reproducible and the strong-name signature needs the author's private key. VS .NET 2003 doesn't change that. | Ruled out |
+| **IL-identical rebuild** (every managed method body unchanged; only the native CRT layer replaced) | **Yes**, with ildasm 4.8, ilasm 2.0/4.0 and Python | **Done** against the reference (`build.ps1`: 870/870 bodies have the release's IL; headers differ only where ilasm can't do what VS2003 did). Not yet run-tested. |
+| Readable C# that compiles and behaves the same, proven by differential tests | Yes, with work. The fixes are mechanical but numerous. | Planned: [docs/PLAN.md](docs/PLAN.md) |
+| MC++ source recompiled to the same IL as the release, function by function (decomp-project style) | **Yes**, with VS .NET 2003 (`cl` 13.10.3077) in the user's Windows XP VM | **Pilot done**: 77 of 77 method bodies written in `pilot/` compile to the reference's IL byte for byte (apart from token numbers): 37.5% of the program's IL, including `std::string` code with destructor unwinding, a native callback, the 42,201-store `FreeKey_Load`, the libusb layer, `switch` statements and `Form1`'s generated designer code (`tools/match_il.py`). The plan for the rest: [docs/DECOMPILATION.md](docs/DECOMPILATION.md). |
+
+The recommended path is in [docs/PLAN.md](docs/PLAN.md): with the reference, its IL-identical rebuild
+(the oracle) and the VS2003 pilot done, smoke-test the rebuild in a VM, recover names, write the program
+as MC++ that matches the reference function by function, then convert it to C++/CLI and prove the
+conversion sends byte-identical drive commands using a recording/fake-drive harness at the P/Invoke
+boundary.
+
+## Layout
+
+| Path | What |
+| --- | --- |
+| `build.ps1` | Makes the reference and rebuilds it: verify the de4dot build (for its names) → `tools/jfref` → verify the reference against the release → ildasm → `tools/rewrite_il.py` → ilasm → ildasm again → `tools/il_compare.py` → `tools/header_compare.py`. Fails unless all 870 bodies of the reference are the release's and all 870 come out of the rebuild identical. `-Source de4dot` runs the rebuild on the de4dot build instead. |
+| `decompile.ps1` | ILSpy whole-project decompile of the reference to `work/cs` (`-Source de4dot` for the de4dot build); `-CompileProbe` measures how far it is from compiling. |
+| `tools/jfref/` | The minimal deobfuscator (C#, compiles dnlib from source). Writes the reference and `reports/jfref.txt`. |
+| `tools/jfref-dnlib.patch` | Patch to dnlib 4.4.0 (`f618525d`) so it writes method headers and exception sections as VS2003 did, instead of re-encoding them |
+| `tools/verify_reference.py` | Pairs every type, method and field of a deobfuscated build (the de4dot build or the reference) with the release's and compares them structurally: code (decrypting the release's strings independently), headers, signatures, layouts, resources, and every image byte outside metadata and method bodies. `--pairs` saves the pairing for jfref. |
+| `tools/header_compare.py` | Compares the method headers and exception sections of the reference and the rebuild, which ildasm doesn't fully show |
+| `tools/match_il.py` | Checks code compiled from our MC++ source against the reference: pairs definitions from a few anchors, then compares IL, headers, raw bytes, types, globals and attributes structurally (names never compared) |
+| `tools/gen_arrays.py` | Writes the C++ declarations of a method's element-by-element initialized local arrays from the reference's IL (for `FreeKey_Load`'s 132 arrays; output under `work/`, as it is JungleFlasher's data) |
+| `tools/gen_class.py` | Writes a class's field declarations (in metadata order, with their access) as MC++ from the reference, and stubs for the methods that the hand-written ones use |
+| `tools/designer_to_mcpp.py` | Turns ILSpy's C# of a form's `InitializeComponent` back into the MC++ the VS .NET 2003 designer wrote |
+| `tools/show_il.py` | Prints methods of the reference (from `work/il/jf.il`), optionally with the signature noise removed, for writing their MC++ |
+| `pilot/` | The VS .NET 2003 pilot: MC++ source for 77 of JungleFlasher's methods, `build.cmd` (runs in the XP VM) and `pairs.txt` (the anchors for `match_il.py`) |
+| `tools/cil.py` | Minimal CIL instruction decoder used by `verify_reference.py` |
+| `tools/inspect_pe.py` | PE, Rich-header, CLR and metadata summary of a mixed-mode exe |
+| `tools/rewrite_il.py` | Replaces the 141 native methods and the 24 native pointers so ilasm can assemble the IL |
+| `tools/il_compare.py` | Method-by-method comparison of two ildasm listings |
+| `tools/ida_crt_startup.py` | IDA 9.4 headless script that maps the native CRT startup to WinMain and the initializers |
+| `tools/jfdecomp/` | Console front end for ILSpy's `WholeProjectDecompiler` (ILSpy itself is GUI-only) |
+| `vm/` | Runs commands in the Windows XP VM (VS .NET 2003) over a VMware shared folder: `runner.cmd` in the guest, `vm.ps1` on the host. See "The XP VM" below. |
+| `reports/` | Outputs of the scripts above (summaries only, no decompiled code) |
+| `work/` | Generated: inputs, the reference, the patched dnlib copy, IL, decompiled C#, rebuilt exe, venv. Git-ignored. |
+
+## Running it
+
+```powershell
+.\build.ps1
+```
+
+```powershell
+.\decompile.ps1 -CompileProbe
+```
+
+The scripts need: the released `JungleFlasher.exe` and the de4dot'ed one (default paths are the ones
+on `Y:`; both SHA-1s are checked), a dnlib checkout at commit `f618525d` (default
+`D:\Documents\GitHub\dnlib`; `build.ps1` copies its `src` into `work/dnlib` and patches the copy, never
+the checkout), git (to apply the patch), Python 3 (`py`), the .NET SDK (for `jfref` and `jfdecomp`), the
+.NET Framework 4.8 SDK tools (ildasm), .NET Framework 2.0/4.0 (ilasm), ILSpy 9.0 (for
+`ICSharpCode.Decompiler.dll`), and for the probe, VS 2022 MSBuild. `build.ps1` takes about 20 seconds
+and `decompile.ps1 -CompileProbe` about 20.
+
+### The XP VM
+
+VS .NET 2003 runs only in the Windows XP VM, so `vm/` gives the scripts here a way to run commands
+there without any guest login or password:
+
+1. In VMware Workstation, VM → Settings → Options → Shared Folders: enable it and add this folder
+   (read/write). In XP it appears under `\\vmware-host\Shared Folders\` (VMware Tools must be
+   installed).
+2. In XP, open that share and double-click `vm\runner.cmd`. It loads the VS .NET 2003 environment,
+   prints the `cl` version and then watches `vm\jobs\`. Leave its window open.
+3. On the host: `.\vm\vm.ps1 'cl'`. The command runs in the VM with the workbench as its current
+   directory; its output and exit code come back.
+
+The runner only runs job files that appear in `vm\jobs\`. Close its window to stop it. If the folder is
+mapped to a drive letter in XP (for example `Z:\GitHub\JungleFlasherDecomp`), run `runner.cmd` from
+there; it works out the workbench path from its own location.
+
+The pilot, built in the VM and checked here against the reference. First `build.ps1` and
+`decompile.ps1`, then the parts generated from the reference (JungleFlasher's data and designer code,
+so they stay under `work/`): the `FreeKey` arrays, `Form1`'s member declarations and its
+`InitializeComponent`:
+
+```powershell
+work\venv\Scripts\python.exe tools\gen_arrays.py work\ref\JungleFlasher.exe ns0.FreeKey::FreeKey_Load work\pilot\freekey_arrays.inc --prefix blk
+```
+
+```powershell
+work\venv\Scripts\python.exe tools\gen_class.py work\ref\JungleFlasher.exe ns0.Form1 work\pilot\form1_members.h --write InitializeComponent,.ctor,Dispose,method_0,method_361 --map GStruct11=HWND__
+```
+
+```powershell
+work\venv\Scripts\python.exe tools\designer_to_mcpp.py work\cs\ns0\Form1.cs Form1 work\pilot\form1_ic.inc
+```
+
+```powershell
+.\vm\vm.ps1 'pilot\build.cmd'
+```
+
+```powershell
+work\venv\Scripts\python.exe tools\match_il.py work\ref\JungleFlasher.exe work\pilot\pilot.exe pilot\pairs.txt reports\pilot_match.txt
+```
+
+> **Don't run the rebuilt (or original) JungleFlasher on your main PC casually.** Depending on its saved
+> settings (`HKCU\JungleFlasher`), `Form1_Load` extracts an embedded `portio32.sys`/`portio64.sys` and
+> installs it as a kernel driver service. Test in a VM or on a spare PC. None of the scripts here run it.
+
+## Provenance
+
+| File | SHA-1 |
+| --- | --- |
+| JungleFlasher 0.1.96 as released (`Jungle Flasher V0.1.96\JungleFlasher.exe`, 2,711,552 bytes) | `88947F3968349F0049D4894859E918F9966D4053` |
+| de4dot'ed build (`jfdeobfuscated\JungleFlasher.exe`, 3,244,032 bytes), the source of the names | `CF6811B4B54121E470D9EC91DB7559D121DB0097` |
+| The reference (`work/ref/JungleFlasher.exe`, as `tools/jfref` writes it; deterministic, checked by `build.ps1`) | `19A04A6078AA13BFCE23165B61E03709E6B6079B` |
+
+`work/` holds third-party code (decompiled source, IL, rebuilt binaries). It is git-ignored on purpose;
+keep it out of any public repository.

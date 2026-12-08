@@ -1,0 +1,18 @@
+ILSpy whole-project decompile of D:\Documents\GitHub\JungleFlasherDecomp\work\ref\JungleFlasher.exe
+C# files: 256   lines: 148096
+largest files (lines):
+    85951  ns0\FreeKey.cs
+    44521  ns0\Form1.cs
+    10521  -Module-.cs
+     1069  ns0\DataBaseView.cs
+      783  ns0\DumpFile.cs
+      756  ns0\FixSerial.cs
+      497  ns0\KeyCR.cs
+      226  ns0\Common_Barcode.cs
+constructs C# cannot express (counted in the generated source):
+  globals with lost initial data ("Not supported: data")  640
+  extern methods without DllImport (MethodCodeType.Native) 141
+  Unsafe.AsPointer (address of a native global)            1752
+  Unsafe.As/AddByteOffset (byte-level struct writes)       95995
+  __arglist (C varargs calls)                              275
+  __CxxCallUnwindDtor (C++ destructor-on-unwind)           188

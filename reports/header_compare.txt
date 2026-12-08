@@ -1,0 +1,10 @@
+Reference: D:\Documents\GitHub\JungleFlasherDecomp\work\ref\JungleFlasher.exe
+Rebuild:   D:\Documents\GitHub\JungleFlasherDecomp\work\rebuilt\JungleFlasher.exe
+
+IL bodies compared: 870
+   804  identical header and exception section  (e.g. <Module>::smethod_0#1, <Module>::smethod_1#1, <Module>::smethod_2#1, <Module>::smethod_3#1)
+    51  init locals dropped (no locals, no localloc)  (e.g. <Module>::smethod_8#1, <Module>::smethod_20#1, <Module>::smethod_128#1, <Module>::smethod_158#1)
+     8  finally/fault class field differs (zeroed)  (e.g. <Module>::smethod_43#1, <Module>::smethod_71#1, <Module>::smethod_73#1, <Module>::smethod_109#1)
+     6  finally/fault class field differs (ilasm left it uninitialized)  (e.g. ns0.Form1::method_36#1, ns0.Form1::method_49#1, ns0.Form1::method_212#1, ns0.Form1::method_224#1)
+     1  fat header -> tiny (max stack 8, no locals)  (e.g. <Module>::smethod_149#1)
+Problems: 0

@@ -1,0 +1,154 @@
+diff --git a/DotNet/Emit/ExceptionHandler.cs b/DotNet/Emit/ExceptionHandler.cs
+index 53a1aae..c6ab1be 100644
+--- a/DotNet/Emit/ExceptionHandler.cs
++++ b/DotNet/Emit/ExceptionHandler.cs
+@@ -38,6 +38,12 @@ namespace dnlib.DotNet.Emit {
+ 		/// </summary>
+ 		public ITypeDefOrRef CatchType;
+ 
++		/// <summary>
++		/// JungleFlasherDecomp patch: the class-token field of a finally/fault clause as read. The CLR ignores
++		/// it; VS .NET 2003 leaves a stale token from the object file there, and the writer keeps it.
++		/// </summary>
++		public uint OrigUnusedClassToken;
++
+ 		/// <summary>
+ 		/// Type of exception handler clause
+ 		/// </summary>
+diff --git a/DotNet/Emit/MethodBody.cs b/DotNet/Emit/MethodBody.cs
+index 441a0a9..d3cf182 100644
+--- a/DotNet/Emit/MethodBody.cs
++++ b/DotNet/Emit/MethodBody.cs
+@@ -81,6 +81,17 @@ namespace dnlib.DotNet.Emit {
+ 			set => headerSize = value;
+ 		}
+ 
++		/// <summary>
++		/// JungleFlasherDecomp patch: the exception section as read (0 = none, 1 = small, 2 = fat), so the
++		/// writer can keep the compiler's encoding
++		/// </summary>
++		public byte OrigExceptionSectionKind { get; set; }
++
++		/// <summary>
++		/// JungleFlasherDecomp patch: the DataSize field of the exception section as read
++		/// </summary>
++		public uint OrigExceptionSectionDataSize { get; set; }
++
+ 		/// <summary>
+ 		/// <c>true</c> if it was a small body header (<see cref="HeaderSize"/> is <c>1</c>)
+ 		/// </summary>
+diff --git a/DotNet/Emit/MethodBodyReader.cs b/DotNet/Emit/MethodBodyReader.cs
+index 7aabd87..0bf49f8 100644
+--- a/DotNet/Emit/MethodBodyReader.cs
++++ b/DotNet/Emit/MethodBodyReader.cs
+@@ -47,6 +47,8 @@ namespace dnlib.DotNet.Emit {
+ 		uint localVarSigTok;
+ 		uint startOfHeader;
+ 		uint totalBodySize;
++		byte ehKind;		// JungleFlasherDecomp patch
++		uint ehDataSize;	// JungleFlasherDecomp patch
+ 		DataReader? exceptionsReader;
+ 		readonly GenericParamContext gpContext;
+ 
+@@ -480,7 +482,9 @@ namespace dnlib.DotNet.Emit {
+ 
+ 		void ReadFatExceptionHandlers(ref DataReader ehReader) {
+ 			ehReader.Position--;
+-			int num = (int)((ehReader.ReadUInt32() >> 8) / 24);
++			ehDataSize = ehReader.ReadUInt32() >> 8;
++			ehKind = 2;
++			int num = (int)(ehDataSize / 24);
+ 			for (int i = 0; i < num; i++) {
+ 				var eh = new ExceptionHandler((ExceptionHandlerType)ehReader.ReadUInt32());
+ 				uint offs = ehReader.ReadUInt32();
+@@ -494,13 +498,15 @@ namespace dnlib.DotNet.Emit {
+ 				else if (eh.IsFilter)
+ 					eh.FilterStart = GetInstruction(ehReader.ReadUInt32());
+ 				else
+-					ehReader.ReadUInt32();
++					eh.OrigUnusedClassToken = ehReader.ReadUInt32();	// JungleFlasherDecomp patch (was discarded)
+ 				Add(eh);
+ 			}
+ 		}
+ 
+ 		void ReadSmallExceptionHandlers(ref DataReader ehReader) {
+-			int num = (int)((uint)ehReader.ReadByte() / 12);
++			ehDataSize = ehReader.ReadByte();
++			ehKind = 1;
++			int num = (int)(ehDataSize / 12);
+ 			ehReader.Position += 2;
+ 			for (int i = 0; i < num; i++) {
+ 				var eh = new ExceptionHandler((ExceptionHandlerType)ehReader.ReadUInt16());
+@@ -515,7 +521,7 @@ namespace dnlib.DotNet.Emit {
+ 				else if (eh.IsFilter)
+ 					eh.FilterStart = GetInstruction(ehReader.ReadUInt32());
+ 				else
+-					ehReader.ReadUInt32();
++					eh.OrigUnusedClassToken = ehReader.ReadUInt32();	// JungleFlasherDecomp patch (was discarded)
+ 				Add(eh);
+ 			}
+ 		}
+@@ -530,6 +536,8 @@ namespace dnlib.DotNet.Emit {
+ 			bool initLocals = flags == 2 || (flags & 0x10) != 0;
+ 			var cilBody = new CilBody(initLocals, instructions, exceptionHandlers, locals);
+ 			cilBody.HeaderSize = headerSize;
++			cilBody.OrigExceptionSectionKind = ehKind;
++			cilBody.OrigExceptionSectionDataSize = ehDataSize;
+ 			cilBody.MaxStack = maxStack;
+ 			cilBody.LocalVarSigTok = localVarSigTok;
+ 			cilBody.MetadataBodySize = totalBodySize;
+diff --git a/DotNet/Writer/MethodBodyWriter.cs b/DotNet/Writer/MethodBodyWriter.cs
+index a183a7b..eba1c60 100644
+--- a/DotNet/Writer/MethodBodyWriter.cs
++++ b/DotNet/Writer/MethodBodyWriter.cs
+@@ -151,7 +151,8 @@ namespace dnlib.DotNet.Writer {
+ 			return codeSize > 0x3F ||
+ 					exceptionHandlers.Count > 0 ||
+ 					cilBody.HasVariables ||
+-					maxStack > 8;
++					maxStack > 8 ||
++					cilBody.HeaderSize >= 12;	// JungleFlasherDecomp patch: keep a fat header fat
+ 		}
+ 
+ 		void WriteFatHeader() {
+@@ -205,6 +206,8 @@ namespace dnlib.DotNet.Writer {
+ 			var exceptionHandlers = this.exceptionHandlers;
+ 			if (exceptionHandlers.Count > 20)
+ 				return true;
++			if (cilBody.OrigExceptionSectionKind == 2)
++				return true;	// JungleFlasherDecomp patch: keep the original encoding
+ 
+ 			for (int i = 0; i < exceptionHandlers.Count; i++) {
+ 				var eh = exceptionHandlers[i];
+@@ -242,7 +245,12 @@ namespace dnlib.DotNet.Writer {
+ 
+ 			var data = new byte[numExceptionHandlers * 24 + 4];
+ 			var writer = new ArrayWriter(data);
+-			writer.WriteUInt32((((uint)numExceptionHandlers * 24 + 4) << 8) | 0x41);
++			uint dataSize = (uint)numExceptionHandlers * 24 + 4;
++			// JungleFlasherDecomp patch: VS .NET 2003 writes DataSize without the 4-byte section header.
++			// The CLR (and the reader) count clauses as DataSize / 24, so both forms read the same.
++			if (cilBody.OrigExceptionSectionKind == 2 && cilBody.OrigExceptionSectionDataSize == (uint)numExceptionHandlers * 24)
++				dataSize = cilBody.OrigExceptionSectionDataSize;
++			writer.WriteUInt32((dataSize << 8) | 0x41);
+ 			for (int i = 0; i < numExceptionHandlers; i++) {
+ 				var eh = exceptionHandlers[i];
+ 				uint offs1, offs2;
+@@ -268,7 +276,7 @@ namespace dnlib.DotNet.Writer {
+ 				else if (eh.IsFilter)
+ 					writer.WriteUInt32(GetOffset2(eh.FilterStart));
+ 				else
+-					writer.WriteInt32(0);
++					writer.WriteUInt32(eh.OrigUnusedClassToken);	// JungleFlasherDecomp patch (was 0)
+ 			}
+ 
+ 			if (writer.Position != data.Length)
+@@ -313,7 +321,7 @@ namespace dnlib.DotNet.Writer {
+ 				else if (eh.IsFilter)
+ 					writer.WriteUInt32(GetOffset2(eh.FilterStart));
+ 				else
+-					writer.WriteInt32(0);
++					writer.WriteUInt32(eh.OrigUnusedClassToken);	// JungleFlasherDecomp patch (was 0)
+ 			}
+ 
+ 			if (writer.Position != data.Length)

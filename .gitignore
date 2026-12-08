@@ -1,0 +1,14 @@
+# Generated: inputs, IL, decompiled source, rebuilt binaries, Python venv.
+# Third-party code; keep it out of any repository.
+work/
+
+# XP VM job queue (vm/vm.ps1 ↔ vm/runner.cmd)
+vm/jobs/
+vm/results/
+
+# IDE / build leftovers
+.vs/
+bin/
+obj/
+*.user
+__pycache__/

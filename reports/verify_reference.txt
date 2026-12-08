@@ -1,0 +1,688 @@
+Released exe:   D:\Documents\GitHub\JungleFlasherDecomp\work\input\release\JungleFlasher.exe
+Compared build: D:\Documents\GitHub\JungleFlasherDecomp\work\input\JungleFlasher.exe
+
+Summary: of 870 IL method bodies, 163 have the same IL as the release (once the obfuscation is undone; 153 of them byte for byte apart from token numbers), 195 have the same instructions under a different method header, and 512 were rewritten (as de4dot's control-flow cleanup does; 501 of them with exactly the same calls, fields, types and strings). The compared build is NOT the release's compiled IL. Unexplained differences: 0.
+
+Pairing (release <-> compared build):
+  TypeDef     271 paired; release   289 rows, compared build   273 rows
+  MethodDef  1011 paired; release  3062 rows, compared build  1013 rows
+  Field      1277 paired; release  1281 rows, compared build  1277 rows
+
+Counts:
+  string decryptor methods                                               2016
+  encrypted string bytes                                                 78448
+  vtfixup slots                                                          159
+  native methods paired (same RVA)                                       141
+  bodies: same IL as the release (tokens resolved, strings decrypted)    163
+    ... of which byte-identical apart from token numbers (header, code, EH sections) 153
+    ... of which fully byte-identical code                               7
+  resource-name scrambler constructions undone                           11
+  bodies moved out by the obfuscator (proxy) and put back                14
+  Field paired by declaration order                                      37
+  MethodDef paired by declaration order                                  46
+  TypeDef paired by row number (not reached from compared code)          120
+  Field paired by row number (not reached from compared code)            1
+  corrupt FieldRVA rows dropped (decoy)                                  1
+  bodies rewritten by de4dot (same references)                           501
+  bodies rewritten by de4dot (only loads removed; dead stores, review)   11
+  renamed resources matching the hash of their form's type               12
+  bodies: same IL, method header changed (listed below)                  195
+
+Header-only changes (same instructions), by kind:
+    92  maxstack 1 -> 8; init locals True -> False
+    83  maxstack 2 -> 8; init locals True -> False
+    11  maxstack 3 -> 8; init locals True -> False
+     6  maxstack 0 -> 8; init locals True -> False
+     2  maxstack 5 -> 8; init locals True -> False
+     1  maxstack 4 -> 8; init locals True -> False
+
+Same IL and header, but bytes differ beyond token numbers (e.g. exception-section encoding): 10
+  MethodDef o#44 <Module>::0 / d#44 <Module>::smethod_43
+  MethodDef o#112 <Module>::0 / d#112 <Module>::smethod_111
+  MethodDef o#372 0.1Z::J / d#372 ns0.FixSerial::pictureBox2_Click
+  MethodDef o#373 0.1Z::k / d#373 ns0.FixSerial::pictureBox1_Click
+  MethodDef o#453 0.2J::1 / d#453 ns0.Form1::linkLabel1_LinkClicked
+  MethodDef o#454 0.2J::0 / d#454 ns0.Form1::linkLabel2_LinkClicked
+  MethodDef o#455 0.2J::2 / d#455 ns0.Form1::linkLabel3_LinkClicked
+  MethodDef o#456 0.2J::3 / d#456 ns0.Form1::linkLabel4_LinkClicked
+  MethodDef o#457 0.2J::u / d#457 ns0.Form1::pictureBox4_Click
+  MethodDef o#465 0.2J::U / d#465 ns0.Form1::pictureBox3_Click
+
+Bodies rewritten (instruction streams differ; de4dot's control-flow cleanup): 512
+  instructions removed (-) and added (+) across all of them: br.s 763, ldloc.0 661, +ldloc.s 534, br 299, brfalse.s 207, ldloc.1 200, bge.s 200, +blt.s 190, +ldloc.2 157, +ldloc.3 153, brtrue.s 148, stloc.0 135, +brtrue 131, +brfalse 116, +ldloc.1 99, stloc.s 93, +br.s 84, +brtrue.s 81, ldloc.2 76, +stloc.s 68, stloc.1 67, +blt.un.s 65, +br 65, +pop 63, bne.un.s 60, +bne.un 60, +stloc.2 59, bge.un 57, bge.un.s 51, leave.s 50, ldloc.3 44, +brfalse.s 41, ldnull 36, stloc.2 34, +blt.un 33, bge 33, ldc.i4.0 31, stloc.3 30, ble.s 29, ldc.i4.s 23, +bgt 22, +blt 20, +nop 18, add 18, bne.un 17, +bne.un.s 17, +bge.s 16, ldloca.s 16, brfalse 14, conv.i8 14, ldc.i4.1 13, +stloc.0 13, +stloc.1 13, +ldc.i8 11, +bge 11, ldc.i4 10, +bge.un.s 9, bgt.s 9, +stloc.3 8, blt.un.s 8, brtrue 8, +bge.un 8, +ble 8, ldstr 8, beq.s 6, +beq 6, bgt.un.s 6, +ble.un.s 6, +ble.s 6, +bgt.s 5, +ldc.i4.3 4, ldsflda 4, ldc.i4.2 4, beq 3, +beq.s 3, sub 3, bgt 3, blt.s 2, +bgt.un.s 2, blt 2, ldind.i4 2, ldloc.s 2, +ldloc.0 2, ble.un.s 2, +ldc.i4.2 1, ldc.i4.7 1, leave 1, +leave.s 1, +dup 1, bgt.un 1, +leave 1, ldc.i4.6 1, +bgt.un 1, +ldc.i4.1 1
+  release instr -> compared instr, release locals -> compared locals, references:
+       15 ->    14 instr    1 ->   1 locals  same       MethodDef o#1 <Module>::0 / d#1 <Module>::smethod_0
+       15 ->    14 instr    1 ->   1 locals  same       MethodDef o#2 <Module>::0 / d#2 <Module>::smethod_1
+       44 ->    42 instr    4 ->   3 locals  same       MethodDef o#5 <Module>::0 / d#5 <Module>::smethod_4
+       53 ->    51 instr    5 ->   4 locals  same       MethodDef o#6 <Module>::1 / d#6 <Module>::smethod_5
+        5 ->     4 instr    1 ->   1 locals  same       MethodDef o#7 <Module>::0 / d#7 <Module>::smethod_6
+       39 ->    39 instr    2 ->   2 locals  same       MethodDef o#8 <Module>::0 / d#8 <Module>::smethod_7
+      697 ->   695 instr    0 ->   0 locals  same       MethodDef o#9 <Module>::0 / d#9 <Module>::smethod_8
+      349 ->   342 instr    7 ->   7 locals  same       MethodDef o#10 <Module>::0 / d#10 <Module>::smethod_9
+      353 ->   346 instr    7 ->   7 locals  same       MethodDef o#11 <Module>::1 / d#11 <Module>::smethod_10
+       11 ->    10 instr    1 ->   1 locals  same       MethodDef o#12 <Module>::0 / d#12 <Module>::smethod_11
+       20 ->    19 instr    1 ->   1 locals  same       MethodDef o#13 <Module>::0 / d#13 <Module>::smethod_12
+       20 ->    19 instr    1 ->   1 locals  same       MethodDef o#14 <Module>::1 / d#14 <Module>::smethod_13
+      120 ->   119 instr    2 ->   2 locals  same       MethodDef o#15 <Module>::0 / d#15 <Module>::smethod_14
+       10 ->     9 instr    1 ->   1 locals  same       MethodDef o#16 <Module>::0 / d#16 <Module>::smethod_15
+       21 ->    20 instr    1 ->   1 locals  same       MethodDef o#17 <Module>::0 / d#17 <Module>::smethod_16
+       21 ->    20 instr    1 ->   1 locals  same       MethodDef o#18 <Module>::1 / d#18 <Module>::smethod_17
+      109 ->   108 instr    1 ->   1 locals  same       MethodDef o#20 <Module>::0 / d#20 <Module>::smethod_19
+       57 ->    54 instr    5 ->   4 locals  same       MethodDef o#23 <Module>::1 / d#23 <Module>::smethod_22
+       69 ->    66 instr    7 ->   6 locals  same       MethodDef o#24 <Module>::1 / d#24 <Module>::smethod_23
+       44 ->    42 instr    4 ->   3 locals  same       MethodDef o#25 <Module>::2 / d#25 <Module>::smethod_24
+       40 ->    38 instr    4 ->   3 locals  same       MethodDef o#26 <Module>::3 / d#26 <Module>::smethod_25
+       45 ->    41 instr    4 ->   2 locals  same       MethodDef o#27 <Module>::1 / d#27 <Module>::smethod_26
+       50 ->    46 instr    4 ->   2 locals  same       MethodDef o#28 <Module>::1 / d#28 <Module>::smethod_27
+      102 ->   100 instr    4 ->   4 locals  same       MethodDef o#29 <Module>::0 / d#29 <Module>::smethod_28
+      100 ->    97 instr    4 ->   4 locals  same       MethodDef o#30 <Module>::1 / d#30 <Module>::smethod_29
+       42 ->    41 instr    1 ->   1 locals  same       MethodDef o#31 <Module>::0 / d#31 <Module>::smethod_30
+      182 ->   181 instr    9 ->   9 locals  same       MethodDef o#32 <Module>::0 / d#32 <Module>::smethod_31
+      188 ->   187 instr   10 ->  10 locals  same       MethodDef o#33 <Module>::1 / d#33 <Module>::smethod_32
+      188 ->   187 instr   10 ->  10 locals  same       MethodDef o#34 <Module>::2 / d#34 <Module>::smethod_33
+      188 ->   187 instr   10 ->  10 locals  same       MethodDef o#35 <Module>::3 / d#35 <Module>::smethod_34
+      188 ->   187 instr   10 ->  10 locals  same       MethodDef o#36 <Module>::4 / d#36 <Module>::smethod_35
+       10 ->     9 instr    0 ->   0 locals  same       MethodDef o#43 <Module>::0 / d#43 <Module>::smethod_42
+       52 ->    51 instr    1 ->   1 locals  same       MethodDef o#51 <Module>::0 / d#51 <Module>::smethod_50
+        6 ->     5 instr    0 ->   0 locals  same       MethodDef o#38 <Module>::0 / d#38 <Module>::smethod_37
+        6 ->     5 instr    0 ->   0 locals  same       MethodDef o#47 <Module>::0 / d#47 <Module>::smethod_46
+       42 ->    41 instr    1 ->   1 locals  same       MethodDef o#52 <Module>::0 / d#52 <Module>::smethod_51
+       16 ->    15 instr    0 ->   0 locals  same       MethodDef o#53 <Module>::0 / d#53 <Module>::smethod_52
+       52 ->    51 instr    1 ->   1 locals  same       MethodDef o#56 <Module>::0 / d#56 <Module>::smethod_55
+       42 ->    41 instr    1 ->   1 locals  same       MethodDef o#57 <Module>::0 / d#57 <Module>::smethod_56
+       16 ->    15 instr    0 ->   0 locals  same       MethodDef o#58 <Module>::0 / d#58 <Module>::smethod_57
+       59 ->    58 instr    1 ->   1 locals  same       MethodDef o#60 <Module>::0 / d#60 <Module>::smethod_59
+        6 ->     5 instr    0 ->   0 locals  same       MethodDef o#39 <Module>::1 / d#39 <Module>::smethod_38
+       55 ->    54 instr    1 ->   1 locals  same       MethodDef o#62 <Module>::0 / d#62 <Module>::smethod_61
+       16 ->    15 instr    0 ->   0 locals  same       MethodDef o#63 <Module>::0 / d#63 <Module>::smethod_62
+       59 ->    58 instr    1 ->   1 locals  same       MethodDef o#65 <Module>::0 / d#65 <Module>::smethod_64
+        6 ->     5 instr    0 ->   0 locals  same       MethodDef o#66 <Module>::0 / d#66 <Module>::smethod_65
+       55 ->    54 instr    1 ->   1 locals  same       MethodDef o#68 <Module>::0 / d#68 <Module>::smethod_67
+       16 ->    15 instr    0 ->   0 locals  same       MethodDef o#69 <Module>::0 / d#69 <Module>::smethod_68
+       13 ->    12 instr    1 ->   1 locals  same       MethodDef o#71 <Module>::1 / d#71 <Module>::smethod_70
+      176 ->   176 instr   11 ->   7 locals  same       MethodDef o#72 <Module>::0 / d#72 <Module>::smethod_71
+       13 ->    12 instr    1 ->   1 locals  same       MethodDef o#73 <Module>::1 / d#73 <Module>::smethod_72
+      176 ->   176 instr   11 ->   7 locals  same       MethodDef o#74 <Module>::0 / d#74 <Module>::smethod_73
+        5 ->     4 instr    0 ->   0 locals  same       MethodDef o#75 <Module>::0 / d#75 <Module>::smethod_74
+       10 ->     2 instr    1 ->   0 locals  same       MethodDef o#76 <Module>::0 / d#76 <Module>::smethod_75
+        7 ->     6 instr    0 ->   0 locals  same       MethodDef o#77 <Module>::0 / d#77 <Module>::smethod_76
+        4 ->     3 instr    0 ->   0 locals  same       MethodDef o#79 <Module>::0 / d#79 <Module>::smethod_78
+     1508 ->  1502 instr   16 ->  16 locals  same       MethodDef o#82 <Module>::0 / d#82 <Module>::smethod_81
+      507 ->   499 instr   17 ->  17 locals  same       MethodDef o#83 <Module>::1 / d#83 <Module>::smethod_82
+      367 ->   361 instr   15 ->  15 locals  same       MethodDef o#84 <Module>::2 / d#84 <Module>::smethod_83
+      323 ->   313 instr   18 ->  17 locals  same       MethodDef o#85 <Module>::3 / d#85 <Module>::smethod_84
+    19729 -> 19723 instr   16 ->  16 locals  same       MethodDef o#86 <Module>::4 / d#86 <Module>::smethod_85
+      559 ->   549 instr   13 ->  11 locals  same       MethodDef o#87 <Module>::5 / d#87 <Module>::smethod_86
+       85 ->    77 instr   12 ->   9 locals  same       MethodDef o#88 <Module>::2 / d#88 <Module>::smethod_87
+        5 ->     4 instr    0 ->   0 locals  same       MethodDef o#81 <Module>::1 / d#81 <Module>::smethod_80
+        8 ->     7 instr    0 ->   0 locals  same       MethodDef o#80 <Module>::0 / d#80 <Module>::smethod_79
+      134 ->   133 instr   12 ->  12 locals  same       MethodDef o#90 <Module>::0 / d#90 <Module>::smethod_89
+        5 ->     4 instr    0 ->   0 locals  same       MethodDef o#94 <Module>::0 / d#94 <Module>::smethod_93
+        4 ->     3 instr    0 ->   0 locals  same       MethodDef o#95 <Module>::1 / d#95 <Module>::smethod_94
+        7 ->     6 instr    0 ->   0 locals  same       MethodDef o#96 <Module>::1 / d#96 <Module>::smethod_95
+        7 ->     6 instr    0 ->   0 locals  same       MethodDef o#97 <Module>::0 / d#97 <Module>::smethod_96
+        4 ->     3 instr    0 ->   0 locals  same       MethodDef o#89 <Module>::0 / d#89 <Module>::smethod_88
+       30 ->    29 instr    0 ->   0 locals  same       MethodDef o#99 <Module>::0 / d#99 <Module>::smethod_98
+       18 ->    17 instr    0 ->   0 locals  same       MethodDef o#100 <Module>::0 / d#100 <Module>::smethod_99
+      111 ->   110 instr    3 ->   3 locals  same       MethodDef o#102 <Module>::0 / d#102 <Module>::smethod_101
+       78 ->    77 instr    2 ->   2 locals  same       MethodDef o#105 <Module>::0 / d#105 <Module>::smethod_104
+       55 ->    54 instr    2 ->   2 locals  same       MethodDef o#106 <Module>::0 / d#106 <Module>::smethod_105
+       20 ->    19 instr    1 ->   1 locals  same       MethodDef o#107 <Module>::0 / d#107 <Module>::smethod_106
+       17 ->    16 instr    1 ->   1 locals  same       MethodDef o#108 <Module>::0 / d#108 <Module>::smethod_107
+       62 ->    61 instr    3 ->   3 locals  same       MethodDef o#110 <Module>::0 / d#110 <Module>::smethod_109
+       45 ->    43 instr    4 ->   4 locals  same       MethodDef o#111 <Module>::0 / d#111 <Module>::smethod_110
+       40 ->    39 instr    4 ->   4 locals  same       MethodDef o#114 <Module>::1 / d#114 <Module>::smethod_113
+       85 ->    84 instr    6 ->   6 locals  same       MethodDef o#115 <Module>::2 / d#115 <Module>::smethod_114
+       74 ->    72 instr    7 ->   7 locals  same       MethodDef o#116 <Module>::0 / d#116 <Module>::smethod_115
+       51 ->    51 instr    4 ->   4 locals  same       MethodDef o#117 <Module>::0 / d#117 <Module>::smethod_116
+        6 ->     5 instr    0 ->   0 locals  same       MethodDef o#118 <Module>::2 / d#118 <Module>::smethod_117
+      367 ->   362 instr   14 ->  12 locals  same       MethodDef o#119 <Module>::0 / d#119 <Module>::smethod_118
+      115 ->   114 instr    7 ->   7 locals  same       MethodDef o#120 <Module>::0 / d#120 <Module>::smethod_119
+       77 ->    76 instr    6 ->   6 locals  same       MethodDef o#121 <Module>::1 / d#121 <Module>::smethod_120
+       16 ->    15 instr    1 ->   1 locals  same       MethodDef o#122 <Module>::3 / d#122 <Module>::smethod_121
+      157 ->   154 instr   18 ->  18 locals  same       MethodDef o#123 <Module>::0 / d#123 <Module>::smethod_122
+      161 ->   156 instr   15 ->  15 locals  same       MethodDef o#124 <Module>::0 / d#124 <Module>::smethod_123
+      180 ->   179 instr   16 ->  16 locals  same       MethodDef o#125 <Module>::1 / d#125 <Module>::smethod_124
+       75 ->    74 instr    4 ->   4 locals  same       MethodDef o#126 <Module>::4 / d#126 <Module>::smethod_125
+       86 ->    85 instr    4 ->   4 locals  same       MethodDef o#127 <Module>::1 / d#127 <Module>::smethod_126
+      115 ->   114 instr    3 ->   3 locals  same       MethodDef o#128 <Module>::0 / d#128 <Module>::smethod_127
+       71 ->    70 instr    0 ->   0 locals  same       MethodDef o#129 <Module>::0 / d#129 <Module>::smethod_128
+      204 ->   198 instr   16 ->  13 locals  same       MethodDef o#130 <Module>::0 / d#130 <Module>::smethod_129
+       92 ->    91 instr    6 ->   6 locals  same       MethodDef o#131 <Module>::0 / d#131 <Module>::smethod_130
+       66 ->    64 instr    4 ->   4 locals  same       MethodDef o#132 <Module>::5 / d#132 <Module>::smethod_131
+       13 ->    12 instr    2 ->   2 locals  same       MethodDef o#133 <Module>::0 / d#133 <Module>::smethod_132
+       13 ->    12 instr    2 ->   2 locals  same       MethodDef o#134 <Module>::0 / d#134 <Module>::smethod_133
+       13 ->    12 instr    2 ->   2 locals  same       MethodDef o#135 <Module>::0 / d#135 <Module>::smethod_134
+       13 ->    12 instr    2 ->   2 locals  same       MethodDef o#136 <Module>::1 / d#136 <Module>::smethod_135
+       13 ->    12 instr    2 ->   2 locals  same       MethodDef o#137 <Module>::1 / d#137 <Module>::smethod_136
+       13 ->    12 instr    2 ->   2 locals  same       MethodDef o#138 <Module>::1 / d#138 <Module>::smethod_137
+       30 ->    29 instr    3 ->   3 locals  same       MethodDef o#139 <Module>::2 / d#139 <Module>::smethod_138
+       30 ->    29 instr    3 ->   3 locals  same       MethodDef o#140 <Module>::2 / d#140 <Module>::smethod_139
+       18 ->    17 instr    3 ->   3 locals  same       MethodDef o#141 <Module>::0 / d#141 <Module>::smethod_140
+       15 ->    14 instr    3 ->   3 locals  same       MethodDef o#142 <Module>::0 / d#142 <Module>::smethod_141
+      659 ->   658 instr    2 ->   2 locals  same       MethodDef o#143 <Module>::0 / d#143 <Module>::smethod_142
+      492 ->   489 instr    4 ->   4 locals  same       MethodDef o#144 <Module>::1 / d#144 <Module>::smethod_143
+      729 ->   728 instr    9 ->   9 locals  same       MethodDef o#145 <Module>::0 / d#145 <Module>::smethod_144
+      729 ->   728 instr    9 ->   9 locals  same       MethodDef o#146 <Module>::1 / d#146 <Module>::smethod_145
+       22 ->    21 instr    1 ->   1 locals  same       MethodDef o#147 <Module>::0 / d#147 <Module>::smethod_146
+       47 ->    46 instr    2 ->   2 locals  same       MethodDef o#148 <Module>::0 / d#148 <Module>::smethod_147
+       40 ->    39 instr    3 ->   3 locals  same       MethodDef o#149 <Module>::1 / d#149 <Module>::smethod_148
+       19 ->    18 instr    0 ->   0 locals  same       MethodDef o#150 <Module>::0 / d#150 <Module>::smethod_149
+        6 ->     5 instr    0 ->   0 locals  same       MethodDef o#151 <Module>::0 / d#151 <Module>::smethod_150
+       18 ->    17 instr    3 ->   2 locals  same       MethodDef o#152 <Module>::2 / d#152 <Module>::smethod_151
+       18 ->    17 instr    3 ->   2 locals  same       MethodDef o#153 <Module>::2 / d#153 <Module>::smethod_152
+       20 ->    19 instr    4 ->   3 locals  same       MethodDef o#154 <Module>::0 / d#154 <Module>::smethod_153
+       23 ->    23 instr    3 ->   2 locals  same       MethodDef o#155 <Module>::2 / d#155 <Module>::smethod_154
+       23 ->    23 instr    3 ->   2 locals  same       MethodDef o#156 <Module>::2 / d#156 <Module>::smethod_155
+       24 ->    22 instr    4 ->   2 locals  same       MethodDef o#157 <Module>::0 / d#157 <Module>::smethod_156
+       64 ->    60 instr    5 ->   5 locals  same       MethodDef o#158 <Module>::1 / d#158 <Module>::smethod_157
+       77 ->    75 instr    4 ->   4 locals  same       MethodDef o#306 0.12::0 / d#306 ns0.Common_Barcode::method_2
+       61 ->    58 instr    1 ->   1 locals  same       MethodDef o#307 0.12::0 / d#307 ns0.Common_Barcode::method_3
+      131 ->   128 instr    5 ->   5 locals  same       MethodDef o#311 0.1l::0 / d#311 ns0.Job_history::Job_history_Load
+      232 ->   230 instr   18 ->  18 locals  same       MethodDef o#315 0.1M::3 / d#315 ns0.DataBaseView::method_0
+      419 ->   417 instr   36 ->  36 locals  same       MethodDef o#328 0.1M::5 / d#328 ns0.DataBaseView::method_4
+      390 ->   385 instr   17 ->  17 locals  same       MethodDef o#329 0.1M::6 / d#329 ns0.DataBaseView::method_5
+      559 ->   558 instr    8 ->   8 locals  same       MethodDef o#347 0.1q::e / d#347 ns0.DumpFile::button1_Click
+       77 ->    75 instr    4 ->   4 locals  same       MethodDef o#352 0.1Z::0 / d#352 ns0.FixSerial::method_0
+       61 ->    58 instr    1 ->   1 locals  same       MethodDef o#353 0.1Z::0 / d#353 ns0.FixSerial::method_1
+      123 ->   120 instr    4 ->   4 locals  same       MethodDef o#392 0.23::0 / d#392 ns0.FreeKey::method_1
+       78 ->    77 instr    4 ->   4 locals  same       MethodDef o#393 0.23::0 / d#393 ns0.FreeKey::method_2
+       39 ->    38 instr    4 ->   4 locals  same       MethodDef o#394 0.23::0 / d#394 ns0.FreeKey::method_3
+      140 ->   140 instr    8 ->   8 locals  same       MethodDef o#397 0.23::b / d#397 ns0.FreeKey::method_4
+       61 ->    58 instr    1 ->   1 locals  same       MethodDef o#398 0.23::0 / d#398 ns0.FreeKey::method_5
+    211354 -> 211354 instr  132 -> 132 locals  same       MethodDef o#399 0.23::O / d#399 ns0.FreeKey::comboBox1_SelectedIndexChanged
+       88 ->    81 instr    7 ->   5 locals  same       MethodDef o#438 0.2J::0 / d#438 ns0.Form1::method_0
+      250 ->   243 instr   10 ->  10 locals  same       MethodDef o#443 0.2J::c / d#443 ns0.Form1::method_2
+      406 ->   404 instr   19 ->  18 locals  same       MethodDef o#446 0.2J::d / d#446 ns0.Form1::method_4
+      251 ->   247 instr   10 ->  10 locals  same       MethodDef o#447 0.2J::1 / d#447 ns0.Form1::method_5
+       39 ->    38 instr    4 ->   4 locals  same       MethodDef o#448 0.2J::0 / d#448 ns0.Form1::method_6
+       56 ->    55 instr    4 ->   4 locals  same       MethodDef o#449 0.2J::0 / d#449 ns0.Form1::method_7
+       57 ->    56 instr    4 ->   4 locals  same       MethodDef o#450 0.2J::1 / d#450 ns0.Form1::method_8
+       56 ->    55 instr    4 ->   4 locals  same       MethodDef o#451 0.2J::0 / d#451 ns0.Form1::method_9
+      123 ->   120 instr    4 ->   4 locals  same       MethodDef o#452 0.2J::0 / d#452 ns0.Form1::method_10
+      979 ->   979 instr   25 ->  24 locals  same       MethodDef o#460 0.2J::1 / d#460 ns0.Form1::Form1_KeyDown
+       73 ->    71 instr   12 ->  11 locals  dead-loads MethodDef o#466 0.2J::v / d#466 ns0.Form1::textBox6_DoubleClick
+       41 ->    40 instr    3 ->   3 locals  same       MethodDef o#481 0.2J::0 / d#481 ns0.Form1::method_21
+      301 ->   300 instr    8 ->   8 locals  same       MethodDef o#482 0.2J::0 / d#482 ns0.Form1::method_22
+      290 ->   288 instr   19 ->  19 locals  same       MethodDef o#483 0.2J::1 / d#483 ns0.Form1::method_23
+      343 ->   340 instr   33 ->  32 locals  dead-loads MethodDef o#484 0.2J::I / d#484 ns0.Form1::method_24
+      435 ->   433 instr   36 ->  36 locals  same       MethodDef o#485 0.2J::5 / d#485 ns0.Form1::method_25
+      350 ->   345 instr   15 ->  15 locals  same       MethodDef o#486 0.2J::6 / d#486 ns0.Form1::method_26
+       59 ->    56 instr    3 ->   2 locals  same       MethodDef o#487 0.2J::j / d#487 ns0.Form1::method_27
+       25 ->    24 instr    2 ->   2 locals  same       MethodDef o#488 0.2J::J / d#488 ns0.Form1::method_28
+      116 ->   115 instr    1 ->   1 locals  same       MethodDef o#489 0.2J::k / d#489 ns0.Form1::method_29
+      159 ->   156 instr    5 ->   5 locals  same       MethodDef o#490 0.2J::0 / d#490 ns0.Form1::method_30
+    14105 -> 14053 instr   56 ->  56 locals  same       MethodDef o#491 0.2J::1 / d#491 ns0.Form1::method_31
+       40 ->    38 instr    3 ->   3 locals  same       MethodDef o#492 0.2J::0 / d#492 ns0.Form1::method_32
+       41 ->    39 instr    3 ->   3 locals  same       MethodDef o#493 0.2J::0 / d#493 ns0.Form1::method_33
+      148 ->   147 instr    5 ->   5 locals  same       MethodDef o#494 0.2J::0 / d#494 ns0.Form1::method_34
+      148 ->   147 instr    5 ->   5 locals  same       MethodDef o#495 0.2J::1 / d#495 ns0.Form1::method_35
+      473 ->   466 instr   30 ->  27 locals  same       MethodDef o#496 0.2J::0 / d#496 ns0.Form1::method_36
+      345 ->   338 instr   15 ->  13 locals  same       MethodDef o#497 0.2J::0 / d#497 ns0.Form1::method_37
+      104 ->   103 instr    2 ->   2 locals  same       MethodDef o#504 0.2J::0 / d#504 ns0.Form1::method_44
+     1219 ->  1218 instr    0 ->   0 locals  same       MethodDef o#505 0.2J::1 / d#505 ns0.Form1::method_45
+     1343 ->  1326 instr    3 ->   1 locals  dead-loads MethodDef o#506 0.2J::1 / d#506 ns0.Form1::method_46
+     2549 ->  2535 instr    3 ->   3 locals  same       MethodDef o#507 0.2J::2 / d#507 ns0.Form1::method_47
+      492 ->   488 instr   18 ->  17 locals  same       MethodDef o#509 0.2J::3 / d#509 ns0.Form1::method_49
+      293 ->   292 instr    6 ->   6 locals  same       MethodDef o#521 0.2J::12 / d#521 ns0.Form1::menuItem_19_Click
+      152 ->   150 instr    6 ->   6 locals  same       MethodDef o#529 0.2J::p / d#529 ns0.Form1::method_53
+      516 ->   507 instr   23 ->  23 locals  same       MethodDef o#530 0.2J::P / d#530 ns0.Form1::method_54
+      295 ->   294 instr    6 ->   6 locals  same       MethodDef o#540 0.2J::1B / d#540 ns0.Form1::menuItem_20_Click
+     1249 ->  1211 instr    7 ->   7 locals  same       MethodDef o#542 0.2J::1C / d#542 ns0.Form1::menuItem_37_Click
+      111 ->   110 instr    9 ->   9 locals  same       MethodDef o#543 0.2J::0 / d#543 ns0.Form1::method_57
+      296 ->   294 instr   15 ->  14 locals  same       MethodDef o#546 0.2J::r / d#546 ns0.Form1::method_58
+      780 ->   779 instr   17 ->  17 locals  same       MethodDef o#547 0.2J::R / d#547 ns0.Form1::method_59
+      295 ->   294 instr   17 ->  17 locals  same       MethodDef o#554 0.2J::5 / d#554 ns0.Form1::method_63
+      307 ->   306 instr   17 ->  17 locals  same       MethodDef o#555 0.2J::6 / d#555 ns0.Form1::method_64
+      189 ->   189 instr    7 ->   7 locals  same       MethodDef o#556 0.2J::7 / d#556 ns0.Form1::method_65
+      294 ->   291 instr   17 ->  17 locals  same       MethodDef o#557 0.2J::8 / d#557 ns0.Form1::method_66
+      566 ->   565 instr   24 ->  24 locals  same       MethodDef o#558 0.2J::9 / d#558 ns0.Form1::method_67
+      221 ->   220 instr   11 ->  11 locals  same       MethodDef o#559 0.2J::a / d#559 ns0.Form1::method_68
+      129 ->   128 instr   10 ->  10 locals  same       MethodDef o#560 0.2J::A / d#560 ns0.Form1::method_69
+      600 ->   592 instr   12 ->  12 locals  same       MethodDef o#561 0.2J::b / d#561 ns0.Form1::method_70
+      154 ->   153 instr    3 ->   3 locals  same       MethodDef o#562 0.2J::B / d#562 ns0.Form1::method_71
+      156 ->   155 instr    3 ->   3 locals  same       MethodDef o#563 0.2J::c / d#563 ns0.Form1::method_72
+      323 ->   315 instr   16 ->  16 locals  same       MethodDef o#564 0.2J::C / d#564 ns0.Form1::method_73
+      325 ->   317 instr   16 ->  16 locals  same       MethodDef o#565 0.2J::d / d#565 ns0.Form1::method_74
+      323 ->   315 instr   16 ->  16 locals  same       MethodDef o#566 0.2J::D / d#566 ns0.Form1::method_75
+      325 ->   317 instr   16 ->  16 locals  same       MethodDef o#567 0.2J::e / d#567 ns0.Form1::method_76
+      323 ->   315 instr   16 ->  16 locals  same       MethodDef o#568 0.2J::E / d#568 ns0.Form1::method_77
+      325 ->   317 instr   16 ->  16 locals  same       MethodDef o#569 0.2J::f / d#569 ns0.Form1::method_78
+      352 ->   344 instr   16 ->  16 locals  same       MethodDef o#570 0.2J::2 / d#570 ns0.Form1::method_79
+      352 ->   344 instr   16 ->  16 locals  same       MethodDef o#571 0.2J::3 / d#571 ns0.Form1::method_80
+      352 ->   344 instr   16 ->  16 locals  same       MethodDef o#572 0.2J::4 / d#572 ns0.Form1::method_81
+      130 ->   129 instr    7 ->   7 locals  same       MethodDef o#573 0.2J::F / d#573 ns0.Form1::method_82
+       96 ->    95 instr    7 ->   7 locals  same       MethodDef o#574 0.2J::1 / d#574 ns0.Form1::method_83
+       98 ->    97 instr    6 ->   6 locals  same       MethodDef o#575 0.2J::g / d#575 ns0.Form1::method_84
+      180 ->   179 instr    4 ->   4 locals  same       MethodDef o#576 0.2J::2 / d#576 ns0.Form1::method_85
+      195 ->   194 instr    5 ->   5 locals  same       MethodDef o#577 0.2J::3 / d#577 ns0.Form1::method_86
+      147 ->   146 instr    7 ->   7 locals  same       MethodDef o#578 0.2J::4 / d#578 ns0.Form1::method_87
+      147 ->   146 instr    7 ->   7 locals  same       MethodDef o#579 0.2J::5 / d#579 ns0.Form1::method_88
+       55 ->    54 instr    7 ->   7 locals  same       MethodDef o#580 0.2J::0 / d#580 ns0.Form1::method_89
+       55 ->    54 instr    7 ->   7 locals  same       MethodDef o#581 0.2J::1 / d#581 ns0.Form1::method_90
+      956 ->   955 instr   18 ->  18 locals  same       MethodDef o#582 0.2J::0 / d#582 ns0.Form1::method_91
+      963 ->   962 instr   18 ->  18 locals  same       MethodDef o#583 0.2J::1 / d#583 ns0.Form1::method_92
+     1005 ->   990 instr   21 ->  18 locals  same       MethodDef o#584 0.2J::2 / d#584 ns0.Form1::method_93
+     3538 ->  3515 instr   36 ->  36 locals  same       MethodDef o#585 0.2J::6 / d#585 ns0.Form1::method_94
+      461 ->   458 instr    7 ->   7 locals  same       MethodDef o#588 0.2J::0 / d#588 ns0.Form1::method_96
+      256 ->   254 instr    2 ->   2 locals  same       MethodDef o#590 0.2J::T / d#590 ns0.Form1::method_97
+      203 ->   202 instr    8 ->   7 locals  same       MethodDef o#598 0.2J::G / d#598 ns0.Form1::method_99
+      258 ->   253 instr    9 ->   9 locals  same       MethodDef o#604 0.2J::V / d#604 ns0.Form1::method_102
+      148 ->   146 instr    9 ->   9 locals  same       MethodDef o#607 0.2J::i / d#607 ns0.Form1::method_105
+       27 ->    26 instr    1 ->   1 locals  same       MethodDef o#608 0.2J::7 / d#608 ns0.Form1::method_106
+       27 ->    25 instr    0 ->   0 locals  same       MethodDef o#609 0.2J::8 / d#609 ns0.Form1::method_107
+      100 ->    98 instr    7 ->   7 locals  same       MethodDef o#612 0.2J::0 / d#612 ns0.Form1::method_110
+      158 ->   146 instr   12 ->   9 locals  same       MethodDef o#613 0.2J::0 / d#613 ns0.Form1::method_111
+      100 ->    98 instr    4 ->   4 locals  same       MethodDef o#614 0.2J::0 / d#614 ns0.Form1::method_112
+      340 ->   338 instr    2 ->   1 locals  same       MethodDef o#615 0.2J::2 / d#615 ns0.Form1::method_113
+     1009 ->  1004 instr   21 ->  21 locals  same       MethodDef o#616 0.2J::A / d#616 ns0.Form1::method_114
+      357 ->   355 instr   15 ->  15 locals  same       MethodDef o#617 0.2J::I / d#617 ns0.Form1::method_115
+       66 ->    66 instr    2 ->   2 locals  same       MethodDef o#619 0.2J::1K / d#619 ns0.Form1::menuItem_22_Click
+      490 ->   489 instr    7 ->   7 locals  same       MethodDef o#623 0.2J::W / d#623 ns0.Form1::method_117
+      561 ->   560 instr    7 ->   7 locals  same       MethodDef o#624 0.2J::x / d#624 ns0.Form1::method_118
+      562 ->   561 instr    8 ->   8 locals  same       MethodDef o#627 0.2J::y / d#627 ns0.Form1::method_120
+      190 ->   190 instr   12 ->  12 locals  same       MethodDef o#628 0.2J::Y / d#628 ns0.Form1::method_121
+      400 ->   399 instr   13 ->  13 locals  same       MethodDef o#633 0.2J::0 / d#633 ns0.Form1::method_125
+       80 ->    79 instr    1 ->   1 locals  same       MethodDef o#648 0.2J::j / d#648 ns0.Form1::method_126
+       80 ->    79 instr    1 ->   1 locals  same       MethodDef o#649 0.2J::J / d#649 ns0.Form1::method_127
+      135 ->   134 instr    3 ->   3 locals  same       MethodDef o#650 0.2J::k / d#650 ns0.Form1::method_128
+       80 ->    79 instr    1 ->   1 locals  same       MethodDef o#651 0.2J::K / d#651 ns0.Form1::method_129
+       80 ->    79 instr    1 ->   1 locals  same       MethodDef o#652 0.2J::l / d#652 ns0.Form1::method_130
+       89 ->    88 instr    1 ->   1 locals  same       MethodDef o#653 0.2J::L / d#653 ns0.Form1::method_131
+       80 ->    80 instr    1 ->   1 locals  same       MethodDef o#654 0.2J::11 / d#654 ns0.Form1::method_132
+       58 ->    57 instr    1 ->   1 locals  same       MethodDef o#656 0.2J::m / d#656 ns0.Form1::method_134
+       57 ->    56 instr    2 ->   2 locals  same       MethodDef o#657 0.2J::M / d#657 ns0.Form1::method_135
+      320 ->   314 instr    5 ->   3 locals  same       MethodDef o#667 0.2J::n / d#667 ns0.Form1::method_145
+      136 ->   135 instr    7 ->   7 locals  same       MethodDef o#668 0.2J::N / d#668 ns0.Form1::method_146
+       65 ->    64 instr    7 ->   7 locals  same       MethodDef o#669 0.2J::o / d#669 ns0.Form1::method_147
+       99 ->    97 instr    7 ->   5 locals  same       MethodDef o#678 0.2J::1C / d#678 ns0.Form1::method_152
+       95 ->    94 instr    9 ->   9 locals  same       MethodDef o#679 0.2J::1d / d#679 ns0.Form1::method_153
+       84 ->    83 instr    4 ->   4 locals  same       MethodDef o#680 0.2J::O / d#680 ns0.Form1::method_154
+       87 ->    85 instr    5 ->   5 locals  same       MethodDef o#687 0.2J::1F / d#687 ns0.Form1::method_161
+       44 ->    41 instr    0 ->   0 locals  same       MethodDef o#689 0.2J::1G / d#689 ns0.Form1::method_163
+      135 ->   133 instr    4 ->   4 locals  same       MethodDef o#690 0.2J::2 / d#690 ns0.Form1::method_164
+       80 ->    78 instr    4 ->   4 locals  same       MethodDef o#692 0.2J::3 / d#692 ns0.Form1::method_166
+       30 ->    29 instr    0 ->   0 locals  same       MethodDef o#694 0.2J::1W / d#694 ns0.Form1::checkBox2_CheckedChanged
+       98 ->    97 instr    0 ->   0 locals  same       MethodDef o#695 0.2J::1x / d#695 ns0.Form1::checkBox4_CheckedChanged
+      112 ->   111 instr    0 ->   0 locals  same       MethodDef o#696 0.2J::1X / d#696 ns0.Form1::checkBox15_CheckedChanged
+       65 ->    65 instr    1 ->   1 locals  same       MethodDef o#700 0.2J::1H / d#700 ns0.Form1::method_168
+      508 ->   500 instr    9 ->   5 locals  same       MethodDef o#702 0.2J::p / d#702 ns0.Form1::method_170
+       43 ->    41 instr    4 ->   4 locals  same       MethodDef o#703 0.2J::0 / d#703 ns0.Form1::method_171
+     1361 ->  1357 instr   23 ->  23 locals  same       MethodDef o#704 0.2J::P / d#704 ns0.Form1::method_172
+     1618 ->  1613 instr   27 ->  27 locals  same       MethodDef o#705 0.2J::q / d#705 ns0.Form1::method_173
+      388 ->   382 instr   14 ->  14 locals  same       MethodDef o#706 0.2J::Q / d#706 ns0.Form1::method_174
+       54 ->    53 instr    4 ->   4 locals  same       MethodDef o#707 0.2J::r / d#707 ns0.Form1::method_175
+       55 ->    53 instr    4 ->   4 locals  same       MethodDef o#708 0.2J::1 / d#708 ns0.Form1::method_176
+       20 ->    19 instr    1 ->   0 locals  same       MethodDef o#709 0.2J::O / d#709 ns0.Form1::comboBox1_SelectedIndexChanged
+      100 ->    99 instr    5 ->   5 locals  same       MethodDef o#718 0.2J::s / d#718 ns0.Form1::method_180
+      205 ->   200 instr    8 ->   7 locals  same       MethodDef o#720 0.2J::t / d#720 ns0.Form1::method_182
+      145 ->   145 instr    7 ->   7 locals  same       MethodDef o#721 0.2J::T / d#721 ns0.Form1::method_183
+      136 ->   135 instr    8 ->   8 locals  same       MethodDef o#722 0.2J::u / d#722 ns0.Form1::method_184
+      136 ->   135 instr    8 ->   8 locals  same       MethodDef o#723 0.2J::U / d#723 ns0.Form1::method_185
+      334 ->   331 instr   11 ->  11 locals  same       MethodDef o#725 0.2J::1J / d#725 ns0.Form1::method_186
+      206 ->   206 instr    3 ->   3 locals  same       MethodDef o#727 0.2J::1K / d#727 ns0.Form1::method_188
+      151 ->   146 instr    3 ->   2 locals  dead-loads MethodDef o#729 0.2J::v / d#729 ns0.Form1::method_189
+      151 ->   146 instr    3 ->   2 locals  dead-loads MethodDef o#730 0.2J::V / d#730 ns0.Form1::method_190
+      821 ->   818 instr   15 ->  15 locals  same       MethodDef o#732 0.2J::1l / d#732 ns0.Form1::method_191
+      323 ->   320 instr   14 ->  14 locals  same       MethodDef o#733 0.2J::1L / d#733 ns0.Form1::method_192
+      601 ->   600 instr   10 ->  10 locals  same       MethodDef o#736 0.2J::1n / d#736 ns0.Form1::method_195
+      257 ->   256 instr    8 ->   8 locals  same       MethodDef o#737 0.2J::1N / d#737 ns0.Form1::method_196
+      110 ->   109 instr    7 ->   7 locals  same       MethodDef o#739 0.2J::1o / d#739 ns0.Form1::method_197
+       50 ->    47 instr    2 ->   1 locals  same       MethodDef o#746 0.2J::X / d#746 ns0.Form1::method_204
+       83 ->    82 instr    2 ->   2 locals  same       MethodDef o#747 0.2J::1q / d#747 ns0.Form1::method_205
+      428 ->   427 instr    7 ->   7 locals  same       MethodDef o#748 0.2J::0 / d#748 ns0.Form1::method_206
+     2226 ->  2180 instr   25 ->  25 locals  same       MethodDef o#757 0.2J::1t / d#757 ns0.Form1::method_212
+      137 ->   136 instr    7 ->   7 locals  same       MethodDef o#760 0.2J::y / d#760 ns0.Form1::method_215
+       21 ->    19 instr    1 ->   1 locals  same       MethodDef o#769 0.2J::2B / d#769 ns0.Form1::button13_Click
+     1073 ->  1054 instr   18 ->  18 locals  same       MethodDef o#772 0.2J::1y / d#772 ns0.Form1::method_224
+       84 ->    83 instr    9 ->   9 locals  same       MethodDef o#775 0.2J::Y / d#775 ns0.Form1::method_227
+       79 ->    79 instr    2 ->   2 locals  same       MethodDef o#776 0.2J::0 / d#776 ns0.Form1::method_228
+       84 ->    83 instr    2 ->   2 locals  same       MethodDef o#777 0.2J::0 / d#777 ns0.Form1::method_229
+       89 ->    90 instr    1 ->   1 locals  same       MethodDef o#778 0.2J::1 / d#778 ns0.Form1::method_230
+      124 ->   124 instr    2 ->   2 locals  same       MethodDef o#779 0.2J::0 / d#779 ns0.Form1::method_231
+      128 ->   129 instr    4 ->   4 locals  same       MethodDef o#780 0.2J::0 / d#780 ns0.Form1::method_232
+       64 ->    62 instr    1 ->   1 locals  same       MethodDef o#781 0.2J::0 / d#781 ns0.Form1::method_233
+       79 ->    79 instr    2 ->   2 locals  same       MethodDef o#782 0.2J::1 / d#782 ns0.Form1::method_234
+       84 ->    83 instr    2 ->   2 locals  same       MethodDef o#783 0.2J::2 / d#783 ns0.Form1::method_235
+       87 ->    86 instr    2 ->   2 locals  same       MethodDef o#784 0.2J::1 / d#784 ns0.Form1::method_236
+       66 ->    66 instr    3 ->   3 locals  same       MethodDef o#785 0.2J::1 / d#785 ns0.Form1::method_237
+      154 ->   154 instr   10 ->  10 locals  same       MethodDef o#786 0.2J::1Z / d#786 ns0.Form1::method_238
+      113 ->   111 instr    8 ->   7 locals  same       MethodDef o#787 0.2J::20 / d#787 ns0.Form1::method_239
+      113 ->   111 instr    8 ->   7 locals  same       MethodDef o#788 0.2J::21 / d#788 ns0.Form1::method_240
+      113 ->   111 instr    8 ->   7 locals  same       MethodDef o#789 0.2J::22 / d#789 ns0.Form1::method_241
+       79 ->    79 instr    2 ->   2 locals  same       MethodDef o#790 0.2J::2 / d#790 ns0.Form1::method_242
+       84 ->    83 instr    2 ->   2 locals  same       MethodDef o#791 0.2J::3 / d#791 ns0.Form1::method_243
+       87 ->    86 instr    2 ->   2 locals  same       MethodDef o#792 0.2J::2 / d#792 ns0.Form1::method_244
+       66 ->    66 instr    3 ->   3 locals  same       MethodDef o#793 0.2J::2 / d#793 ns0.Form1::method_245
+       80 ->    80 instr    1 ->   1 locals  same       MethodDef o#794 0.2J::0 / d#794 ns0.Form1::method_246
+       85 ->    83 instr    1 ->   1 locals  same       MethodDef o#795 0.2J::0 / d#795 ns0.Form1::method_247
+       29 ->    29 instr    1 ->   1 locals  same       MethodDef o#796 0.2J::0 / d#796 ns0.Form1::method_248
+       77 ->    75 instr    1 ->   1 locals  same       MethodDef o#797 0.2J::0 / d#797 ns0.Form1::method_249
+       24 ->    23 instr    1 ->   1 locals  same       MethodDef o#798 0.2J::1 / d#798 ns0.Form1::method_250
+       23 ->    22 instr    1 ->   1 locals  same       MethodDef o#799 0.2J::2 / d#799 ns0.Form1::method_251
+       70 ->    69 instr    4 ->   4 locals  same       MethodDef o#800 0.2J::3 / d#800 ns0.Form1::method_252
+       62 ->    61 instr    4 ->   4 locals  same       MethodDef o#801 0.2J::4 / d#801 ns0.Form1::method_253
+       62 ->    61 instr    4 ->   4 locals  same       MethodDef o#802 0.2J::5 / d#802 ns0.Form1::method_254
+       62 ->    61 instr    4 ->   4 locals  same       MethodDef o#803 0.2J::0 / d#803 ns0.Form1::method_255
+      224 ->   221 instr    7 ->   7 locals  same       MethodDef o#804 0.2J::6 / d#804 ns0.Form1::method_256
+       66 ->    65 instr    4 ->   4 locals  same       MethodDef o#805 0.2J::7 / d#805 ns0.Form1::method_257
+       84 ->    83 instr    4 ->   4 locals  same       MethodDef o#806 0.2J::8 / d#806 ns0.Form1::method_258
+       58 ->    57 instr    4 ->   4 locals  same       MethodDef o#807 0.2J::9 / d#807 ns0.Form1::method_259
+       58 ->    57 instr    4 ->   4 locals  same       MethodDef o#808 0.2J::a / d#808 ns0.Form1::method_260
+       52 ->    51 instr    4 ->   4 locals  same       MethodDef o#809 0.2J::z / d#809 ns0.Form1::method_261
+      190 ->   190 instr   12 ->  12 locals  same       MethodDef o#810 0.2J::23 / d#810 ns0.Form1::method_262
+      190 ->   190 instr   11 ->  11 locals  same       MethodDef o#811 0.2J::24 / d#811 ns0.Form1::method_263
+      190 ->   190 instr   12 ->  12 locals  same       MethodDef o#812 0.2J::25 / d#812 ns0.Form1::method_264
+      118 ->   117 instr    5 ->   5 locals  same       MethodDef o#813 0.2J::0 / d#813 ns0.Form1::method_265
+      167 ->   166 instr    4 ->   4 locals  same       MethodDef o#814 0.2J::0 / d#814 ns0.Form1::method_266
+      167 ->   166 instr    4 ->   4 locals  same       MethodDef o#815 0.2J::1 / d#815 ns0.Form1::method_267
+      167 ->   166 instr    4 ->   4 locals  same       MethodDef o#816 0.2J::2 / d#816 ns0.Form1::method_268
+      118 ->   117 instr    5 ->   5 locals  same       MethodDef o#817 0.2J::1 / d#817 ns0.Form1::method_269
+      110 ->   104 instr    5 ->   3 locals  same       MethodDef o#818 0.2J::3 / d#818 ns0.Form1::method_270
+      126 ->   120 instr    6 ->   4 locals  same       MethodDef o#819 0.2J::4 / d#819 ns0.Form1::method_271
+      111 ->   110 instr    5 ->   5 locals  same       MethodDef o#820 0.2J::0 / d#820 ns0.Form1::method_272
+      118 ->   117 instr    5 ->   5 locals  same       MethodDef o#821 0.2J::2 / d#821 ns0.Form1::method_273
+      167 ->   166 instr    4 ->   4 locals  same       MethodDef o#822 0.2J::5 / d#822 ns0.Form1::method_274
+      167 ->   166 instr    4 ->   4 locals  same       MethodDef o#823 0.2J::6 / d#823 ns0.Form1::method_275
+      167 ->   166 instr    4 ->   4 locals  same       MethodDef o#824 0.2J::7 / d#824 ns0.Form1::method_276
+      118 ->   117 instr    5 ->   5 locals  same       MethodDef o#825 0.2J::3 / d#825 ns0.Form1::method_277
+      110 ->   104 instr    5 ->   3 locals  same       MethodDef o#826 0.2J::8 / d#826 ns0.Form1::method_278
+      111 ->   110 instr    5 ->   5 locals  same       MethodDef o#827 0.2J::1 / d#827 ns0.Form1::method_279
+      122 ->   121 instr    5 ->   5 locals  same       MethodDef o#828 0.2J::4 / d#828 ns0.Form1::method_280
+      168 ->   167 instr    4 ->   4 locals  same       MethodDef o#829 0.2J::9 / d#829 ns0.Form1::method_281
+      168 ->   167 instr    4 ->   4 locals  same       MethodDef o#830 0.2J::a / d#830 ns0.Form1::method_282
+      122 ->   121 instr    5 ->   5 locals  same       MethodDef o#831 0.2J::5 / d#831 ns0.Form1::method_283
+      114 ->   108 instr    5 ->   3 locals  same       MethodDef o#832 0.2J::A / d#832 ns0.Form1::method_284
+      115 ->   114 instr    5 ->   5 locals  same       MethodDef o#833 0.2J::2 / d#833 ns0.Form1::method_285
+      119 ->   118 instr    5 ->   5 locals  same       MethodDef o#834 0.2J::0 / d#834 ns0.Form1::method_286
+      119 ->   118 instr    5 ->   5 locals  same       MethodDef o#835 0.2J::1 / d#835 ns0.Form1::method_287
+      188 ->   187 instr    4 ->   4 locals  same       MethodDef o#836 0.2J::0 / d#836 ns0.Form1::method_288
+      131 ->   125 instr    5 ->   3 locals  same       MethodDef o#837 0.2J::1 / d#837 ns0.Form1::method_289
+       93 ->    92 instr    6 ->   6 locals  same       MethodDef o#838 0.2J::Z / d#838 ns0.Form1::method_290
+      302 ->   300 instr   15 ->  15 locals  same       MethodDef o#839 0.2J::10 / d#839 ns0.Form1::method_291
+      117 ->   116 instr    4 ->   4 locals  same       MethodDef o#840 0.2J::26 / d#840 ns0.Form1::method_292
+      224 ->   220 instr   10 ->  10 locals  same       MethodDef o#841 0.2J::11 / d#841 ns0.Form1::method_293
+       90 ->    89 instr    5 ->   5 locals  same       MethodDef o#842 0.2J::3 / d#842 ns0.Form1::method_294
+      614 ->   610 instr   16 ->  16 locals  same       MethodDef o#844 0.2J::12 / d#844 ns0.Form1::method_296
+       94 ->    93 instr    6 ->   6 locals  same       MethodDef o#845 0.2J::13 / d#845 ns0.Form1::method_297
+      251 ->   248 instr   11 ->  11 locals  same       MethodDef o#846 0.2J::14 / d#846 ns0.Form1::method_298
+      134 ->   133 instr    3 ->   3 locals  same       MethodDef o#847 0.2J::15 / d#847 ns0.Form1::method_299
+      296 ->   295 instr   10 ->  10 locals  same       MethodDef o#850 0.2J::16 / d#850 ns0.Form1::method_302
+       89 ->    88 instr    6 ->   6 locals  same       MethodDef o#852 0.2J::18 / d#852 ns0.Form1::method_304
+       89 ->    88 instr    6 ->   6 locals  same       MethodDef o#853 0.2J::19 / d#853 ns0.Form1::method_305
+       89 ->    88 instr    6 ->   6 locals  same       MethodDef o#854 0.2J::1a / d#854 ns0.Form1::method_306
+       23 ->    22 instr    1 ->   1 locals  same       MethodDef o#855 0.2J::1A / d#855 ns0.Form1::method_307
+      253 ->   250 instr   11 ->  11 locals  same       MethodDef o#856 0.2J::1b / d#856 ns0.Form1::method_308
+      253 ->   250 instr   11 ->  11 locals  same       MethodDef o#857 0.2J::1B / d#857 ns0.Form1::method_309
+      253 ->   250 instr   11 ->  11 locals  same       MethodDef o#858 0.2J::1c / d#858 ns0.Form1::method_310
+      134 ->   133 instr    3 ->   3 locals  same       MethodDef o#859 0.2J::1C / d#859 ns0.Form1::method_311
+      134 ->   133 instr    3 ->   3 locals  same       MethodDef o#860 0.2J::1d / d#860 ns0.Form1::method_312
+      134 ->   133 instr    3 ->   3 locals  same       MethodDef o#861 0.2J::1D / d#861 ns0.Form1::method_313
+      155 ->   154 instr    4 ->   4 locals  same       MethodDef o#862 0.2J::1e / d#862 ns0.Form1::method_314
+      175 ->   174 instr    6 ->   6 locals  same       MethodDef o#863 0.2J::1E / d#863 ns0.Form1::method_315
+       49 ->    48 instr    4 ->   4 locals  same       MethodDef o#865 0.2J::1f / d#865 ns0.Form1::method_317
+       21 ->    19 instr    0 ->   0 locals  same       MethodDef o#866 0.2J::1F / d#866 ns0.Form1::method_318
+       81 ->    79 instr    4 ->   4 locals  same       MethodDef o#867 0.2J::1g / d#867 ns0.Form1::method_319
+       81 ->    79 instr    4 ->   4 locals  same       MethodDef o#868 0.2J::1G / d#868 ns0.Form1::method_320
+      251 ->   250 instr    7 ->   7 locals  same       MethodDef o#869 0.2J::1h / d#869 ns0.Form1::method_321
+      155 ->   154 instr    4 ->   4 locals  same       MethodDef o#870 0.2J::1H / d#870 ns0.Form1::method_322
+       49 ->    48 instr    4 ->   4 locals  same       MethodDef o#871 0.2J::1i / d#871 ns0.Form1::method_323
+      129 ->   128 instr    4 ->   4 locals  same       MethodDef o#872 0.2J::1I / d#872 ns0.Form1::method_324
+       49 ->    48 instr    4 ->   4 locals  same       MethodDef o#873 0.2J::1j / d#873 ns0.Form1::method_325
+      296 ->   295 instr   10 ->  10 locals  same       MethodDef o#874 0.2J::1J / d#874 ns0.Form1::method_326
+      296 ->   295 instr   10 ->  10 locals  same       MethodDef o#875 0.2J::1k / d#875 ns0.Form1::method_327
+      296 ->   295 instr   10 ->  10 locals  same       MethodDef o#876 0.2J::1K / d#876 ns0.Form1::method_328
+      128 ->   127 instr    3 ->   3 locals  same       MethodDef o#877 0.2J::1l / d#877 ns0.Form1::method_329
+      257 ->   257 instr    9 ->   9 locals  same       MethodDef o#878 0.2J::B / d#878 ns0.Form1::method_330
+       63 ->    63 instr    2 ->   2 locals  same       MethodDef o#884 0.2J::0 / d#884 ns0.Form1::method_335
+       75 ->    73 instr    3 ->   3 locals  same       MethodDef o#886 0.2J::2B / d#886 ns0.Form1::method_336
+      129 ->   128 instr    6 ->   6 locals  same       MethodDef o#888 0.2J::2c / d#888 ns0.Form1::method_337
+      141 ->   140 instr    6 ->   6 locals  same       MethodDef o#889 0.2J::2C / d#889 ns0.Form1::method_338
+      103 ->   102 instr    7 ->   7 locals  same       MethodDef o#890 0.2J::1m / d#890 ns0.Form1::method_339
+      140 ->   139 instr    9 ->   9 locals  same       MethodDef o#891 0.2J::2d / d#891 ns0.Form1::method_340
+      140 ->   139 instr    9 ->   9 locals  same       MethodDef o#892 0.2J::2D / d#892 ns0.Form1::method_341
+      356 ->   355 instr   13 ->  13 locals  same       MethodDef o#893 0.2J::2e / d#893 ns0.Form1::method_342
+      356 ->   355 instr   13 ->  13 locals  same       MethodDef o#894 0.2J::2E / d#894 ns0.Form1::method_343
+      361 ->   360 instr   13 ->  13 locals  same       MethodDef o#895 0.2J::2f / d#895 ns0.Form1::method_344
+      406 ->   405 instr   13 ->  13 locals  same       MethodDef o#896 0.2J::2F / d#896 ns0.Form1::method_345
+      356 ->   355 instr   13 ->  13 locals  same       MethodDef o#897 0.2J::2g / d#897 ns0.Form1::method_346
+      356 ->   355 instr   13 ->  13 locals  same       MethodDef o#898 0.2J::2G / d#898 ns0.Form1::method_347
+      356 ->   355 instr   13 ->  13 locals  same       MethodDef o#899 0.2J::2h / d#899 ns0.Form1::method_348
+      356 ->   355 instr   13 ->  13 locals  same       MethodDef o#900 0.2J::2H / d#900 ns0.Form1::method_349
+      401 ->   400 instr   13 ->  13 locals  same       MethodDef o#901 0.2J::2i / d#901 ns0.Form1::method_350
+      211 ->   202 instr   13 ->  11 locals  same       MethodDef o#902 0.2J::2I / d#902 ns0.Form1::method_351
+      213 ->   204 instr   13 ->  11 locals  same       MethodDef o#903 0.2J::2j / d#903 ns0.Form1::method_352
+      185 ->   177 instr   11 ->   9 locals  same       MethodDef o#904 0.2J::2J / d#904 ns0.Form1::method_353
+      180 ->   172 instr   11 ->   9 locals  same       MethodDef o#905 0.2J::2k / d#905 ns0.Form1::method_354
+      177 ->   170 instr   11 ->   9 locals  same       MethodDef o#906 0.2J::2K / d#906 ns0.Form1::method_355
+      190 ->   190 instr   12 ->  12 locals  same       MethodDef o#913 0.2J::4 / d#913 ns0.Form1::method_358
+      385 ->   369 instr   23 ->  19 locals  dead-loads MethodDef o#914 0.2J::2m / d#914 ns0.Form1::method_359
+      365 ->   349 instr   23 ->  19 locals  dead-loads MethodDef o#915 0.2J::2M / d#915 ns0.Form1::method_360
+      399 ->   386 instr   21 ->  18 locals  dead-loads MethodDef o#916 0.2J::1M / d#916 ns0.Form1::method_361
+      306 ->   299 instr   11 ->   9 locals  same       MethodDef o#918 0.2J::2n / d#918 ns0.Form1::method_363
+     3410 ->  3362 instr   30 ->  30 locals  same       MethodDef o#935 0.2J::2N / d#935 ns0.Form1::method_364
+     1014 ->  1012 instr   15 ->  15 locals  same       MethodDef o#936 0.2J::0 / d#936 ns0.Form1::method_365
+      406 ->   404 instr   15 ->  15 locals  same       MethodDef o#937 0.2J::1 / d#937 ns0.Form1::method_366
+      192 ->   184 instr    3 ->   1 locals  dead-loads MethodDef o#938 0.2J::2 / d#938 ns0.Form1::method_367
+       84 ->    84 instr    0 ->   0 locals  same       MethodDef o#939 0.2J::5 / d#939 ns0.Form1::method_368
+      147 ->   143 instr    3 ->   3 locals  same       MethodDef o#940 0.2J::0 / d#940 ns0.Form1::method_369
+      121 ->   118 instr    3 ->   3 locals  same       MethodDef o#941 0.2J::1 / d#941 ns0.Form1::method_370
+      240 ->   236 instr    3 ->   3 locals  same       MethodDef o#942 0.2J::2 / d#942 ns0.Form1::method_371
+      167 ->   164 instr    4 ->   4 locals  same       MethodDef o#943 0.2J::3 / d#943 ns0.Form1::method_372
+      147 ->   141 instr    5 ->   4 locals  same       MethodDef o#944 0.2J::c / d#944 ns0.Form1::method_373
+       58 ->    56 instr    3 ->   3 locals  same       MethodDef o#945 0.2J::C / d#945 ns0.Form1::method_374
+       33 ->    33 instr    3 ->   3 locals  same       MethodDef o#946 0.2J::0 / d#946 ns0.Form1::method_375
+      112 ->   111 instr    3 ->   3 locals  same       MethodDef o#948 0.2J::2O / d#948 ns0.Form1::method_377
+      138 ->   136 instr    9 ->   9 locals  same       MethodDef o#963 0.2J::2q / d#963 ns0.Form1::method_380
+      221 ->   218 instr    7 ->   7 locals  same       MethodDef o#964 0.2J::2Q / d#964 ns0.Form1::method_381
+       20 ->    19 instr    0 ->   0 locals  same       MethodDef o#965 0.2J::1N / d#965 ns0.Form1::method_382
+      345 ->   343 instr    9 ->   9 locals  same       MethodDef o#967 0.2J::1O / d#967 ns0.Form1::method_384
+      153 ->   152 instr    5 ->   5 locals  same       MethodDef o#969 0.2J::2R / d#969 ns0.Form1::method_386
+      273 ->   272 instr   10 ->  10 locals  same       MethodDef o#970 0.2J::2s / d#970 ns0.Form1::method_387
+      151 ->   150 instr    7 ->   7 locals  same       MethodDef o#971 0.2J::2S / d#971 ns0.Form1::method_388
+      303 ->   303 instr   11 ->  11 locals  same       MethodDef o#973 0.2J::2T / d#973 ns0.Form1::method_390
+      243 ->   242 instr    3 ->   3 locals  same       MethodDef o#974 0.2J::0 / d#974 ns0.Form1::method_391
+      243 ->   242 instr    3 ->   3 locals  same       MethodDef o#975 0.2J::1 / d#975 ns0.Form1::method_392
+      110 ->   103 instr    0 ->   0 locals  same       MethodDef o#976 0.2J::0 / d#976 ns0.Form1::method_393
+      211 ->   210 instr   12 ->  12 locals  same       MethodDef o#978 0.2J::2 / d#978 ns0.Form1::method_395
+      507 ->   504 instr   18 ->  18 locals  same       MethodDef o#983 0.2J::7 / d#983 ns0.Form1::method_400
+      104 ->    97 instr    0 ->   0 locals  same       MethodDef o#986 0.2J::0 / d#986 ns0.Form1::method_403
+      589 ->   587 instr   18 ->  18 locals  same       MethodDef o#987 0.2J::1 / d#987 ns0.Form1::method_404
+      472 ->   470 instr   14 ->  14 locals  same       MethodDef o#988 0.2J::2 / d#988 ns0.Form1::method_405
+      598 ->   596 instr   17 ->  17 locals  same       MethodDef o#990 0.2J::4 / d#990 ns0.Form1::method_407
+      884 ->   882 instr   21 ->  21 locals  same       MethodDef o#991 0.2J::5 / d#991 ns0.Form1::method_408
+      663 ->   661 instr   17 ->  17 locals  same       MethodDef o#992 0.2J::6 / d#992 ns0.Form1::method_409
+      105 ->   104 instr    3 ->   3 locals  same       MethodDef o#993 0.2J::1p / d#993 ns0.Form1::method_410
+      115 ->   114 instr    3 ->   3 locals  same       MethodDef o#994 0.2J::1P / d#994 ns0.Form1::method_411
+       69 ->    65 instr    4 ->   2 locals  same       MethodDef o#995 0.2J::2u / d#995 ns0.Form1::method_412
+       69 ->    65 instr    4 ->   2 locals  same       MethodDef o#996 0.2J::2U / d#996 ns0.Form1::method_413
+       48 ->    44 instr    4 ->   2 locals  same       MethodDef o#997 0.2J::2v / d#997 ns0.Form1::method_414
+       48 ->    44 instr    4 ->   2 locals  same       MethodDef o#998 0.2J::2V / d#998 ns0.Form1::method_415
+       61 ->    60 instr    0 ->   0 locals  same       MethodDef o#999 0.2J::0 / d#999 ns0.Form1::method_416
+       41 ->    40 instr    0 ->   0 locals  same       MethodDef o#1000 0.2J::1 / d#1000 ns0.Form1::method_417
+       73 ->    70 instr    4 ->   3 locals  same       MethodDef o#1001 0.2J::0 / d#1001 ns0.Form1::method_418
+       69 ->    67 instr    4 ->   3 locals  same       MethodDef o#1002 0.2J::0 / d#1002 ns0.Form1::method_419
+      179 ->   176 instr    3 ->   3 locals  same       MethodDef o#1003 0.2J::1q / d#1003 ns0.Form1::method_420
+      174 ->   171 instr    3 ->   3 locals  same       MethodDef o#1004 0.2J::1Q / d#1004 ns0.Form1::method_421
+       57 ->    56 instr    0 ->   0 locals  same       MethodDef o#1005 0.2J::1r / d#1005 ns0.Form1::method_422
+       57 ->    56 instr    0 ->   0 locals  same       MethodDef o#1006 0.2J::1R / d#1006 ns0.Form1::method_423
+      117 ->   115 instr    4 ->   4 locals  same       MethodDef o#1007 0.2J::1 / d#1007 ns0.Form1::method_424
+       10 ->     9 instr    0 ->   0 locals  same       MethodDef o#1010 0.3j::0 / d#1010 ns0.Class0::method_0
+    211315 -> 211315 instr  132 -> 132 locals  same       MethodDef o#389 0.23::N / d#389 ns0.FreeKey::FreeKey_Load
+      247 ->   248 instr   14 ->  14 locals  same       MethodDef o#524 0.2J::15 / d#524 ns0.Form1::DumpDrive_Click
+      117 ->   117 instr    0 ->   0 locals  same       MethodDef o#672 0.2J::1U / d#672 ns0.Form1::button8_Click
+      240 ->   240 instr    5 ->   5 locals  same       MethodDef o#674 0.2J::1V / d#674 ns0.Form1::checkBox9_CheckedChanged
+     1782 ->  1779 instr   45 ->  44 locals  same       MethodDef o#442 0.2J::t / d#442 ns0.Form1::Form1_Load
+      625 ->   620 instr   13 ->  11 locals  same       MethodDef o#740 0.2J::1O / d#740 ns0.Form1::method_198
+     1354 ->  1350 instr    8 ->   7 locals  dead-loads MethodDef o#501 0.2J::m / d#501 ns0.Form1::method_41
+     1050 ->  1050 instr   25 ->  25 locals  same       MethodDef o#553 0.2J::4 / d#553 ns0.Form1::method_62
+      572 ->   571 instr   15 ->  14 locals  same       MethodDef o#750 0.2J::1Q / d#750 ns0.Form1::method_207
+      411 ->   410 instr    1 ->   1 locals  same       MethodDef o#602 0.2J::v / d#602 ns0.Form1::method_101
+      196 ->   196 instr    9 ->   9 locals  same       MethodDef o#629 0.2J::z / d#629 ns0.Form1::method_122
+      459 ->   459 instr    6 ->   6 locals  same       MethodDef o#712 0.2J::1I / d#712 ns0.Form1::method_177
+      252 ->   254 instr    6 ->   6 locals  same       MethodDef o#763 0.2J::1U / d#763 ns0.Form1::method_217
+      181 ->   182 instr    3 ->   3 locals  same       MethodDef o#768 0.2J::1W / d#768 ns0.Form1::method_221
+      185 ->   186 instr    3 ->   3 locals  same       MethodDef o#767 0.2J::1w / d#767 ns0.Form1::method_220
+      273 ->   274 instr    6 ->   6 locals  same       MethodDef o#773 0.2J::1Y / d#773 ns0.Form1::method_225
+      555 ->   558 instr    6 ->   6 locals  same       MethodDef o#771 0.2J::1X / d#771 ns0.Form1::method_223
+      410 ->   406 instr   10 ->   9 locals  same       MethodDef o#917 0.2J::1n / d#917 ns0.Form1::method_362
+      139 ->   139 instr    0 ->   0 locals  same       MethodDef o#958 0.2J::2p / d#958 ns0.Form1::method_378
+      546 ->   545 instr   13 ->  13 locals  same       MethodDef o#972 0.2J::2t / d#972 ns0.Form1::method_389
+      287 ->   286 instr   10 ->  10 locals  same       MethodDef o#968 0.2J::2r / d#968 ns0.Form1::method_385
+       11 ->     8 instr    1 ->   0 locals  same       MethodDef o#1009 0.3j::Finalize / d#1009 ns0.Class0::Finalize [body of proxy target o#3051]
+       40 ->    41 instr    2 ->   2 locals  same       MethodDef o#461 0.2J::D / d#461 ns0.Form1::method_11
+     1145 ->  1141 instr    8 ->   7 locals  dead-loads MethodDef o#498 0.2J::K / d#498 ns0.Form1::method_38
+     1166 ->  1165 instr   15 ->  14 locals  same       MethodDef o#605 0.2J::h / d#605 ns0.Form1::method_103
+     1138 ->  1137 instr   14 ->  13 locals  same       MethodDef o#606 0.2J::H / d#606 ns0.Form1::method_104
+      515 ->   512 instr   15 ->  14 locals  same       MethodDef o#610 0.2J::9 / d#610 ns0.Form1::method_108
+      625 ->   622 instr   19 ->  18 locals  same       MethodDef o#611 0.2J::a / d#611 ns0.Form1::method_109
+      100 ->   100 instr    0 ->   0 locals  same       MethodDef o#673 0.2J::1v / d#673 ns0.Form1::method_149
+     1697 ->  1697 instr   33 ->  33 locals  same       MethodDef o#693 0.2J::4 / d#693 ns0.Form1::method_167
+      142 ->   142 instr    0 ->   0 locals  same       MethodDef o#716 0.2J::1j / d#716 ns0.Form1::method_178
+      409 ->   408 instr   13 ->  13 locals  same       MethodDef o#717 0.2J::R / d#717 ns0.Form1::method_179
+      459 ->   458 instr   16 ->  16 locals  same       MethodDef o#719 0.2J::S / d#719 ns0.Form1::method_181
+      164 ->   165 instr    3 ->   3 locals  same       MethodDef o#726 0.2J::1k / d#726 ns0.Form1::method_187
+      165 ->   166 instr    3 ->   3 locals  same       MethodDef o#734 0.2J::1m / d#734 ns0.Form1::method_193
+      290 ->   289 instr   13 ->  10 locals  same       MethodDef o#741 0.2J::1p / d#741 ns0.Form1::method_199
+      257 ->   256 instr   10 ->   9 locals  same       MethodDef o#742 0.2J::w / d#742 ns0.Form1::method_200
+      262 ->   261 instr   10 ->   9 locals  same       MethodDef o#743 0.2J::W / d#743 ns0.Form1::method_201
+      354 ->   357 instr    8 ->   8 locals  same       MethodDef o#744 0.2J::1P / d#744 ns0.Form1::method_202
+      274 ->   276 instr    8 ->   8 locals  same       MethodDef o#745 0.2J::x / d#745 ns0.Form1::method_203
+      140 ->   141 instr    2 ->   2 locals  same       MethodDef o#751 0.2J::1r / d#751 ns0.Form1::method_208
+      400 ->   397 instr   16 ->  16 locals  same       MethodDef o#759 0.2J::b / d#759 ns0.Form1::method_214
+      407 ->   409 instr    4 ->   4 locals  same       MethodDef o#774 0.2J::1z / d#774 ns0.Form1::method_226
+      362 ->   361 instr   14 ->  14 locals  same       MethodDef o#843 0.2J::5 / d#843 ns0.Form1::method_295
+      104 ->   103 instr    1 ->   1 locals  same       MethodDef o#851 0.2J::17 / d#851 ns0.Form1::method_303
+      411 ->   413 instr   10 ->  10 locals  same       MethodDef o#879 0.2J::1L / d#879 ns0.Form1::method_331
+      449 ->   441 instr   13 ->  11 locals  same       MethodDef o#966 0.2J::1o / d#966 ns0.Form1::method_383
+      289 ->   284 instr   15 ->  14 locals  same       MethodDef o#977 0.2J::1 / d#977 ns0.Form1::method_394
+      479 ->   473 instr   20 ->  19 locals  same       MethodDef o#979 0.2J::3 / d#979 ns0.Form1::method_396
+      486 ->   480 instr   21 ->  20 locals  same       MethodDef o#980 0.2J::4 / d#980 ns0.Form1::method_397
+      352 ->   348 instr   17 ->  16 locals  same       MethodDef o#981 0.2J::5 / d#981 ns0.Form1::method_398
+      663 ->   656 instr   21 ->  20 locals  same       MethodDef o#982 0.2J::6 / d#982 ns0.Form1::method_399
+      673 ->   671 instr   19 ->  19 locals  same       MethodDef o#984 0.2J::8 / d#984 ns0.Form1::method_401
+      456 ->   454 instr   17 ->  17 locals  same       MethodDef o#985 0.2J::9 / d#985 ns0.Form1::method_402
+      745 ->   739 instr   21 ->  20 locals  same       MethodDef o#989 0.2J::3 / d#989 ns0.Form1::method_406
+
+Rewritten bodies whose only lost references are loads (dead stores de4dot removed; check by hand):
+  MethodDef o#466 0.2J::v / d#466 ns0.Form1::textBox6_DoubleClick: {('ldsflda', "('def', 'Field', 322)"): 1}
+  MethodDef o#484 0.2J::I / d#484 ns0.Form1::method_24: {('ldsflda', "('def', 'Field', 322)"): 1}
+  MethodDef o#506 0.2J::1 / d#506 ns0.Form1::method_46: {('ldsflda', "('def', 'Field', 655)"): 2}
+  MethodDef o#729 0.2J::v / d#729 ns0.Form1::method_189: {('ldstr', "('str', '')"): 1}
+  MethodDef o#730 0.2J::V / d#730 ns0.Form1::method_190: {('ldstr', "('str', '')"): 1}
+  MethodDef o#914 0.2J::2m / d#914 ns0.Form1::method_359: {('ldstr', "('str', '')"): 1}
+  MethodDef o#915 0.2J::2M / d#915 ns0.Form1::method_360: {('ldstr', "('str', '')"): 1}
+  MethodDef o#916 0.2J::1M / d#916 ns0.Form1::method_361: {('ldstr', "('str', '')"): 1}
+  MethodDef o#938 0.2J::2 / d#938 ns0.Form1::method_367: {('ldstr', "('str', '')"): 1}
+  MethodDef o#501 0.2J::m / d#501 ns0.Form1::method_41: {('ldstr', "('str', '')"): 1}
+  MethodDef o#498 0.2J::K / d#498 ns0.Form1::method_38: {('ldstr', "('str', '')"): 1}
+
+Release methods whose body the obfuscator had moved into its own section (proxies): 14
+  o#302 0.12::Dispose -> o#3047 β::Џ
+  o#309 0.1l::Dispose -> o#3036 и::Џ
+  o#313 0.1M::Dispose -> o#3055 А::Џ
+  o#334 0.1P::Dispose -> o#3057 ¤::Џ
+  o#337 0.1q::Dispose -> o#3059 Ύ::Џ
+  o#350 0.1Z::Dispose -> o#3053 Ғ::Џ
+  o#379 0.22::Dispose -> o#3061 г::Џ
+  o#387 0.23::Dispose -> o#3038 Љ::Џ
+  o#413 0.2H::Dispose -> o#3045 Ї::Џ
+  o#417 0.2i::Dispose -> o#3040 с::Џ
+  o#422 0.2I::Dispose -> o#3049 ¤::Џ
+  o#435 0.2J::Dispose -> o#3042 £::Џ
+  o#436 0.2J::WndProc -> o#3043 £::Џ
+  o#1009 0.3j::Finalize -> o#3051 ы::Џ
+
+Only in the release (the obfuscator's additions, removed in the compared build):
+  2016 string decryptor methods
+  14 proxy targets (listed above)
+  18 other TypeDef rows:
+    TypeDef #270 NineRays.Decompiler.NotDecompile
+    TypeDef #273 0.Θ
+    TypeDef #274 0.┌
+    TypeDef #275 0.─
+    TypeDef #276 и
+    TypeDef #277 Љ
+    TypeDef #278 с
+    TypeDef #279 £
+    TypeDef #280 Ї
+    TypeDef #281 β
+    TypeDef #282 ¤
+    TypeDef #283 ы
+    TypeDef #284 Ғ
+    TypeDef #285 А
+    TypeDef #286 ¤
+    TypeDef #287 Ύ
+    TypeDef #288 г
+    TypeDef #289 NineRays.Obfuscator.Evaluation
+  21 other MethodDef rows:
+    MethodDef #1012 NineRays.Decompiler.NotDecompile::.ctor (IL, RVA 0x32c000)
+    MethodDef #1013 System.Runtime.CompilerServices.SuppressIldasmAttribute::.ctor (IL, RVA 0x32c014)
+    MethodDef #1014 0.Θ::GetResourceFileName (IL, RVA 0x32c028)
+    MethodDef #1015 0.Θ::¤ (IL, RVA 0x32c038)
+    MethodDef #1016 0.Θ::.ctor (IL, RVA 0x32c074)
+    MethodDef #3033 0.┌::.cctor (IL, RVA 0x339d00)
+    MethodDef #3034 0.┌::ή (IL, RVA 0x339d38)
+    MethodDef #3035 и::.ctor (IL, RVA 0x339d7c)
+    MethodDef #3037 Љ::.ctor (IL, RVA 0x339dbc)
+    MethodDef #3039 с::.ctor (IL, RVA 0x339dfc)
+    MethodDef #3041 £::.ctor (IL, RVA 0x339e3c)
+    MethodDef #3044 Ї::.ctor (IL, RVA 0x33a07c)
+    MethodDef #3046 β::.ctor (IL, RVA 0x33a0bc)
+    MethodDef #3048 ¤::.ctor (IL, RVA 0x33a0fc)
+    MethodDef #3050 ы::.ctor (IL, RVA 0x33a13c)
+    MethodDef #3052 Ғ::.ctor (IL, RVA 0x33a190)
+    MethodDef #3054 А::.ctor (IL, RVA 0x33a1d0)
+    MethodDef #3056 ¤::.ctor (IL, RVA 0x33a210)
+    MethodDef #3058 Ύ::.ctor (IL, RVA 0x33a250)
+    MethodDef #3060 г::.ctor (IL, RVA 0x33a290)
+    MethodDef #3062 NineRays.Obfuscator.Evaluation::.ctor (IL, RVA 0x33a2d0)
+  4 other Field rows:
+    Field #1278 0.┌::ή
+    Field #1279 0.┌::ή
+    Field #1280 0.─::ή
+    Field #1281 NineRays.Obfuscator.Evaluation::Warning
+
+Only in the compared build (its additions):
+  2 TypeDef rows:
+    TypeDef #270 dummy.{921779e3-e60c-4760-918d-baa16d93f1ed}
+    TypeDef #273 dummy_ptr.{0d5a8b95-cea5-4ddc-a79e-87125f3f79cd}
+  2 MethodDef rows:
+    MethodDef #1012 System.Runtime.CompilerServices.SuppressIldasmAttribute::m0003F4 (no body, )
+    MethodDef #1013 dummy_ptr.{0d5a8b95-cea5-4ddc-a79e-87125f3f79cd}::.ctor (IL, RVA 0x32c014)
+  0 Field rows:
+
+Custom attributes only in the release (3):
+  on ('Assembly',): ('def', 'MethodDef', 'unpaired-o#1013') 01000000 x1
+  on ('Assembly',): ('def', 'MethodDef', 'unpaired-o#1012') 01000000 x1
+  on ('Assembly',): ('def', 'MethodDef', 'unpaired-o#3062') 0100765468697320736f6674776172652070726f x1
+Custom attributes only in the compared build (0):
+
+Embedded resources (release name -> compared build's name):
+  identical    Interop.SHDocVw.dll                      -> Interop.SHDocVw.dll                      126976 bytes
+  identical    AxInterop.SHDocVw.dll                    -> AxInterop.SHDocVw.dll                    49152 bytes
+  identical    0.550502441                              -> ns0.Common_Barcode.resources             37008 bytes
+  identical    0.791674921                              -> ns0.DataBaseView.resources               30931 bytes
+  identical    0.747634729                              -> ns0.Donate.resources                     20418 bytes
+  identical    0.682623017                              -> ns0.DumpFile.resources                   20957 bytes
+  identical    0.768606249                              -> ns0.FixSerial.resources                  48819 bytes
+  identical    0.803209257                              -> ns0.Form1.resources                      253362 bytes
+  identical    0.549453865                              -> ns0.FreeKey.resources                    24296 bytes
+  identical    0.722468905                              -> ns0.Job_history.resources                17031 bytes
+  identical    0.796917801                              -> ns0.KeyCR.resources                      5366 bytes
+  identical    0.799014953                              -> ns0.ProjectName.resources                17635 bytes
+  identical    0.551551017                              -> ns0.Welcome.resources                    19183 bytes
+  identical    0.729808937                              -> ns0.WorkingFolder.resources              17937 bytes
+
+Image bytes (same RVA in both files):
+  .text   0x001000:  161786 bytes differ, 0 outside the explained ranges
+  .rdata  0x17b000:  143132 bytes differ, 0 outside the explained ranges
+  .data   0x260000:       0 bytes differ, 0 outside the explained ranges
+  .rsrc   0x324000:       0 bytes differ, 0 outside the explained ranges
+  .reloc  0x328000:       0 bytes differ, 0 outside the explained ranges
+  .odata  0x32c000:       7 bytes differ, 0 outside the explained ranges
+  .text   0x34e000: only in the compared build (532480 bytes; its moved method bodies)
+  differing bytes by explanation: IL method bodies 161793, metadata 143000, strong-name signature 128, CLR header 4
+PE/CLR header fields that differ: NumberOfSections 6 -> 7; SizeOfImage 0x34e000 -> 0x3d0000; SizeOfCode 0x19c000 -> 0x21e000; CheckSum 0x29ed80 -> 0x3273e5; CLR MetaDataSize 0x32724 -> 0x2d954; CLR ResourcesSize 0xa83f8 -> 0xa83f5
+
+Issues: 0

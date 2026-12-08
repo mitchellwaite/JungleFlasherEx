@@ -1,0 +1,14 @@
+LIBRARY libusb0.dll
+EXPORTS
+	usb_init
+	usb_set_debug
+	usb_find_busses
+	usb_find_devices
+	usb_get_busses
+	usb_open
+	usb_close
+	usb_set_configuration
+	usb_claim_interface
+	usb_release_interface
+	usb_bulk_write
+	usb_bulk_read

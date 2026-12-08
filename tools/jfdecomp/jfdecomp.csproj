@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Batch front end for ILSpy's whole-project decompiler (ILSpy itself is GUI-only here).
+       Uses the ICSharpCode.Decompiler.dll from the installed ILSpy (9.0.0.7889); override with
+       /p:ILSpyDir=... -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ILSpyDir Condition="'$(ILSpyDir)' == ''">$(LOCALAPPDATA)\Programs\ILSpy</ILSpyDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="ICSharpCode.Decompiler">
+      <HintPath>$(ILSpyDir)\ICSharpCode.Decompiler.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

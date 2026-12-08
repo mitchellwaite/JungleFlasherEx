@@ -1,0 +1,50 @@
+SHA-1 88947F3968349F0049D4894859E918F9966D4053 (expected for the 0.1.96 release: 88947F3968349F0049D4894859E918F9966D4053)
+==============================================================================
+D:\Documents\GitHub\JungleFlasherDecomp\work\input\release\JungleFlasher.exe
+Machine 0x14c  Subsystem 2  TimeDateStamp 0x52339187  Linker 7.10  ImageBase 0x400000
+  section .text    rva 0x001000 vsize 0x17910f raw 0x17a000
+  section .rdata   rva 0x17b000 vsize 0x0e4b26 raw 0x0e5000
+  section .data    rva 0x260000 vsize 0x0c32fc raw 0x00c000
+  section .rsrc    rva 0x324000 vsize 0x003c20 raw 0x004000
+  section .reloc   rva 0x328000 vsize 0x003e1e raw 0x004000
+  section .odata   rva 0x32c000 vsize 0x021550 raw 0x022000
+  import KERNEL32.dll   107 functions
+  import mscoree.dll      1 functions
+  import WINMM.dll        1 functions
+  import SETUPAPI.dll    23 functions
+  import ADVAPI32.dll     9 functions
+  import libusb0.dll     12 functions
+  import USER32.dll      14 functions
+  import GDI32.dll        2 functions
+  Rich header (prodid/build x count):
+    Implib710    build  2148  x2
+    Masm710      build  3077  x26
+    Utc1310_C    build  3077  x143
+    Utc1310_C    build  2179  x1
+    Implib710    build  2067  x2
+    Linker600    build  8447  x2
+    Implib710    build  2179  x11
+    Import0      build     0  x169
+    Utc1310_CPP  build  3077  x43
+    Cvtres710    build  3052  x1
+    Linker710    build  3077  x1
+  CLR header 2.0  flags 0x8  ILONLY=False 32BITREQUIRED=False STRONGNAMESIGNED=True
+  metadata version v1.1.4322
+  VTableFixups rva 0x25e158 size 0x4f8 (159 entries)
+  strong-name signature: present
+  tables: Module=1, TypeRef=181, TypeDef=289, Field=1281, MethodDef=3062, Param=50, MemberRef=417, CustomAttribute=653, FieldMarshal=32, DeclSecurity=2, ClassLayout=256, StandAloneSig=599, PropertyMap=2, TypeSpec=2, FieldRva=663, Assembly=1, AssemblyRef=8, ManifestResource=14, NestedClass=28
+  assemblyref mscorlib 1.0.5000.0
+  assemblyref Microsoft.VisualC 7.0.5000.0
+  assemblyref System.Windows.Forms 1.0.5000.0
+  assemblyref System 1.0.5000.0
+  assemblyref System.Drawing 1.0.5000.0
+  assemblyref System.Data 1.0.5000.0
+  assemblyref System.Xml 1.0.5000.0
+  assemblyref AxInterop.SHDocVw 1.1.0.0
+  namespaces: {'': 29, '0': 257, 'NineRays.Decompiler': 1, 'System.Runtime.CompilerServices': 1, 'NineRays.Obfuscator': 1}
+  entry point token 0x600012c: _WinMainCRTStartup (native)
+  IL method bodies: 2921 (1424 KB) by section {'.text@0x1000': 870, '.odata@0x32c000': 2051}
+  native methods: {'native code in image': 48, 'import thunk (jmp [IAT])': 93}
+  native code in image: _CxxThrowException, _WinMainCRTStartup, __CxxCallUnwindDtor, __CxxDetectRethrow, __CxxExceptionFilter, __CxxQueryExceptionSize, __CxxRegisterExceptionObject, __CxxUnregisterExceptionObject, _assert, _lrotl, _lrotr, _strlwr, asctime, clock, delete, fclose, fgets, fopen, fprintf, fputc, fputs, fread, free, fseek, ftell, fwrite, localtime, malloc, memcmp, memcpy, memmove, memset, new, new[], printf, rewind, sprintf, std._Lockit.__ctor, std._Lockit.__dtor, std._String_base._Xlen, std._String_base._Xran, strcat, strcpy, strlen, strrchr, strstr, strtok, time
+  FieldRVA (native globals visible to IL): {'.rdata': 499, '.data': 162, 'outside image (corrupt)': 1, '.odata': 1}
+  base relocations: 3652

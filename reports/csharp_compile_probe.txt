@@ -1,0 +1,8 @@
+compile probe (net48, x86, VS 2022 MSBuild) after the mechanical fixes: 1562 errors
+     1267  CS1503: Argument 2: cannot convert from 'X' to 'X'
+      185  CS1615: Argument 1 may not be passed with the 'X' keyword
+       97  CS0226: An __arglist expression may only appear inside of a call or new expression
+        6  CS1615: Argument 2 may not be passed with the 'X' keyword
+        4  CS0030: Cannot convert type 'X' to 'X'
+        2  CS8346: Conversion of a stackalloc expression of type 'X' to type 'X' is not possible.
+        1  CS5001: Program does not contain a static 'X' method suitable for an entry point

@@ -1,0 +1,17 @@
+IDA 9.4 headless, tools/ida_crt_startup.py on work/input/JungleFlasher.exe (de4dot build)
+CRT entry calls managed code: 0x555f00 jmp [0x66a764] -> metadata token 0x600005a
+initializer table 0x660004 -> 0x559a90 (native)
+initializer table 0x660008 -> 0x561040 (native)
+initializer table 0x66000c -> 0x57a0d0 (native)
+initializer table 0x660018 -> 0x562e50 (native)
+initializer table 0x66001c -> 0x563ab0 (native)
+initializer table 0x660020 -> 0x56eef0 (native)
+initializer table 0x660024 -> 0x576fb0 (native)
+initializer table 0x660028 -> 0x573eb0 (native)
+
+Strings referenced by the initializers:
+"_file.c"
+"GetCORSystemDirectory"
+"GetFileVersion"
+"mscoree.dll"
+"onexit.c"

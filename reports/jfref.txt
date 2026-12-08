@@ -1,0 +1,43 @@
+string decryptors: 2016, table 78448 bytes
+ResourceManager subclass 0.\u0398; using the release's MemberRef to ResourceManager::.ctor
+proxies: 14
+decoy: TypeDef #272 (interface nested in #34, name offset FEF0 outside #Strings), field #1277 \u03af FieldRVA 7FFFFFFF
+decryptor calls -> ldstr: 6802; scrambler constructions -> ResourceManager: 11
+  custom attribute removed: NineRays.Obfuscator.Evaluation on JungleFlasher, Version=1.0.5004.40451, Culture=neutral, PublicKeyToken=7240d12d147b2b97
+  custom attribute removed: NineRays.Decompiler.NotDecompile on JungleFlasher, Version=1.0.5004.40451, Culture=neutral, PublicKeyToken=7240d12d147b2b97
+  custom attribute removed: System.Runtime.CompilerServices.SuppressIldasmAttribute on JungleFlasher, Version=1.0.5004.40451, Culture=neutral, PublicKeyToken=7240d12d147b2b97
+  removed TypeDef #274 0.\u250c: 2018 methods, 2 fields
+  removed TypeDef #275 0.\u2500: 0 methods, 1 fields
+  removed TypeDef #273 0.\u0398: 3 methods, 0 fields
+  removed TypeDef #281 0.12/\u03b2: 2 methods, 0 fields
+  removed TypeDef #276 0.1l/\u0438: 2 methods, 0 fields
+  removed TypeDef #285 0.1M/\u0410: 2 methods, 0 fields
+  removed TypeDef #286 0.1P/\u00a4: 2 methods, 0 fields
+  removed TypeDef #287 0.1q/\u038e: 2 methods, 0 fields
+  removed TypeDef #284 0.1Z/\u0492: 2 methods, 0 fields
+  removed TypeDef #288 0.22/\u0433: 2 methods, 0 fields
+  removed TypeDef #277 0.23/\u0409: 2 methods, 0 fields
+  removed TypeDef #280 0.2H/\u0407: 2 methods, 0 fields
+  removed TypeDef #278 0.2i/\u0441: 2 methods, 0 fields
+  removed TypeDef #282 0.2I/\u00a4: 2 methods, 0 fields
+  removed TypeDef #279 0.2J/\u00a3: 3 methods, 0 fields
+  removed TypeDef #283 0.3j/\u044b: 2 methods, 0 fields
+  removed TypeDef #270 NineRays.Decompiler.NotDecompile: 1 methods, 0 fields
+  removed TypeDef #271 System.Runtime.CompilerServices.SuppressIldasmAttribute: 1 methods, 0 fields
+  removed TypeDef #289 NineRays.Obfuscator.Evaluation: 1 methods, 1 fields
+  removed TypeDef #272 0.l/: 0 methods, 1 fields
+removed 20 types, 3 custom attributes
+names: 2556 definitions from the de4dot build, 1563 parameter names added
+  resource 0.550502441 -> ns0.Common_Barcode.resources
+  resource 0.791674921 -> ns0.DataBaseView.resources
+  resource 0.747634729 -> ns0.Donate.resources
+  resource 0.682623017 -> ns0.DumpFile.resources
+  resource 0.768606249 -> ns0.FixSerial.resources
+  resource 0.803209257 -> ns0.Form1.resources
+  resource 0.549453865 -> ns0.FreeKey.resources
+  resource 0.722468905 -> ns0.Job_history.resources
+  resource 0.796917801 -> ns0.KeyCR.resources
+  resource 0.799014953 -> ns0.ProjectName.resources
+  resource 0.551551017 -> ns0.Welcome.resources
+  resource 0.729808937 -> ns0.WorkingFolder.resources
+wrote D:\Documents\GitHub\JungleFlasherDecomp\work\ref\JungleFlasher.exe: TypeDef 269, MethodDef 1011, Field 1276, Param 1589; 870 IL bodies reread unchanged

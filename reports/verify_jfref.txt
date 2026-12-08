@@ -1,0 +1,142 @@
+Released exe:   D:\Documents\GitHub\JungleFlasherDecomp\work\input\release\JungleFlasher.exe
+Compared build: D:\Documents\GitHub\JungleFlasherDecomp\work\ref\JungleFlasher.exe
+
+Summary: of 870 IL method bodies, 870 have the same IL as the release (once the obfuscation is undone; 870 of them byte for byte apart from token numbers), 0 have the same instructions under a different method header, and 0 were rewritten (as de4dot's control-flow cleanup does; 0 of them with exactly the same calls, fields, types and strings). The compared build is identical to the release's compiled IL. Unexplained differences: 0.
+
+Pairing (release <-> compared build):
+  TypeDef     269 paired; release   289 rows, compared build   269 rows
+  MethodDef  1011 paired; release  3062 rows, compared build  1011 rows
+  Field      1276 paired; release  1281 rows, compared build  1276 rows
+
+Counts:
+  string decryptor methods                                               2016
+  encrypted string bytes                                                 78448
+  vtfixup slots                                                          159
+  native methods paired (same RVA)                                       141
+  bodies: same IL as the release (tokens resolved, strings decrypted)    870
+    ... of which byte-identical apart from token numbers (header, code, EH sections) 870
+    ... of which fully byte-identical code                               229
+  bodies moved out by the obfuscator (proxy) and put back                14
+  resource-name scrambler constructions undone                           11
+  Field paired by declaration order                                      11
+  TypeDef paired by row number (not reached from compared code)          57
+  renamed resources matching the hash of their form's type               12
+  bodies: same IL, method header changed (listed below)                  0
+
+Header-only changes (same instructions), by kind:
+
+Same IL and header, but bytes differ beyond token numbers (e.g. exception-section encoding): 0
+
+Bodies rewritten (instruction streams differ; de4dot's control-flow cleanup): 0
+  instructions removed (-) and added (+) across all of them: 
+  release instr -> compared instr, release locals -> compared locals, references:
+
+Rewritten bodies whose only lost references are loads (dead stores de4dot removed; check by hand):
+
+Release methods whose body the obfuscator had moved into its own section (proxies): 14
+  o#302 0.12::Dispose -> o#3047 β::Џ
+  o#309 0.1l::Dispose -> o#3036 и::Џ
+  o#313 0.1M::Dispose -> o#3055 А::Џ
+  o#334 0.1P::Dispose -> o#3057 ¤::Џ
+  o#337 0.1q::Dispose -> o#3059 Ύ::Џ
+  o#350 0.1Z::Dispose -> o#3053 Ғ::Џ
+  o#379 0.22::Dispose -> o#3061 г::Џ
+  o#387 0.23::Dispose -> o#3038 Љ::Џ
+  o#413 0.2H::Dispose -> o#3045 Ї::Џ
+  o#417 0.2i::Dispose -> o#3040 с::Џ
+  o#422 0.2I::Dispose -> o#3049 ¤::Џ
+  o#435 0.2J::Dispose -> o#3042 £::Џ
+  o#436 0.2J::WndProc -> o#3043 £::Џ
+  o#1009 0.3j::Finalize -> o#3051 ы::Џ
+
+Only in the release (the obfuscator's additions, removed in the compared build):
+  2016 string decryptor methods
+  14 proxy targets (listed above)
+  20 other TypeDef rows:
+    TypeDef #270 NineRays.Decompiler.NotDecompile
+    TypeDef #271 System.Runtime.CompilerServices.SuppressIldasmAttribute
+    TypeDef #272 None
+    TypeDef #273 0.Θ
+    TypeDef #274 0.┌
+    TypeDef #275 0.─
+    TypeDef #276 и
+    TypeDef #277 Љ
+    TypeDef #278 с
+    TypeDef #279 £
+    TypeDef #280 Ї
+    TypeDef #281 β
+    TypeDef #282 ¤
+    TypeDef #283 ы
+    TypeDef #284 Ғ
+    TypeDef #285 А
+    TypeDef #286 ¤
+    TypeDef #287 Ύ
+    TypeDef #288 г
+    TypeDef #289 NineRays.Obfuscator.Evaluation
+  21 other MethodDef rows:
+    MethodDef #1012 NineRays.Decompiler.NotDecompile::.ctor (IL, RVA 0x32c000)
+    MethodDef #1013 System.Runtime.CompilerServices.SuppressIldasmAttribute::.ctor (IL, RVA 0x32c014)
+    MethodDef #1014 0.Θ::GetResourceFileName (IL, RVA 0x32c028)
+    MethodDef #1015 0.Θ::¤ (IL, RVA 0x32c038)
+    MethodDef #1016 0.Θ::.ctor (IL, RVA 0x32c074)
+    MethodDef #3033 0.┌::.cctor (IL, RVA 0x339d00)
+    MethodDef #3034 0.┌::ή (IL, RVA 0x339d38)
+    MethodDef #3035 и::.ctor (IL, RVA 0x339d7c)
+    MethodDef #3037 Љ::.ctor (IL, RVA 0x339dbc)
+    MethodDef #3039 с::.ctor (IL, RVA 0x339dfc)
+    MethodDef #3041 £::.ctor (IL, RVA 0x339e3c)
+    MethodDef #3044 Ї::.ctor (IL, RVA 0x33a07c)
+    MethodDef #3046 β::.ctor (IL, RVA 0x33a0bc)
+    MethodDef #3048 ¤::.ctor (IL, RVA 0x33a0fc)
+    MethodDef #3050 ы::.ctor (IL, RVA 0x33a13c)
+    MethodDef #3052 Ғ::.ctor (IL, RVA 0x33a190)
+    MethodDef #3054 А::.ctor (IL, RVA 0x33a1d0)
+    MethodDef #3056 ¤::.ctor (IL, RVA 0x33a210)
+    MethodDef #3058 Ύ::.ctor (IL, RVA 0x33a250)
+    MethodDef #3060 г::.ctor (IL, RVA 0x33a290)
+    MethodDef #3062 NineRays.Obfuscator.Evaluation::.ctor (IL, RVA 0x33a2d0)
+  5 other Field rows:
+    Field #1277 None::ί
+    Field #1278 0.┌::ή
+    Field #1279 0.┌::ή
+    Field #1280 0.─::ή
+    Field #1281 NineRays.Obfuscator.Evaluation::Warning
+
+Only in the compared build (its additions):
+  0 TypeDef rows:
+  0 MethodDef rows:
+  0 Field rows:
+
+Custom attributes only in the release (3):
+  on ('Assembly',): ('def', 'MethodDef', 'unpaired-o#1013') 01000000 x1
+  on ('Assembly',): ('def', 'MethodDef', 'unpaired-o#1012') 01000000 x1
+  on ('Assembly',): ('def', 'MethodDef', 'unpaired-o#3062') 0100765468697320736f6674776172652070726f x1
+Custom attributes only in the compared build (0):
+
+Embedded resources (release name -> compared build's name):
+  identical    Interop.SHDocVw.dll                      -> Interop.SHDocVw.dll                      126976 bytes
+  identical    AxInterop.SHDocVw.dll                    -> AxInterop.SHDocVw.dll                    49152 bytes
+  identical    0.550502441                              -> ns0.Common_Barcode.resources             37008 bytes
+  identical    0.791674921                              -> ns0.DataBaseView.resources               30931 bytes
+  identical    0.747634729                              -> ns0.Donate.resources                     20418 bytes
+  identical    0.682623017                              -> ns0.DumpFile.resources                   20957 bytes
+  identical    0.768606249                              -> ns0.FixSerial.resources                  48819 bytes
+  identical    0.803209257                              -> ns0.Form1.resources                      253362 bytes
+  identical    0.549453865                              -> ns0.FreeKey.resources                    24296 bytes
+  identical    0.722468905                              -> ns0.Job_history.resources                17031 bytes
+  identical    0.796917801                              -> ns0.KeyCR.resources                      5366 bytes
+  identical    0.799014953                              -> ns0.ProjectName.resources                17635 bytes
+  identical    0.551551017                              -> ns0.Welcome.resources                    19183 bytes
+  identical    0.729808937                              -> ns0.WorkingFolder.resources              17937 bytes
+
+Image bytes (same RVA in both files):
+  .text   0x001000:   29893 bytes differ, 0 outside the explained ranges
+  .rdata  0x17b000:  143639 bytes differ, 0 outside the explained ranges
+  .data   0x260000:       0 bytes differ, 0 outside the explained ranges
+  .rsrc   0x324000:       0 bytes differ, 0 outside the explained ranges
+  .reloc  0x328000:       0 bytes differ, 0 outside the explained ranges
+  .odata  0x32c000:       0 bytes differ, 0 outside the explained ranges
+  differing bytes by explanation: metadata 143507, IL method bodies 29893, strong-name signature 128, CLR header 4
+PE/CLR header fields that differ: CheckSum 0x29ed80 -> 0x29b1a5; CLR MetaDataSize 0x32724 -> 0x2d12c; CLR ResourcesSize 0xa83f8 -> 0xa83f5
+
+Issues: 0

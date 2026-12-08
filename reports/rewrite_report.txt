@@ -1,0 +1,163 @@
+pinvoke memcpy                             -> msvcrt.dll!memcpy cdecl
+pinvoke timeGetTime                        -> WINMM.dll!timeGetTime winapi
+pinvoke Sleep                              -> KERNEL32.dll!Sleep winapi
+pinvoke memset                             -> msvcrt.dll!memset cdecl
+pinvoke fprintf                            -> msvcrt.dll!fprintf cdecl
+pinvoke usb_claim_interface                -> libusb0.dll!usb_claim_interface cdecl
+pinvoke usb_close                          -> libusb0.dll!usb_close cdecl
+pinvoke usb_set_configuration              -> libusb0.dll!usb_set_configuration cdecl
+pinvoke usb_open                           -> libusb0.dll!usb_open cdecl
+pinvoke usb_set_debug                      -> libusb0.dll!usb_set_debug cdecl
+pinvoke usb_get_busses                     -> libusb0.dll!usb_get_busses cdecl
+pinvoke usb_find_devices                   -> libusb0.dll!usb_find_devices cdecl
+pinvoke usb_find_busses                    -> libusb0.dll!usb_find_busses cdecl
+pinvoke usb_init                           -> libusb0.dll!usb_init cdecl
+pinvoke usb_bulk_read                      -> libusb0.dll!usb_bulk_read cdecl
+pinvoke usb_bulk_write                     -> libusb0.dll!usb_bulk_write cdecl
+pinvoke CallNextHookEx                     -> USER32.dll!CallNextHookEx winapi
+pinvoke UnhookWindowsHookEx                -> USER32.dll!UnhookWindowsHookEx winapi
+pinvoke MoveWindow                         -> USER32.dll!MoveWindow winapi
+pinvoke GetDesktopWindow                   -> USER32.dll!GetDesktopWindow winapi
+pinvoke GetWindowRect                      -> USER32.dll!GetWindowRect winapi
+pinvoke FindWindowA                        -> USER32.dll!FindWindowA winapi
+pinvoke __CxxCallUnwindDtor                -> msvcrt.dll!__CxxCallUnwindDtor cdecl
+pinvoke GetCurrentThreadId                 -> KERNEL32.dll!GetCurrentThreadId winapi
+pinvoke SetWindowsHookExA                  -> USER32.dll!SetWindowsHookExA winapi
+pinvoke sprintf                            -> msvcrt.dll!sprintf cdecl
+pinvoke memmove                            -> msvcrt.dll!memmove cdecl
+pinvoke delete                             -> msvcrt.dll!??3@YAXPAX@Z cdecl
+pinvoke __CxxUnregisterExceptionObject     -> msvcrt.dll!__CxxUnregisterExceptionObject cdecl
+pinvoke _CxxThrowException                 -> msvcrt.dll!_CxxThrowException cdecl
+pinvoke __CxxRegisterExceptionObject       -> msvcrt.dll!__CxxRegisterExceptionObject cdecl
+pinvoke __CxxQueryExceptionSize            -> msvcrt.dll!__CxxQueryExceptionSize cdecl
+pinvoke __CxxDetectRethrow                 -> msvcrt.dll!__CxxDetectRethrow cdecl
+pinvoke __CxxExceptionFilter               -> msvcrt.dll!__CxxExceptionFilter cdecl
+pinvoke smethod_159                        -> msvcrt.dll!malloc cdecl
+pinvoke free                               -> msvcrt.dll!free cdecl
+pinvoke new                                -> msvcrt.dll!??2@YAPAXI@Z cdecl
+pinvoke SendMessageA                       -> USER32.dll!SendMessageA winapi
+pinvoke FindWindowExA                      -> USER32.dll!FindWindowExA winapi
+pinvoke fclose                             -> msvcrt.dll!fclose cdecl
+pinvoke fputs                              -> msvcrt.dll!fputs cdecl
+pinvoke fopen                              -> msvcrt.dll!fopen cdecl
+pinvoke asctime                            -> msvcrt.dll!asctime cdecl
+pinvoke localtime                          -> msvcrt.dll!localtime cdecl
+pinvoke time                               -> msvcrt.dll!time cdecl
+pinvoke strtok                             -> msvcrt.dll!strtok cdecl
+pinvoke fgets                              -> msvcrt.dll!fgets cdecl
+pinvoke malloc                             -> msvcrt.dll!malloc cdecl
+pinvoke fread                              -> msvcrt.dll!fread cdecl
+pinvoke rewind                             -> msvcrt.dll!rewind cdecl
+pinvoke ftell                              -> msvcrt.dll!ftell cdecl
+pinvoke fseek                              -> msvcrt.dll!fseek cdecl
+pinvoke SetupDiDestroyDeviceInfoList       -> SETUPAPI.dll!SetupDiDestroyDeviceInfoList winapi
+pinvoke CM_Free_Log_Conf_Handle            -> SETUPAPI.dll!CM_Free_Log_Conf_Handle winapi
+pinvoke strstr                             -> msvcrt.dll!strstr cdecl
+pinvoke _strlwr                            -> msvcrt.dll!_strlwr cdecl
+pinvoke SetupDiGetDeviceRegistryPropertyA  -> SETUPAPI.dll!SetupDiGetDeviceRegistryPropertyA winapi
+pinvoke CM_Get_Res_Des_Data_Ex             -> SETUPAPI.dll!CM_Get_Res_Des_Data_Ex winapi
+pinvoke CM_Get_Res_Des_Data_Size_Ex        -> SETUPAPI.dll!CM_Get_Res_Des_Data_Size_Ex winapi
+pinvoke CM_Free_Res_Des_Handle             -> SETUPAPI.dll!CM_Free_Res_Des_Handle winapi
+pinvoke CM_Get_Next_Res_Des_Ex             -> SETUPAPI.dll!CM_Get_Next_Res_Des_Ex winapi
+pinvoke CM_Get_First_Log_Conf_Ex           -> SETUPAPI.dll!CM_Get_First_Log_Conf_Ex winapi
+pinvoke CM_Get_DevNode_Status_Ex           -> SETUPAPI.dll!CM_Get_DevNode_Status_Ex winapi
+pinvoke SetupDiGetDeviceInfoListDetailA    -> SETUPAPI.dll!SetupDiGetDeviceInfoListDetailA winapi
+pinvoke SetupDiEnumDeviceInfo              -> SETUPAPI.dll!SetupDiEnumDeviceInfo winapi
+pinvoke SetupDiGetClassDevsA               -> SETUPAPI.dll!SetupDiGetClassDevsA winapi
+pinvoke CM_Get_DevNode_Status              -> SETUPAPI.dll!CM_Get_DevNode_Status winapi
+pinvoke LocalAlloc                         -> KERNEL32.dll!LocalAlloc winapi
+pinvoke LocalFree                          -> KERNEL32.dll!LocalFree winapi
+pinvoke GetLastError                       -> KERNEL32.dll!GetLastError winapi
+pinvoke SetupDiClassGuidsFromNameA         -> SETUPAPI.dll!SetupDiClassGuidsFromNameA winapi
+pinvoke memcmp                             -> msvcrt.dll!memcmp cdecl
+pinvoke fwrite                             -> msvcrt.dll!fwrite cdecl
+pinvoke strlen                             -> msvcrt.dll!strlen cdecl
+pinvoke GetWindowLongA                     -> USER32.dll!GetWindowLongA winapi
+pinvoke SetCommMask                        -> KERNEL32.dll!SetCommMask winapi
+pinvoke GetSystemInfo                      -> KERNEL32.dll!GetSystemInfo winapi
+pinvoke GetCurrentProcess                  -> KERNEL32.dll!GetCurrentProcess winapi
+pinvoke GetModuleHandleA                   -> KERNEL32.dll!GetModuleHandleA winapi
+pinvoke GetProcAddress                     -> KERNEL32.dll!GetProcAddress winapi
+pinvoke GetDeviceCaps                      -> GDI32.dll!GetDeviceCaps winapi
+pinvoke CreateDCA                          -> GDI32.dll!CreateDCA winapi
+pinvoke GetSystemMetrics                   -> USER32.dll!GetSystemMetrics winapi
+pinvoke DeleteFileA                        -> KERNEL32.dll!DeleteFileA winapi
+pinvoke strcpy                             -> msvcrt.dll!strcpy cdecl
+pinvoke GetTempFileNameA                   -> KERNEL32.dll!GetTempFileNameA winapi
+pinvoke GetTempPathA                       -> KERNEL32.dll!GetTempPathA winapi
+pinvoke strcat                             -> msvcrt.dll!strcat cdecl
+pinvoke GetLongPathNameA                   -> KERNEL32.dll!GetLongPathNameA winapi
+pinvoke CloseHandle                        -> KERNEL32.dll!CloseHandle winapi
+pinvoke GetOverlappedResult                -> KERNEL32.dll!GetOverlappedResult winapi
+pinvoke ReadFile                           -> KERNEL32.dll!ReadFile winapi
+pinvoke SetCommTimeouts                    -> KERNEL32.dll!SetCommTimeouts winapi
+pinvoke SetCommState                       -> KERNEL32.dll!SetCommState winapi
+pinvoke GetCommState                       -> KERNEL32.dll!GetCommState winapi
+pinvoke CreateFileA                        -> KERNEL32.dll!CreateFileA winapi
+pinvoke CreateEventA                       -> KERNEL32.dll!CreateEventA winapi
+pinvoke fputc                              -> msvcrt.dll!fputc cdecl
+pinvoke clock                              -> msvcrt.dll!clock cdecl
+pinvoke GetAsyncKeyState                   -> USER32.dll!GetAsyncKeyState winapi
+pinvoke WaitForSingleObject                -> KERNEL32.dll!WaitForSingleObject winapi
+pinvoke WaitCommEvent                      -> KERNEL32.dll!WaitCommEvent winapi
+pinvoke _assert                            -> msvcrt.dll!_assert cdecl
+pinvoke WriteFile                          -> KERNEL32.dll!WriteFile winapi
+pinvoke Beep                               -> KERNEL32.dll!Beep winapi
+pinvoke MessageBeep                        -> USER32.dll!MessageBeep winapi
+pinvoke DeviceIoControl                    -> KERNEL32.dll!DeviceIoControl winapi
+pinvoke GetDriveTypeA                      -> KERNEL32.dll!GetDriveTypeA winapi
+pinvoke GetLogicalDrives                   -> KERNEL32.dll!GetLogicalDrives winapi
+pinvoke printf                             -> msvcrt.dll!printf cdecl
+pinvoke usb_release_interface              -> libusb0.dll!usb_release_interface cdecl
+pinvoke ShowWindow                         -> USER32.dll!ShowWindow winapi
+pinvoke CM_Get_Parent                      -> SETUPAPI.dll!CM_Get_Parent winapi
+pinvoke RegCloseKey                        -> ADVAPI32.dll!RegCloseKey winapi
+pinvoke RegQueryValueExA                   -> ADVAPI32.dll!RegQueryValueExA winapi
+pinvoke SetupDiOpenDevRegKey               -> SETUPAPI.dll!SetupDiOpenDevRegKey winapi
+pinvoke CM_Reenumerate_DevNode             -> SETUPAPI.dll!CM_Reenumerate_DevNode winapi
+pinvoke CM_Locate_DevNodeA                 -> SETUPAPI.dll!CM_Locate_DevNodeA winapi
+pinvoke CM_Query_And_Remove_SubTreeW       -> SETUPAPI.dll!CM_Query_And_Remove_SubTreeW winapi
+pinvoke QueryDosDeviceA                    -> KERNEL32.dll!QueryDosDeviceA winapi
+pinvoke SetupDiGetDeviceInterfaceDetailA   -> SETUPAPI.dll!SetupDiGetDeviceInterfaceDetailA winapi
+pinvoke SetupDiEnumDeviceInterfaces        -> SETUPAPI.dll!SetupDiEnumDeviceInterfaces winapi
+pinvoke SetupDiCallClassInstaller          -> SETUPAPI.dll!SetupDiCallClassInstaller winapi
+pinvoke SetupDiSetClassInstallParamsA      -> SETUPAPI.dll!SetupDiSetClassInstallParamsA winapi
+pinvoke WideCharToMultiByte                -> KERNEL32.dll!WideCharToMultiByte winapi
+pinvoke _lrotr                             -> msvcrt.dll!_lrotr cdecl
+pinvoke _lrotl                             -> msvcrt.dll!_lrotl cdecl
+pinvoke strrchr                            -> msvcrt.dll!strrchr cdecl
+pinvoke GetModuleFileNameA                 -> KERNEL32.dll!GetModuleFileNameA winapi
+pinvoke StartServiceA                      -> ADVAPI32.dll!StartServiceA winapi
+pinvoke CloseServiceHandle                 -> ADVAPI32.dll!CloseServiceHandle winapi
+pinvoke CreateServiceA                     -> ADVAPI32.dll!CreateServiceA winapi
+pinvoke OpenSCManagerA                     -> ADVAPI32.dll!OpenSCManagerA winapi
+pinvoke DeleteService                      -> ADVAPI32.dll!DeleteService winapi
+pinvoke ControlService                     -> ADVAPI32.dll!ControlService winapi
+pinvoke OpenServiceA                       -> ADVAPI32.dll!OpenServiceA winapi
+native methods rewritten: 141 {'static CRT -> msvcrt.dll': 43, 'import thunk': 93, 'IL stub': 4, 'entry point': 1}
+fnptr D_0017B588 -> D_JF_LOCKIT_DTOR (std._Lockit.__dtor stub)
+fnptr D_0017B58C -> vtfixup slot D_002600E0
+fnptr D_0017B5F0 -> D_JF_LOCKIT_DTOR (std._Lockit.__dtor stub)
+fnptr D_0017B6E0 -> D_JF_LOCKIT_DTOR (std._Lockit.__dtor stub)
+fnptr D_0017B6E4 -> vtfixup slot D_002600DC
+fnptr D_0017BCC4 -> D_JF_LOCKIT_DTOR (std._Lockit.__dtor stub)
+fnptr D_0017BCC8 -> vtfixup slot D_002600E0
+fnptr D_0017BF28 -> D_JF_LOCKIT_DTOR (std._Lockit.__dtor stub)
+fnptr D_0017BF2C -> vtfixup slot D_002600DC
+fnptr D_0017BF30 -> vtfixup slot D_002600E4
+fnptr D_0017BF68 -> vtfixup slot D_002600E0
+fnptr D_0017BF6C -> vtfixup slot D_002600E8
+fnptr D_0017BF70 -> vtfixup slot D_002600D8
+fnptr D_0017C5CC -> vtfixup slot D_0026A808
+fnptr D_0017C5D0 -> vtfixup slot D_0026A770
+fnptr D_0017C940 -> D_JF_LOCKIT_DTOR (std._Lockit.__dtor stub)
+fnptr D_0017C944 -> vtfixup slot D_002600E4
+fnptr D_0017C948 -> D_JF_LOCKIT_DTOR (std._Lockit.__dtor stub)
+fnptr D_0017C94C -> vtfixup slot D_002600E8
+fnptr D_0017C950 -> D_JF_LOCKIT_DTOR (std._Lockit.__dtor stub)
+fnptr D_0017CAD0 -> D_JF_LOCKIT_DTOR (std._Lockit.__dtor stub)
+globals moved: 9 pointer to native std._Lockit.__dtor -> stub slot
+globals moved: 12 managed function pointer -> its vtfixup slot
+pointer table D_00260050 -> &(D_0017B334), &(D_0017B348), &(D_0017B360)
+pointer tables relinked: 1
+pointers in managed-visible data left unhandled: 0

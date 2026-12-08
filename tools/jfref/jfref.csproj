@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Minimal deobfuscation of the released JungleFlasher.exe (docs/PLAN.md phase 1).
+       Compiles dnlib from source: a copy of D:\Documents\GitHub\dnlib\src (f618525d) with
+       tools\jfref-dnlib.patch applied, so method headers and exception sections are written as the
+       compiler wrote them. build.ps1 makes that copy in work\dnlib\src; override with /p:DnlibSrc=... -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <!-- implicit usings would make System.Threading.Lock clash with dnlib.Threading.Lock -->
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <DefineConstants>$(DefineConstants);THREAD_SAFE</DefineConstants>
+    <!-- dnlib's own sources: nullable/doc/obsolete warnings are not ours to fix -->
+    <NoWarn>$(NoWarn);CS1591;CS1573;CS0618;CS8632;SYSLIB0003;SYSLIB0011;SYSLIB0037;SYSLIB0050;SYSLIB0051;CA2022</NoWarn>
+    <DnlibSrc Condition="'$(DnlibSrc)' == ''">$(MSBuildThisFileDirectory)..\..\work\dnlib\src</DnlibSrc>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs;GlobalUsings.cs" />
+    <Compile Include="$(DnlibSrc)\**\*.cs" Exclude="$(DnlibSrc)\obj\**;$(DnlibSrc)\bin\**" />
+  </ItemGroup>
+</Project>

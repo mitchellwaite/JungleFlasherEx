@@ -1,0 +1,49 @@
+# Which definition of the pilot (candidate = our source) is which in the reference.
+# tools\match_il.py pairs the rest through calls, field accesses and signatures.
+# <candidate name> = <reference name>
+<Module>::GetTime = <Module>::smethod_6
+<Module>::PortioReadByte = <Module>::smethod_133
+<Module>::GetExeFolder = <Module>::smethod_146
+<Module>::InstallDriver = <Module>::smethod_147
+<Module>::OpenPortio = <Module>::smethod_149
+JungleFlasher.Job_history = ns0.Job_history
+# MD5 (RFC 1321 as class MD5) and the md5wrapper helper
+<Module>::MD5.MD5Init = <Module>::smethod_100
+<Module>::MD5.MD5Update = <Module>::smethod_101
+<Module>::MD5.MD5Final = <Module>::smethod_102
+<Module>::MD5.MD5Transform = <Module>::smethod_103
+<Module>::MD5.Encode = <Module>::smethod_104
+<Module>::MD5.Decode = <Module>::smethod_105
+<Module>::MD5.MD5_memcpy = <Module>::smethod_106
+<Module>::MD5.MD5_memset = <Module>::smethod_107
+<Module>::MD5.__ctor = <Module>::smethod_108
+<Module>::md5wrapper.hashit = <Module>::smethod_109
+<Module>::md5wrapper.convToString = <Module>::smethod_110
+<Module>::md5wrapper.__ctor = <Module>::smethod_111
+<Module>::md5wrapper.__dtor = <Module>::smethod_112
+<Module>::md5wrapper.getHashFromString = <Module>::smethod_113
+<Module>::md5wrapper.getHashFromFile = <Module>::smethod_114
+<Module>::md5wrapper.getHashFromBuffer = <Module>::smethod_115
+<Module>::md5wrapper.getHashFromFile#2 = <Module>::smethod_116
+# Round 2: byte-store blocks, a native callback, managed catch blocks
+JungleFlasher.FreeKey::FreeKey_Load = ns0.FreeKey::FreeKey_Load
+JungleFlasher.FreeKey::UpdateButton = ns0.FreeKey::method_0
+<Module>::CBTProc = <Module>::smethod_33
+JungleFlasher.FixSerial::pictureBox1_Click = ns0.FixSerial::pictureBox1_Click
+JungleFlasher.FixSerial::pictureBox2_Click = ns0.FixSerial::pictureBox2_Click
+# Round 3: libusb-win32 code (packed structs, unaligned. prefixes)
+<Module>::UsbReadBlock2 = <Module>::smethod_4
+<Module>::UsbWriteBlock = <Module>::smethod_5
+<Module>::UsbReadReg8 = <Module>::smethod_22
+<Module>::UsbReadReg16 = <Module>::smethod_23
+<Module>::UsbReadBlock = <Module>::smethod_24
+<Module>::UsbWriteBlockEmpty = <Module>::smethod_25
+<Module>::UsbWriteReg8 = <Module>::smethod_26
+<Module>::UsbWriteReg16 = <Module>::smethod_27
+<Module>::UsbCommand = <Module>::smethod_28
+<Module>::UsbOpenDevice = <Module>::smethod_29
+<Module>::UsbTransfer = <Module>::smethod_30
+# Round 3: a switch statement (compare chain)
+<Module>::GetDrivesDevInstByDeviceNumber = <Module>::smethod_123
+# Round 3: Form1 (designer code, a dense switch, try/catch with continue; most methods are stubs)
+JungleFlasher.Form1 = ns0.Form1
