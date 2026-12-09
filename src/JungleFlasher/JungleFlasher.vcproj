@@ -38,7 +38,6 @@
 				OutputFile="$(OutDir)/JungleFlasher.exe"
 				LinkIncremental="2"
 				AdditionalLibraryDirectories="$(IntDir)"
-				EmbedManagedResourceFile="Interop.SHDocVw.dll;AxInterop.SHDocVw.dll"
 				GenerateDebugInformation="TRUE"
 				ProgramDatabaseFile="$(OutDir)/JungleFlasher.pdb"
 				GenerateMapFile="TRUE"
@@ -83,10 +82,6 @@
 			RelativePath="System.Windows.Forms.dll"/>
 		<AssemblyReference
 			RelativePath="System.XML.dll"/>
-		<AssemblyReference
-			RelativePath=".\Interop.SHDocVw.dll"/>
-		<AssemblyReference
-			RelativePath=".\AxInterop.SHDocVw.dll"/>
 	</References>
 	<Files>
 		<Filter
@@ -119,9 +114,6 @@
 			</File>
 			<File
 				RelativePath=".\DataBaseView.cpp">
-			</File>
-			<File
-				RelativePath=".\Donate.cpp">
 			</File>
 			<File
 				RelativePath=".\DumpFile.cpp">
@@ -208,19 +200,6 @@
 						<Tool
 							Name="VCManagedResourceCompilerTool"
 							ResourceFileName="$(IntDir)/JungleFlasher.DataBaseView.resources"/>
-					</FileConfiguration>
-				</File>
-			</File>
-			<File
-				RelativePath=".\Donate.h"
-				FileType="3">
-				<File
-					RelativePath=".\Donate.resx">
-					<FileConfiguration
-						Name="Debug|Win32">
-						<Tool
-							Name="VCManagedResourceCompilerTool"
-							ResourceFileName="$(IntDir)/JungleFlasher.Donate.resources"/>
 					</FileConfiguration>
 				</File>
 			</File>

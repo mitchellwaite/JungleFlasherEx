@@ -1,4 +1,4 @@
-// Translation unit for FixSerial.h. Its click handlers (laserExamplePictureBox_Click, pcbExamplePictureBox_Click) pass &CBTProc
+// Translation unit for FixSerial.h. Its methods' message boxes (ApplyCoverBarcode's, okButton_Click's) pass &CBTProc
 // (hook_serial.cpp) to SetWindowsHookExA, which compiles to a load of this translation unit's __unep pointer global
 // (the thunk native code calls). As in the release, they install the hook into a different HHOOK from the one
 // CBTProc unhooks.

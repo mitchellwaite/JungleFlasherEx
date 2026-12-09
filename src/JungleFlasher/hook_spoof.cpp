@@ -19,7 +19,7 @@ LRESULT CALLBACK CBTProcSpoof(int nCode, WPARAM wParam, LPARAM lParam)   // smet
 
 	if (nCode == HCBT_ACTIVATE)
 	{
-		hMainWnd = FindWindowA(NULL, "JungleFlasher 0.1.96 Beta");
+		hMainWnd = FindWindowA(NULL, "JungleFlasherEx 0.1.97 Beta");
 		hParentWnd = FindWindowA(NULL, "Manual Spoof");
 		hChildWnd = (HWND)wParam;
 		if ((hParentWnd != 0) && (hMainWnd != hChildWnd) && (hChildWnd != 0) && (hParentWnd != hChildWnd) &&

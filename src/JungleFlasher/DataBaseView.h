@@ -782,7 +782,7 @@ namespace JungleFlasher
 		OpenFileDialog* dlg;
 		HWND hWnd;
 		HWND hEdit;
-		hWnd = FindWindowA(0, "JungleFlasher 0.1.96 Beta");
+		hWnd = FindWindowA(0, "JungleFlasherEx 0.1.97 Beta");
 		if (!hWnd)
 		{
 			hWnd = FindWindowA("WindowsForms10.Window.8.app4", 0);

@@ -1,4 +1,4 @@
-// The CBT hook that centers Form1's message boxes on the window titled "JungleFlasher 0.1.96 Beta" (reference:
+// The CBT hook that centers Form1's message boxes on the window titled "JungleFlasherEx 0.1.97 Beta" (reference:
 // <Module>::smethod_31), and the HHOOK it unhooks (pGstruct14_0). The release has each of the five hook
 // procedures in a unit of its own: each IL body is followed by its native entry thunk, and each one's literal
 // and HHOOK are next to each other in the field table. The forms take the procedure's address from other
@@ -20,7 +20,7 @@ LRESULT CALLBACK CBTProcMain(int nCode, WPARAM wParam, LPARAM lParam)   // smeth
 
 	if (nCode == HCBT_ACTIVATE)
 	{
-		hParentWnd = FindWindowA(NULL, "JungleFlasher 0.1.96 Beta");
+		hParentWnd = FindWindowA(NULL, "JungleFlasherEx 0.1.97 Beta");
 		hChildWnd = (HWND)wParam;
 		if ((hParentWnd != 0) && (hChildWnd != 0) && (hParentWnd != hChildWnd) &&
 			(GetWindowRect(GetDesktopWindow(), &rDesktop) != 0) &&

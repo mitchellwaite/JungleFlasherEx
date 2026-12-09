@@ -2675,7 +2675,7 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
 	SingleInstanceMutex* mutex = new SingleInstanceMutex("{94374E65-3574-4fde-ABBD-4E943E70E8E8}");
 	if (mutex->IsAnotherInstanceRunning())
 	{
-		HWND hwnd = FindWindow(NULL, "JungleFlasher 0.1.96 Beta");
+		HWND hwnd = FindWindow(NULL, "JungleFlasherEx 0.1.97 Beta");
 		if (!hwnd)
 		{
 			hwnd = FindWindow("WindowsForms10.Window.8.app4", NULL);

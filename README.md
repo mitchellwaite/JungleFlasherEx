@@ -10,9 +10,10 @@ toolchain as the original.
 
 ## Status
 
-The source in `src/` is the whole program, and it compiles back to the release. Every method compiles
-to the same IL as the original. The only exception is the forms' designer code, which spells out the
-controls' new names. Compared as a whole executable, the build differs from the release only in:
+The source in `src/` is the whole program. As of the tag `0.1.96b-reference` it compiled back to the release
+(the changes since are listed below). Every method compiled to the same IL as the original. The only
+exception was the forms' designer code, which spells out the controls' new names. Compared as a whole
+executable, the build differed from the release only in:
 
 - the obfuscation and the author's signature;
 - the build machine's paths and times;
@@ -23,7 +24,11 @@ controls' new names. Compared as a whole executable, the build differs from the 
 Methods, fields, form controls, types, parameters, local variables and native structure members have
 descriptive names.
 
-The rebuilt program hasn't been run yet.
+### Functionality changes from the release
+
+- Removes browser controls for the ad banner and the tab for the IRC client
+- Remove all dead donation links
+- Redirect guide links to the ConsoleMods wiki (https://consolemods.org/wiki/Xbox_360:Drive_Flashing)
 
 [docs/WORKBENCH.md](docs/WORKBENCH.md) covers the tools that check the source against the release.
 [docs/DECOMPILATION.md](docs/DECOMPILATION.md) covers how the source was written.

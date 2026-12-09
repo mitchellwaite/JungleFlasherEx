@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""Write the inputs the build takes from the release as they are: the signing key's public half, the managed
-resources and the Win32 resources.
+"""Write the inputs the build takes from the release as they are: the managed resources and the Win32
+resources.
 
 usage: gen_resources.py <release.exe> <reference.exe> <outdir>
 
 Into <outdir> (work/, git-ignored: all of it is JungleFlasher's data):
 
-* jf.snk: the release's public key blob (160 bytes). AssemblyInfo.cpp delay-signs with ..\\jf.snk, as the
-  author's project did, and a public key is all delay signing reads;
 * res/<name>: each manifest resource of the reference, under the name the linker gives it (the file name;
   `ns0.` is the obfuscator's namespace, JungleFlasher's is `JungleFlasher`), and res/resources.txt, the
   /ASSEMBLYRESOURCE options in the release's order;
@@ -33,12 +31,6 @@ def manifest_resources(path):
         name = row.Name.value if hasattr(row.Name, 'value') else row.Name
         out.append((name, off, pe.get_data(base + off + 4, size), row.struct.Flags))
     return out
-
-
-def public_key(path):
-    pe = dnfile.dnPE(path)
-    pk = pe.net.mdtables.Assembly.rows[0].PublicKey
-    return bytes(pk.value if hasattr(pk, 'value') else pk)
 
 
 def res_entry(typ, name, lang, data, memflags):
@@ -81,8 +73,6 @@ def main():
     release, reference, outdir = sys.argv[1:]
     res = os.path.join(outdir, 'res')
     os.makedirs(res, exist_ok=True)
-    with open(os.path.join(outdir, 'jf.snk'), 'wb') as f:
-        f.write(public_key(release))
     opts = []
     for name, off, data, flags in manifest_resources(reference):
         if name.startswith('ns0.'):

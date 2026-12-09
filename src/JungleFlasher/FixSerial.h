@@ -104,10 +104,6 @@ namespace JungleFlasher
 			this->laserExamplePictureBox->Size = System::Drawing::Size(32, 32);
 			this->laserExamplePictureBox->TabIndex = 0;
 			this->laserExamplePictureBox->TabStop = false;
-			this->toolTip->SetToolTip(this->laserExamplePictureBox, S"Click to see an Example");
-			this->laserExamplePictureBox->Click += new System::EventHandler(this, laserExamplePictureBox_Click);
-			this->laserExamplePictureBox->MouseEnter += new System::EventHandler(this, laserExamplePictureBox_MouseEnter);
-			this->laserExamplePictureBox->MouseLeave += new System::EventHandler(this, laserExamplePictureBox_MouseLeave);
 			// 
 			// laserBarcodeTextBox
 			// 
@@ -143,10 +139,6 @@ namespace JungleFlasher
 			this->pcbExamplePictureBox->Size = System::Drawing::Size(48, 48);
 			this->pcbExamplePictureBox->TabIndex = 3;
 			this->pcbExamplePictureBox->TabStop = false;
-			this->toolTip->SetToolTip(this->pcbExamplePictureBox, S"Click to see an Example");
-			this->pcbExamplePictureBox->Click += new System::EventHandler(this, pcbExamplePictureBox_Click);
-			this->pcbExamplePictureBox->MouseEnter += new System::EventHandler(this, pcbExamplePictureBox_MouseEnter);
-			this->pcbExamplePictureBox->MouseLeave += new System::EventHandler(this, pcbExamplePictureBox_MouseLeave);
 			// 
 			// pcbGroupBox
 			// 
@@ -618,48 +610,6 @@ namespace JungleFlasher
 	private: void laserBarcodeTextBox_TextChanged(System::Object* sender, System::EventArgs* e)
 	{
 		okButton->Enabled = false;
-	}
-	private: System::Void pcbExamplePictureBox_Click(System::Object *  sender, System::EventArgs *  e)
-			 {
-				 try
-				 {
-					 System::Diagnostics::Process::Start(S"http://www.jungleflasher.net/files/IMAGE_095.jpg");
-				 }
-				 catch (Exception* ex)
-				 {
-					 hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
-					 MessageBox::Show(ex->Message, this->Text, MessageBoxButtons::OK, MessageBoxIcon::Error);
-					 UnhookWindowsHookEx(hMsgHook_ga);
-				 }
-			 }
-	private: System::Void laserExamplePictureBox_Click(System::Object *  sender, System::EventArgs *  e)
-			 {
-				 try
-				 {
-					 System::Diagnostics::Process::Start(S"http://www.jungleflasher.net/files/IMAGE_094.jpg");
-				 }
-				 catch (Exception* ex)
-				 {
-					 hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
-					 MessageBox::Show(ex->Message, this->Text, MessageBoxButtons::OK, MessageBoxIcon::Error);
-					 UnhookWindowsHookEx(hMsgHook_ga);
-				 }
-			 }
-	private: void pcbExamplePictureBox_MouseEnter(System::Object* sender, System::EventArgs* e)
-	{
-		Cursor = Cursors::Hand;
-	}
-	private: void pcbExamplePictureBox_MouseLeave(System::Object* sender, System::EventArgs* e)
-	{
-		Cursor = Cursors::Arrow;
-	}
-	private: void laserExamplePictureBox_MouseEnter(System::Object* sender, System::EventArgs* e)
-	{
-		Cursor = Cursors::Hand;
-	}
-	private: void laserExamplePictureBox_MouseLeave(System::Object* sender, System::EventArgs* e)
-	{
-		Cursor = Cursors::Arrow;
 	}
 	};
 }

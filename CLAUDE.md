@@ -31,15 +31,17 @@ compiled IL is identical to the release's, function by function.
   for the deferred research. Step 4: every form opens and saves in the designer, and `src/`'s forms are now as
   the designer saved them, building the same program. The forms' `.resx` are committed in `src/` (they
   compile to the release's resources, apart from the readable names below); the designer's saves still
-  re-encode a bitmap and reorder entries, so restore the `.resx` with git after a designer session. No
-  tag: the user deferred it. The `.bss` research is deferred too.
+  re-encode a bitmap and reorder entries, so restore the `.resx` with git after a designer session. The
+  tag came later: `0.1.96b-reference` (2026-12-09, the user's request) is commit `c2f6d24`, the last
+  source that matches the release. The `.bss` research is deferred.
 - **Done: a self-contained `src/`** (the user's goal, 2026-12-08). `src/` is laid out as the
   author's solution was (the release's PDB and `__FILE__` paths show it): the solution folder `src\`
-  (`JungleFlasher.sln`, the key `jf.snk`; the workbench's files `pairs.txt`, `form1_data.txt`,
+  (`JungleFlasher.sln`; the workbench's files `pairs.txt`, `form1_data.txt`,
   `freekey_locals.txt` and `gen_resx.cmd` are in `tools/`) and the project folder
-  `src\JungleFlasher\` (the sources, `.resx`, the three data `.inc`, `JungleFlasher.res`, the two SHDocVw
-  interop assemblies, `libusb0.def`). The build links in the project folder, so the release's
-  `AssemblyKeyFile("..\\jf.snk")` finds `src\jf.snk`, and writes `src\Debug`. Proven with `work`'s former
+  `src\JungleFlasher\` (the sources, `.resx`, the three data `.inc`, `JungleFlasher.res`,
+  `libusb0.def`). The build links in the project folder and writes `src\Debug`. (The matched build also
+  had the release's public key, to delay-sign with, and the SHDocVw interop assemblies: both gone since
+  2026-12-09, see the modifications below.) Proven with `work`'s former
   inputs moved out of reach: the solution (and `build.cmd`, one last time, before it was retired) built
   from `src/` alone, identical to the release with the two known differences (`reports/program_match.txt`).
 - **Done: readable names** (2026-12-09, the user's request; DECOMPILATION.md, "Readable names"): 1,253
@@ -62,8 +64,31 @@ compiled IL is identical to the release's, function by function.
   (110 characters, ours 47), but our headers aren't the author's, so it can be fitted, not recovered. The
   rich header's two objects: one fits the wizard's `stdafx.cpp` (no precompiled header in a managed
   project), the other is an empty unit nothing identifies. Experiments in `work/bss2`.
-- **Next, the user's call:** check the renamed forms in the designer; modify on a branch (phase E step
-  5), phase D, or fitting `.bss` (build path length, per-unit `typedef`s, global names by bucket).
+- **Done: the first modifications, phase E step 5** (2026-12-09, the user's requests; DECOMPILATION.md
+  phase E step 5). No web browser controls (from the security audit): gone from `src/` are the sponsor
+  banner and the IRC tab's chat page (both `AxWebBrowser`s, whose new-window handlers passed page URLs
+  to `Process::Start`), the IRC tab, the static sponsor picture on the right, the `Sponsor` registry
+  switch, and the SHDocVw interop assemblies (`#using`s, References, embedded resources, the assembly
+  resolver, the DLLs). The main window is the author's no-banner size, 688 x 608 (688 x 565 on a
+  600-line screen, as the banner path did). No donation buttons: the Firmtools tab's hidden Donate link
+  and picture, the `Donate` form (the nag after every tenth Ctrl+F7) and its `Mods` counter. No key kill
+  switch: `AddSourceKeyToDatabase` no longer opens the donation page and exits on one hard-coded key
+  (audit 4.8). No links from `FixSerial`'s two example pictures (click, hand cursor, tooltip). The last
+  three links to jungleflasher.net (User Guide, `activate.rar`, `79_Unlock.rar`) now open the
+  ConsoleMods guide, `https://consolemods.org/wiki/Xbox_360:Drive_Flashing`; nothing in `src/` names
+  jungleflasher.net. No strong-name signing: `src\jf.snk` and `AssemblyInfo.cpp`'s three signing
+  attributes are gone (it was delay-signed, and the author's private key isn't available), and
+  `gen_resources.py` no longer writes the key. Renamed JungleFlasherEx 0.1.97 in all visible text
+  (window title and the `FindWindow`s that match it, captions, log, Welcome, CK3 Pro LCD) and in
+  `JungleFlasher.res`'s version resource (don't copy `gen_resources.py`'s release `.res` over it);
+  registry keys, the key database's CSV export header, the IRC channel and internal names unchanged.
+  Against the matched build (the tag `0.1.96b-reference`, the last source that matches the
+  release; `reports/` describe it): 837 bodies identical, 9 changed (`Form1`'s `.ctor`,
+  `InitializeComponent`, `Form1_Load`, `Form1_KeyDown`, `AddSourceKeyToDatabase` and the three link
+  handlers, and `FixSerial`'s `InitializeComponent`: only removals, the new sizes and the new URL), 24
+  methods, 10 fields and the `Donate` class removed. Not run yet.
+- **Next, the user's call:** check the renamed forms in the designer; more modifications (phase E step
+  5, on `master`), phase D, or fitting `.bss` (build path length, per-unit `typedef`s, global names by bucket).
 - Keep this section current when a phase ends.
 
 ## Starting a session
@@ -82,10 +107,13 @@ compiled IL is identical to the release's, function by function.
   what would be committed, and ask; commit only after the user says yes to that commit. Approval of a
   plan or a task is not approval to commit it, and one approval covers one commit. Until then, leave the
   changes uncommitted. No commits per function, per batch or per session.
+- **No new branches unless the user explicitly asks for one** (the user's rule, 2026-12-09). The user is
+  the only one working here: make changes on `master`, not on a feature branch, whatever the task,
+  phase or modification (phase E step 5's "modify on a branch" included).
 - The repository is private and stays that way: `src/` is a reconstruction of JungleFlasher's source
   (designer code and field declarations included) and, since the user chose a self-contained project
-  (2026-12-08), the data it builds from: the forms' `.resx`, the byte arrays and data tables, the Win32
-  resources, the interop assemblies and the release's public key. `work/` (the reference, IL, decompiled
+  (2026-12-08), the data it builds from: the forms' `.resx`, the byte arrays and data tables and the
+  Win32 resources. `work/` (the reference, IL, decompiled
   C#, the venv, the builds) is git-ignored and never committed.
 - Commit messages end with a `Co-Authored-By: <model name> <noreply@anthropic.com>` trailer naming the
   model in use.
@@ -113,6 +141,10 @@ compiled IL is identical to the release's, function by function.
 
 ## Rules
 
+- **Files the program writes keep their format** (the user's rule, 2026-12-09): a modification doesn't
+  change the format of what JungleFlasher writes to disk, e.g. the key database's CSV export, header
+  included. Ask before changing anything that ends up in such a file. The log's (`jf.log`) session
+  banner saying JungleFlasherEx 0.1.97 is the user's OK (2026-12-09).
 - **"Matching" means** (user's words): identical to the deobfuscated code/IL, "so we know we're not
   breaking things". Readability and C#/C++ cleanup come later.
 - Never run the original or the rebuilt JungleFlasher on this PC: `Form1_Load` can install the

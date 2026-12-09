@@ -60,11 +60,11 @@ namespace JungleFlasher
 			this->titleLabel->BackColor = System::Drawing::SystemColors::Control;
 			this->titleLabel->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 15.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->titleLabel->ForeColor = System::Drawing::SystemColors::ControlText;
-			this->titleLabel->Location = System::Drawing::Point(69, 24);
+			this->titleLabel->Location = System::Drawing::Point(29, 24);
 			this->titleLabel->Name = S"titleLabel";
-			this->titleLabel->Size = System::Drawing::Size(242, 40);
+			this->titleLabel->Size = System::Drawing::Size(282, 40);
 			this->titleLabel->TabIndex = 1;
-			this->titleLabel->Text = S"JungleFlasher 0.1.96 b";
+			this->titleLabel->Text = S"JungleFlasherEx 0.1.97 b";
 			this->titleLabel->TextAlign = System::Drawing::ContentAlignment::MiddleCenter;
 			// 
 			// supportLinkLabel

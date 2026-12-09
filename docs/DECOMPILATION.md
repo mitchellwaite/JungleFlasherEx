@@ -4,7 +4,7 @@ How to get from the pilot, via `src/`, to MC++ source for all of JungleFlasher 0
 reference's, function by function and then as a whole program. Written for picking the work up session
 after session: start here, run the build and the matcher to see where things stand, take the next batch.
 
-## Where it stands (2026-12-08, phase C done with two known differences; phase E done but for the tag)
+## Where it stands (2026-12-08, phase C done with two known differences; phase E done, tagged 2026-12-09)
 
 `src/` is the whole program with every method written, and it builds in the XP VM. `tools/match_il.py`
 finds **all 870 of the reference's method bodies identical to the reference** apart from token numbers:
@@ -56,9 +56,13 @@ native structs (libusb, SetupAPI), native callbacks (`__unep`), byte-store block
 `switch`, native string literals and data tables, GUID globals, a 2-D managed array, a `__gc` class with a
 destructor, a static constructor, and the fields of every class with their exact types and access.
 
-Next, the user's call: modify on a branch (phase E, step 5), phase D, or closing the `.bss` known
+Since 2026-12-09, `src/` is modified (phase E, step 5): the web browser controls and the donation buttons
+are gone, so it no longer matches the release. The tag `0.1.96b-reference` (commit `c2f6d24`) is the last
+source that does, and `reports/` describe it.
+
+Next, the user's call: more modifications (phase E, step 5), phase D, or closing the `.bss` known
 difference, now that its mechanism is known (2026-12-09: phase C, open 1, and the playbook, ".bss"; the
-compiler's name hash is `tools/c1hash.py`). The baseline tag is deferred too.
+compiler's name hash is `tools/c1hash.py`).
 
 ## Definition of done
 
@@ -301,15 +305,16 @@ DDKs: VS .NET 2003's Platform SDK lacks `cfg.h` and `ntddscsi.h`; `src/` declare
 
 PLAN phases 3A (conversion) and 4 (differential tests against the IL-identical rebuild).
 
-### Phase E: a project to modify (the user's request; steps 2 to 4 done 2026-12-08, the tag deferred)
+### Phase E: a project to modify (the user's request; steps 2 to 4 done 2026-12-08, the tag 2026-12-09)
 
 Goal: a known good starting point for changing JungleFlasher. That is source that matches the release,
 in a Visual Studio solution that builds it, with the forms open in the designer. Phase E needs only phase
 C (the whole program matches), so it can come before phase D.
 
-1. **Freeze the baseline.** Deferred: the user chose not to tag it for now (2026-12-08). When it is
-   tagged (e.g. `jf-0.1.96-matched`), that tag and its match reports are the known good state that every
-   later change is measured against; the solution's clean build (Rebuild) proves it.
+1. **Freeze the baseline** (done 2026-12-09; deferred on 2026-12-08). The tag `0.1.96b-reference`
+   (annotated, local) is commit `c2f6d24`, the last source that matches the release; the one commit
+   after it changes only `.gitignore`. That tag and its match reports are the known good state that
+   every later change is measured against; the solution's clean build (Rebuild) proves it.
 2. **The VS .NET 2003 solution** (done): `src/JungleFlasher.sln` and `src/JungleFlasher/JungleFlasher.vcproj`,
    one configuration, `Debug|Win32`. It works only in the XP VM, since newer Visual Studio versions don't
    take the old MC++ syntax. It is the build: `src\build.cmd`, the command-line build of phases A to C,
@@ -327,7 +332,8 @@ C (the whole program matches), so it can come before phase D.
      and `libusb0.def`. The build reads nothing else. It links in the project folder, where the
      release's `AssemblyKeyFile("..\\jf.snk")` (a path relative to the linker's directory) is `src\jf.snk`,
      the release's public key. (Until then the inputs were in `work\` and the solution copied the key to
-     the workbench root.)
+     the workbench root.) Since 2026-12-09 the key and the interop assemblies are gone and the build
+     isn't signed (step 5).
    - **Units:** the 25 `.cpp` files in the release's link order (phase C). The IDE keeps the project's order. It
      links the objects in the `.vcproj`'s order, unsorted (only Solution Explorer shows them sorted), and
      compiles them in one `cl` batch in reverse order, which changes nothing. Check the link order in the
@@ -463,12 +469,127 @@ C (the whole program matches), so it can come before phase D.
      `temp` folder (git-ignored). And after VS closes, VMware's shared folder can keep the files VS had open locked
      against writes from the host (`vmware-vmx.exe` holds them): edit them from the guest
      (`.\vm\vm.ps1`) or restart the guest.
-5. **Modify on a branch** (the user's): against the baseline build, `match_il.py` lists exactly which
+5. **Modify** (the user's; on `master`, with no feature branch unless the user asks: CLAUDE.md, the
+   user's rule of 2026-12-09): against the baseline build, `match_il.py` lists exactly which
    methods a change touched, which makes each modification easy to review. Test the modified program
    only in a VM or on a spare PC (WORKBENCH.md).
 
+   To compare two builds of `src/`, keep the baseline's exe and give `match_il.py` an identity pairs
+   file: every candidate name of `tools\pairs.txt` paired with itself (`X = X`), plus a line
+   `<new name> = <old name>` for each method the change renamed.
+
+   **The first modification: no web browser controls** (2026-12-09, the user's request, from the
+   security audit). The release hosts two Internet Explorer controls in its elevated process: the
+   sponsor banner on the right (`LoadSponsorBanner`, unless `HKCU\JungleFlasher\Sponsor` is `"1"`) and
+   the IRC tab's chat page (`LoadChatPage`, always), both from `http://jungleflasher.net` on every
+   launch. Their `NewWindow3` handlers passed the page's URL, unchecked, to `Process::Start`. Removed:
+   both controls and their handlers, the IRC tab and its Connect, Disconnect and donate controls, the
+   static sponsor picture the banner fell back to (and its `modtraders.co.uk` link), the `Sponsor`
+   switch, and the SHDocVw interop assemblies (the `#using`s, the project's References and Embed
+   Managed Resource Files, `ResolveEmbeddedAssembly` and its hookup, the two DLLs) with the removed
+   components' `Form1.resx` entries. The window is the author's own no-banner size, client
+   682 x 576 (688 x 608 outside); a 600-line screen still gets the banner path's shorter window and
+   log, now 688 x 565. Against the matched build (the tag `0.1.96b-reference`): 856 bodies identical, 3 changed
+   (`.ctor`, `InitializeComponent`, `Form1_Load`; with offsets and local numbers ignored, only the
+   removals and the new sizes), 11 methods and 7 fields removed. The exe embeds no interop assembly
+   and references no SHDocVw. The other fixed links (the manual, the two `.rar`s, `FixSerial`'s
+   pictures, `Welcome`'s `irc://` link) are unchanged.
+
+   **The second: no donation buttons** (2026-12-09, the user's request). Removed: the Firmtools tab's
+   Donate link (`donateLinkLabel`) and donate picture (`donatePictureBox`), both hidden in the release,
+   with their handlers (the picture's click and hand-cursor handlers, which the IRC and sponsor
+   pictures had shared) and `Form1.resx` entries; the `Donate` form (`Donate.h`, `.cpp`, `.resx`), the
+   nag Ctrl+F7 showed after every tenth session reset when a backup folder is set, its Yes opening the
+   donation page; and the `Mods` counter (`modCount`, the registry value), which only drove that nag.
+   Ctrl+F7 still saves the log and starts a new session. `AddSourceKeyToDatabase` created a `Donate` it
+   never showed; that went too. Against the first modification's build: 848 bodies identical, 4
+   changed (`InitializeComponent`, `Form1_Load`, `Form1_KeyDown`, `AddSourceKeyToDatabase`), each only
+   losing instructions.
+
+   **The third: no key kill switch** (2026-12-09, the user's request; the audit's section 4.8, finding
+   10). `AddSourceKeyToDatabase` compared the source firmware's drive key with one hard-coded key (the
+   only place it appears) and, on a match, opened the donation page and called `Application::Exit`
+   before saving anything. The check is gone, so the method only saves the key unless the key database
+   is off or the key is empty. The two hard-coded keys rejected as "from a bad LO83info file" are a
+   sanity check, not this, and stay. Against the second modification's build: 851 bodies identical, and
+   `AddSourceKeyToDatabase` changed, only losing the check's 35 instructions.
+
+   **The fourth: no links from the Fix Serial pictures** (2026-12-09, the user's request). Clicking
+   `FixSerial`'s two example pictures (the laser's and the board's) opened `IMAGE_094.jpg` and
+   `IMAGE_095.jpg` from `http://www.jungleflasher.net/files/` in the default browser. The pictures
+   stay; their click handlers, the hand cursor on hover (`_MouseEnter`, `_MouseLeave`) and the "Click
+   to see an Example" tooltips are gone. Against the third modification's build: 845 bodies identical,
+   `FixSerial::InitializeComponent` changed (only losing 48 instructions), 6 methods removed.
+
+   All four against the matched build: 840 bodies identical, 6 changed (`Form1`'s `.ctor`,
+   `InitializeComponent`, `Form1_Load`, `Form1_KeyDown`, `AddSourceKeyToDatabase`, and `FixSerial`'s
+   `InitializeComponent`), 24 methods, 10 fields and the `Donate` class removed.
+
+   **The fifth: the last links go to a current guide** (2026-12-09, the user's request). The three
+   links left to the site, all in `Form1` and all clicked, opened files from
+   `http://www.jungleflasher.net/files/`: `userGuideLinkLabel` ("User Guide", FirmwareTool tab) the
+   manual `JungleFlasher.pdf`, `activateIsoLinkLabel` ("activate.iso", BenQ tab) `activate.rar`, and
+   `unlock79CdLinkLabel` ("Insert the 79 Unlock Audio CD.", Hitachi tab) `79_Unlock.rar`. All three now
+   open ConsoleMods' guide to drive flashing, `https://consolemods.org/wiki/Xbox_360:Drive_Flashing`,
+   which the user chose as the modern guide. The labels' text is unchanged. Nothing in `src/` names
+   jungleflasher.net any more. Against the fourth modification's build: 843 bodies identical, and the
+   three handlers changed, each only in its `ldstr`.
+
+   All five against the matched build: 837 bodies identical, 9 changed (`Form1`'s `.ctor`,
+   `InitializeComponent`, `Form1_Load`, `Form1_KeyDown`, `AddSourceKeyToDatabase` and the three link
+   handlers, and `FixSerial`'s `InitializeComponent`), 24 methods, 10 fields and the `Donate` class
+   removed.
+
+   **The sixth: no strong-name signing** (2026-12-09, the user's request: it can't be signed properly).
+   The release was delay-signed: `AssemblyInfo.cpp` had `AssemblyDelaySign(true)`,
+   `AssemblyKeyFile("..\\jf.snk")` and `AssemblyKeyName("")`, and `src\jf.snk` held the release's public
+   key (160 bytes); the author's private key, which would complete the signature, isn't available. All
+   three attributes, the template's comment on signing and `src\jf.snk` are gone, and
+   `tools/gen_resources.py` no longer writes `work\jf.snk`. The program is now an ordinary unsigned
+   assembly. Against the fifth modification's build: all 846 bodies identical; the exe has no public
+   key, no strong-name signature slot (128 bytes before) and no signing attributes. A delay-signed
+   assembly whose signature was never filled in doesn't load on .NET 1.1 unless strong-name
+   verification is skipped for it (`sn -Vr`), so the unsigned build should start where the delay-signed
+   builds would not have.
+
+   **The seventh: JungleFlasherEx 0.1.97** (2026-12-09, the user's request). The visible name is
+   JungleFlasherEx and the version 0.1.97:
+   - the main window's title, `JungleFlasherEx 0.1.97 Beta`, and every `FindWindow` that looks for it
+     by that title (`WinMain`'s single-instance hand-off in `Form1.cpp`, `Form1_Load`'s
+     `mainWindowHandle`, `DataBaseView`, and the five CBT hooks `hook_*.cpp` that centre message boxes
+     on the main window), which have to change with it;
+   - message box captions ("Jungle Flasher" and "JungleFlasher"), the log's banner (it carried the
+     author's build number, `(323)`, which went; the banner goes into `jf.log`, and the user is fine
+     with the new one there), the Notepad windows' titles for the log and the key
+     database, the key database report's heading (shown in Notepad, never saved by the program), the
+     help text in `Form1` (`DumpFile`'s copy of it was renamed, then restored outside this change, and
+     still says JungleFlasher), and the CK3 Pro's
+     LCD (`JungleFlasherEx` / `Ver 0.1.97`, within its 16 characters);
+   - `Welcome`'s title, `JungleFlasherEx 0.1.97 b`, about 250 px at 15.75pt bold: its label widened
+     from 242 to 282 px, leftwards, clear of the logo;
+   - the Win32 version resource in `JungleFlasher.res`, which still said 0.1.94 in the release:
+     FileVersion and ProductVersion 0.1.97.0, ProductName and InternalName `JungleFlasherEx` (the
+     block was parsed and written back, the unmodified tree first, byte for byte; the icons and the
+     manifest are unchanged). `gen_resources.py` writes the release's `.res`, so don't copy its output
+     over `src/`'s.
+   - the User Guide link's tooltip, which said "Click to download JungleFlasher.pdf": it opens the
+     ConsoleMods guide now (the fifth modification).
+
+   Left as they were: the key database's CSV export header (`,,JungleFlasher Key Database,`, in
+   `Form1::ExportKeyDatabaseCsv` and `DataBaseView::ExportKeyDatabaseToCsv`: renamed at first, then put
+   back, since the files the program writes keep their format, the user's rule in CLAUDE.md), the
+   settings' registry keys (`HKCU\JungleFlasher`, `JF_KeyDB`; renaming them
+   would lose the user's settings and key database), the IRC channel `#JungleFlasher` on the Welcome
+   screen (the channel's name), and internal names (the namespace, `JungleFlasher.exe`, its resources'
+   names, `OriginalFilename`). Against the sixth modification's build: 834 bodies identical, 12 changed,
+   each only in those strings (and `Welcome`'s label in its position and width), and the 8 native
+   strings (the `FindWindow` titles and the log window's title) longer by the name. The exe's version
+   information reads JungleFlasherEx, 0.1.97.0.
+
+   None of the seven is run yet.
+
 If phase D is done by then, its C++/CLI port is the other starting point (a modern Visual Studio
-project, proven by the differential tests). The same steps apply to it: tag, build, prove, then branch.
+project, proven by the differential tests). The same steps apply to it: tag, build, prove, then modify.
 
 ### Readable names (2026-12-09, the user's request)
 
@@ -573,7 +694,8 @@ Everything here was found while matching the pilot (details in ANALYSIS §8).
 
 **Build.** `cl` 13.10.3077, `/clr /Od /MTd /Zi /EHsc /D WIN32 /D _DEBUG /D _WINDOWS /D _MBCS`; link
 `/DEBUG /ASSEMBLYDEBUG /SUBSYSTEM:WINDOWS /FIXED:NO`, the libraries on the link line (see "Libraries"),
-the release's resources (`gen_resources.py`), delay-signed with its public key (`src/jf.snk`), and
+the release's resources (`gen_resources.py`), delay-signed with its public key (`src/jf.snk` in the
+matched build; removed in phase E step 5), and
 `AssemblyVersion("1.0.*")`. Source files in the ANSI code page (Windows-1252):
 the compiler converts `S"..."` literals to UTF-16 from it, so UTF-8 source turns "Pógó" into "PÃ³gÃ³".
 The include path is the IDE's (`$(VCInstallDir)include`, so `...\Vc7\include`), not as vsvars32.bat
@@ -866,4 +988,4 @@ belongs in the later C++/CLI port, after the matched source exists.
 | B | done (2026-12-08) | about 700 functions written by hand (352 KB of IL); the drive code first |
 | C | 2–4 | definition order, data layout, resources |
 | D | see PLAN | C++/CLI conversion, recording/fake-drive harness |
-| E | 1 (done 2026-12-08 but for the tag) | the VS .NET 2003 solution, proving it builds the baseline, the designer check |
+| E | 1 (done 2026-12-08, tagged 2026-12-09) | the VS .NET 2003 solution, proving it builds the baseline, the designer check |

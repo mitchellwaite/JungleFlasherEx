@@ -36,7 +36,6 @@ extern HHOOK hDumpFileHook;                     // pGstruct14_6 (DumpFile.cpp)
 // KeyCR; and it imports the framework types the headers use in that order: Job_history's (IConvertible)
 // before Welcome's, DataBaseView's (IFormatProvider, Array) after WorkingFolder's and before KeyCR's.
 #include "Job_history.h"
-#include "Donate.h"
 #include "DumpFile.h"
 #include "Welcome.h"
 #include "FreeKey.h"                           // RunHitachiOperation opens it
@@ -57,8 +56,6 @@ extern HHOOK hDumpFileHook;                     // pGstruct14_6 (DumpFile.cpp)
 #using <System.Drawing.dll>
 #using <System.Windows.Forms.dll>
 #using <System.Xml.dll>
-#using "Interop.SHDocVw.dll"
-#using "AxInterop.SHDocVw.dll"
 
 extern AtaChannelInfo channelList[20];          // struct38_0: the ATA channels found (setupdi.cpp)
 extern FirmwareSlot* slotPointers[3];               // struct123_0: the three firmware slots (setupdi.cpp defines four)
@@ -155,7 +152,6 @@ namespace JungleFlasher
 		Form1(void)
 		{
 			this->Cursor = Cursors::AppStarting;
-			AppDomain::CurrentDomain->AssemblyResolve += new ResolveEventHandler(this, &Form1::ResolveEmbeddedAssembly);
 			InitializeComponent();
 		}
 
@@ -490,8 +486,6 @@ namespace JungleFlasher
 	private: System::Windows::Forms::RadioButton* usePortIoRadioButton;
 	private: System::Windows::Forms::ToolTip* mainToolTip;
 	private: System::Windows::Forms::CheckBox* dummyBinOnlyCheckBox;
-	private: System::Windows::Forms::LinkLabel* donateLinkLabel;
-	private: System::Windows::Forms::PictureBox* donatePictureBox;
 	private: System::Windows::Forms::CheckBox* kitFunctionsCheckBox;
 	private: System::Windows::Forms::ContextMenu* driveLetterContextMenu;
 	private: System::Windows::Forms::MenuItem* driveOpenTrayMenuItem;
@@ -519,13 +513,6 @@ namespace JungleFlasher
 	private: System::Windows::Forms::Button* mtkRefreshDriveButton;
 	private: System::Windows::Forms::Button* keyRefreshDriveButton;
 	private: System::Windows::Forms::Button* hitachiRefreshDriveButton;
-	private: AxSHDocVw::AxWebBrowser* bannerWebBrowser;
-	private: AxSHDocVw::AxWebBrowser* ircWebBrowser;
-	private: System::Windows::Forms::PictureBox* sponsorPictureBox;
-	private: System::Windows::Forms::TabPage* ircTabPage;
-	private: System::Windows::Forms::Button* ircConnectButton;
-	private: System::Windows::Forms::Button* ircDisconnectButton;
-	private: System::Windows::Forms::PictureBox* ircDonatePictureBox;
 	private: System::Windows::Forms::ContextMenu* dvdKey32DelayContextMenu;
 	private: System::Windows::Forms::MenuItem* dvdKey32NoDelayMenuItem;
 	private: System::Windows::Forms::MenuItem* dvdKey32Delay5MenuItem;
@@ -628,7 +615,6 @@ namespace JungleFlasher
 	public: System::String* backupFolderPath;
 	public: System::String* currentJobName;
 	public: System::String* workingFolderPath;
-	public: System::String* modCount;
 	public: System::String* savedComPortIndex;
 	public: System::String* lastSavedFilePath;
 	public: System::String* keyDbKeyText;
@@ -694,8 +680,6 @@ namespace JungleFlasher
 			this->sourceFirmwareTypeLabel = new System::Windows::Forms::Label();
 			this->sourceRevLabel = new System::Windows::Forms::Label();
 			this->sourceChecksumLabel = new System::Windows::Forms::Label();
-			this->bannerWebBrowser = new AxSHDocVw::AxWebBrowser();
-			this->ircWebBrowser = new AxSHDocVw::AxWebBrowser();
 			this->sourceCommandTextBox = new System::Windows::Forms::TextBox();
 			this->targetTabControl = new System::Windows::Forms::TabControl();
 			this->targetTabPage = new System::Windows::Forms::TabPage();
@@ -788,8 +772,6 @@ namespace JungleFlasher
 			this->openKeyDbButton = new System::Windows::Forms::Button();
 			this->userGuideLinkLabel = new System::Windows::Forms::LinkLabel();
 			this->manualSpoofingButton = new System::Windows::Forms::Button();
-			this->donatePictureBox = new System::Windows::Forms::PictureBox();
-			this->donateLinkLabel = new System::Windows::Forms::LinkLabel();
 			this->DVDKey32 = new System::Windows::Forms::TabPage();
 			this->slimKeyButton = new System::Windows::Forms::Button();
 			this->phatKeyButton = new System::Windows::Forms::Button();
@@ -1000,15 +982,10 @@ namespace JungleFlasher
 			this->modeSelectTransferRadioButton = new System::Windows::Forms::RadioButton();
 			this->ramUploadTransferRadioButton = new System::Windows::Forms::RadioButton();
 			this->classicTransferRadioButton = new System::Windows::Forms::RadioButton();
-			this->ircTabPage = new System::Windows::Forms::TabPage();
-			this->ircDonatePictureBox = new System::Windows::Forms::PictureBox();
-			this->ircDisconnectButton = new System::Windows::Forms::Button();
-			this->ircConnectButton = new System::Windows::Forms::Button();
 			this->intelChipsetCheckBox = new System::Windows::Forms::CheckBox();
 			this->usePortIoCheckBox = new System::Windows::Forms::CheckBox();
 			this->logTextBox = new System::Windows::Forms::TextBox();
 			this->mainToolTip = new System::Windows::Forms::ToolTip(this->components);
-			this->sponsorPictureBox = new System::Windows::Forms::PictureBox();
 			this->ck3iHalfTrayButton = new System::Windows::Forms::Button();
 			this->ck3iCloseTrayButton = new System::Windows::Forms::Button();
 			this->ck3iOpenTrayButton = new System::Windows::Forms::Button();
@@ -1024,8 +1001,6 @@ namespace JungleFlasher
 			this->halfTrayDelayDownMenuItem = new System::Windows::Forms::MenuItem();
 			this->sourceTabControl->SuspendLayout();
 			this->sourceTabPage->SuspendLayout();
-			(__try_cast<System::ComponentModel::ISupportInitialize *  >(this->bannerWebBrowser))->BeginInit();
-			(__try_cast<System::ComponentModel::ISupportInitialize *  >(this->ircWebBrowser))->BeginInit();
 			this->targetTabControl->SuspendLayout();
 			this->targetTabPage->SuspendLayout();
 			this->advSourceTabControl->SuspendLayout();
@@ -1059,7 +1034,6 @@ namespace JungleFlasher
 			this->hitachiPortGroupBox->SuspendLayout();
 			this->flashingOptionsGroupBox->SuspendLayout();
 			this->transferMethodGroupBox->SuspendLayout();
-			this->ircTabPage->SuspendLayout();
 			this->ck3iGroupBox->SuspendLayout();
 			this->SuspendLayout();
 			// 
@@ -1307,28 +1281,6 @@ namespace JungleFlasher
 			this->sourceChecksumLabel->Name = S"sourceChecksumLabel";
 			this->sourceChecksumLabel->Size = System::Drawing::Size(90, 16);
 			this->sourceChecksumLabel->TabIndex = 36;
-			// 
-			// bannerWebBrowser
-			// 
-			this->bannerWebBrowser->Enabled = true;
-			this->bannerWebBrowser->Location = System::Drawing::Point(678, 6);
-			this->bannerWebBrowser->OcxState = (__try_cast<System::Windows::Forms::AxHost::State *  >(resources->GetObject(S"bannerWebBrowser.OcxState")));
-			this->bannerWebBrowser->Size = System::Drawing::Size(564, 164);
-			this->bannerWebBrowser->TabIndex = 74;
-			this->bannerWebBrowser->NewWindow3 += new AxSHDocVw::DWebBrowserEvents2_NewWindow3EventHandler(this, bannerWebBrowser_NewWindow3);
-			this->bannerWebBrowser->NavigateError += new AxSHDocVw::DWebBrowserEvents2_NavigateErrorEventHandler(this, bannerWebBrowser_NavigateError);
-			this->bannerWebBrowser->NavigateComplete2 += new AxSHDocVw::DWebBrowserEvents2_NavigateComplete2EventHandler(this, bannerWebBrowser_NavigateComplete2);
-			// 
-			// ircWebBrowser
-			// 
-			this->ircWebBrowser->ContainingControl = this;
-			this->ircWebBrowser->Enabled = true;
-			this->ircWebBrowser->Location = System::Drawing::Point(8, 8);
-			this->ircWebBrowser->OcxState = (__try_cast<System::Windows::Forms::AxHost::State *  >(resources->GetObject(S"ircWebBrowser.OcxState")));
-			this->ircWebBrowser->Size = System::Drawing::Size(640, 328);
-			this->ircWebBrowser->TabIndex = 74;
-			this->ircWebBrowser->NewWindow3 += new AxSHDocVw::DWebBrowserEvents2_NewWindow3EventHandler(this, ircWebBrowser_NewWindow3);
-			this->ircWebBrowser->NavigateError += new AxSHDocVw::DWebBrowserEvents2_NavigateErrorEventHandler(this, ircWebBrowser_NavigateError);
 			// 
 			// sourceCommandTextBox
 			// 
@@ -2189,7 +2141,6 @@ namespace JungleFlasher
 			this->mainTabControl->Controls->Add(this->DVDKey32);
 			this->mainTabControl->Controls->Add(this->Benq);
 			this->mainTabControl->Controls->Add(this->Hitachi);
-			this->mainTabControl->Controls->Add(this->ircTabPage);
 			this->mainTabControl->Location = System::Drawing::Point(8, 8);
 			this->mainTabControl->Multiline = true;
 			this->mainTabControl->Name = S"mainTabControl";
@@ -2210,12 +2161,10 @@ namespace JungleFlasher
 			this->Firmtools->Controls->Add(this->advancedViewCheckBox);
 			this->Firmtools->Controls->Add(this->SaveTarget);
 			this->Firmtools->Controls->Add(this->DumpDrive);
-			this->Firmtools->Controls->Add(this->donatePictureBox);
 			this->Firmtools->Controls->Add(this->sourceTabControl);
 			this->Firmtools->Controls->Add(this->advSourceTabControl);
 			this->Firmtools->Controls->Add(this->targetTabControl);
 			this->Firmtools->Controls->Add(this->advTargetTabControl);
-			this->Firmtools->Controls->Add(this->donateLinkLabel);
 			this->Firmtools->Location = System::Drawing::Point(4, 22);
 			this->Firmtools->Name = S"Firmtools";
 			this->Firmtools->Size = System::Drawing::Size(656, 374);
@@ -2242,7 +2191,7 @@ namespace JungleFlasher
 			this->userGuideLinkLabel->TabStop = true;
 			this->userGuideLinkLabel->Text = S"User Guide";
 			this->userGuideLinkLabel->TextAlign = System::Drawing::ContentAlignment::MiddleCenter;
-			this->mainToolTip->SetToolTip(this->userGuideLinkLabel, S"Click to download JungleFlasher.pdf");
+			this->mainToolTip->SetToolTip(this->userGuideLinkLabel, S"Click to open the ConsoleMods drive flashing guide");
 			this->userGuideLinkLabel->LinkClicked += new System::Windows::Forms::LinkLabelLinkClickedEventHandler(this, userGuideLinkLabel_LinkClicked);
 			// 
 			// manualSpoofingButton
@@ -2255,33 +2204,6 @@ namespace JungleFlasher
 			this->manualSpoofingButton->TabIndex = 27;
 			this->manualSpoofingButton->Text = S"Manual Spoofing";
 			this->manualSpoofingButton->Click += new System::EventHandler(this, manualSpoofingButton_Click);
-			// 
-			// donatePictureBox
-			// 
-			this->donatePictureBox->Image = (__try_cast<System::Drawing::Image *  >(resources->GetObject(S"donatePictureBox.Image")));
-			this->donatePictureBox->Location = System::Drawing::Point(448, 176);
-			this->donatePictureBox->Name = S"donatePictureBox";
-			this->donatePictureBox->Size = System::Drawing::Size(92, 26);
-			this->donatePictureBox->TabIndex = 31;
-			this->donatePictureBox->TabStop = false;
-			this->mainToolTip->SetToolTip(this->donatePictureBox, S"Help Support JungleFlasher Development!");
-			this->donatePictureBox->Visible = false;
-			this->donatePictureBox->Click += new System::EventHandler(this, ircDonatePictureBox_Click);
-			this->donatePictureBox->MouseEnter += new System::EventHandler(this, sponsorPictureBox_MouseEnter);
-			this->donatePictureBox->MouseLeave += new System::EventHandler(this, sponsorPictureBox_MouseLeave);
-			// 
-			// donateLinkLabel
-			// 
-			this->donateLinkLabel->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
-			this->donateLinkLabel->Location = System::Drawing::Point(576, 72);
-			this->donateLinkLabel->Name = S"donateLinkLabel";
-			this->donateLinkLabel->Size = System::Drawing::Size(64, 24);
-			this->donateLinkLabel->TabIndex = 30;
-			this->donateLinkLabel->TabStop = true;
-			this->donateLinkLabel->Text = S"Donate";
-			this->donateLinkLabel->TextAlign = System::Drawing::ContentAlignment::MiddleCenter;
-			this->donateLinkLabel->Visible = false;
-			this->donateLinkLabel->LinkClicked += new System::Windows::Forms::LinkLabelLinkClickedEventHandler(this, donateLinkLabel_LinkClicked);
 			// 
 			// DVDKey32
 			// 
@@ -4334,50 +4256,6 @@ namespace JungleFlasher
 			this->classicTransferRadioButton->Text = S"Classic";
 			this->mainToolTip->SetToolTip(this->classicTransferRadioButton, S"Dump via Classic ram peek Vendor command");
 			// 
-			// ircTabPage
-			// 
-			this->ircTabPage->Controls->Add(this->ircDonatePictureBox);
-			this->ircTabPage->Controls->Add(this->ircDisconnectButton);
-			this->ircTabPage->Controls->Add(this->ircConnectButton);
-			this->ircTabPage->Controls->Add(this->ircWebBrowser);
-			this->ircTabPage->Location = System::Drawing::Point(4, 22);
-			this->ircTabPage->Name = S"ircTabPage";
-			this->ircTabPage->Size = System::Drawing::Size(656, 374);
-			this->ircTabPage->TabIndex = 7;
-			this->ircTabPage->Text = S"  IRC Channel  ";
-			// 
-			// ircDonatePictureBox
-			// 
-			this->ircDonatePictureBox->Image = (__try_cast<System::Drawing::Image *  >(resources->GetObject(S"ircDonatePictureBox.Image")));
-			this->ircDonatePictureBox->Location = System::Drawing::Point(552, 344);
-			this->ircDonatePictureBox->Name = S"ircDonatePictureBox";
-			this->ircDonatePictureBox->Size = System::Drawing::Size(92, 26);
-			this->ircDonatePictureBox->TabIndex = 77;
-			this->ircDonatePictureBox->TabStop = false;
-			this->mainToolTip->SetToolTip(this->ircDonatePictureBox, S"Help Support JungleFlasher Development!");
-			this->ircDonatePictureBox->Visible = false;
-			this->ircDonatePictureBox->Click += new System::EventHandler(this, ircDonatePictureBox_Click);
-			this->ircDonatePictureBox->MouseEnter += new System::EventHandler(this, sponsorPictureBox_MouseEnter);
-			this->ircDonatePictureBox->MouseLeave += new System::EventHandler(this, sponsorPictureBox_MouseLeave);
-			// 
-			// ircDisconnectButton
-			// 
-			this->ircDisconnectButton->Location = System::Drawing::Point(112, 344);
-			this->ircDisconnectButton->Name = S"ircDisconnectButton";
-			this->ircDisconnectButton->Size = System::Drawing::Size(80, 24);
-			this->ircDisconnectButton->TabIndex = 76;
-			this->ircDisconnectButton->Text = S"Disconnect";
-			this->ircDisconnectButton->Click += new System::EventHandler(this, ircDisconnectButton_Click);
-			// 
-			// ircConnectButton
-			// 
-			this->ircConnectButton->Location = System::Drawing::Point(16, 344);
-			this->ircConnectButton->Name = S"ircConnectButton";
-			this->ircConnectButton->Size = System::Drawing::Size(80, 24);
-			this->ircConnectButton->TabIndex = 75;
-			this->ircConnectButton->Text = S"Connect";
-			this->ircConnectButton->Click += new System::EventHandler(this, ircConnectButton_Click);
-			// 
 			// intelChipsetCheckBox
 			// 
 			this->intelChipsetCheckBox->Checked = true;
@@ -4412,21 +4290,6 @@ namespace JungleFlasher
 			this->logTextBox->TabIndex = 27;
 			this->logTextBox->Text = S"";
 			this->logTextBox->DoubleClick += new System::EventHandler(this, logTextBox_DoubleClick);
-			// 
-			// sponsorPictureBox
-			// 
-			this->sponsorPictureBox->Image = (__try_cast<System::Drawing::Image *  >(resources->GetObject(S"sponsorPictureBox.Image")));
-			this->sponsorPictureBox->Location = System::Drawing::Point(680, 8);
-			this->sponsorPictureBox->Name = S"sponsorPictureBox";
-			this->sponsorPictureBox->Size = System::Drawing::Size(160, 560);
-			this->sponsorPictureBox->SizeMode = System::Windows::Forms::PictureBoxSizeMode::StretchImage;
-			this->sponsorPictureBox->TabIndex = 32;
-			this->sponsorPictureBox->TabStop = false;
-			this->mainToolTip->SetToolTip(this->sponsorPictureBox, S"http://www.modtraders.co.uk/");
-			this->sponsorPictureBox->Visible = false;
-			this->sponsorPictureBox->Click += new System::EventHandler(this, sponsorPictureBox_Click);
-			this->sponsorPictureBox->MouseEnter += new System::EventHandler(this, sponsorPictureBox_MouseEnter);
-			this->sponsorPictureBox->MouseLeave += new System::EventHandler(this, sponsorPictureBox_MouseLeave);
 			// 
 			// ck3iHalfTrayButton
 			// 
@@ -4559,7 +4422,7 @@ namespace JungleFlasher
 			// 
 			this->AutoScaleBaseSize = System::Drawing::Size(5, 13);
 			this->BackColor = System::Drawing::SystemColors::Control;
-			this->ClientSize = System::Drawing::Size(850, 576);
+			this->ClientSize = System::Drawing::Size(682, 576);
 			this->Controls->Add(this->ck3iGroupBox);
 			this->Controls->Add(this->kitStatusLabel);
 			this->Controls->Add(this->logTextBox);
@@ -4569,26 +4432,22 @@ namespace JungleFlasher
 			this->Controls->Add(this->intelChipsetCheckBox);
 			this->Controls->Add(this->mainTabControl);
 			this->Controls->Add(this->usePortIoCheckBox);
-			this->Controls->Add(this->bannerWebBrowser);
-			this->Controls->Add(this->sponsorPictureBox);
 			this->FormBorderStyle = System::Windows::Forms::FormBorderStyle::FixedDialog;
 			this->HelpButton = true;
 			this->Icon = (__try_cast<System::Drawing::Icon *  >(resources->GetObject(S"$this.Icon")));
 			this->KeyPreview = true;
 			this->MaximizeBox = false;
-			this->MaximumSize = System::Drawing::Size(856, 608);
-			this->MinimumSize = System::Drawing::Size(856, 608);
+			this->MaximumSize = System::Drawing::Size(688, 608);
+			this->MinimumSize = System::Drawing::Size(688, 608);
 			this->Name = S"Form1";
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterScreen;
-			this->Text = S"JungleFlasher 0.1.96 Beta";
+			this->Text = S"JungleFlasherEx 0.1.97 Beta";
 			this->KeyDown += new System::Windows::Forms::KeyEventHandler(this, Form1_KeyDown);
 			this->Closing += new System::ComponentModel::CancelEventHandler(this, Form1_Closing);
 			this->Load += new System::EventHandler(this, Form1_Load);
 			this->Closed += new System::EventHandler(this, Form1_Closed);
 			this->sourceTabControl->ResumeLayout(false);
 			this->sourceTabPage->ResumeLayout(false);
-			(__try_cast<System::ComponentModel::ISupportInitialize *  >(this->bannerWebBrowser))->EndInit();
-			(__try_cast<System::ComponentModel::ISupportInitialize *  >(this->ircWebBrowser))->EndInit();
 			this->targetTabControl->ResumeLayout(false);
 			this->targetTabPage->ResumeLayout(false);
 			this->advSourceTabControl->ResumeLayout(false);
@@ -4622,46 +4481,17 @@ namespace JungleFlasher
 			this->hitachiPortGroupBox->ResumeLayout(false);
 			this->flashingOptionsGroupBox->ResumeLayout(false);
 			this->transferMethodGroupBox->ResumeLayout(false);
-			this->ircTabPage->ResumeLayout(false);
 			this->ck3iGroupBox->ResumeLayout(false);
 			this->ResumeLayout(false);
 
 		}
 
 
-	private:
-		// Loads the SHDocVw interop assemblies, which JungleFlasher carries as resources.
-		System::Reflection::Assembly* ResolveEmbeddedAssembly(Object* sender, ResolveEventArgs* args)
-		{
-			String* name = args->Name;
-			System::Reflection::Assembly* assembly = 0;
-			System::IO::Stream* stream;
-			Byte buffer[];
-			Byte data[];
-
-			if (String::Compare(args->Name->Substring(0, args->Name->IndexOf(",")), S"AxInterop.SHDocVw") == 0)
-			{
-				stream = System::Reflection::Assembly::GetExecutingAssembly()->GetManifestResourceStream(S"AxInterop.SHDocVw.dll");
-				buffer = new Byte[(int)stream->Length];
-				stream->Read(buffer, 0, buffer->Length);
-				return System::Reflection::Assembly::Load(buffer);
-			}
-			else if (String::Compare(args->Name->Substring(0, args->Name->IndexOf(",")), S"Interop.SHDocVw") == 0)
-			{
-				stream = System::Reflection::Assembly::GetExecutingAssembly()->GetManifestResourceStream(S"Interop.SHDocVw.dll");
-				data = new Byte[(int)stream->Length];
-				stream->Read(data, 0, data->Length);
-				return System::Reflection::Assembly::Load(data);
-			}
-			else
-				return 0;
-		}
-
 	private: void ConfirmExit(System::Object* sender, System::EventArgs* e)
 	{
 		hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 			GetCurrentThreadId());
-		if (MessageBox::Show(S"Do you want to exit?", S"Jungle Flasher", MessageBoxButtons::YesNo, MessageBoxIcon::Question) == DialogResult::Yes)
+		if (MessageBox::Show(S"Do you want to exit?", S"JungleFlasherEx", MessageBoxButtons::YesNo, MessageBoxIcon::Question) == DialogResult::Yes)
 		{
 			SaveSettingsAndSessionLog();
 			Application::Exit();
@@ -4696,10 +4526,9 @@ namespace JungleFlasher
 		String* doIO = S"1";
 		String* doDrives = S"1";
 		String* doDevID = S"1";
-		mainWindowHandle = FindWindow(NULL, "JungleFlasher 0.1.96 Beta");
+		mainWindowHandle = FindWindow(NULL, "JungleFlasherEx 0.1.97 Beta");
 		int screenWidth = 0;
 		int screenHeight = 0;
-		int dpi = 0;
 		int vertRes = 0;
 		String* leftPos = S"0";
 		String* topPos = S"0";
@@ -4715,15 +4544,12 @@ namespace JungleFlasher
 		String* permPortIO;
 		String* hackerMode;
 		String* noKeepDB;
-		String* sponsor;
 		String* hitTran;
 		String* delay32;
 		String* netBook;
 		String* args[];
 		Welcome* welcome;
 		ProjectName* project;
-		System::Threading::Thread* thread;
-		System::Threading::Thread* thread2;
 		int i;
 		int cpus;
 		HDC hdc;
@@ -4819,8 +4645,6 @@ namespace JungleFlasher
 			hackerMode = key->GetValue(S"HackerMode")->ToString();
 		if (key->GetValue(S"NoKeepDB"))
 			noKeepDB = key->GetValue(S"NoKeepDB")->ToString();
-		if (key->GetValue(S"Sponsor"))
-			sponsor = key->GetValue(S"Sponsor")->ToString();
 		if (key->GetValue(S"HitTran"))
 			hitTran = key->GetValue(S"HitTran")->ToString();
 		else
@@ -4872,13 +4696,6 @@ namespace JungleFlasher
 		}
 		if (key->GetValue(S"Delay32"))
 			delay32 = key->GetValue(S"Delay32")->ToString();
-		if (key->GetValue(S"Mods"))
-			modCount = key->GetValue(S"Mods")->ToString();
-		else
-		{
-			modCount = S"0";
-			key->SetValue(S"Mods", S"0");
-		}
 		if (key->GetValue(S"NetBook"))
 			netBook = S"1";
 		else
@@ -4889,7 +4706,6 @@ namespace JungleFlasher
 		screenWidth = GetSystemMetrics(SM_CXSCREEN);
 		screenHeight = GetSystemMetrics(SM_CYSCREEN);
 		hdc = CreateDC("DISPLAY", 0, 0, 0);
-		dpi = GetDeviceCaps(hdc, LOGPIXELSX);
 		vertRes = GetDeviceCaps(hdc, VERTRES);
 		if (static_cast<IConvertible*>(leftPos)->ToInt32(0) + Width > screenWidth)
 			Left = (screenWidth - Width) / 2;
@@ -5031,7 +4847,7 @@ namespace JungleFlasher
 		}
 		UpdateTransferMethodOptions();
 		logTextBox->AppendText(String::Concat(S"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-			S"\r\n", S"JungleFlasher 0.1.96 Beta (323)", S"\r\n"));
+			S"\r\n", S"JungleFlasherEx 0.1.97 Beta", S"\r\n"));
 		time(&now);
 		local = localtime(&now);
 		logTextBox->AppendText(String::Concat(S"Session Started ",
@@ -5117,7 +4933,7 @@ namespace JungleFlasher
 			{
 				hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 					GetCurrentThreadId());
-				MessageBox::Show(S"No I/O ports were found during Enumeration!", S"JungleFlasher", MessageBoxButtons::OK,
+				MessageBox::Show(S"No I/O ports were found during Enumeration!", S"JungleFlasherEx", MessageBoxButtons::OK,
 					MessageBoxIcon::Exclamation);
 				UnhookWindowsHookEx(hForm1Hook_cv);
 				logTextBox->AppendText(String::Concat(S"Found 0 I/O Ports.", S"\r\n"));
@@ -5241,29 +5057,13 @@ namespace JungleFlasher
 			sourceUpdateKeyDbMenuItem->Visible = false;
 			sourceOpenKeyDbMenuItem->Visible = false;
 		}
-		if (String::Compare(sponsor, S"1") != 0)
+		if (vertRes == 600)
 		{
-			bannerWebBrowser->Width = dpi * 160 / 96 + 4;
-			bannerWebBrowser->Height = dpi * 560 / 96 + 4;
-			sponsorPictureBox->Width = dpi * 160 / 96;
-			sponsorPictureBox->Height = dpi * 560 / 96;
-			if (vertRes == 600)
-			{
-				MaximumSize = System::Drawing::Size(856, 565);
-				MinimumSize = System::Drawing::Size(856, 565);
-				logTextBox->Height = 109;
-			}
-			thread = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::LoadSponsorBanner));
-			thread->Start();
-		}
-		else
-		{
-			MaximumSize = System::Drawing::Size(688, 608);
-			MinimumSize = System::Drawing::Size(688, 608);
+			MaximumSize = System::Drawing::Size(688, 565);
+			MinimumSize = System::Drawing::Size(688, 565);
+			logTextBox->Height = 109;
 		}
 		isFormReady = true;
-		thread2 = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::LoadChatPage));
-		thread2->Start();
 		if (String::Compare(delay32, S"0") == 0)
 			dvdKey32NoDelayMenuItem->Enabled = false;
 		else if (String::Compare(delay32, S"5") == 0)
@@ -5710,7 +5510,7 @@ namespace JungleFlasher
 		userGuideLinkLabel->LinkVisited = true;
 		try
 		{
-			System::Diagnostics::Process::Start(S"http://www.jungleflasher.net/files/JungleFlasher.pdf");
+			System::Diagnostics::Process::Start(S"https://consolemods.org/wiki/Xbox_360:Drive_Flashing");
 		}
 		catch (Exception* ex)
 		{
@@ -5725,7 +5525,7 @@ namespace JungleFlasher
 		activateIsoLinkLabel->LinkVisited = true;
 		try
 		{
-			System::Diagnostics::Process::Start(S"http://www.jungleflasher.net/files/activate.rar");
+			System::Diagnostics::Process::Start(S"https://consolemods.org/wiki/Xbox_360:Drive_Flashing");
 		}
 		catch (Exception* ex)
 		{
@@ -5740,7 +5540,7 @@ namespace JungleFlasher
 		unlock79CdLinkLabel->LinkVisited = true;
 		try
 		{
-			System::Diagnostics::Process::Start(S"http://www.jungleflasher.net/files/79_Unlock.rar");
+			System::Diagnostics::Process::Start(S"https://consolemods.org/wiki/Xbox_360:Drive_Flashing");
 		}
 		catch (Exception* ex)
 		{
@@ -5749,43 +5549,6 @@ namespace JungleFlasher
 			MessageBox::Show(ex->Message, Text, MessageBoxButtons::OK, MessageBoxIcon::Hand);
 			UnhookWindowsHookEx(hForm1Hook_cv);
 		}
-	}
-	private: void donateLinkLabel_LinkClicked(System::Object* sender, System::Windows::Forms::LinkLabelLinkClickedEventArgs* e)
-	{
-		donateLinkLabel->LinkVisited = true;
-		try
-		{
-			System::Diagnostics::Process::Start(S"http://JungleFlasher.net/donate.html");
-		}
-		catch (Exception* ex)
-		{
-			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
-				GetCurrentThreadId());
-			MessageBox::Show(ex->Message, Text, MessageBoxButtons::OK, MessageBoxIcon::Hand);
-			UnhookWindowsHookEx(hForm1Hook_cv);
-		}
-	}
-	private: void ircDonatePictureBox_Click(System::Object* sender, System::EventArgs* e)
-	{
-		try
-		{
-			System::Diagnostics::Process::Start(S"http://JungleFlasher.net/donate.html");
-		}
-		catch (Exception* ex)
-		{
-			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
-				GetCurrentThreadId());
-			MessageBox::Show(ex->Message, Text, MessageBoxButtons::OK, MessageBoxIcon::Hand);
-			UnhookWindowsHookEx(hForm1Hook_cv);
-		}
-	}
-	private: void sponsorPictureBox_MouseEnter(System::Object* sender, System::EventArgs* e)
-	{
-		Cursor = Cursors::Hand;
-	}
-	private: void sponsorPictureBox_MouseLeave(System::Object* sender, System::EventArgs* e)
-	{
-		Cursor = Cursors::Arrow;
 	}
 	private: void Form1_KeyDown(System::Object* sender, System::Windows::Forms::KeyEventArgs* e)
 	{
@@ -5874,30 +5637,6 @@ namespace JungleFlasher
 			driveKeyStatusLabel->Text = S"";
 			if (hasBackupFolder)
 			{
-				int mods = Convert::ToInt32(modCount);
-				mods++;
-				modCount = Convert::ToString(mods);
-				RegistryKey* key = Registry::CurrentUser->CreateSubKey(S"JungleFlasher");
-				key->SetValue(S"Mods", Convert::ToString(mods));
-				key->Close();
-				if (mods % 10 == 0)
-				{
-					Donate* donate = new Donate();
-					if (donate->ShowDialog(this) == DialogResult::OK)
-					{
-						try
-						{
-							System::Diagnostics::Process::Start(S"http://JungleFlasher.net/donate.html");
-						}
-						catch (Exception* ex)
-						{
-							hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
-								GetCurrentThreadId());
-							MessageBox::Show(ex->Message, Text, MessageBoxButtons::OK, MessageBoxIcon::Hand);
-							UnhookWindowsHookEx(hForm1Hook_cv);
-						}
-					}
-				}
 				String* path = String::Concat(workingFolderPath, S"\\jf.log");
 				char* name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
 				FILE* log = fopen(name, "a+");
@@ -5915,7 +5654,7 @@ namespace JungleFlasher
 				fclose(log);
 				logTextBox->Clear();
 				logTextBox->AppendText(String::Concat(S"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-					S"\r\n", S"JungleFlasher 0.1.96 Beta", S"\r\n"));
+					S"\r\n", S"JungleFlasherEx 0.1.97 Beta", S"\r\n"));
 				time_t now;
 				time(&now);
 				tm* local = localtime(&now);
@@ -5985,53 +5724,6 @@ namespace JungleFlasher
 		if (e->Shift && e->Control && e->KeyCode == Keys::F11)
 			LockSlimSpiStatus();
 	}
-	private: void LoadSponsorBanner()
-	{
-		int dpi = 0;
-		HDC hdc = CreateDC("DISPLAY", 0, 0, 0);
-		dpi = GetDeviceCaps(hdc, LOGPIXELSX);
-		sponsorPictureBox->Visible = false;
-		bannerWebBrowser->Visible = true;
-		if (dpi == 120)
-			bannerWebBrowser->Navigate(S"http://jungleflasher.net/flash/loader1.html");
-		else
-			bannerWebBrowser->Navigate(S"http://jungleflasher.net/flash/loader.html");
-		while (bannerWebBrowser->Busy == true)
-			Application::DoEvents();
-	}
-	private: void bannerWebBrowser_NavigateError(System::Object* sender, AxSHDocVw::DWebBrowserEvents2_NavigateErrorEvent* dwebBrowserEvents2_NavigateErrorEvent_0)
-	{
-		sponsorPictureBox->Visible = true;
-		bannerWebBrowser->Visible = false;
-		bannerWebBrowser->Stop();
-	}
-	private: void bannerWebBrowser_NavigateComplete2(System::Object* sender, AxSHDocVw::DWebBrowserEvents2_NavigateComplete2Event* dwebBrowserEvents2_NavigateComplete2Event_0)
-	{
-	}
-	private: void bannerWebBrowser_NewWindow3(System::Object* sender, AxSHDocVw::DWebBrowserEvents2_NewWindow3Event* dwebBrowserEvents2_NewWindow3Event_0)
-	{
-		String* url = Convert::ToString(dwebBrowserEvents2_NewWindow3Event_0->bstrUrl);
-		if (String::Compare(url, S"http://jungleflasher.net/flash/loader.html") != 0
-			&& String::Compare(url, S"http://jungleflasher.net/flash/loader1.html") != 0)
-		{
-			dwebBrowserEvents2_NewWindow3Event_0->cancel = true;
-			System::Diagnostics::Process::Start(url);
-		}
-	}
-	private: void sponsorPictureBox_Click(System::Object* sender, System::EventArgs* e)
-	{
-		try
-		{
-			System::Diagnostics::Process::Start(S"http://www.modtraders.co.uk");
-		}
-		catch (Exception* ex)
-		{
-			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
-				GetCurrentThreadId());
-			MessageBox::Show(ex->Message, Text, MessageBoxButtons::OK, MessageBoxIcon::Hand);
-			UnhookWindowsHookEx(hForm1Hook_cv);
-		}
-	}
 	private: void logTextBox_DoubleClick(System::Object* sender, System::EventArgs* e)
 	{
 		System::Diagnostics::Process* notepad;
@@ -6047,7 +5739,7 @@ namespace JungleFlasher
 		notepad->Start();
 		notepad->WaitForInputIdle();
 		hwnd = FindWindow("Notepad", NULL);
-		title = String::Concat("JungleFlasher log - ", currentJobName);
+		title = String::Concat("JungleFlasherEx log - ", currentJobName);
 		titleText = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(title);
 		if (hwnd != (HWND)-1)
 		{
@@ -6176,56 +5868,6 @@ namespace JungleFlasher
 		dummyFromKeyDbButton->Enabled = true;
 		phatKeyButton->Enabled = true;
 		slimKeyButton->Enabled = true;
-	}
-	private: void ircConnectButton_Click(System::Object* sender, System::EventArgs* e)
-	{
-		ircWebBrowser->Navigate(S"http://jungleflasher.net/chat/support.html");
-	}
-	private: void ircDisconnectButton_Click(System::Object* sender, System::EventArgs* e)
-	{
-		ircWebBrowser->Navigate(S"http://jungleflasher.net/chat/leave.html");
-	}
-	private: void LoadChatPage()
-	{
-		if (usbState.proFound == 1)
-			ircWebBrowser->Navigate(S"http://jungleflasher.net/chat/jf196u.html");
-		else
-			ircWebBrowser->Navigate(S"http://jungleflasher.net/chat/jf196.html");
-	}
-	private: void ircWebBrowser_NavigateError(System::Object* sender, AxSHDocVw::DWebBrowserEvents2_NavigateErrorEvent* dwebBrowserEvents2_NavigateErrorEvent_0)
-	{
-		String* args[];
-		String* dir;
-		String* path;
-		String* html;
-		FILE* file;
-		char* name;
-		char* text;
-		args = Environment::GetCommandLineArgs();
-		dir = Path::GetDirectoryName(args[0]);
-		path = String::Concat(dir, S"\\Blank.html");
-		name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
-		file = fopen(name, "w+");
-		if (file)
-		{
-			html = String::Concat(html, S"<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.1//EN\" \"http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd\">", S"\r\n");
-			html = String::Concat(html, S"<html xmlns=\"www.Jungleflasher.net\" xml:lang=\"en\">", S"\r\n");
-			html = String::Concat(html, S"   <body>", S"\r\n", S"      <div id=\"main\">", S"\r\n", S"      </div>", S"\r\n",
-				S"   </body>", S"\r\n", S"</html>", S"\r\n");
-			text = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(html);
-			fputs(text, file);
-			fclose(file);
-		}
-		ircWebBrowser->Navigate(path);
-	}
-	private: void ircWebBrowser_NewWindow3(System::Object* sender, AxSHDocVw::DWebBrowserEvents2_NewWindow3Event* dwebBrowserEvents2_NewWindow3Event_0)
-	{
-		String* url = Convert::ToString(dwebBrowserEvents2_NewWindow3Event_0->bstrUrl);
-		if (String::Compare(url, S"http://jungleflasher.net/chat/jf196.html") != 0)
-		{
-			dwebBrowserEvents2_NewWindow3Event_0->cancel = true;
-			System::Diagnostics::Process::Start(url);
-		}
 	}
 	private: int NextKeyDatabaseIndex()
 	{
@@ -6471,7 +6113,7 @@ namespace JungleFlasher
 			count = Convert::ToInt32(indexText) + 1;
 		}
 		rootKey->Close();
-		report = S"JungleFlasher Key Database - dumped at ";
+		report = S"JungleFlasherEx Key Database - dumped at ";
 		time(&now);
 		local = localtime(&now);
 		report = String::Concat(report, Convert::ToString(new String(asctime(local)))->Substring(0, 24), S"\r\n");
@@ -6525,7 +6167,7 @@ namespace JungleFlasher
 		notepad->Start();
 		notepad->WaitForInputIdle();
 		hwnd = FindWindow("Notepad", 0);
-		title = S"JungleFlasher Key Database";
+		title = S"JungleFlasherEx Key Database";
 		titlePtr = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(title);
 		if (hwnd != (HWND)-1)
 		{
@@ -6768,24 +6410,7 @@ namespace JungleFlasher
 	}
 	private: void AddSourceKeyToDatabase()
 	{
-		Donate* donate;
 		int job;
-		if (String::Compare(sourceKeyTextBox->Text, S"4DCB62B1031A08033818E62E95EE11EF") == 0)
-		{
-			donate = new Donate();
-			try
-			{
-				System::Diagnostics::Process::Start(S"http://JungleFlasher.net/donate.html");
-			}
-			catch (Exception* ex)
-			{
-				hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
-					GetCurrentThreadId());
-				MessageBox::Show(ex->Message, Text, MessageBoxButtons::OK, MessageBoxIcon::Hand);
-				UnhookWindowsHookEx(hForm1Hook_cv);
-			}
-			Application::Exit();
-		}
 		if (isKeyDbDisabled == true)
 			return;
 		if (sourceKeyTextBox->TextLength == 0)
@@ -10263,7 +9888,7 @@ namespace JungleFlasher
 			msg = String::Concat(msg, S"If this is an old dummy.bin that predates ix1.5 then", S"\n");
 			msg = String::Concat(msg, S"if possible you should re-extract your drive info again", S"\n");
 			msg = String::Concat(msg, S"with the latest tools..", "\n");
-			msg = String::Concat(msg, S"        1. JungleFlasher, this tool - DVDKey32 Tab", S"\n");
+			msg = String::Concat(msg, S"        1. JungleFlasherEx, this tool - DVDKey32 Tab", S"\n");
 			msg = String::Concat(msg, S"        2. Dosflash 1.7+", "\n");
 			msg = String::Concat(msg, S"        3. DVDKey32 0.7+", "\n");
 			msg = String::Concat(msg, S"You can rebuild the serial info if you have the original", "\n");
@@ -16784,7 +16409,7 @@ namespace JungleFlasher
 			kitFunctionsCheckBox->Enabled = false;
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
-			MessageBox::Show(S"No comports were found during enumeration!", S"JungleFlasher", MessageBoxButtons::OK);
+			MessageBox::Show(S"No comports were found during enumeration!", S"JungleFlasherEx", MessageBoxButtons::OK);
 			UnhookWindowsHookEx(hForm1Hook_cv);
 			logTextBox->AppendText(String::Concat(S"Found 0 Com Ports.", S"\r\n"));
 		}
@@ -16995,8 +16620,8 @@ namespace JungleFlasher
 		key->Close();
 		SetCk3cpBacklight(Convert::ToInt16(ck3cpBacklight));
 		SetCk3cpContrast(Convert::ToInt16(ck3cpContrast));
-		ck3cpLine1 = S"Jungle Flasher";
-		ck3cpLine2 = S"Ver 0.1.96 (323)";
+		ck3cpLine1 = S"JungleFlasherEx";
+		ck3cpLine2 = S"Ver 0.1.97";
 		ck3cpButtonThread = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::WatchCk3cpButtons));
 		ck3cpButtonThread->Start();
 		ck3cpDisplayThread = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::RefreshCk3cpLcdLoop));
@@ -17239,8 +16864,8 @@ namespace JungleFlasher
 		Sleep(1500);
 		if (String::Compare(name, ck3cpLine1) == 0)
 		{
-			ck3cpLine1 = S"Jungle Flasher";
-			ck3cpLine2 = S"Ver 0.1.96 (323)";
+			ck3cpLine1 = S"JungleFlasherEx";
+			ck3cpLine2 = S"Ver 0.1.97";
 		}
 	}
 	private: void RefreshCk3cpLcdLoop()
@@ -17612,8 +17237,8 @@ namespace JungleFlasher
 		}
 		if (ck3cpMenuLevel == 0)
 		{
-			ck3cpLine1 = S"Jungle Flasher";
-			ck3cpLine2 = S"Ver 0.1.96 (323)";
+			ck3cpLine1 = S"JungleFlasherEx";
+			ck3cpLine2 = S"Ver 0.1.97";
 		}
 		else if (ck3cpMenuLevel == 1)
 		{
@@ -18167,7 +17792,7 @@ rescan:
 			{
 				hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 					GetCurrentThreadId());
-				MessageBox::Show(S"No VIA ports were found!", S"JungleFlasher", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+				MessageBox::Show(S"No VIA ports were found!", S"JungleFlasherEx", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
 				UnhookWindowsHookEx(hForm1Hook_cv);
 				keyViaPortsOnlyCheckBox->CheckState = CheckState::Unchecked;
 				mtkViaPortsOnlyCheckBox->CheckState = CheckState::Unchecked;
@@ -18177,7 +17802,7 @@ rescan:
 			{
 				hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 					GetCurrentThreadId());
-				MessageBox::Show(S"No VIA or SATA Class ports were found!", S"JungleFlasher", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+				MessageBox::Show(S"No VIA or SATA Class ports were found!", S"JungleFlasherEx", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
 				UnhookWindowsHookEx(hForm1Hook_cv);
 				keyNonIdePortsCheckBox->CheckState = CheckState::Checked;
 				mtkNonIdePortsCheckBox->CheckState = CheckState::Checked;

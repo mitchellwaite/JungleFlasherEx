@@ -20,7 +20,7 @@ LRESULT CALLBACK CBTProcDvdKey(int nCode, WPARAM wParam, LPARAM lParam)   // sme
 
 	if (nCode == HCBT_ACTIVATE)
 	{
-		hMainWnd = FindWindowA(NULL, "JungleFlasher 0.1.96 Beta");
+		hMainWnd = FindWindowA(NULL, "JungleFlasherEx 0.1.97 Beta");
 		hParentWnd = FindWindowA(NULL, "Load DVDKey Extracts");
 		hChildWnd = (HWND)wParam;
 		if ((hParentWnd != 0) && (hMainWnd != hChildWnd) && (hChildWnd != 0) && (hParentWnd != hChildWnd) &&

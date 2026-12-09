@@ -66,7 +66,7 @@ boundary.
 | `tools/rename_members.py` | Renames class members, designer components and types across `src/` from a map (`tools/renames.tsv`): each reference resolved the way C++ does (`Class::`, `this->`, a variable's declared class), a renamed component's designer strings and `.resx` entries with it, and `pairs.txt`'s side of ours |
 | `tools/c1hash.py` | The VS .NET 2003 front end's identifier hash (recovered from `c1xx.dll`): a name's bucket in the compiler's 1,024-bucket tables, which order a unit's globals (Field rows, `.data`, `.bss`), and the `_<tag>` suffixes that put a name in a given range of buckets (DECOMPILATION.md, "Names in hash order") |
 | `tools/objmeta.py` | Reads the CLR metadata of a VS .NET 2003 `.obj` (for experiments on what the compiler emits) |
-| `tools/gen_resources.py` | Writes the build's inputs taken from the release as they are: the public key (`work/jf.snk`), the managed resources and the Win32 resources (`work/res`). `src/` holds copies of what the build uses. |
+| `tools/gen_resources.py` | Writes the build's inputs taken from the release as they are: the managed resources and the Win32 resources (`work/res`). `src/` holds copies of what the build uses. |
 | `tools/gen_arrays.py` | Writes the C++ declarations of a method's element-by-element initialized local arrays from the reference's IL (`FreeKey`'s 132 arrays, `smethod_85`'s table, in `src/JungleFlasher/`) |
 | `tools/gen_class.py` | Writes a class as MC++ from the reference: with `--all`, the whole header (fields in metadata order with their access, every method in order, stubbed unless written by hand, the designer's constructor and `Dispose`, `InitializeComponent` from `designer_to_mcpp.py`); with `--globals`, stubs for global functions with their exact signatures |
 | `tools/designer_to_mcpp.py` | Turns ILSpy's C# of a form's `InitializeComponent` back into the MC++ the VS .NET 2003 designer wrote |
@@ -75,11 +75,11 @@ boundary.
 | `tools/drive_calls.py` | Lists `Form1`'s methods with the drive-layer functions and imports they call, marking the ones the match report lists as MATCH |
 | `tools/apply_methods.py` | Puts a batch of written methods in place of their stubs in a form's header (`--replace` also replaces written ones) |
 | `tools/gen_globals.py` | Writes C++ definitions of the reference's native data globals (key tables, uploaded drive code) with their initial bytes (`src/JungleFlasher/form1_data.inc`) |
-| `src/` | JungleFlasher as a self-contained VS .NET 2003 solution, laid out as the author's was: the solution folder (`JungleFlasher.sln` and the key `jf.snk`) and the project folder `src/JungleFlasher/`. Nothing else: the workbench's files are in `tools/`. Was `pilot/` until phase A. |
+| `src/` | JungleFlasher as a self-contained VS .NET 2003 solution, laid out as the author's was: the solution folder (`JungleFlasher.sln`) and the project folder `src/JungleFlasher/`. Nothing else: the workbench's files are in `tools/`. Was `pilot/` until phase A. |
 | `tools/pairs.txt` | Which of our definitions is which in the reference where the names differ: the anchors for `match_il.py` and `match_program.py` |
 | `tools/renames.tsv` | The readable names (2026-12-09): de4dot's and the designer's default names, the names that replaced them, and what each one is |
 | `tools/form1_data.txt`, `tools/freekey_locals.txt` | The lists `gen_globals.py` and `gen_arrays.py` need to regenerate `form1_data.inc` and `freekey_arrays.inc` byte for byte from the reference (names, not data) |
-| `src/JungleFlasher/` | The project (`JungleFlasher.vcproj`): one translation unit per group of global functions and per form (the forms' classes in their headers, as the designer saved them), the forms' `.resx`, the data the sources include (`*.inc`), the Win32 resources (`JungleFlasher.res`), the two SHDocVw interop assemblies and `libusb0.def`. The IDE builds into `src\Debug`. XP VM only. |
+| `src/JungleFlasher/` | The project (`JungleFlasher.vcproj`): one translation unit per group of global functions and per form (the forms' classes in their headers, as the designer saved them), the forms' `.resx`, the data the sources include (`*.inc`), the Win32 resources (`JungleFlasher.res`) and `libusb0.def` (the two SHDocVw interop assemblies too, until the browser controls were removed, 2026-12-09). The IDE builds into `src\Debug`. XP VM only. |
 | `tools/gen_resx.cmd` | Writes a missing form `.resx` into the project from `work\res` (`resgen`, then `tools/resx_language.py`). The 12 `.resx` in the project are its output, which compiles to the release's resources. |
 | `tools/resx_language.py` | Writes a form's `$this.Language` into its `.resx` as the release's serialized bytes, which `resgen` would write by display name and compile to other bytes (DECOMPILATION.md, phase E) |
 | `tools/cil.py` | Minimal CIL instruction decoder used by `verify_reference.py` |
@@ -129,7 +129,7 @@ there; it works out the workbench path from its own location.
 
 `src/` is built in the VM and checked here against the reference and the release. The build reads
 nothing outside `src/`: the inputs taken from the reference and the release are in it (the byte arrays,
-the data globals, the forms' resources, the Win32 resources, the interop assemblies, the public key). The
+the data globals, the forms' resources, the Win32 resources). The
 checks need `build.ps1`'s and `decompile.ps1`'s output in `work/`.
 
 The build is the VS .NET 2003 solution, `src\JungleFlasher.sln` (phase E): open it in the VM, or build it
@@ -157,16 +157,16 @@ reference's apart from strings carrying the components' readable names, each che
 work\venv\Scripts\python.exe tools\match_program.py "Y:\Xbox 360\_Utilities\X360ISO v6 No0b3rT\Jungle Flasher V0.1.96\JungleFlasher.exe" work\ref\JungleFlasher.exe src\Debug\JungleFlasher.exe tools\pairs.txt reports\program_match.txt src\Debug\JungleFlasher.map
 ```
 
-The build links in the project folder, where the release's `AssemblyKeyFile("..\\jf.snk")` finds
-`src\jf.snk`. Each form's `.resx` is in the project, next to its header, and compiles to the release's
+The build links in the project folder. The program isn't strong-name signed: the release was
+delay-signed with the author's key, which isn't available (DECOMPILATION.md, phase E, step 5). Each form's `.resx` is in the project, next to its header, and compiles to the release's
 resources. The designer rewrites a `.resx` when it saves the form, with a few entries the release
 doesn't have (DECOMPILATION.md, phase E, step 4): after a designer session, check `git diff` and restore
 the `.resx` it saved with `git checkout`, unless you changed a resource on purpose. (`src\build.cmd`, the
 command-line build of phases A to C, was retired in phase E: one build to keep in step with the project.)
 
 The inputs in `src/` were made from the reference and the release with these (run them again only to
-check them; `gen_resources.py` writes the key and the resources to `work/`, which `src/` holds copies
-of, and `tools\gen_resx.cmd` writes a missing `.resx` from `work\res`):
+check them; `gen_resources.py` writes the resources to `work/`, which `src/` holds copies
+of, apart from `JungleFlasher.res`, whose version resource now says JungleFlasherEx 0.1.97, and `tools\gen_resx.cmd` writes a missing `.resx` from `work\res`):
 
 ```powershell
 work\venv\Scripts\python.exe tools\gen_arrays.py work\ref\JungleFlasher.exe ns0.FreeKey::FreeKey_Load src\JungleFlasher\freekey_arrays.inc --prefix blk --rename tools\freekey_locals.txt
