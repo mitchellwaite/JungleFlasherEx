@@ -43,7 +43,7 @@ the 870 bodies and changed 195 headers. Those rewrites are probably harmless, bu
 | Byte-identical to the released exe | No: the obfuscation isn't reproducible and the strong-name signature needs the author's private key. VS .NET 2003 doesn't change that. | Ruled out |
 | **IL-identical rebuild** (every managed method body unchanged; only the native CRT layer replaced) | **Yes**, with ildasm 4.8, ilasm 2.0/4.0 and Python | **Done** against the reference (`build.ps1`: 870/870 bodies have the release's IL; headers differ only where ilasm can't do what VS2003 did). Not yet run-tested. |
 | Readable C# that compiles and behaves the same, proven by differential tests | Yes, with work. The fixes are mechanical but numerous. | Planned: [docs/PLAN.md](docs/PLAN.md) |
-| MC++ source recompiled to the same IL as the release, function by function (decomp-project style) | **Yes**, with VS .NET 2003 (`cl` 13.10.3077) in the user's Windows XP VM | **Phases A and B done**: `src/` is the whole program with every method written, and all 870 method bodies compile to the reference's IL byte for byte (apart from token numbers): 100% of the program's IL, including `std::string` code with destructor unwinding, native callbacks, the two 42,201-store `FreeKey` methods, the PCI scan, the libusb layer, the drive flows, `switch` statements and all 12 forms' designer code (`tools/match_il.py`). **Phase C** (the whole program, `tools/match_program.py`): every metadata table, every IL body byte for byte with its token numbers, the data, imports, relocations and resources are the release's; open are the order of zero-filled storage in `.bss` and two C++ objects the release links that add nothing else: [docs/DECOMPILATION.md](docs/DECOMPILATION.md). |
+| MC++ source recompiled to the same IL as the release, function by function (decomp-project style) | **Yes**, with VS .NET 2003 (`cl` 13.10.3077) in the user's Windows XP VM | **Phases A and B done**: `src/` is the whole program with every method written, and all 870 method bodies compile to the reference's IL byte for byte (apart from token numbers): 100% of the program's IL, including `std::string` code with destructor unwinding, native callbacks, the two 42,201-store `FreeKey` methods, the PCI scan, the libusb layer, the drive flows, `switch` statements and all 12 forms' designer code (`tools/match_il.py`). **Phase C** (the whole program, `tools/match_program.py`): every metadata table, every IL body byte for byte with its token numbers, the data, imports, relocations and resources are the release's; open are the order of zero-filled storage in `.bss` and two C++ objects the release links that add nothing else: [docs/DECOMPILATION.md](docs/DECOMPILATION.md). **Phase E**: a VS .NET 2003 solution (`src/JungleFlasher.sln`) builds the same program in the IDE; the designer check is next. |
 
 The recommended path is in [docs/PLAN.md](docs/PLAN.md): with the reference, its IL-identical rebuild
 (the oracle) and the VS2003 source tree building, smoke-test the rebuild in a VM, recover names, write the program
@@ -74,6 +74,9 @@ boundary.
 | `tools/apply_methods.py` | Puts a batch of written methods in place of their stubs in a form's header (`--replace` also replaces written ones) |
 | `tools/gen_globals.py` | Writes C++ definitions of the reference's native data globals (key tables, uploaded drive code) with their initial bytes, under `work/src_gen` |
 | `src/` | JungleFlasher as MC++ for VS .NET 2003: one translation unit per group of global functions and per form (the forms' classes in their headers, as the designer lays them out), `build.cmd` (runs in the XP VM) and `pairs.txt` (the anchors for `match_il.py`). Was `pilot/` until phase A. |
+| `src/JungleFlasher.sln`, `src/JungleFlasher.vcproj` | The VS .NET 2003 solution (phase E): builds the same program as `build.cmd` in the IDE, into `work\vs\Debug`. XP VM only. |
+| `src/gen_resx.cmd` | Writes each form's `.resx` next to its header from `work\res` (`resgen`, then `tools/resx_language.py`), for the solution and the designer. Git-ignored, as they are JungleFlasher's data. |
+| `tools/resx_language.py` | Writes a form's `$this.Language` into its `.resx` as the release's serialized bytes, which `resgen` would write by display name and compile to other bytes (DECOMPILATION.md, phase E) |
 | `tools/cil.py` | Minimal CIL instruction decoder used by `verify_reference.py` |
 | `tools/inspect_pe.py` | PE, Rich-header, CLR and metadata summary of a mixed-mode exe |
 | `tools/rewrite_il.py` | Replaces the 141 native methods and the 24 native pointers so ilasm can assemble the IL |
@@ -160,7 +163,27 @@ work\venv\Scripts\python.exe tools\match_program.py "Y:\Xbox 360\_Utilities\X360
 ```
 
 A full build takes about five minutes; `.\vm\vm.ps1 'src\build.cmd FreeKey'` compiles one translation
-unit. The class headers were generated once (phase A: `gen_class.py --all`, with `designer_to_mcpp.py`'s
+unit.
+
+The same program builds in VS .NET 2003 from `src\JungleFlasher.sln` (phase E): open it in the VM, or
+build it from here. It needs each form's `.resx` next to its header, written once from `work\res` (an
+existing one is kept). The designer rewrites a `.resx` when it saves the form, with a few entries the
+release doesn't have (DECOMPILATION.md, phase E, step 4): after a designer session, delete the `.resx` it
+saved and rerun this, unless you changed a resource on purpose.
+
+```powershell
+.\vm\vm.ps1 'src\gen_resx.cmd'
+```
+
+```powershell
+.\vm\vm.ps1 'devenv src\JungleFlasher.sln /rebuild Debug' -TimeoutSec 1500
+```
+
+Its output is `work\vs\Debug\JungleFlasher.exe`, with its `.map`. Check it with the two commands above,
+with `work\vs\Debug` in place of `work\src`. It gets the same report as `build.cmd`'s output apart from
+the build path and time. That is proven for a clean build (Rebuild); an incremental relink isn't proven
+to give the same layout. The solution copies `work\jf.snk` to the workbench root before linking
+(git-ignored), because the IDE's linker runs in `src\`. The class headers were generated once (phase A: `gen_class.py --all`, with `designer_to_mcpp.py`'s
 `InitializeComponent`) and are edited by hand since: a stub is replaced by its method in place.
 `reports/pilot_match.txt` is the pilot's last report, from before `pilot/` became `src/`.
 

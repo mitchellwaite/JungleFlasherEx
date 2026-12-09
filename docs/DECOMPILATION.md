@@ -4,7 +4,7 @@ How to get from the pilot, via `src/`, to MC++ source for all of JungleFlasher 0
 reference's, function by function and then as a whole program. Written for picking the work up session
 after session: start here, run the build and the matcher to see where things stand, take the next batch.
 
-## Where it stands (2026-12-08, phase C done with two known differences)
+## Where it stands (2026-12-08, phase C done with two known differences; phase E done but for the tag)
 
 `src/` is the whole program with every method written, and it builds in the XP VM. `tools/match_il.py`
 finds **all 870 of the reference's method bodies identical to the reference** apart from token numbers:
@@ -16,8 +16,14 @@ apart from what the obfuscator, the signing key, the build paths and times and t
 every metadata table row by row, all 870 IL bodies byte for byte *with* their token numbers, the
 initialized data, the method and data addresses, vtfixups, imports, base relocations, resources and the
 assembly. Two known differences remain open (phase C below): the order of the zero-filled storage in
-`.bss` (27 globals' addresses, which the CRT's `.bss` addresses follow), and two C++ objects the release
-links that add nothing else (one fits the template's `stdafx.cpp`).
+`.bss` (28 globals' addresses since phase E, and `.bss` 0x40 bytes smaller than the release's, which the
+CRT's `.bss` addresses follow), and two C++ objects the release links that add nothing else (one fits the
+template's `stdafx.cpp`).
+
+Phase E's VS .NET 2003 solution, `src/JungleFlasher.sln`, builds the same program in the IDE: its output
+gets the same whole-program report as `build.cmd`'s, which now compiles the units as the IDE does
+(phase E below). Every form opens and saves in its designer, and the forms in `src/` are as the
+designer writes them, with the same program.
 
 | Type | Bodies | IL bytes | MATCH | IL matched |
 | --- | ---: | ---: | ---: | ---: |
@@ -44,7 +50,8 @@ native structs (libusb, SetupAPI), native callbacks (`__unep`), byte-store block
 `switch`, native string literals and data tables, GUID globals, a 2-D managed array, a `__gc` class with a
 destructor, a static constructor, and the fields of every class with their exact types and access.
 
-Next: the user decides whether to research the `.bss` difference; then phase E.
+Next, the user's call: modify on a branch (phase E, step 5), phase D, or the deferred `.bss` research,
+for which phase E found leads (the playbook, ".bss"). The baseline tag is deferred too.
 
 ## Definition of done
 
@@ -211,7 +218,7 @@ What it took (each in the playbook below):
   declared before the fields. Out-of-class members are `inline`. Each unit includes what gives the
   release's STL and exception metadata, and the libusb handle is a `void*`.
 - **Fault clauses.** Their class token is the unit's own TypeRef index. That showed `WIN32_LEAN_AND_MEAN`
-  in `Common_Barcode`, `Form1` and `md5wrapper`.
+  in `Common_Barcode`, `Form1` and `md5wrapper` (`md5wrapper`'s became the References' `/FU` in phase E).
 - **Libraries.** They go on the link line, in a VS .NET 2003 project's order, which gives the import
   order. `libusb0.def` lists all 43 exports, which gives the hints.
 
@@ -219,10 +226,21 @@ Known differences, open (phase C was committed with them, the user's call; wheth
 first is still the user's to decide). `match_program.py` reports them as known:
 1. **The `.bss` layout.** The compiler gives every local of a managed function dead storage in its
    unit's `.bss`. Its order follows the compiler's internal counters, not the names (playbook, ".bss").
-   Every unit's order differs from the release's, so 27 zero-filled globals are at other addresses, and
-   so are 644 addresses of the CRT's own `.bss` in its code and data. Nothing reads the dead storage and
+   In phase C's build every unit's order differed from the release's, so 27 zero-filled globals were at
+   other addresses, and so were 644 addresses of the CRT's own `.bss` in its code and data. Nothing reads the dead storage and
    the globals start zeroed wherever they are, so this changes no behavior. Matching it would need each
    unit's exact original declarations.
+   - Since phase E, `build.cmd` compiles each unit as the IDE does: from `src\` as `.\<unit>.cpp`, with
+     the solution's References as forced `#using`s (`/FU`). Both change the layout, and together they
+     brought it much closer: 26 zero-filled globals elsewhere, no address of the CRT's `.bss`, `.bss`
+     the release's size. (The spelling alone gave 27 globals, 1064 CRT addresses and a `.bss` 0x20 bytes
+     larger.) Names move it too: renaming the forms' container field from de4dot's `icontainer_0` to
+     `components` put it at 28 globals and 644 CRT addresses. Writing the event hookups the designer's
+     way, `(this, handler)` instead of `(this, &Form::handler)`, which gives the same IL, made `.bss`
+     0x40 bytes smaller than the release's: 28 globals, 1064 CRT addresses. Both were needed for the
+     designer (phase E, step 4). `match_program.py` reports up to 28 globals and a `.bss` up to 0x40
+     bytes off as the known difference, and more as an issue. The CRT's addresses only follow where
+     `.bss` ends, so their count isn't checked.
 2. **Two more C++ objects.** The rich header counts 43 objects compiled by `cl` 13.10.3077 in the release
    and 41 in ours: two units that add nothing else to the image.
    - One fits the VS .NET 2003 Windows Forms template's `stdafx.cpp`. The template (`Vc7\VCWizards\mc++winapp`)
@@ -230,7 +248,8 @@ first is still the user's to decide). `match_program.py` reports them as known:
      linked with the build's objects (an experiment in `work/sx`), it brings the count to 42 and changes
      nothing else in the image.
    - The other is unidentified: some unit the author added that compiles to nothing.
-   - `src/` doesn't have `stdafx.cpp` yet; it can come with phase E's project, which has it anyway.
+   - `src/` doesn't have `stdafx.cpp`. The IDE's build of phase E's project counts 41 objects too, so the
+     IDE adds none by itself; the project, like `build.cmd`, doesn't compile the template's `stdafx.cpp`.
 
 DDKs: VS .NET 2003's Platform SDK lacks `cfg.h` and `ntddscsi.h`; `src/` declares what it needs by hand
 (`cfgmgr.h`, `scsi.h`), and nothing in the image shows a difference from that.
@@ -239,35 +258,147 @@ DDKs: VS .NET 2003's Platform SDK lacks `cfg.h` and `ntddscsi.h`; `src/` declare
 
 PLAN phases 3A (conversion) and 4 (differential tests against the IL-identical rebuild).
 
-### Phase E: a project to modify (the user's request)
+### Phase E: a project to modify (the user's request; steps 2 to 4 done 2026-12-08, the tag deferred)
 
 Goal: a known good starting point for changing JungleFlasher. That is source that matches the release,
 in a Visual Studio solution that builds it, with the forms open in the designer. Phase E needs only phase
 C (the whole program matches), so it can come before phase D.
 
-1. **Freeze the baseline.** Tag the commit where phase C ends (e.g. `jf-0.1.96-matched`) and keep its
-   match report. That tag is the known good state: every later change is measured against it.
-   `build.cmd` stays the build that proves it.
-2. **A VS .NET 2003 solution** in `src/`: `JungleFlasher.sln` and `JungleFlasher.vcproj`, with:
-   - every translation unit and header;
-   - `build.cmd`'s compiler and linker settings;
-   - the framework references and the two SHDocVw interop assemblies;
-   - the libusb import library;
-   - each form's `.resx` next to its header, compiled to the release's resource names;
-   - the embedded resources (the interop assemblies and the portio drivers);
-   - the icon and manifest.
+1. **Freeze the baseline.** Deferred: the user chose not to tag it for now (2026-12-08). When it is
+   tagged (e.g. `jf-0.1.96-matched`), that tag and its match reports are the known good state that every
+   later change is measured against; `build.cmd` stays the build that proves it.
+2. **The VS .NET 2003 solution** (done): `src/JungleFlasher.sln` and `src/JungleFlasher.vcproj`, one
+   configuration, `Debug|Win32`. It works only in the XP VM, since newer Visual Studio versions don't take
+   the old MC++ syntax. It builds what `build.cmd` builds, and `build.cmd` is its command-line equivalent:
+   - **Units:** the 25 `.cpp` files in `build.cmd`'s `UNITS` order. The IDE keeps the project's order. It
+     links the objects in the `.vcproj`'s order, unsorted (only Solution Explorer shows them sorted), and
+     compiles them in one `cl` batch in reverse order, which changes nothing. Check the link order in the
+     `.map` after adding a file in the IDE.
+   - **Compiler:** `build.cmd`'s flags: `/Od /MTd /Zi /EHsc /W3`; `WIN32;_DEBUG;_WINDOWS`, plus
+     `_MBCS` from the character set; `/AI ..\work\il` for the interop assemblies. No `/RTC`, `/Gm`, `/GS`
+     or precompiled headers. The IDE adds `/FD`, `/TP` and `/AI` for its output directory, none of which
+     changes the output.
+   - **References:** mscorlib, System, System.Data, System.Drawing, System.Windows.Forms and System.XML,
+     and the two interop assemblies from `work\il`, in the order of `src\`'s `#using` lines. The designer
+     needs them: without them it can't load `System.Windows.Forms.Form` (the user's first try, step 4).
+     The IDE passes every reference to `cl` as a forced `#using` (`/FU`), and VS .NET 2003 can't keep one
+     out of the build. So `build.cmd` passes the same `/FU`s. They change one unit: `md5wrapper.cpp` has
+     no `#using` of its own, and they give it a TypeRef to `System.Object`. With `<windows.h>` still in it
+     for its `_GUID` (phase C's fit), its five fault clauses got class token 0x01000075 instead of the
+     release's 0x01000074. Without `<windows.h>` it has the release's count again (playbook, "Fault
+     clauses"). The forced usings also bring `.bss` much closer to the release's (phase C, open 1): the
+     release was evidently built with the template's References.
+   - **The container field is `components`** in the five forms that have one, as the designer needs:
+     with de4dot's `icontainer_0` it reported "The variable 'icontainer_0' is either undeclared or was
+     never assigned" (step 4). The template's `Dispose` and `InitializeComponent` use `components`, so the
+     author's code did too. The IL is the same (the field is a token), and only the `.bss` layout moved.
+   - **Resources:** each form's `.resx` is nested under its header and compiled by the IDE to
+     `JungleFlasher.<form>.resources`, the release's name. The `.resx` files are JungleFlasher's data
+     (images, the portio drivers). `src\gen_resx.cmd` writes them from `work\res` with .NET 1.1's
+     `resgen`, and `.gitignore` keeps them out. The two interop assemblies are Embed Managed Resource
+     Files (from `work\res`). The IDE embeds those first, then the forms in project order: the release's
+     manifest order. `work\res\JungleFlasher.res` (icon, version information, manifest) is a project
+     file, which the IDE links before the objects, with no effect.
+   - **`$this.Language`.** The release's is 1447 bytes in every form: the invariant culture, serialized
+     with its compare, text and number info caches filled in. `resgen` writes it into the `.resx` by its
+     display name, "Invariant Language (Invariant Country)", which converts back to a new culture object
+     with empty caches: 376 bytes. The designer writes `(Default)`, which converts to .NET's shared
+     invariant culture, whose caches the compiling process has used: the release's 1447 bytes, from
+     `devenv` and `resgen` alike (step 4). So the author's `.resx` were the designer's.
+     `tools/resx_language.py` (run by `gen_resx.cmd`) writes the release's bytes into the `.resx` as
+     `binary.base64`, and they compile back to the same bytes; a designer save turns them into
+     `(Default)`, with the same result.
+   - **Linker:** Additional Dependencies `winmm setupapi advapi32 libusb0`, then the IDE's default
+     libraries, which is `build.cmd`'s order. Also `/INCREMENTAL` (the template's; `/DEBUG` implies it in
+     `build.cmd`), `/DEBUG`, `/ASSEMBLYDEBUG`, `/SUBSYSTEM:WINDOWS`, `/FIXED:NO`, the map and the PDB.
+   - **Pre-build event:** it makes `libusb0.lib` from `src\libusb0.def` and copies `work\jf.snk` to the
+     workbench root. The IDE runs the linker in `src\`, where `AssemblyKeyFile("..\\jf.snk")` names the
+     root. `.gitignore` keeps that copy out.
+   - **Output:** `work\vs\Debug\JungleFlasher.exe`, with its `.map` and `.pdb`.
+3. **The proof** (done): `devenv src\JungleFlasher.sln /build Debug` into an empty `work\vs\Debug` (or
+   `/rebuild`).
+   `match_il.py` finds 870 of 870 bodies, 100% of the IL. `match_program.py` gives the same report as
+   for `build.cmd`'s output: identical to the release apart from the obfuscator, the signing key, build
+   paths and times and the build machine, with the two known differences. The two reports
+   (`reports/vs_program_match.txt` and `reports/program_match.txt`) differ in three lines only: the exe's
+   path, the build path (the PDB path in the CodeView record) and the build time
+   (`AssemblyVersion("1.0.*")`).
+   The two maps put every symbol at the same address, except the end of `.rdata` after the CodeView
+   record, which the longer path moves. Besides step 2's choices (the References and `md5wrapper.cpp`,
+   `$this.Language`), it took and found:
+   - **`build.cmd` compiles as the IDE does.** The first IDE build (then without References) differed
+     from `build.cmd`'s only in `.bss`: `Form1.obj`'s was 0x14 bytes larger. Compiling `Form1.cpp` alone
+     each way showed why. Only how the source's path is spelled on `cl`'s command line matters: from
+     `src\` as `.\Form1.cpp` (the IDE) against from the root as `src\Form1.cpp` (phase C's `build.cmd`).
+     `/FD`, `/TP`, the PDB's name, the extra `/AI` and the compile order change nothing. So `build.cmd`
+     now compiles in `src\` as `.\<unit>.cpp`, with the References' `/FU`s. The `.bss` known difference
+     shrank with them (phase C, open 1).
+   - **`match_program.py` and a longer build path.** The end of `.rdata` moves by one amount up to a
+     padded cut and by another after it. With `build.cmd`'s path the release pads more; with the IDE's
+     longer `work\vs\Debug` ours does. The comparator now takes both.
+   - **The rich header** counts 41 C++ objects in the IDE's build too (phase C, open 2).
 
-   It works only in the XP VM, since newer Visual Studio versions don't take the old MC++ syntax.
-3. **Prove the solution equals the baseline.** Build it in the IDE, then run `match_il.py` (and phase C's
-   whole-program comparator) on its output. It must match exactly as `build.cmd`'s output does, before
-   anything is changed.
-4. **Check the designer.** Open every form in the designer and save it without changing anything, then
-   use `git diff` and `match_il.py` to record what the designer rewrites (statement order, formatting,
-   the container field's name). If it rewrites anything, find out whether the matching layout survives a
-   save, or note which forms to edit by hand. Write the result into this file.
-5. **Modify on a branch** from the tag; the tag stays untouched. Against the tagged build, `match_il.py`
-   then lists exactly which methods a change touched, which makes each modification easy to review.
-   Test the modified program only in a VM or on a spare PC (README).
+   The proof is for a clean build (an empty output directory, or Rebuild Solution). An incremental build
+   relinks with `/INCREMENTAL`, which isn't proven to give the same layout. `match_il.py` compares bodies,
+   not layout, so it works on any build.
+4. **Check the designer** (done 2026-12-08; the user ran the VS GUI in the VM). Open every form in the
+   designer and make it save its code. A form saved without changes isn't written, so change a property
+   (`Text`) and change it back. Then compare the headers, the `.resx` and the project with copies taken
+   before (`work\vs\before`, `work\resx\before`), and rebuild with `build.cmd` and the solution for
+   `match_il.py` and `match_program.py`.
+
+   **Result: every form opens and saves, and the designer's code builds the same program.** `src/`'s
+   forms are now as the designer writes them. Both builds get the same reports as before the saves
+   (`.bss` unchanged too), and a second save changes nothing (tried on `Common_Barcode`). It took three
+   tries and these fixes:
+   - First try (2026-12-08, project without References): `Form1` didn't open: "The base class
+     'System.Windows.Forms.Form' could not be loaded. Ensure the assembly has been referenced or built if
+     it is part of the project." The designer resolves types only through the References, not the
+     source's `#using`s. Hence the References (step 2).
+   - Second try (with References): the forms open. `Form1` reported "The variable 'icontainer_0' is
+     either undeclared or was never assigned" (fixed: the field is `components`, step 2). It also
+     reported "Invalid identifier: 'Form1.button3_Click'" and so on, at line 0, for the event hookups.
+     `designer_to_mcpp.py` had written them as `new System::EventHandler(this, &Form1::button3_Click)`,
+     which the designer reads as a qualified name. The designer writes `(this, button3_Click)`, and
+     that's what the 235 hookups in the ten forms' `InitializeComponent` are now (playbook, "Designer
+     code"). Saving a form while the designer reports such errors would drop or rewrite what it couldn't
+     read.
+   - Third try: no errors, and all 12 forms saved. In the headers the designer kept every statement of
+     `InitializeComponent` in its order and changed only how some are written, all to the same IL: a
+     `// name` comment block before each component's properties, `12` for `12.0F` and
+     `(System::Byte)0` for `0` in fonts, `__typeof(System::Int32)` for `__typeof(int)`,
+     `(__try_cast<T *  >(...))` for `__try_cast<T*>(...)`, and a blank line before the closing brace.
+     Nothing outside `InitializeComponent` changed. Two rewrites did change the program, and were put
+     back by hand:
+     - `Form1` loads its browsers' state with `GetObject(S"axWebBrowser1.OcxState")`, a name the designer
+       makes from the field's. With de4dot's `axWebBrowser_0` it wrote `"axWebBrowser_0.OcxState"`,
+       another string and another resource name. The fields are now the author's `axWebBrowser1` and
+       `axWebBrowser2` (the release's resource names show which is which), so a save keeps the names.
+       The IL is the same; the event handlers keep de4dot's names.
+     - `Welcome`'s `groupBox1` came back at `Point(3, 2)` instead of the release's `Point(3, -2)`
+       (moved by the designer or by hand; not known).
+   - **The `.resx` the designer writes** differ from the release's resources in two ways that matter,
+     measured by compiling them (`resgen`, and the IDE's build for `Common_Barcode`):
+     - It renames the design-time entries (`Modifiers`, `Location`, `Locked`) of components whose fields
+       have de4dot's names to those names: `toolTip1` to `toolTip_0` in `Common_Barcode`, `FixSerial`
+       and `FreeKey`, and 20 components in `DataBaseView` and 61 in `Form1`. The release's resources
+       have as many author's names without a field, but only single ones pair with a field for sure
+       (Form1's 53 menu items don't).
+     - It re-encodes `FixSerial`'s `pictureBox2.Image`, a bitmap, with `0xAA` in the 84 bytes of row
+       padding where the release has zeros. The pixels are the same.
+
+     The rest compiles to the release's bytes: it reorders the entries (the resource writer sorts them
+     by name hash), drops the byte order mark and writes `$this.Language` as `(Default)` (step 2). The
+     `.resx` are generated and not in git, so after a designer session, delete the ones it saved and
+     rerun `src\gen_resx.cmd`, unless the session changed a resource on purpose. That's what was done
+     here: the IDE build then matches again.
+   - **Two side effects in the VM.** The designer copies the two interop assemblies to `src\temp`
+     (git-ignored). And after VS closes, VMware's shared folder can keep the files VS had open locked
+     against writes from the host (`vmware-vmx.exe` holds them): edit them from the guest
+     (`.\vm\vm.ps1`) or restart the guest.
+5. **Modify on a branch** (the user's): against the baseline build, `match_il.py` lists exactly which
+   methods a change touched, which makes each modification easy to review. Test the modified program
+   only in a VM or on a spare PC (README).
 
 If phase D is done by then, its C++/CLI port is the other starting point (a modern Visual Studio
 project, proven by the differential tests). The same steps apply to it: tag, build, prove, then branch.
@@ -364,9 +495,10 @@ clauses").
 (a `.obj`'s token, which the linker leaves as it is), created near the end of the unit. So its index is
 about the unit's count of TypeRefs, and the release's values show which headers a unit saw.
 `<windows.h>` without `WIN32_LEAN_AND_MEAN` adds `_GUID`, `tagPROPVARIANT` and `tagVARIANT`. The
-release's `Common_Barcode`, `Form1` and `md5wrapper` have the lean count (`md5wrapper` includes
-`<windows.h>` for nothing but its `_GUID`), while `ata.cpp` has the full one: the release's first
-TypeDefs are those three. With the lean header, `Form1.h` needs `<winioctl.h>` for `CTL_CODE`. Only the
+release's `Common_Barcode` and `Form1` have the lean count, while `ata.cpp` has the full one: the
+release's first TypeDefs are those three. A forced `#using` (`/FU`, from the project's References) adds
+`System.Object` to a unit without a `#using` of its own: `md5wrapper.cpp` has the release's count with
+the References and no `<windows.h>` (phase C had it include `<windows.h>` lean for its `_GUID`). With the lean header, `Form1.h` needs `<winioctl.h>` for `CTL_CODE`. Only the
 units whose fault clauses the linker kept show this. Compare a `.obj`'s TypeRefs with
 `tools/objmeta.py`.
 
@@ -489,10 +621,30 @@ So the order comes from the compiler's internal counters. Neither `$T<n>` nor `$
 the globals fit, so the key is still unknown, and every unit's layout differs from the release's.
 Matching it would need each unit's exact original declarations, headers included (phase C, open 1).
 
+A lead from phase E, not followed up: the layout also depends on how the source's path is spelled on
+`cl`'s command line. `Form1.cpp` compiled from `src\` as `.\Form1.cpp` gives a `.bss` 0x14 bytes larger
+than from the root as `src\Form1.cpp`, with the same flags. The compile order, `/FD`, `/TP`, the PDB name
+and an extra `/AI` change nothing (experiments in `work/bx`, `work/tpl/bssexp.cmd`). The IDE spells
+sources the first way. Forced usings (`/FU`, from the project's References) move the layout too, and
+with both the IDE's spelling and the References' `/FU` only 26 globals were out of place (phase C, open
+1). `build.cmd` compiles the IDE's way since phase E. Names move it as well: renaming a field of five
+forms (`icontainer_0` to `components`) put two more globals and 644 CRT addresses out of place, with no
+other change. So does the source's form where the IL is the same: delegates written `(this, handler)`
+instead of `(this, &Form::handler)` made `.bss` 0x40 bytes smaller. So the names that aren't the author's may be what is left: de4dot's names for members
+the release had obfuscated (`Form1`'s `string_22`, `menuItem_5` and so on; the `.resx` keeps the
+author's names for the forms' components, e.g. `menuItem5.Modifiers`), and our names for units (the
+hooks, `setupdi`, `devinst`, `crypto`, `portio`).
+
 **Designer code.** Write it as the VS .NET 2003 designer did: `this->x->Size = System::Drawing::Size(...)`,
 `__mcTemp__N` arrays filled element by element for `AddRange`, `__try_cast<T*>` for resources and
-`ISupportInitialize`, delegates as `new System::EventHandler(this, &Form::handler)`. `designer_to_mcpp.py`
-does this from ILSpy's C#.
+`ISupportInitialize`, delegates as `new System::EventHandler(this, handler)`. `designer_to_mcpp.py`
+does this from ILSpy's C#. The designer reads only what it writes: it reads `&Form::handler` as
+`Form.handler` and reports "Invalid identifier", and it needs the container field to be `components`
+(phase E, step 4). Both forms compile to the same IL, but not to the same `.bss` (playbook, ".bss").
+Since phase E, `src/`'s forms are as the designer saved them, in its spellings (`// name` comment
+blocks, `(System::Byte)0` and so on), which compile to the same IL as `designer_to_mcpp.py`'s. A field
+whose name the designer turns into a resource name (an ActiveX control's `OcxState`) must have the
+author's name.
 
 **ILSpy hides native literals.** A `String*` built from a native literal (`ldsflda` of a `StructN` global,
 then `newobj String(int8*)`) shows in ILSpy's C# as an `Unsafe.AsPointer(...)` expression, or not at all
@@ -527,4 +679,4 @@ belongs in the later C++/CLI port, after the matched source exists.
 | B | done (2026-12-08) | about 700 functions written by hand (352 KB of IL); the drive code first |
 | C | 2–4 | definition order, data layout, resources |
 | D | see PLAN | C++/CLI conversion, recording/fake-drive harness |
-| E | 1–2 | the VS .NET 2003 solution, proving it builds the baseline, the designer check |
+| E | 1 (done 2026-12-08 but for the tag) | the VS .NET 2003 solution, proving it builds the baseline, the designer check |

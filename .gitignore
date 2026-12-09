@@ -11,4 +11,15 @@ vm/results/
 bin/
 obj/
 *.user
+*.ncb
+*.suo
+# VS .NET 2003's designer copies the project's interop references here when it opens the forms.
+src/temp/
 __pycache__/
+
+# The forms' .resx, written by src\gen_resx.cmd from work\res: JungleFlasher's data (images, the portio drivers).
+src/*.resx
+
+# src\JungleFlasher.vcproj copies work\jf.snk here before linking: AssemblyKeyFile("..\\jf.snk") is relative to
+# the linker's directory, which in the IDE is src\. It is JungleFlasher's key, like the rest of work\.
+/jf.snk

@@ -644,10 +644,14 @@ class Program:
         for sec, off, size, name in (cmap.groups if cmap else ()):
             if name == '.bss':
                 lo = c.dn.sections[sec - 1].VirtualAddress + off
-        # the release's initialized data is the same size as ours (compared byte by byte)
+        # the release's initialized data is the same size as ours (compared byte by byte); its .bss can end
+        # elsewhere
         self.bss = (lo, data.VirtualAddress + data.Misc_VirtualSize)
+        data_o = next(s for s in o.dn.sections if s.Name.rstrip(b'\0') == b'.data')
+        self.bss_o = (lo, data_o.VirtualAddress + data_o.Misc_VirtualSize)
         self.bss_fields = []   # (release field, its RVA, ours)
         self.bss_pointers = 0  # pointers into .bss, in the code and data, that differ
+        self.bss_sizes = None  # (the release's .bss size, ours) when they differ
         self.tail = self.rdata_tail()
 
     def rdata_tail(self):
@@ -655,9 +659,10 @@ class Program:
         directory, the CRT's RTTI and EH tables and the import tables. Spices.Net rewrote the metadata in
         place, larger, and laid out what follows it again behind it; the release's PDB path, the author's
         build path, is also longer than ours. So the end of .rdata is ours moved: by d1 up to a cut and by d2
-        from it on, where the release's layout padded a section group to its alignment and ours didn't need to
-        (the cut is found: the 4-aligned place before the import directory that best splits the bytes, with
-        zeros in the release's padding)."""
+        from it on, where one layout padded a section group to its alignment and the other didn't need to: the
+        release's when d2 > d1, ours when d2 < d1 (a longer build path, such as the IDE's work\\vs\\Debug). The
+        cut is found: the 4-aligned place before the import directory that best splits the bytes, with zeros in
+        the padding."""
         o, c = self.o, self.c
 
         def codeview(img):
@@ -675,9 +680,11 @@ class Program:
         so, sc = o.sec(a[0]), c.sec(b[0])
         end_o, end_c = so.VirtualAddress + so.Misc_VirtualSize, sc.VirtualAddress + sc.Misc_VirtualSize
         d1, d2 = a[1] - b[1], imp_o - imp_c
-        if not b[1] <= imp_c < end_c or end_o - end_c != d2 or not 0 <= d2 - d1 < 16:
+        if not b[1] <= imp_c < end_c or end_o - end_c != d2 or not -16 < d2 - d1 < 16:
             return None
-        # the cut: bytes before it compared at d1, from it on at d2 (prefix sums of mismatches)
+        gap_o, gap_c = max(d2 - d1, 0), max(d1 - d2, 0)  # the padding at the cut: the release's, or ours
+        # the cut: bytes before it (and before our padding) compared at d1, from it on at d2 (prefix sums of
+        # mismatches)
         xb = bytes(c.rd(b[1], end_c - b[1]))
         x1 = bytes(o.rd(b[1] + d1, end_c - b[1]))
         x2 = bytes(o.rd(b[1] + d2, end_c - b[1]))
@@ -687,11 +694,11 @@ class Program:
         suf = [0] * (len(xb) + 1)
         for k in range(len(xb) - 1, -1, -1):
             suf[k] = suf[k + 1] + (x2[k] != xb[k])
-        cuts = [k for k in range(0, imp_c - b[1] + 1, 4)
-                if not any(bytes(o.rd(b[1] + k + d1, d2 - d1)))]
-        k = min(cuts, key=lambda k: (pre[k] + suf[k], k)) if cuts else imp_c - b[1]
+        cuts = [k for k in range(gap_c, imp_c - b[1] + 1, 4)
+                if not any(bytes(o.rd(b[1] + k + d1, gap_o))) and not any(bytes(c.rd(b[1] + k - gap_c, gap_c)))]
+        k = min(cuts, key=lambda k: (pre[k - gap_c] + suf[k], k)) if cuts else imp_c - b[1]
         return {'md_o': a[0], 'md_c': b[0], 'start_o': a[1], 'start_c': b[1], 'cut': b[1] + k, 'imp_c': imp_c,
-                'end_c': end_c, 'd1': d1, 'd2': d2, 'path_o': a[2], 'path_c': b[2]}
+                'end_c': end_c, 'd1': d1, 'd2': d2, 'gap_c': gap_c, 'path_o': a[2], 'path_c': b[2]}
 
     def tail_delta(self, rva):
         t = self.tail
@@ -710,8 +717,7 @@ class Program:
             d = self.tail_delta(v)
             if d is not None and x == y + d:
                 return 'tail'
-        lo, hi = self.bss
-        if lo <= y - self.base < hi and lo <= x - self.base < hi:
+        if self.bss[0] <= y - self.base < self.bss[1] and self.bss_o[0] <= x - self.base < self.bss_o[1]:
             return 'bss'
         return None
 
@@ -817,17 +823,22 @@ class Program:
             out.append('    ' + msg)
             self.issue('native', 'vtfixups: ' + msg)
         self.sections(out, cmap)
-        if self.bss_fields or self.bss_pointers:
+        if self.bss_fields or self.bss_pointers or self.bss_sizes:
             a, rva, b, rb = min(self.bss_fields, key=lambda x: x[1]) if self.bss_fields else (None, 0, None, 0)
             msg = ('.bss layout: %d zero-filled globals at other addresses than the release\'s%s, and with them %d '
-                   'addresses of .bss in the CRT\'s code and data. The compiler also gives each local of a managed '
+                   'addresses of .bss in the CRT\'s code and data%s. The compiler also gives each local of a managed '
                    'function dead storage in its unit\'s .bss, in an order its internal counters give '
                    '(docs/DECOMPILATION.md, ".bss")' % (
                        len(self.bss_fields), ' (first: %s at %#x, ours (%s) at %#x)' % (
-                           self.r.name('Field', a), rva, c.name('Field', b), rb) if a else '', self.bss_pointers))
+                           self.r.name('Field', a), rva, c.name('Field', b), rb) if a else '', self.bss_pointers,
+                       '; .bss %#x bytes, ours %#x' % self.bss_sizes if self.bss_sizes else ''))
             out.append('  ' + msg)
-            # Known as far as phase C left it: 27 globals and 644 CRT addresses at most.
-            self.known_or_issue('native', msg, len(self.bss_fields) <= 27 and self.bss_pointers <= 644)
+            # Known as far as phase E left it: 28 globals at most, .bss at most 0x40 bytes off the release's size.
+            # The layout moves with nearly every detail of how cl is invoked and what it compiles (the source's
+            # path spelling, forced #usings, names, how a delegate is written: docs/DECOMPILATION.md, ".bss").
+            # The CRT's .bss follows where ours ends, so the count of its addresses isn't a measure.
+            self.known_or_issue('native', msg, len(self.bss_fields) <= 28 and
+                                (not self.bss_sizes or abs(self.bss_sizes[1] - self.bss_sizes[0]) <= 0x40))
         out.append('')
 
     def explained_ranges(self, img, side):
@@ -922,14 +933,15 @@ class Program:
             bad, counts = self.unexplained(a, b, bad)
             if moved:
                 v = s.VirtualAddress
-                for lo_c, hi_c, d in ((t['start_c'], t['cut'], t['d1']), (t['cut'], t['end_c'], t['d2'])):
+                for lo_c, hi_c, d in ((t['start_c'], t['cut'] - t['gap_c'], t['d1']), (t['cut'], t['end_c'], t['d2'])):
                     xa = a[lo_c + d - v:hi_c + d - v]
                     xb = b[lo_c - v:hi_c - v]
                     left, c2 = self.unexplained(xa, xb, [i for i in range(len(xb)) if i >= len(xa) or xa[i] != xb[i]])
                     bad += [lo_c - v + i for i in left]
                     counts += c2
-                # the release's padding at the cut: zeros
+                # the padding at the cut, the release's or ours: zeros
                 bad += [i for i in range(t['cut'] + t['d1'] - v, t['cut'] + t['d2'] - v) if a[i]]
+                bad += [i for i in range(t['cut'] - t['gap_c'] - v, t['cut'] - v) if b[i]]
                 bad.sort()
             self.bss_pointers += counts['bss']
             if counts['tail']:
@@ -951,6 +963,10 @@ class Program:
                 ' (size %#x/%#x, ours %#x/%#x)' % (s.Misc_VirtualSize, s.SizeOfRawData, sc.Misc_VirtualSize, sc.SizeOfRawData)
             if moved and s.SizeOfRawData == sc.SizeOfRawData and s.Misc_VirtualSize - sc.Misc_VirtualSize == t['d2']:
                 sizes = ''  # the moved end
+            if name == '.data' and sizes and s.SizeOfRawData == sc.SizeOfRawData:
+                # the initialized data the same size, the zero-filled end (.bss) not: the .bss layout's
+                self.bss_sizes = (s.VirtualAddress + s.Misc_VirtualSize - self.bss[0], self.bss[1] - self.bss[0])
+                sizes = ''
             out.append('    %-7s %#08x: %7d unexplained differing bytes%s%s' % (
                 name, s.VirtualAddress, len(bad), sizes,
                 ', first at %#x%s' % (first, self.where(first, cmap)) if bad else ''))

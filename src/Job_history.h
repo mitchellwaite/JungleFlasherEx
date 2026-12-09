@@ -65,16 +65,16 @@ namespace JungleFlasher
 			System::Resources::ResourceManager *  resources = new System::Resources::ResourceManager(__typeof(JungleFlasher::Job_history));
 			this->listBox1 = new System::Windows::Forms::ListBox();
 			this->SuspendLayout();
-			//
+			// 
 			// listBox1
-			//
+			// 
 			this->listBox1->Location = System::Drawing::Point(16, 16);
 			this->listBox1->Name = S"listBox1";
 			this->listBox1->Size = System::Drawing::Size(264, 173);
 			this->listBox1->TabIndex = 0;
-			//
+			// 
 			// Job_history
-			//
+			// 
 			this->AutoScaleBaseSize = System::Drawing::Size(5, 13);
 			this->ClientSize = System::Drawing::Size(298, 216);
 			this->Controls->Add(this->listBox1);

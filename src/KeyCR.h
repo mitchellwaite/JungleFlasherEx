@@ -72,17 +72,26 @@ namespace JungleFlasher
 			this->button4 = new System::Windows::Forms::Button();
 			this->button5 = new System::Windows::Forms::Button();
 			this->SuspendLayout();
+			// 
+			// label1
+			// 
 			this->label1->Location = System::Drawing::Point(64, 73);
 			this->label1->Name = S"label1";
 			this->label1->Size = System::Drawing::Size(88, 16);
 			this->label1->TabIndex = 48;
 			this->label1->Text = S"C-R.bin";
-			this->label1->Click += new System::EventHandler(this, &KeyCR::label1_Click);
+			this->label1->Click += new System::EventHandler(this, label1_Click);
+			// 
+			// label15
+			// 
 			this->label15->Location = System::Drawing::Point(64, 25);
 			this->label15->Name = S"label15";
 			this->label15->Size = System::Drawing::Size(88, 16);
 			this->label15->TabIndex = 47;
 			this->label15->Text = S"Key.bin";
+			// 
+			// button3
+			// 
 			this->button3->DialogResult = System::Windows::Forms::DialogResult::Cancel;
 			this->button3->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button3->Location = System::Drawing::Point(136, 128);
@@ -90,6 +99,9 @@ namespace JungleFlasher
 			this->button3->Size = System::Drawing::Size(80, 24);
 			this->button3->TabIndex = 46;
 			this->button3->Text = S"Cancel";
+			// 
+			// button1
+			// 
 			this->button1->DialogResult = System::Windows::Forms::DialogResult::OK;
 			this->button1->Enabled = false;
 			this->button1->FlatStyle = System::Windows::Forms::FlatStyle::System;
@@ -98,6 +110,9 @@ namespace JungleFlasher
 			this->button1->Size = System::Drawing::Size(80, 24);
 			this->button1->TabIndex = 45;
 			this->button1->Text = S"OK";
+			// 
+			// textBox8
+			// 
 			this->textBox8->AllowDrop = true;
 			this->textBox8->Location = System::Drawing::Point(64, 41);
 			this->textBox8->Name = S"textBox8";
@@ -105,9 +120,12 @@ namespace JungleFlasher
 			this->textBox8->Size = System::Drawing::Size(424, 20);
 			this->textBox8->TabIndex = 42;
 			this->textBox8->Text = S"";
-			this->textBox8->DragDrop += new System::Windows::Forms::DragEventHandler(this, &KeyCR::textBox8_DragDrop);
-			this->textBox8->TextChanged += new System::EventHandler(this, &KeyCR::textBox8_TextChanged);
-			this->textBox8->DragEnter += new System::Windows::Forms::DragEventHandler(this, &KeyCR::textBox8_DragEnter);
+			this->textBox8->DragDrop += new System::Windows::Forms::DragEventHandler(this, textBox8_DragDrop);
+			this->textBox8->TextChanged += new System::EventHandler(this, textBox8_TextChanged);
+			this->textBox8->DragEnter += new System::Windows::Forms::DragEventHandler(this, textBox8_DragEnter);
+			// 
+			// textBox5
+			// 
 			this->textBox5->AllowDrop = true;
 			this->textBox5->Location = System::Drawing::Point(64, 89);
 			this->textBox5->Name = S"textBox5";
@@ -115,23 +133,32 @@ namespace JungleFlasher
 			this->textBox5->Size = System::Drawing::Size(424, 20);
 			this->textBox5->TabIndex = 39;
 			this->textBox5->Text = S"";
-			this->textBox5->DragDrop += new System::Windows::Forms::DragEventHandler(this, &KeyCR::textBox5_DragDrop);
-			this->textBox5->TextChanged += new System::EventHandler(this, &KeyCR::textBox5_TextChanged);
-			this->textBox5->DragEnter += new System::Windows::Forms::DragEventHandler(this, &KeyCR::textBox5_DragEnter);
+			this->textBox5->DragDrop += new System::Windows::Forms::DragEventHandler(this, textBox5_DragDrop);
+			this->textBox5->TextChanged += new System::EventHandler(this, textBox5_TextChanged);
+			this->textBox5->DragEnter += new System::Windows::Forms::DragEventHandler(this, textBox5_DragEnter);
+			// 
+			// button4
+			// 
 			this->button4->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button4->Location = System::Drawing::Point(16, 41);
 			this->button4->Name = S"button4";
 			this->button4->Size = System::Drawing::Size(36, 20);
 			this->button4->TabIndex = 41;
 			this->button4->Text = S"...";
-			this->button4->Click += new System::EventHandler(this, &KeyCR::button4_Click);
+			this->button4->Click += new System::EventHandler(this, button4_Click);
+			// 
+			// button5
+			// 
 			this->button5->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button5->Location = System::Drawing::Point(16, 89);
 			this->button5->Name = S"button5";
 			this->button5->Size = System::Drawing::Size(36, 20);
 			this->button5->TabIndex = 40;
 			this->button5->Text = S"...";
-			this->button5->Click += new System::EventHandler(this, &KeyCR::button5_Click);
+			this->button5->Click += new System::EventHandler(this, button5_Click);
+			// 
+			// KeyCR
+			// 
 			this->AutoScaleBaseSize = System::Drawing::Size(5, 13);
 			this->ClientSize = System::Drawing::Size(504, 166);
 			this->ControlBox = false;
@@ -149,8 +176,9 @@ namespace JungleFlasher
 			this->ShowInTaskbar = false;
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterParent;
 			this->Text = S"Load RGH Exports";
-			this->Load += new System::EventHandler(this, &KeyCR::KeyCR_Load);
+			this->Load += new System::EventHandler(this, KeyCR_Load);
 			this->ResumeLayout(false);
+
 		}
 
 	private: void label1_Click(System::Object* sender, System::EventArgs* e)

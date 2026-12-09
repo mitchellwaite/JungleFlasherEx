@@ -52,6 +52,9 @@ namespace JungleFlasher
 			this->textBox8 = new System::Windows::Forms::TextBox();
 			this->button4 = new System::Windows::Forms::Button();
 			this->SuspendLayout();
+			// 
+			// button3
+			// 
 			this->button3->DialogResult = System::Windows::Forms::DialogResult::Cancel;
 			this->button3->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button3->Location = System::Drawing::Point(101, 56);
@@ -59,6 +62,9 @@ namespace JungleFlasher
 			this->button3->Size = System::Drawing::Size(80, 24);
 			this->button3->TabIndex = 6;
 			this->button3->Text = S"Cancel";
+			// 
+			// button1
+			// 
 			this->button1->DialogResult = System::Windows::Forms::DialogResult::OK;
 			this->button1->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button1->Location = System::Drawing::Point(205, 56);
@@ -66,18 +72,27 @@ namespace JungleFlasher
 			this->button1->Size = System::Drawing::Size(80, 24);
 			this->button1->TabIndex = 5;
 			this->button1->Text = S"OK";
+			// 
+			// textBox8
+			// 
 			this->textBox8->Location = System::Drawing::Point(64, 16);
 			this->textBox8->Name = S"textBox8";
 			this->textBox8->Size = System::Drawing::Size(304, 20);
 			this->textBox8->TabIndex = 28;
 			this->textBox8->Text = S"";
+			// 
+			// button4
+			// 
 			this->button4->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button4->Location = System::Drawing::Point(16, 16);
 			this->button4->Name = S"button4";
 			this->button4->Size = System::Drawing::Size(36, 20);
 			this->button4->TabIndex = 27;
 			this->button4->Text = S"...";
-			this->button4->Click += new System::EventHandler(this, &WorkingFolder::button4_Click);
+			this->button4->Click += new System::EventHandler(this, button4_Click);
+			// 
+			// WorkingFolder
+			// 
 			this->AutoScaleBaseSize = System::Drawing::Size(5, 13);
 			this->ClientSize = System::Drawing::Size(386, 94);
 			this->ControlBox = false;
@@ -86,12 +101,13 @@ namespace JungleFlasher
 			this->Controls->Add(this->button3);
 			this->Controls->Add(this->button1);
 			this->FormBorderStyle = System::Windows::Forms::FormBorderStyle::FixedSingle;
-			this->Icon = __try_cast<System::Drawing::Icon*>(resources->GetObject(S"$this.Icon"));
+			this->Icon = (__try_cast<System::Drawing::Icon *  >(resources->GetObject(S"$this.Icon")));
 			this->Name = S"WorkingFolder";
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterParent;
 			this->Text = S"Set Working Folder";
-			this->Load += new System::EventHandler(this, &WorkingFolder::WorkingFolder_Load);
+			this->Load += new System::EventHandler(this, WorkingFolder_Load);
 			this->ResumeLayout(false);
+
 		}
 
 	private: void button4_Click(System::Object* sender, System::EventArgs* e)

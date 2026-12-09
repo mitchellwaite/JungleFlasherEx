@@ -162,9 +162,9 @@ namespace JungleFlasher
 	protected:
 		void Dispose(Boolean disposing)
 		{
-			if (disposing && icontainer_0)
+			if (disposing && components)
 			{
-				icontainer_0->Dispose();
+				components->Dispose();
 			}
 			__super::Dispose(disposing);
 		}
@@ -519,8 +519,8 @@ namespace JungleFlasher
 	private: System::Windows::Forms::Button* button9;
 	private: System::Windows::Forms::Button* button10;
 	private: System::Windows::Forms::Button* button25;
-	private: AxSHDocVw::AxWebBrowser* axWebBrowser_0;
-	private: AxSHDocVw::AxWebBrowser* axWebBrowser_1;
+	private: AxSHDocVw::AxWebBrowser* axWebBrowser1;
+	private: AxSHDocVw::AxWebBrowser* axWebBrowser2;
 	private: System::Windows::Forms::PictureBox* pictureBox3;
 	private: System::Windows::Forms::TabPage* tabPage5;
 	private: System::Windows::Forms::Button* button30;
@@ -600,7 +600,7 @@ namespace JungleFlasher
 	private: System::Windows::Forms::MenuItem* menuItem_50;
 	private: System::Windows::Forms::MenuItem* menuItem_51;
 	private: System::Windows::Forms::MenuItem* menuItem_52;
-	private: System::ComponentModel::IContainer* icontainer_0;
+	private: System::ComponentModel::IContainer* components;
 	public: System::String* string_0;
 	public: bool bool_0;
 	public: bool bool_1;
@@ -664,7 +664,7 @@ namespace JungleFlasher
 	private:
 		void InitializeComponent(void)
 		{
-			this->icontainer_0 = new System::ComponentModel::Container();
+			this->components = new System::ComponentModel::Container();
 			System::Resources::ResourceManager *  resources = new System::Resources::ResourceManager(__typeof(JungleFlasher::Form1));
 			this->tabControl1 = new System::Windows::Forms::TabControl();
 			this->tabPage9 = new System::Windows::Forms::TabPage();
@@ -694,8 +694,8 @@ namespace JungleFlasher
 			this->label16 = new System::Windows::Forms::Label();
 			this->label8 = new System::Windows::Forms::Label();
 			this->label101 = new System::Windows::Forms::Label();
-			this->axWebBrowser_0 = new AxSHDocVw::AxWebBrowser();
-			this->axWebBrowser_1 = new AxSHDocVw::AxWebBrowser();
+			this->axWebBrowser1 = new AxSHDocVw::AxWebBrowser();
+			this->axWebBrowser2 = new AxSHDocVw::AxWebBrowser();
 			this->textBox19 = new System::Windows::Forms::TextBox();
 			this->tabControl2 = new System::Windows::Forms::TabControl();
 			this->tabPage10 = new System::Windows::Forms::TabPage();
@@ -1007,7 +1007,7 @@ namespace JungleFlasher
 			this->checkBox7 = new System::Windows::Forms::CheckBox();
 			this->checkBox6 = new System::Windows::Forms::CheckBox();
 			this->textBox6 = new System::Windows::Forms::TextBox();
-			this->toolTip_0 = new System::Windows::Forms::ToolTip(this->icontainer_0);
+			this->toolTip_0 = new System::Windows::Forms::ToolTip(this->components);
 			this->pictureBox3 = new System::Windows::Forms::PictureBox();
 			this->button48 = new System::Windows::Forms::Button();
 			this->button47 = new System::Windows::Forms::Button();
@@ -1024,8 +1024,8 @@ namespace JungleFlasher
 			this->menuItem_36 = new System::Windows::Forms::MenuItem();
 			this->tabControl1->SuspendLayout();
 			this->tabPage9->SuspendLayout();
-			(__try_cast<System::ComponentModel::ISupportInitialize*>(this->axWebBrowser_0))->BeginInit();
-			(__try_cast<System::ComponentModel::ISupportInitialize*>(this->axWebBrowser_1))->BeginInit();
+			(__try_cast<System::ComponentModel::ISupportInitialize *  >(this->axWebBrowser1))->BeginInit();
+			(__try_cast<System::ComponentModel::ISupportInitialize *  >(this->axWebBrowser2))->BeginInit();
 			this->tabControl2->SuspendLayout();
 			this->tabPage10->SuspendLayout();
 			this->tabControl3->SuspendLayout();
@@ -1062,6 +1062,9 @@ namespace JungleFlasher
 			this->tabPage5->SuspendLayout();
 			this->groupBox18->SuspendLayout();
 			this->SuspendLayout();
+			// 
+			// tabControl1
+			// 
 			this->tabControl1->AllowDrop = true;
 			this->tabControl1->Controls->Add(this->tabPage9);
 			this->tabControl1->Location = System::Drawing::Point(8, 16);
@@ -1069,6 +1072,9 @@ namespace JungleFlasher
 			this->tabControl1->SelectedIndex = 0;
 			this->tabControl1->Size = System::Drawing::Size(552, 144);
 			this->tabControl1->TabIndex = 0;
+			// 
+			// tabPage9
+			// 
 			this->tabPage9->AllowDrop = true;
 			this->tabPage9->ContextMenu = this->contextMenu_2;
 			this->tabPage9->Controls->Add(this->label40);
@@ -1094,8 +1100,11 @@ namespace JungleFlasher
 			this->tabPage9->Size = System::Drawing::Size(544, 118);
 			this->tabPage9->TabIndex = 4;
 			this->tabPage9->Text = S"Source";
-			this->tabPage9->DragEnter += new System::Windows::Forms::DragEventHandler(this, &Form1::tabPage12_DragEnter);
-			this->tabPage9->DragDrop += new System::Windows::Forms::DragEventHandler(this, &Form1::tabPage12_DragDrop);
+			this->tabPage9->DragEnter += new System::Windows::Forms::DragEventHandler(this, tabPage12_DragEnter);
+			this->tabPage9->DragDrop += new System::Windows::Forms::DragEventHandler(this, tabPage12_DragDrop);
+			// 
+			// contextMenu_2
+			// 
 			System::Windows::Forms::MenuItem* __mcTemp__1[] = new System::Windows::Forms::MenuItem*[7];
 			__mcTemp__1[0] = this->menuItem_5;
 			__mcTemp__1[1] = this->menuItem_6;
@@ -1105,57 +1114,96 @@ namespace JungleFlasher
 			__mcTemp__1[5] = this->menuItem_19;
 			__mcTemp__1[6] = this->menuItem_33;
 			this->contextMenu_2->MenuItems->AddRange(__mcTemp__1);
+			// 
+			// menuItem_5
+			// 
 			this->menuItem_5->Index = 0;
 			this->menuItem_5->Text = S"Load f/w";
-			this->menuItem_5->Click += new System::EventHandler(this, &Form1::menuItem_5_Click);
+			this->menuItem_5->Click += new System::EventHandler(this, menuItem_5_Click);
+			// 
+			// menuItem_6
+			// 
 			this->menuItem_6->Enabled = false;
 			this->menuItem_6->Index = 1;
 			this->menuItem_6->Text = S"Clear Source";
-			this->menuItem_6->Click += new System::EventHandler(this, &Form1::menuItem_6_Click);
+			this->menuItem_6->Click += new System::EventHandler(this, menuItem_6_Click);
+			// 
+			// menuItem_7
+			// 
 			this->menuItem_7->Enabled = false;
 			this->menuItem_7->Index = 2;
 			this->menuItem_7->Text = S"Update d/b";
-			this->menuItem_7->Click += new System::EventHandler(this, &Form1::menuItem_7_Click);
+			this->menuItem_7->Click += new System::EventHandler(this, menuItem_7_Click);
+			// 
+			// menuItem_12
+			// 
 			this->menuItem_12->Index = 3;
 			this->menuItem_12->Text = S"Open Key d/b";
-			this->menuItem_12->Click += new System::EventHandler(this, &Form1::menuItem_12_Click);
+			this->menuItem_12->Click += new System::EventHandler(this, menuItem_12_Click);
+			// 
+			// menuItem_13
+			// 
 			this->menuItem_13->Enabled = false;
 			this->menuItem_13->Index = 4;
 			this->menuItem_13->Text = S"History";
-			this->menuItem_13->Click += new System::EventHandler(this, &Form1::menuItem_13_Click);
+			this->menuItem_13->Click += new System::EventHandler(this, menuItem_13_Click);
+			// 
+			// menuItem_19
+			// 
 			this->menuItem_19->Enabled = false;
 			this->menuItem_19->Index = 5;
 			this->menuItem_19->Text = S"Verify Key";
-			this->menuItem_19->Click += new System::EventHandler(this, &Form1::menuItem_19_Click);
+			this->menuItem_19->Click += new System::EventHandler(this, menuItem_19_Click);
+			// 
+			// menuItem_33
+			// 
 			this->menuItem_33->Enabled = false;
 			this->menuItem_33->Index = 6;
 			this->menuItem_33->Text = S"Auto LT-Plus";
-			this->menuItem_33->Click += new System::EventHandler(this, &Form1::menuItem_33_Click);
-			this->label40->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point, 0);
+			this->menuItem_33->Click += new System::EventHandler(this, menuItem_33_Click);
+			// 
+			// label40
+			// 
+			this->label40->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->label40->Location = System::Drawing::Point(320, 96);
 			this->label40->Name = S"label40";
 			this->label40->Size = System::Drawing::Size(216, 16);
 			this->label40->TabIndex = 29;
-			this->label44->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, 0);
+			// 
+			// label44
+			// 
+			this->label44->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->label44->Location = System::Drawing::Point(48, 96);
 			this->label44->Name = S"label44";
 			this->label44->Size = System::Drawing::Size(208, 16);
 			this->label44->TabIndex = 32;
+			// 
+			// label43
+			// 
 			this->label43->Location = System::Drawing::Point(16, 96);
 			this->label43->Name = S"label43";
 			this->label43->Size = System::Drawing::Size(40, 16);
 			this->label43->TabIndex = 31;
 			this->label43->Text = S"OSIG:";
+			// 
+			// label41
+			// 
 			this->label41->Location = System::Drawing::Point(256, 96);
 			this->label41->Name = S"label41";
 			this->label41->Size = System::Drawing::Size(72, 16);
 			this->label41->TabIndex = 30;
 			this->label41->Text = S"Spoofed As:";
 			this->label41->Visible = false;
+			// 
+			// label37
+			// 
 			this->label37->Location = System::Drawing::Point(376, 48);
 			this->label37->Name = S"label37";
 			this->label37->Size = System::Drawing::Size(48, 16);
 			this->label37->TabIndex = 26;
+			// 
+			// textBox15
+			// 
 			this->textBox15->BackColor = System::Drawing::SystemColors::Window;
 			this->textBox15->Location = System::Drawing::Point(16, 16);
 			this->textBox15->Name = S"textBox15";
@@ -1163,6 +1211,9 @@ namespace JungleFlasher
 			this->textBox15->Size = System::Drawing::Size(512, 20);
 			this->textBox15->TabIndex = 25;
 			this->textBox15->Text = S"";
+			// 
+			// textBox14
+			// 
 			this->textBox14->BackColor = System::Drawing::SystemColors::Window;
 			this->textBox14->Location = System::Drawing::Point(88, 130);
 			this->textBox14->Name = S"textBox14";
@@ -1171,11 +1222,17 @@ namespace JungleFlasher
 			this->textBox14->TabIndex = 24;
 			this->textBox14->Text = S"";
 			this->textBox14->Visible = false;
+			// 
+			// label19
+			// 
 			this->label19->Location = System::Drawing::Point(304, 48);
 			this->label19->Name = S"label19";
 			this->label19->Size = System::Drawing::Size(72, 16);
 			this->label19->TabIndex = 12;
 			this->label19->Text = S"DVD Key @";
+			// 
+			// textBox9
+			// 
 			this->textBox9->BackColor = System::Drawing::SystemColors::Window;
 			this->textBox9->Location = System::Drawing::Point(296, 64);
 			this->textBox9->Name = S"textBox9";
@@ -1183,75 +1240,117 @@ namespace JungleFlasher
 			this->textBox9->Size = System::Drawing::Size(232, 20);
 			this->textBox9->TabIndex = 11;
 			this->textBox9->Text = S"";
+			// 
+			// label15
+			// 
 			this->label15->Location = System::Drawing::Point(184, 48);
 			this->label15->Name = S"label15";
 			this->label15->Size = System::Drawing::Size(120, 16);
 			this->label15->TabIndex = 9;
 			this->label15->Text = S"Firmware Type";
+			// 
+			// label7
+			// 
 			this->label7->Location = System::Drawing::Point(64, 68);
 			this->label7->Name = S"label7";
 			this->label7->Size = System::Drawing::Size(64, 16);
 			this->label7->TabIndex = 5;
+			// 
+			// label6
+			// 
 			this->label6->Location = System::Drawing::Point(16, 68);
 			this->label6->Name = S"label6";
 			this->label6->Size = System::Drawing::Size(48, 16);
 			this->label6->TabIndex = 4;
+			// 
+			// label5
+			// 
 			this->label5->Location = System::Drawing::Point(128, 48);
 			this->label5->Name = S"label5";
 			this->label5->Size = System::Drawing::Size(64, 16);
 			this->label5->TabIndex = 3;
 			this->label5->Text = S"Rev";
+			// 
+			// label4
+			// 
 			this->label4->Location = System::Drawing::Point(64, 48);
 			this->label4->Name = S"label4";
 			this->label4->Size = System::Drawing::Size(64, 16);
 			this->label4->TabIndex = 2;
 			this->label4->Text = S"Model ";
+			// 
+			// label3
+			// 
 			this->label3->Location = System::Drawing::Point(16, 48);
 			this->label3->Name = S"label3";
 			this->label3->Size = System::Drawing::Size(72, 16);
 			this->label3->TabIndex = 1;
 			this->label3->Text = S"Vendor";
+			// 
+			// label16
+			// 
 			this->label16->Location = System::Drawing::Point(184, 68);
 			this->label16->Name = S"label16";
 			this->label16->Size = System::Drawing::Size(120, 24);
 			this->label16->TabIndex = 10;
+			// 
+			// label8
+			// 
 			this->label8->Location = System::Drawing::Point(128, 68);
 			this->label8->Name = S"label8";
 			this->label8->Size = System::Drawing::Size(64, 16);
 			this->label8->TabIndex = 6;
+			// 
+			// label101
+			// 
 			this->label101->Location = System::Drawing::Point(432, 48);
 			this->label101->Name = S"label101";
 			this->label101->Size = System::Drawing::Size(90, 16);
 			this->label101->TabIndex = 36;
-			this->axWebBrowser_0->Enabled = true;
-			this->axWebBrowser_0->Location = System::Drawing::Point(678, 6);
-			this->axWebBrowser_0->OcxState = __try_cast<System::Windows::Forms::AxHost::State*>(resources->GetObject(S"axWebBrowser1.OcxState"));
-			this->axWebBrowser_0->Size = System::Drawing::Size(564, 164);
-			this->axWebBrowser_0->TabIndex = 74;
-			this->axWebBrowser_0->NewWindow3 += new AxSHDocVw::DWebBrowserEvents2_NewWindow3EventHandler(this, &Form1::axWebBrowser_0_NewWindow3);
-			this->axWebBrowser_0->NavigateError += new AxSHDocVw::DWebBrowserEvents2_NavigateErrorEventHandler(this, &Form1::axWebBrowser_0_NavigateError);
-			this->axWebBrowser_0->NavigateComplete2 += new AxSHDocVw::DWebBrowserEvents2_NavigateComplete2EventHandler(this, &Form1::axWebBrowser_0_NavigateComplete2);
-			this->axWebBrowser_1->ContainingControl = this;
-			this->axWebBrowser_1->Enabled = true;
-			this->axWebBrowser_1->Location = System::Drawing::Point(8, 8);
-			this->axWebBrowser_1->OcxState = __try_cast<System::Windows::Forms::AxHost::State*>(resources->GetObject(S"axWebBrowser2.OcxState"));
-			this->axWebBrowser_1->Size = System::Drawing::Size(640, 328);
-			this->axWebBrowser_1->TabIndex = 74;
-			this->axWebBrowser_1->NewWindow3 += new AxSHDocVw::DWebBrowserEvents2_NewWindow3EventHandler(this, &Form1::axWebBrowser_1_NewWindow3);
-			this->axWebBrowser_1->NavigateError += new AxSHDocVw::DWebBrowserEvents2_NavigateErrorEventHandler(this, &Form1::axWebBrowser_1_NavigateError);
+			// 
+			// axWebBrowser1
+			// 
+			this->axWebBrowser1->Enabled = true;
+			this->axWebBrowser1->Location = System::Drawing::Point(678, 6);
+			this->axWebBrowser1->OcxState = (__try_cast<System::Windows::Forms::AxHost::State *  >(resources->GetObject(S"axWebBrowser1.OcxState")));
+			this->axWebBrowser1->Size = System::Drawing::Size(564, 164);
+			this->axWebBrowser1->TabIndex = 74;
+			this->axWebBrowser1->NewWindow3 += new AxSHDocVw::DWebBrowserEvents2_NewWindow3EventHandler(this, axWebBrowser_0_NewWindow3);
+			this->axWebBrowser1->NavigateError += new AxSHDocVw::DWebBrowserEvents2_NavigateErrorEventHandler(this, axWebBrowser_0_NavigateError);
+			this->axWebBrowser1->NavigateComplete2 += new AxSHDocVw::DWebBrowserEvents2_NavigateComplete2EventHandler(this, axWebBrowser_0_NavigateComplete2);
+			// 
+			// axWebBrowser2
+			// 
+			this->axWebBrowser2->ContainingControl = this;
+			this->axWebBrowser2->Enabled = true;
+			this->axWebBrowser2->Location = System::Drawing::Point(8, 8);
+			this->axWebBrowser2->OcxState = (__try_cast<System::Windows::Forms::AxHost::State *  >(resources->GetObject(S"axWebBrowser2.OcxState")));
+			this->axWebBrowser2->Size = System::Drawing::Size(640, 328);
+			this->axWebBrowser2->TabIndex = 74;
+			this->axWebBrowser2->NewWindow3 += new AxSHDocVw::DWebBrowserEvents2_NewWindow3EventHandler(this, axWebBrowser_1_NewWindow3);
+			this->axWebBrowser2->NavigateError += new AxSHDocVw::DWebBrowserEvents2_NavigateErrorEventHandler(this, axWebBrowser_1_NavigateError);
+			// 
+			// textBox19
+			// 
 			this->textBox19->BackColor = System::Drawing::SystemColors::Window;
 			this->textBox19->Location = System::Drawing::Point(368, 432);
 			this->textBox19->Name = S"textBox19";
 			this->textBox19->Size = System::Drawing::Size(112, 20);
 			this->textBox19->TabIndex = 29;
 			this->textBox19->Text = S"EasyToFindSource";
-			this->textBox19->TextChanged += new System::EventHandler(this, &Form1::textBox19_TextChanged);
+			this->textBox19->TextChanged += new System::EventHandler(this, textBox19_TextChanged);
+			// 
+			// tabControl2
+			// 
 			this->tabControl2->Controls->Add(this->tabPage10);
 			this->tabControl2->Location = System::Drawing::Point(8, 208);
 			this->tabControl2->Name = S"tabControl2";
 			this->tabControl2->SelectedIndex = 0;
 			this->tabControl2->Size = System::Drawing::Size(552, 144);
 			this->tabControl2->TabIndex = 3;
+			// 
+			// tabPage10
+			// 
 			this->tabPage10->AllowDrop = true;
 			this->tabPage10->ContextMenu = this->contextMenu_1;
 			this->tabPage10->Controls->Add(this->label71);
@@ -1276,8 +1375,11 @@ namespace JungleFlasher
 			this->tabPage10->Size = System::Drawing::Size(544, 118);
 			this->tabPage10->TabIndex = 4;
 			this->tabPage10->Text = S"Target";
-			this->tabPage10->DragEnter += new System::Windows::Forms::DragEventHandler(this, &Form1::tabPage13_DragEnter);
-			this->tabPage10->DragDrop += new System::Windows::Forms::DragEventHandler(this, &Form1::tabPage13_DragDrop);
+			this->tabPage10->DragEnter += new System::Windows::Forms::DragEventHandler(this, tabPage13_DragEnter);
+			this->tabPage10->DragDrop += new System::Windows::Forms::DragEventHandler(this, tabPage13_DragDrop);
+			// 
+			// contextMenu_1
+			// 
 			System::Windows::Forms::MenuItem* __mcTemp__2[] = new System::Windows::Forms::MenuItem*[7];
 			__mcTemp__2[0] = this->menuItem_2;
 			__mcTemp__2[1] = this->menuItem_3;
@@ -1287,43 +1389,73 @@ namespace JungleFlasher
 			__mcTemp__2[5] = this->menuItem_32;
 			__mcTemp__2[6] = this->menuItem_37;
 			this->contextMenu_1->MenuItems->AddRange(__mcTemp__2);
+			// 
+			// menuItem_2
+			// 
 			this->menuItem_2->Index = 0;
 			this->menuItem_2->Text = S"Load f/w";
-			this->menuItem_2->Click += new System::EventHandler(this, &Form1::menuItem_2_Click);
+			this->menuItem_2->Click += new System::EventHandler(this, menuItem_2_Click);
+			// 
+			// menuItem_3
+			// 
 			this->menuItem_3->Index = 1;
 			this->menuItem_3->Text = S"Load iXtreme";
-			this->menuItem_3->Click += new System::EventHandler(this, &Form1::menuItem_3_Click);
+			this->menuItem_3->Click += new System::EventHandler(this, menuItem_3_Click);
+			// 
+			// menuItem_4
+			// 
 			this->menuItem_4->Enabled = false;
 			this->menuItem_4->Index = 2;
 			this->menuItem_4->Text = S"Clear Target";
-			this->menuItem_4->Click += new System::EventHandler(this, &Form1::menuItem_4_Click);
+			this->menuItem_4->Click += new System::EventHandler(this, menuItem_4_Click);
+			// 
+			// menuItem_11
+			// 
 			this->menuItem_11->Enabled = false;
 			this->menuItem_11->Index = 3;
 			this->menuItem_11->Text = S"Save Dummy";
-			this->menuItem_11->Click += new System::EventHandler(this, &Form1::menuItem_11_Click);
+			this->menuItem_11->Click += new System::EventHandler(this, menuItem_11_Click);
+			// 
+			// menuItem_20
+			// 
 			this->menuItem_20->Enabled = false;
 			this->menuItem_20->Index = 4;
 			this->menuItem_20->Text = S"Verify Key";
-			this->menuItem_20->Click += new System::EventHandler(this, &Form1::menuItem_20_Click);
+			this->menuItem_20->Click += new System::EventHandler(this, menuItem_20_Click);
+			// 
+			// menuItem_32
+			// 
 			this->menuItem_32->Enabled = false;
 			this->menuItem_32->Index = 5;
 			this->menuItem_32->Text = S"Write Key";
 			this->menuItem_32->Visible = false;
-			this->menuItem_32->Click += new System::EventHandler(this, &Form1::menuItem_32_Click);
+			this->menuItem_32->Click += new System::EventHandler(this, menuItem_32_Click);
+			// 
+			// menuItem_37
+			// 
 			this->menuItem_37->Enabled = false;
 			this->menuItem_37->Index = 6;
 			this->menuItem_37->Text = S"Key C/R";
 			this->menuItem_37->Visible = false;
-			this->menuItem_37->Click += new System::EventHandler(this, &Form1::menuItem_37_Click);
+			this->menuItem_37->Click += new System::EventHandler(this, menuItem_37_Click);
+			// 
+			// label71
+			// 
 			this->label71->Location = System::Drawing::Point(432, 48);
 			this->label71->Name = S"label71";
 			this->label71->Size = System::Drawing::Size(90, 16);
 			this->label71->TabIndex = 35;
-			this->label50->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point, 0);
+			// 
+			// label50
+			// 
+			this->label50->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->label50->Location = System::Drawing::Point(320, 96);
 			this->label50->Name = S"label50";
 			this->label50->Size = System::Drawing::Size(216, 16);
 			this->label50->TabIndex = 33;
+			// 
+			// textBox11
+			// 
 			this->textBox11->BackColor = System::Drawing::SystemColors::Window;
 			this->textBox11->Location = System::Drawing::Point(296, 64);
 			this->textBox11->Name = S"textBox11";
@@ -1331,21 +1463,33 @@ namespace JungleFlasher
 			this->textBox11->Size = System::Drawing::Size(232, 20);
 			this->textBox11->TabIndex = 21;
 			this->textBox11->Text = S"";
-			this->textBox11->TextChanged += new System::EventHandler(this, &Form1::textBox11_TextChanged);
+			this->textBox11->TextChanged += new System::EventHandler(this, textBox11_TextChanged);
+			// 
+			// label55
+			// 
 			this->label55->Location = System::Drawing::Point(376, 48);
 			this->label55->Name = S"label55";
 			this->label55->Size = System::Drawing::Size(48, 16);
 			this->label55->TabIndex = 34;
-			this->label48->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, 0);
+			// 
+			// label48
+			// 
+			this->label48->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->label48->Location = System::Drawing::Point(48, 96);
 			this->label48->Name = S"label48";
 			this->label48->Size = System::Drawing::Size(208, 16);
 			this->label48->TabIndex = 33;
+			// 
+			// label47
+			// 
 			this->label47->Location = System::Drawing::Point(16, 96);
 			this->label47->Name = S"label47";
 			this->label47->Size = System::Drawing::Size(40, 16);
 			this->label47->TabIndex = 32;
 			this->label47->Text = S"OSIG:";
+			// 
+			// textBox17
+			// 
 			this->textBox17->BackColor = System::Drawing::SystemColors::Window;
 			this->textBox17->Location = System::Drawing::Point(16, 16);
 			this->textBox17->Name = S"textBox17";
@@ -1353,67 +1497,106 @@ namespace JungleFlasher
 			this->textBox17->Size = System::Drawing::Size(512, 20);
 			this->textBox17->TabIndex = 26;
 			this->textBox17->Text = S"";
+			// 
+			// label17
+			// 
 			this->label17->Location = System::Drawing::Point(184, 68);
 			this->label17->Name = S"label17";
 			this->label17->Size = System::Drawing::Size(128, 24);
 			this->label17->TabIndex = 18;
+			// 
+			// label18
+			// 
 			this->label18->Location = System::Drawing::Point(184, 48);
 			this->label18->Name = S"label18";
 			this->label18->Size = System::Drawing::Size(120, 16);
 			this->label18->TabIndex = 17;
 			this->label18->Text = S"Firmware Type";
+			// 
+			// label9
+			// 
 			this->label9->Location = System::Drawing::Point(128, 68);
 			this->label9->Name = S"label9";
 			this->label9->Size = System::Drawing::Size(64, 16);
 			this->label9->TabIndex = 14;
+			// 
+			// label10
+			// 
 			this->label10->Location = System::Drawing::Point(64, 68);
 			this->label10->Name = S"label10";
 			this->label10->Size = System::Drawing::Size(72, 16);
 			this->label10->TabIndex = 13;
+			// 
+			// label11
+			// 
 			this->label11->Location = System::Drawing::Point(16, 68);
 			this->label11->Name = S"label11";
 			this->label11->Size = System::Drawing::Size(72, 16);
 			this->label11->TabIndex = 12;
+			// 
+			// label12
+			// 
 			this->label12->Location = System::Drawing::Point(128, 48);
 			this->label12->Name = S"label12";
 			this->label12->Size = System::Drawing::Size(64, 16);
 			this->label12->TabIndex = 11;
 			this->label12->Text = S"Rev";
+			// 
+			// label13
+			// 
 			this->label13->Location = System::Drawing::Point(64, 48);
 			this->label13->Name = S"label13";
 			this->label13->Size = System::Drawing::Size(64, 16);
 			this->label13->TabIndex = 10;
 			this->label13->Text = S"Model ";
+			// 
+			// label14
+			// 
 			this->label14->Location = System::Drawing::Point(16, 48);
 			this->label14->Name = S"label14";
 			this->label14->Size = System::Drawing::Size(48, 16);
 			this->label14->TabIndex = 9;
 			this->label14->Text = S"Vendor";
+			// 
+			// label20
+			// 
 			this->label20->Location = System::Drawing::Point(304, 48);
 			this->label20->Name = S"label20";
 			this->label20->Size = System::Drawing::Size(72, 16);
 			this->label20->TabIndex = 22;
 			this->label20->Text = S"DVD Key @";
+			// 
+			// label49
+			// 
 			this->label49->Location = System::Drawing::Point(256, 96);
 			this->label49->Name = S"label49";
 			this->label49->Size = System::Drawing::Size(72, 16);
 			this->label49->TabIndex = 33;
 			this->label49->Text = S"Spoofed As:";
 			this->label49->Visible = false;
+			// 
+			// textBox5
+			// 
 			this->textBox5->BackColor = System::Drawing::SystemColors::Window;
 			this->textBox5->Location = System::Drawing::Point(504, 432);
 			this->textBox5->Name = S"textBox5";
 			this->textBox5->Size = System::Drawing::Size(112, 20);
 			this->textBox5->TabIndex = 28;
 			this->textBox5->Text = S"EasyToFindTarget";
-			this->textBox5->TextChanged += new System::EventHandler(this, &Form1::textBox5_TextChanged);
+			this->textBox5->TextChanged += new System::EventHandler(this, textBox5_TextChanged);
+			// 
+			// OpenSource
+			// 
 			this->OpenSource->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->OpenSource->Location = System::Drawing::Point(568, 120);
 			this->OpenSource->Name = S"OpenSource";
 			this->OpenSource->Size = System::Drawing::Size(80, 40);
 			this->OpenSource->TabIndex = 7;
 			this->OpenSource->Text = S"Open Source Firmware";
-			this->OpenSource->Click += new System::EventHandler(this, &Form1::OpenSource_Click);
+			this->OpenSource->Click += new System::EventHandler(this, OpenSource_Click);
+			// 
+			// DumpDrive
+			// 
 			this->DumpDrive->Enabled = false;
 			this->DumpDrive->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->DumpDrive->Location = System::Drawing::Point(568, 64);
@@ -1421,7 +1604,10 @@ namespace JungleFlasher
 			this->DumpDrive->Size = System::Drawing::Size(80, 40);
 			this->DumpDrive->TabIndex = 8;
 			this->DumpDrive->Text = S" Save Drive  Key ";
-			this->DumpDrive->Click += new System::EventHandler(this, &Form1::DumpDrive_Click);
+			this->DumpDrive->Click += new System::EventHandler(this, DumpDrive_Click);
+			// 
+			// SaveTarget
+			// 
 			this->SaveTarget->Enabled = false;
 			this->SaveTarget->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->SaveTarget->Location = System::Drawing::Point(568, 312);
@@ -1429,14 +1615,20 @@ namespace JungleFlasher
 			this->SaveTarget->Size = System::Drawing::Size(80, 40);
 			this->SaveTarget->TabIndex = 15;
 			this->SaveTarget->Text = S"Save to File";
-			this->SaveTarget->Click += new System::EventHandler(this, &Form1::SaveTarget_Click);
+			this->SaveTarget->Click += new System::EventHandler(this, SaveTarget_Click);
+			// 
+			// OpeniXtreme
+			// 
 			this->OpeniXtreme->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->OpeniXtreme->Location = System::Drawing::Point(568, 200);
 			this->OpeniXtreme->Name = S"OpeniXtreme";
 			this->OpeniXtreme->Size = System::Drawing::Size(80, 40);
 			this->OpeniXtreme->TabIndex = 19;
 			this->OpeniXtreme->Text = S"Open Target Firmware";
-			this->OpeniXtreme->Click += new System::EventHandler(this, &Form1::OpeniXtreme_Click);
+			this->OpeniXtreme->Click += new System::EventHandler(this, OpeniXtreme_Click);
+			// 
+			// button6
+			// 
 			this->button6->Enabled = false;
 			this->button6->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button6->Location = System::Drawing::Point(136, 176);
@@ -1445,7 +1637,10 @@ namespace JungleFlasher
 			this->button6->TabIndex = 20;
 			this->button6->Text = S"Spoof Source to Target";
 			this->toolTip_0->SetToolTip(this->button6, S"Copy Key, Inquiry, Identify and serial from Source to Target");
-			this->button6->Click += new System::EventHandler(this, &Form1::button6_Click);
+			this->button6->Click += new System::EventHandler(this, button6_Click);
+			// 
+			// tabControl3
+			// 
 			this->tabControl3->Controls->Add(this->tabPage3);
 			this->tabControl3->Controls->Add(this->tabPage7);
 			this->tabControl3->Controls->Add(this->tabPage11);
@@ -1456,6 +1651,9 @@ namespace JungleFlasher
 			this->tabControl3->Size = System::Drawing::Size(552, 144);
 			this->tabControl3->TabIndex = 21;
 			this->tabControl3->Visible = false;
+			// 
+			// tabPage3
+			// 
 			this->tabPage3->AllowDrop = true;
 			this->tabPage3->ContextMenu = this->contextMenu_2;
 			this->tabPage3->Controls->Add(this->label45);
@@ -1481,37 +1679,58 @@ namespace JungleFlasher
 			this->tabPage3->Size = System::Drawing::Size(544, 118);
 			this->tabPage3->TabIndex = 4;
 			this->tabPage3->Text = S"Source";
-			this->tabPage3->DragEnter += new System::Windows::Forms::DragEventHandler(this, &Form1::tabPage12_DragEnter);
-			this->tabPage3->DragDrop += new System::Windows::Forms::DragEventHandler(this, &Form1::tabPage12_DragDrop);
-			this->label45->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, 0);
+			this->tabPage3->DragEnter += new System::Windows::Forms::DragEventHandler(this, tabPage12_DragEnter);
+			this->tabPage3->DragDrop += new System::Windows::Forms::DragEventHandler(this, tabPage12_DragDrop);
+			// 
+			// label45
+			// 
+			this->label45->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->label45->Location = System::Drawing::Point(48, 96);
 			this->label45->Name = S"label45";
 			this->label45->Size = System::Drawing::Size(208, 16);
 			this->label45->TabIndex = 33;
+			// 
+			// label128
+			// 
 			this->label128->Location = System::Drawing::Point(432, 48);
 			this->label128->Name = S"label128";
 			this->label128->Size = System::Drawing::Size(90, 16);
 			this->label128->TabIndex = 37;
-			this->label39->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point, 0);
+			// 
+			// label39
+			// 
+			this->label39->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->label39->Location = System::Drawing::Point(320, 96);
 			this->label39->Name = S"label39";
 			this->label39->Size = System::Drawing::Size(216, 16);
 			this->label39->TabIndex = 28;
+			// 
+			// label46
+			// 
 			this->label46->Location = System::Drawing::Point(16, 96);
 			this->label46->Name = S"label46";
 			this->label46->Size = System::Drawing::Size(40, 16);
 			this->label46->TabIndex = 34;
 			this->label46->Text = S"OSIG:";
+			// 
+			// label42
+			// 
 			this->label42->Location = System::Drawing::Point(256, 96);
 			this->label42->Name = S"label42";
 			this->label42->Size = System::Drawing::Size(72, 16);
 			this->label42->TabIndex = 29;
 			this->label42->Text = S"Spoofed As:";
 			this->label42->Visible = false;
+			// 
+			// label38
+			// 
 			this->label38->Location = System::Drawing::Point(376, 48);
 			this->label38->Name = S"label38";
 			this->label38->Size = System::Drawing::Size(48, 16);
 			this->label38->TabIndex = 27;
+			// 
+			// textBox3
+			// 
 			this->textBox3->BackColor = System::Drawing::SystemColors::Window;
 			this->textBox3->Location = System::Drawing::Point(296, 64);
 			this->textBox3->Name = S"textBox3";
@@ -1519,47 +1738,77 @@ namespace JungleFlasher
 			this->textBox3->Size = System::Drawing::Size(232, 20);
 			this->textBox3->TabIndex = 11;
 			this->textBox3->Text = S"";
+			// 
+			// label21
+			// 
 			this->label21->Location = System::Drawing::Point(304, 48);
 			this->label21->Name = S"label21";
 			this->label21->Size = System::Drawing::Size(72, 16);
 			this->label21->TabIndex = 12;
 			this->label21->Text = S"DVD Key @";
+			// 
+			// label22
+			// 
 			this->label22->Location = System::Drawing::Point(184, 68);
 			this->label22->Name = S"label22";
 			this->label22->Size = System::Drawing::Size(128, 24);
 			this->label22->TabIndex = 10;
+			// 
+			// label23
+			// 
 			this->label23->Location = System::Drawing::Point(184, 48);
 			this->label23->Name = S"label23";
 			this->label23->Size = System::Drawing::Size(80, 24);
 			this->label23->TabIndex = 9;
 			this->label23->Text = S"Firmware Type";
+			// 
+			// label24
+			// 
 			this->label24->Location = System::Drawing::Point(128, 68);
 			this->label24->Name = S"label24";
 			this->label24->Size = System::Drawing::Size(64, 16);
 			this->label24->TabIndex = 6;
+			// 
+			// label25
+			// 
 			this->label25->Location = System::Drawing::Point(64, 68);
 			this->label25->Name = S"label25";
 			this->label25->Size = System::Drawing::Size(72, 16);
 			this->label25->TabIndex = 5;
+			// 
+			// label26
+			// 
 			this->label26->Location = System::Drawing::Point(16, 68);
 			this->label26->Name = S"label26";
 			this->label26->Size = System::Drawing::Size(72, 16);
 			this->label26->TabIndex = 4;
+			// 
+			// label27
+			// 
 			this->label27->Location = System::Drawing::Point(128, 48);
 			this->label27->Name = S"label27";
 			this->label27->Size = System::Drawing::Size(64, 16);
 			this->label27->TabIndex = 3;
 			this->label27->Text = S"Rev";
+			// 
+			// label28
+			// 
 			this->label28->Location = System::Drawing::Point(64, 48);
 			this->label28->Name = S"label28";
 			this->label28->Size = System::Drawing::Size(64, 16);
 			this->label28->TabIndex = 2;
 			this->label28->Text = S"Model ";
+			// 
+			// label29
+			// 
 			this->label29->Location = System::Drawing::Point(16, 48);
 			this->label29->Name = S"label29";
 			this->label29->Size = System::Drawing::Size(72, 24);
 			this->label29->TabIndex = 1;
 			this->label29->Text = S"Vendor";
+			// 
+			// textBox16
+			// 
 			this->textBox16->BackColor = System::Drawing::SystemColors::Window;
 			this->textBox16->Location = System::Drawing::Point(16, 16);
 			this->textBox16->Name = S"textBox16";
@@ -1567,6 +1816,9 @@ namespace JungleFlasher
 			this->textBox16->Size = System::Drawing::Size(512, 20);
 			this->textBox16->TabIndex = 26;
 			this->textBox16->Text = S"";
+			// 
+			// textBox8
+			// 
 			this->textBox8->BackColor = System::Drawing::SystemColors::Window;
 			this->textBox8->Location = System::Drawing::Point(88, 130);
 			this->textBox8->Name = S"textBox8";
@@ -1575,6 +1827,9 @@ namespace JungleFlasher
 			this->textBox8->TabIndex = 23;
 			this->textBox8->Text = S"";
 			this->textBox8->Visible = false;
+			// 
+			// tabPage7
+			// 
 			this->tabPage7->AllowDrop = true;
 			this->tabPage7->Controls->Add(this->textBox7);
 			this->tabPage7->Location = System::Drawing::Point(4, 22);
@@ -1583,10 +1838,13 @@ namespace JungleFlasher
 			this->tabPage7->TabIndex = 0;
 			this->tabPage7->Text = S"Inquiry";
 			this->tabPage7->Visible = false;
-			this->tabPage7->DragEnter += new System::Windows::Forms::DragEventHandler(this, &Form1::tabPage12_DragEnter);
-			this->tabPage7->DragDrop += new System::Windows::Forms::DragEventHandler(this, &Form1::tabPage12_DragDrop);
+			this->tabPage7->DragEnter += new System::Windows::Forms::DragEventHandler(this, tabPage12_DragEnter);
+			this->tabPage7->DragDrop += new System::Windows::Forms::DragEventHandler(this, tabPage12_DragDrop);
+			// 
+			// textBox7
+			// 
 			this->textBox7->BackColor = System::Drawing::SystemColors::Window;
-			this->textBox7->Font = new System::Drawing::Font(S"Courier New", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, 0);
+			this->textBox7->Font = new System::Drawing::Font(S"Courier New", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->textBox7->Location = System::Drawing::Point(8, 8);
 			this->textBox7->Multiline = true;
 			this->textBox7->Name = S"textBox7";
@@ -1595,6 +1853,9 @@ namespace JungleFlasher
 			this->textBox7->Size = System::Drawing::Size(528, 96);
 			this->textBox7->TabIndex = 1;
 			this->textBox7->Text = S"";
+			// 
+			// tabPage11
+			// 
 			this->tabPage11->AllowDrop = true;
 			this->tabPage11->Controls->Add(this->textBox10);
 			this->tabPage11->Location = System::Drawing::Point(4, 22);
@@ -1603,10 +1864,13 @@ namespace JungleFlasher
 			this->tabPage11->TabIndex = 1;
 			this->tabPage11->Text = S"Identify";
 			this->tabPage11->Visible = false;
-			this->tabPage11->DragEnter += new System::Windows::Forms::DragEventHandler(this, &Form1::tabPage12_DragEnter);
-			this->tabPage11->DragDrop += new System::Windows::Forms::DragEventHandler(this, &Form1::tabPage12_DragDrop);
+			this->tabPage11->DragEnter += new System::Windows::Forms::DragEventHandler(this, tabPage12_DragEnter);
+			this->tabPage11->DragDrop += new System::Windows::Forms::DragEventHandler(this, tabPage12_DragDrop);
+			// 
+			// textBox10
+			// 
 			this->textBox10->BackColor = System::Drawing::SystemColors::Window;
-			this->textBox10->Font = new System::Drawing::Font(S"Courier New", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, 0);
+			this->textBox10->Font = new System::Drawing::Font(S"Courier New", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->textBox10->Location = System::Drawing::Point(8, 8);
 			this->textBox10->Multiline = true;
 			this->textBox10->Name = S"textBox10";
@@ -1615,6 +1879,9 @@ namespace JungleFlasher
 			this->textBox10->Size = System::Drawing::Size(528, 96);
 			this->textBox10->TabIndex = 2;
 			this->textBox10->Text = S"";
+			// 
+			// tabPage12
+			// 
 			this->tabPage12->AllowDrop = true;
 			this->tabPage12->Controls->Add(this->textBox12);
 			this->tabPage12->Location = System::Drawing::Point(4, 22);
@@ -1623,10 +1890,13 @@ namespace JungleFlasher
 			this->tabPage12->TabIndex = 3;
 			this->tabPage12->Text = S"Drive Serial";
 			this->tabPage12->Visible = false;
-			this->tabPage12->DragEnter += new System::Windows::Forms::DragEventHandler(this, &Form1::tabPage12_DragEnter);
-			this->tabPage12->DragDrop += new System::Windows::Forms::DragEventHandler(this, &Form1::tabPage12_DragDrop);
+			this->tabPage12->DragEnter += new System::Windows::Forms::DragEventHandler(this, tabPage12_DragEnter);
+			this->tabPage12->DragDrop += new System::Windows::Forms::DragEventHandler(this, tabPage12_DragDrop);
+			// 
+			// textBox12
+			// 
 			this->textBox12->BackColor = System::Drawing::SystemColors::Window;
-			this->textBox12->Font = new System::Drawing::Font(S"Courier New", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, 0);
+			this->textBox12->Font = new System::Drawing::Font(S"Courier New", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->textBox12->Location = System::Drawing::Point(8, 8);
 			this->textBox12->Multiline = true;
 			this->textBox12->Name = S"textBox12";
@@ -1636,7 +1906,10 @@ namespace JungleFlasher
 			this->textBox12->TabIndex = 4;
 			this->textBox12->Text = S"";
 			this->toolTip_0->SetToolTip(this->textBox12, S"For Dummy.bin double click to edit");
-			this->textBox12->DoubleClick += new System::EventHandler(this, &Form1::textBox12_DoubleClick);
+			this->textBox12->DoubleClick += new System::EventHandler(this, textBox12_DoubleClick);
+			// 
+			// tabControl4
+			// 
 			this->tabControl4->Controls->Add(this->tabPage1);
 			this->tabControl4->Controls->Add(this->tabPage2);
 			this->tabControl4->Controls->Add(this->tabPage4);
@@ -1646,6 +1919,9 @@ namespace JungleFlasher
 			this->tabControl4->SelectedIndex = 0;
 			this->tabControl4->Size = System::Drawing::Size(552, 144);
 			this->tabControl4->TabIndex = 22;
+			// 
+			// tabPage1
+			// 
 			this->tabPage1->AllowDrop = true;
 			this->tabPage1->ContextMenu = this->contextMenu_1;
 			this->tabPage1->Controls->Add(this->label129);
@@ -1670,17 +1946,26 @@ namespace JungleFlasher
 			this->tabPage1->Size = System::Drawing::Size(544, 118);
 			this->tabPage1->TabIndex = 4;
 			this->tabPage1->Text = S"Target";
-			this->tabPage1->DragEnter += new System::Windows::Forms::DragEventHandler(this, &Form1::tabPage13_DragEnter);
-			this->tabPage1->DragDrop += new System::Windows::Forms::DragEventHandler(this, &Form1::tabPage13_DragDrop);
+			this->tabPage1->DragEnter += new System::Windows::Forms::DragEventHandler(this, tabPage13_DragEnter);
+			this->tabPage1->DragDrop += new System::Windows::Forms::DragEventHandler(this, tabPage13_DragDrop);
+			// 
+			// label129
+			// 
 			this->label129->Location = System::Drawing::Point(432, 48);
 			this->label129->Name = S"label129";
 			this->label129->Size = System::Drawing::Size(90, 16);
 			this->label129->TabIndex = 37;
-			this->label54->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point, 0);
+			// 
+			// label54
+			// 
+			this->label54->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->label54->Location = System::Drawing::Point(320, 96);
 			this->label54->Name = S"label54";
 			this->label54->Size = System::Drawing::Size(216, 16);
 			this->label54->TabIndex = 35;
+			// 
+			// textBox1
+			// 
 			this->textBox1->BackColor = System::Drawing::SystemColors::Window;
 			this->textBox1->Location = System::Drawing::Point(296, 64);
 			this->textBox1->Name = S"textBox1";
@@ -1688,26 +1973,41 @@ namespace JungleFlasher
 			this->textBox1->Size = System::Drawing::Size(232, 20);
 			this->textBox1->TabIndex = 21;
 			this->textBox1->Text = S"";
+			// 
+			// label56
+			// 
 			this->label56->Location = System::Drawing::Point(376, 48);
 			this->label56->Name = S"label56";
 			this->label56->Size = System::Drawing::Size(48, 16);
 			this->label56->TabIndex = 36;
-			this->label53->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, 0);
+			// 
+			// label53
+			// 
+			this->label53->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->label53->Location = System::Drawing::Point(48, 96);
 			this->label53->Name = S"label53";
 			this->label53->Size = System::Drawing::Size(208, 16);
 			this->label53->TabIndex = 34;
+			// 
+			// label52
+			// 
 			this->label52->Location = System::Drawing::Point(256, 96);
 			this->label52->Name = S"label52";
 			this->label52->Size = System::Drawing::Size(72, 16);
 			this->label52->TabIndex = 33;
 			this->label52->Text = S"Spoofed As:";
 			this->label52->Visible = false;
+			// 
+			// label51
+			// 
 			this->label51->Location = System::Drawing::Point(16, 96);
 			this->label51->Name = S"label51";
 			this->label51->Size = System::Drawing::Size(40, 16);
 			this->label51->TabIndex = 32;
 			this->label51->Text = S"OSIG:";
+			// 
+			// textBox18
+			// 
 			this->textBox18->BackColor = System::Drawing::SystemColors::Window;
 			this->textBox18->Location = System::Drawing::Point(16, 16);
 			this->textBox18->Name = S"textBox18";
@@ -1715,47 +2015,77 @@ namespace JungleFlasher
 			this->textBox18->Size = System::Drawing::Size(512, 20);
 			this->textBox18->TabIndex = 27;
 			this->textBox18->Text = S"";
+			// 
+			// label1
+			// 
 			this->label1->Location = System::Drawing::Point(184, 68);
 			this->label1->Name = S"label1";
 			this->label1->Size = System::Drawing::Size(128, 24);
 			this->label1->TabIndex = 18;
+			// 
+			// label2
+			// 
 			this->label2->Location = System::Drawing::Point(184, 48);
 			this->label2->Name = S"label2";
 			this->label2->Size = System::Drawing::Size(80, 16);
 			this->label2->TabIndex = 17;
 			this->label2->Text = S"Firmware Type";
+			// 
+			// label30
+			// 
 			this->label30->Location = System::Drawing::Point(128, 68);
 			this->label30->Name = S"label30";
 			this->label30->Size = System::Drawing::Size(64, 16);
 			this->label30->TabIndex = 14;
+			// 
+			// label31
+			// 
 			this->label31->Location = System::Drawing::Point(64, 68);
 			this->label31->Name = S"label31";
 			this->label31->Size = System::Drawing::Size(72, 16);
 			this->label31->TabIndex = 13;
+			// 
+			// label32
+			// 
 			this->label32->Location = System::Drawing::Point(16, 68);
 			this->label32->Name = S"label32";
 			this->label32->Size = System::Drawing::Size(72, 16);
 			this->label32->TabIndex = 12;
+			// 
+			// label33
+			// 
 			this->label33->Location = System::Drawing::Point(128, 48);
 			this->label33->Name = S"label33";
 			this->label33->Size = System::Drawing::Size(64, 16);
 			this->label33->TabIndex = 11;
 			this->label33->Text = S"Rev";
+			// 
+			// label34
+			// 
 			this->label34->Location = System::Drawing::Point(64, 48);
 			this->label34->Name = S"label34";
 			this->label34->Size = System::Drawing::Size(64, 16);
 			this->label34->TabIndex = 10;
 			this->label34->Text = S"Model ";
+			// 
+			// label35
+			// 
 			this->label35->Location = System::Drawing::Point(16, 48);
 			this->label35->Name = S"label35";
 			this->label35->Size = System::Drawing::Size(48, 16);
 			this->label35->TabIndex = 9;
 			this->label35->Text = S"Vendor";
+			// 
+			// label36
+			// 
 			this->label36->Location = System::Drawing::Point(304, 48);
 			this->label36->Name = S"label36";
 			this->label36->Size = System::Drawing::Size(72, 16);
 			this->label36->TabIndex = 22;
 			this->label36->Text = S"DVD Key @";
+			// 
+			// tabPage2
+			// 
 			this->tabPage2->AllowDrop = true;
 			this->tabPage2->Controls->Add(this->textBox2);
 			this->tabPage2->Location = System::Drawing::Point(4, 22);
@@ -1764,10 +2094,13 @@ namespace JungleFlasher
 			this->tabPage2->TabIndex = 0;
 			this->tabPage2->Text = S"Inquiry";
 			this->tabPage2->Visible = false;
-			this->tabPage2->DragEnter += new System::Windows::Forms::DragEventHandler(this, &Form1::tabPage13_DragEnter);
-			this->tabPage2->DragDrop += new System::Windows::Forms::DragEventHandler(this, &Form1::tabPage13_DragDrop);
+			this->tabPage2->DragEnter += new System::Windows::Forms::DragEventHandler(this, tabPage13_DragEnter);
+			this->tabPage2->DragDrop += new System::Windows::Forms::DragEventHandler(this, tabPage13_DragDrop);
+			// 
+			// textBox2
+			// 
 			this->textBox2->BackColor = System::Drawing::SystemColors::Window;
-			this->textBox2->Font = new System::Drawing::Font(S"Courier New", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, 0);
+			this->textBox2->Font = new System::Drawing::Font(S"Courier New", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->textBox2->Location = System::Drawing::Point(8, 8);
 			this->textBox2->Multiline = true;
 			this->textBox2->Name = S"textBox2";
@@ -1776,6 +2109,9 @@ namespace JungleFlasher
 			this->textBox2->Size = System::Drawing::Size(528, 96);
 			this->textBox2->TabIndex = 1;
 			this->textBox2->Text = S"";
+			// 
+			// tabPage4
+			// 
 			this->tabPage4->AllowDrop = true;
 			this->tabPage4->Controls->Add(this->textBox4);
 			this->tabPage4->Location = System::Drawing::Point(4, 22);
@@ -1784,10 +2120,13 @@ namespace JungleFlasher
 			this->tabPage4->TabIndex = 1;
 			this->tabPage4->Text = S"Identify";
 			this->tabPage4->Visible = false;
-			this->tabPage4->DragEnter += new System::Windows::Forms::DragEventHandler(this, &Form1::tabPage13_DragEnter);
-			this->tabPage4->DragDrop += new System::Windows::Forms::DragEventHandler(this, &Form1::tabPage13_DragDrop);
+			this->tabPage4->DragEnter += new System::Windows::Forms::DragEventHandler(this, tabPage13_DragEnter);
+			this->tabPage4->DragDrop += new System::Windows::Forms::DragEventHandler(this, tabPage13_DragDrop);
+			// 
+			// textBox4
+			// 
 			this->textBox4->BackColor = System::Drawing::SystemColors::Window;
-			this->textBox4->Font = new System::Drawing::Font(S"Courier New", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, 0);
+			this->textBox4->Font = new System::Drawing::Font(S"Courier New", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->textBox4->Location = System::Drawing::Point(8, 8);
 			this->textBox4->Multiline = true;
 			this->textBox4->Name = S"textBox4";
@@ -1796,6 +2135,9 @@ namespace JungleFlasher
 			this->textBox4->Size = System::Drawing::Size(528, 96);
 			this->textBox4->TabIndex = 2;
 			this->textBox4->Text = S"";
+			// 
+			// tabPage13
+			// 
 			this->tabPage13->AllowDrop = true;
 			this->tabPage13->Controls->Add(this->textBox13);
 			this->tabPage13->Location = System::Drawing::Point(4, 22);
@@ -1804,10 +2146,13 @@ namespace JungleFlasher
 			this->tabPage13->TabIndex = 3;
 			this->tabPage13->Text = S"Drive Serial";
 			this->tabPage13->Visible = false;
-			this->tabPage13->DragEnter += new System::Windows::Forms::DragEventHandler(this, &Form1::tabPage13_DragEnter);
-			this->tabPage13->DragDrop += new System::Windows::Forms::DragEventHandler(this, &Form1::tabPage13_DragDrop);
+			this->tabPage13->DragEnter += new System::Windows::Forms::DragEventHandler(this, tabPage13_DragEnter);
+			this->tabPage13->DragDrop += new System::Windows::Forms::DragEventHandler(this, tabPage13_DragDrop);
+			// 
+			// textBox13
+			// 
 			this->textBox13->BackColor = System::Drawing::SystemColors::Window;
-			this->textBox13->Font = new System::Drawing::Font(S"Courier New", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, 0);
+			this->textBox13->Font = new System::Drawing::Font(S"Courier New", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->textBox13->Location = System::Drawing::Point(8, 8);
 			this->textBox13->Multiline = true;
 			this->textBox13->Name = S"textBox13";
@@ -1816,13 +2161,19 @@ namespace JungleFlasher
 			this->textBox13->Size = System::Drawing::Size(528, 96);
 			this->textBox13->TabIndex = 4;
 			this->textBox13->Text = S"";
+			// 
+			// checkBox3
+			// 
 			this->checkBox3->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->checkBox3->Location = System::Drawing::Point(16, 168);
 			this->checkBox3->Name = S"checkBox3";
 			this->checkBox3->Size = System::Drawing::Size(104, 32);
 			this->checkBox3->TabIndex = 24;
 			this->checkBox3->Text = S"Advanced View";
-			this->checkBox3->CheckedChanged += new System::EventHandler(this, &Form1::checkBox3_CheckedChanged);
+			this->checkBox3->CheckedChanged += new System::EventHandler(this, checkBox3_CheckedChanged);
+			// 
+			// button2
+			// 
 			this->button2->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button2->Location = System::Drawing::Point(440, 304);
 			this->button2->Name = S"button2";
@@ -1830,7 +2181,10 @@ namespace JungleFlasher
 			this->button2->TabIndex = 25;
 			this->button2->Text = S"DummyGen";
 			this->toolTip_0->SetToolTip(this->button2, S"Build Dummy.bin from Inquiry.bin + Identify.bin + Key.bin");
-			this->button2->Click += new System::EventHandler(this, &Form1::button2_Click);
+			this->button2->Click += new System::EventHandler(this, button2_Click);
+			// 
+			// tabControl5
+			// 
 			this->tabControl5->Controls->Add(this->Firmtools);
 			this->tabControl5->Controls->Add(this->DVDKey32);
 			this->tabControl5->Controls->Add(this->Benq);
@@ -1842,8 +2196,11 @@ namespace JungleFlasher
 			this->tabControl5->SelectedIndex = 0;
 			this->tabControl5->Size = System::Drawing::Size(664, 400);
 			this->tabControl5->TabIndex = 26;
-			this->tabControl5->TabIndexChanged += new System::EventHandler(this, &Form1::tabControl5_SelectedIndexChanged);
-			this->tabControl5->SelectedIndexChanged += new System::EventHandler(this, &Form1::tabControl5_SelectedIndexChanged);
+			this->tabControl5->TabIndexChanged += new System::EventHandler(this, tabControl5_SelectedIndexChanged);
+			this->tabControl5->SelectedIndexChanged += new System::EventHandler(this, tabControl5_SelectedIndexChanged);
+			// 
+			// Firmtools
+			// 
 			this->Firmtools->Controls->Add(this->button41);
 			this->Firmtools->Controls->Add(this->linkLabel1);
 			this->Firmtools->Controls->Add(this->button29);
@@ -1864,14 +2221,20 @@ namespace JungleFlasher
 			this->Firmtools->Size = System::Drawing::Size(656, 374);
 			this->Firmtools->TabIndex = 0;
 			this->Firmtools->Text = S"  FirmwareTool 32  ";
+			// 
+			// button41
+			// 
 			this->button41->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button41->Location = System::Drawing::Point(568, 8);
 			this->button41->Name = S"button41";
 			this->button41->Size = System::Drawing::Size(80, 40);
 			this->button41->TabIndex = 32;
 			this->button41->Text = S"Open  KeyDb";
-			this->button41->Click += new System::EventHandler(this, &Form1::button41_Click);
-			this->linkLabel1->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, 0);
+			this->button41->Click += new System::EventHandler(this, button41_Click);
+			// 
+			// linkLabel1
+			// 
+			this->linkLabel1->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->linkLabel1->Location = System::Drawing::Point(576, 168);
 			this->linkLabel1->Name = S"linkLabel1";
 			this->linkLabel1->Size = System::Drawing::Size(64, 24);
@@ -1880,7 +2243,10 @@ namespace JungleFlasher
 			this->linkLabel1->Text = S"User Guide";
 			this->linkLabel1->TextAlign = System::Drawing::ContentAlignment::MiddleCenter;
 			this->toolTip_0->SetToolTip(this->linkLabel1, S"Click to download JungleFlasher.pdf");
-			this->linkLabel1->LinkClicked += new System::Windows::Forms::LinkLabelLinkClickedEventHandler(this, &Form1::linkLabel1_LinkClicked);
+			this->linkLabel1->LinkClicked += new System::Windows::Forms::LinkLabelLinkClickedEventHandler(this, linkLabel1_LinkClicked);
+			// 
+			// button29
+			// 
 			this->button29->Enabled = false;
 			this->button29->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button29->Location = System::Drawing::Point(568, 256);
@@ -1888,8 +2254,11 @@ namespace JungleFlasher
 			this->button29->Size = System::Drawing::Size(80, 40);
 			this->button29->TabIndex = 27;
 			this->button29->Text = S"Manual Spoofing";
-			this->button29->Click += new System::EventHandler(this, &Form1::button29_Click);
-			this->pictureBox1->Image = __try_cast<System::Drawing::Image*>(resources->GetObject(S"pictureBox1.Image"));
+			this->button29->Click += new System::EventHandler(this, button29_Click);
+			// 
+			// pictureBox1
+			// 
+			this->pictureBox1->Image = (__try_cast<System::Drawing::Image *  >(resources->GetObject(S"pictureBox1.Image")));
 			this->pictureBox1->Location = System::Drawing::Point(448, 176);
 			this->pictureBox1->Name = S"pictureBox1";
 			this->pictureBox1->Size = System::Drawing::Size(92, 26);
@@ -1897,10 +2266,13 @@ namespace JungleFlasher
 			this->pictureBox1->TabStop = false;
 			this->toolTip_0->SetToolTip(this->pictureBox1, S"Help Support JungleFlasher Development!");
 			this->pictureBox1->Visible = false;
-			this->pictureBox1->Click += new System::EventHandler(this, &Form1::pictureBox4_Click);
-			this->pictureBox1->MouseEnter += new System::EventHandler(this, &Form1::pictureBox3_MouseEnter);
-			this->pictureBox1->MouseLeave += new System::EventHandler(this, &Form1::pictureBox3_MouseLeave);
-			this->linkLabel4->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, 0);
+			this->pictureBox1->Click += new System::EventHandler(this, pictureBox4_Click);
+			this->pictureBox1->MouseEnter += new System::EventHandler(this, pictureBox3_MouseEnter);
+			this->pictureBox1->MouseLeave += new System::EventHandler(this, pictureBox3_MouseLeave);
+			// 
+			// linkLabel4
+			// 
+			this->linkLabel4->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->linkLabel4->Location = System::Drawing::Point(576, 72);
 			this->linkLabel4->Name = S"linkLabel4";
 			this->linkLabel4->Size = System::Drawing::Size(64, 24);
@@ -1909,7 +2281,10 @@ namespace JungleFlasher
 			this->linkLabel4->Text = S"Donate";
 			this->linkLabel4->TextAlign = System::Drawing::ContentAlignment::MiddleCenter;
 			this->linkLabel4->Visible = false;
-			this->linkLabel4->LinkClicked += new System::Windows::Forms::LinkLabelLinkClickedEventHandler(this, &Form1::linkLabel4_LinkClicked);
+			this->linkLabel4->LinkClicked += new System::Windows::Forms::LinkLabelLinkClickedEventHandler(this, linkLabel4_LinkClicked);
+			// 
+			// DVDKey32
+			// 
 			this->DVDKey32->Controls->Add(this->button39);
 			this->DVDKey32->Controls->Add(this->button38);
 			this->DVDKey32->Controls->Add(this->checkBox15);
@@ -1938,6 +2313,9 @@ namespace JungleFlasher
 			this->DVDKey32->Size = System::Drawing::Size(656, 374);
 			this->DVDKey32->TabIndex = 2;
 			this->DVDKey32->Text = S"  DVDKey 32  ";
+			// 
+			// button39
+			// 
 			this->button39->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button39->Location = System::Drawing::Point(440, 272);
 			this->button39->Name = S"button39";
@@ -1945,7 +2323,10 @@ namespace JungleFlasher
 			this->button39->TabIndex = 104;
 			this->button39->Text = S"SlimKey";
 			this->toolTip_0->SetToolTip(this->button39, S"Slim LiteOn -  extract Key, build dummy and open.");
-			this->button39->Click += new System::EventHandler(this, &Form1::button39_Click);
+			this->button39->Click += new System::EventHandler(this, button39_Click);
+			// 
+			// button38
+			// 
 			this->button38->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button38->Location = System::Drawing::Point(344, 272);
 			this->button38->Name = S"button38";
@@ -1953,7 +2334,10 @@ namespace JungleFlasher
 			this->button38->TabIndex = 103;
 			this->button38->Text = S"PhatKey";
 			this->toolTip_0->SetToolTip(this->button38, S"Phat LiteOn - use Pógó mo Thóin to extract Key, build dummy and open.");
-			this->button38->Click += new System::EventHandler(this, &Form1::button38_Click);
+			this->button38->Click += new System::EventHandler(this, button38_Click);
+			// 
+			// checkBox15
+			// 
 			this->checkBox15->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->checkBox15->Location = System::Drawing::Point(136, 24);
 			this->checkBox15->Name = S"checkBox15";
@@ -1962,7 +2346,10 @@ namespace JungleFlasher
 			this->checkBox15->TabIndex = 102;
 			this->checkBox15->Text = S"USB Only";
 			this->toolTip_0->SetToolTip(this->checkBox15, S"List only Via ports, may help if Mobo has unfriendly chipset");
-			this->checkBox15->CheckedChanged += new System::EventHandler(this, &Form1::checkBox15_CheckedChanged);
+			this->checkBox15->CheckedChanged += new System::EventHandler(this, checkBox15_CheckedChanged);
+			// 
+			// button32
+			// 
 			this->button32->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button32->Location = System::Drawing::Point(344, 336);
 			this->button32->Name = S"button32";
@@ -1970,7 +2357,10 @@ namespace JungleFlasher
 			this->button32->TabIndex = 101;
 			this->button32->Text = S"Dummy from KeyDB";
 			this->toolTip_0->SetToolTip(this->button32, S"Rebuild Dummy.bin from Lite-On with Key in KeyDB");
-			this->button32->Click += new System::EventHandler(this, &Form1::button32_Click);
+			this->button32->Click += new System::EventHandler(this, button32_Click);
+			// 
+			// button10
+			// 
 			this->button10->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button10->Location = System::Drawing::Point(128, 48);
 			this->button10->Name = S"button10";
@@ -1978,7 +2368,10 @@ namespace JungleFlasher
 			this->button10->TabIndex = 100;
 			this->button10->Text = S"...";
 			this->toolTip_0->SetToolTip(this->button10, S"Refresh Drive Properties");
-			this->button10->Click += new System::EventHandler(this, &Form1::button10_Click);
+			this->button10->Click += new System::EventHandler(this, button10_Click);
+			// 
+			// button8
+			// 
 			this->button8->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button8->Location = System::Drawing::Point(456, 48);
 			this->button8->Name = S"button8";
@@ -1986,7 +2379,10 @@ namespace JungleFlasher
 			this->button8->TabIndex = 99;
 			this->button8->Text = S"...";
 			this->toolTip_0->SetToolTip(this->button8, S"Refresh Com Ports");
-			this->button8->Click += new System::EventHandler(this, &Form1::button8_Click);
+			this->button8->Click += new System::EventHandler(this, button8_Click);
+			// 
+			// button4
+			// 
 			this->button4->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button4->Location = System::Drawing::Point(536, 304);
 			this->button4->Name = S"button4";
@@ -1994,7 +2390,10 @@ namespace JungleFlasher
 			this->button4->TabIndex = 98;
 			this->button4->Text = S"83 .key file";
 			this->toolTip_0->SetToolTip(this->button4, S"Import [barcode].bin.key , create dummy.bin, save and open.");
-			this->button4->Click += new System::EventHandler(this, &Form1::button4_Click);
+			this->button4->Click += new System::EventHandler(this, button4_Click);
+			// 
+			// button1
+			// 
 			this->button1->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button1->Location = System::Drawing::Point(536, 272);
 			this->button1->Name = S"button1";
@@ -2002,7 +2401,10 @@ namespace JungleFlasher
 			this->button1->TabIndex = 97;
 			this->button1->Text = S"LO83info";
 			this->toolTip_0->SetToolTip(this->button1, S"83850c - use LO83info to extract Key, build dummy and open.");
-			this->button1->Click += new System::EventHandler(this, &Form1::button1_Click);
+			this->button1->Click += new System::EventHandler(this, button1_Click);
+			// 
+			// checkBox9
+			// 
 			this->checkBox9->Checked = true;
 			this->checkBox9->CheckState = System::Windows::Forms::CheckState::Checked;
 			this->checkBox9->FlatStyle = System::Windows::Forms::FlatStyle::System;
@@ -2013,8 +2415,11 @@ namespace JungleFlasher
 			this->checkBox9->TabIndex = 96;
 			this->checkBox9->Text = S"Additional functions";
 			this->toolTip_0->SetToolTip(this->checkBox9, S"Tick to Enable Addition Kit Functions");
-			this->checkBox9->EnabledChanged += new System::EventHandler(this, &Form1::checkBox9_EnabledChanged);
-			this->checkBox9->CheckedChanged += new System::EventHandler(this, &Form1::checkBox9_CheckedChanged);
+			this->checkBox9->EnabledChanged += new System::EventHandler(this, checkBox9_EnabledChanged);
+			this->checkBox9->CheckedChanged += new System::EventHandler(this, checkBox9_CheckedChanged);
+			// 
+			// checkBox8
+			// 
 			this->checkBox8->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->checkBox8->Location = System::Drawing::Point(504, 48);
 			this->checkBox8->Name = S"checkBox8";
@@ -2023,6 +2428,9 @@ namespace JungleFlasher
 			this->checkBox8->TabIndex = 95;
 			this->checkBox8->Text = S"Dummy.bin Only";
 			this->toolTip_0->SetToolTip(this->checkBox8, S"Tick to save dummy.bin only.");
+			// 
+			// button28
+			// 
 			this->button28->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button28->Location = System::Drawing::Point(488, 336);
 			this->button28->Name = S"button28";
@@ -2030,7 +2438,10 @@ namespace JungleFlasher
 			this->button28->TabIndex = 94;
 			this->button28->Text = S"Dummy from iXtreme";
 			this->toolTip_0->SetToolTip(this->button28, S"Extract Key from ix1.5 flashed Lite-On");
-			this->button28->Click += new System::EventHandler(this, &Form1::button28_Click);
+			this->button28->Click += new System::EventHandler(this, button28_Click);
+			// 
+			// checkBox4
+			// 
 			this->checkBox4->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->checkBox4->Location = System::Drawing::Point(216, 24);
 			this->checkBox4->Name = S"checkBox4";
@@ -2039,7 +2450,10 @@ namespace JungleFlasher
 			this->checkBox4->TabIndex = 93;
 			this->checkBox4->Text = S"VIA ports Only";
 			this->toolTip_0->SetToolTip(this->checkBox4, S"List only Via ports, may help if Mobo has unfriendly chipset");
-			this->checkBox4->CheckedChanged += new System::EventHandler(this, &Form1::checkBox4_CheckedChanged);
+			this->checkBox4->CheckedChanged += new System::EventHandler(this, checkBox4_CheckedChanged);
+			// 
+			// checkBox2
+			// 
 			this->checkBox2->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->checkBox2->Location = System::Drawing::Point(176, 48);
 			this->checkBox2->Name = S"checkBox2";
@@ -2049,7 +2463,10 @@ namespace JungleFlasher
 			this->checkBox2->Text = S"Include non-IDE Ports";
 			this->toolTip_0->SetToolTip(this->checkBox2, S" IO ports in the SCSIAdapter Device Class");
 			this->checkBox2->Visible = false;
-			this->checkBox2->CheckedChanged += new System::EventHandler(this, &Form1::checkBox2_CheckedChanged);
+			this->checkBox2->CheckedChanged += new System::EventHandler(this, checkBox2_CheckedChanged);
+			// 
+			// button5
+			// 
 			this->button5->ContextMenu = this->contextMenu_3;
 			this->button5->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button5->Location = System::Drawing::Point(344, 304);
@@ -2058,7 +2475,10 @@ namespace JungleFlasher
 			this->button5->TabIndex = 91;
 			this->button5->Text = S"DVDKey32";
 			this->toolTip_0->SetToolTip(this->button5, S"74850c - use DVDKey32 to extract Key, build dummy and open.");
-			this->button5->Click += new System::EventHandler(this, &Form1::button5_Click);
+			this->button5->Click += new System::EventHandler(this, button5_Click);
+			// 
+			// contextMenu_3
+			// 
 			System::Windows::Forms::MenuItem* __mcTemp__3[] = new System::Windows::Forms::MenuItem*[5];
 			__mcTemp__3[0] = this->menuItem_14;
 			__mcTemp__3[1] = this->menuItem_15;
@@ -2066,21 +2486,39 @@ namespace JungleFlasher
 			__mcTemp__3[3] = this->menuItem_17;
 			__mcTemp__3[4] = this->menuItem_18;
 			this->contextMenu_3->MenuItems->AddRange(__mcTemp__3);
+			// 
+			// menuItem_14
+			// 
 			this->menuItem_14->Index = 0;
 			this->menuItem_14->Text = S"No Delay";
-			this->menuItem_14->Click += new System::EventHandler(this, &Form1::menuItem_14_Click);
+			this->menuItem_14->Click += new System::EventHandler(this, menuItem_14_Click);
+			// 
+			// menuItem_15
+			// 
 			this->menuItem_15->Index = 1;
 			this->menuItem_15->Text = S"5 Secs";
-			this->menuItem_15->Click += new System::EventHandler(this, &Form1::menuItem_15_Click);
+			this->menuItem_15->Click += new System::EventHandler(this, menuItem_15_Click);
+			// 
+			// menuItem_16
+			// 
 			this->menuItem_16->Index = 2;
 			this->menuItem_16->Text = S"10 Secs";
-			this->menuItem_16->Click += new System::EventHandler(this, &Form1::menuItem_16_Click);
+			this->menuItem_16->Click += new System::EventHandler(this, menuItem_16_Click);
+			// 
+			// menuItem_17
+			// 
 			this->menuItem_17->Index = 3;
 			this->menuItem_17->Text = S"15 Secs";
-			this->menuItem_17->Click += new System::EventHandler(this, &Form1::menuItem_17_Click);
+			this->menuItem_17->Click += new System::EventHandler(this, menuItem_17_Click);
+			// 
+			// menuItem_18
+			// 
 			this->menuItem_18->Index = 4;
 			this->menuItem_18->Text = S"20 Secs";
-			this->menuItem_18->Click += new System::EventHandler(this, &Form1::menuItem_18_Click);
+			this->menuItem_18->Click += new System::EventHandler(this, menuItem_18_Click);
+			// 
+			// groupBox16
+			// 
 			this->groupBox16->ContextMenu = this->contextMenu_4;
 			this->groupBox16->Controls->Add(this->pictureBox5);
 			this->groupBox16->Controls->Add(this->pictureBox7);
@@ -2102,99 +2540,159 @@ namespace JungleFlasher
 			this->groupBox16->TabStop = false;
 			this->groupBox16->Text = S"Drive Properties";
 			this->toolTip_0->SetToolTip(this->groupBox16, S"Properties of Drive on IO port selected");
+			// 
+			// contextMenu_4
+			// 
 			System::Windows::Forms::MenuItem* __mcTemp__4[] = new System::Windows::Forms::MenuItem*[4];
 			__mcTemp__4[0] = this->menuItem_21;
 			__mcTemp__4[1] = this->menuItem_22;
 			__mcTemp__4[2] = this->menuItem_23;
 			__mcTemp__4[3] = this->menuItem_24;
 			this->contextMenu_4->MenuItems->AddRange(__mcTemp__4);
+			// 
+			// menuItem_21
+			// 
 			this->menuItem_21->Enabled = false;
 			this->menuItem_21->Index = 0;
 			this->menuItem_21->Text = S"Load Last File";
-			this->menuItem_21->Click += new System::EventHandler(this, &Form1::menuItem_21_Click);
+			this->menuItem_21->Click += new System::EventHandler(this, menuItem_21_Click);
+			// 
+			// menuItem_22
+			// 
 			this->menuItem_22->Enabled = false;
 			this->menuItem_22->Index = 1;
 			this->menuItem_22->Text = S"Open Job Folder";
-			this->menuItem_22->Click += new System::EventHandler(this, &Form1::menuItem_22_Click);
+			this->menuItem_22->Click += new System::EventHandler(this, menuItem_22_Click);
+			// 
+			// menuItem_23
+			// 
 			this->menuItem_23->Enabled = false;
 			this->menuItem_23->Index = 2;
 			this->menuItem_23->Text = S"Job History";
-			this->menuItem_23->Click += new System::EventHandler(this, &Form1::menuItem_23_Click);
+			this->menuItem_23->Click += new System::EventHandler(this, menuItem_23_Click);
+			// 
+			// menuItem_24
+			// 
 			this->menuItem_24->Enabled = false;
 			this->menuItem_24->Index = 3;
 			this->menuItem_24->Text = S"Open KeyDB";
-			this->menuItem_24->Click += new System::EventHandler(this, &Form1::menuItem_24_Click);
-			this->pictureBox5->Image = __try_cast<System::Drawing::Image*>(resources->GetObject(S"pictureBox5.Image"));
+			this->menuItem_24->Click += new System::EventHandler(this, menuItem_24_Click);
+			// 
+			// pictureBox5
+			// 
+			this->pictureBox5->Image = (__try_cast<System::Drawing::Image *  >(resources->GetObject(S"pictureBox5.Image")));
 			this->pictureBox5->Location = System::Drawing::Point(160, 104);
 			this->pictureBox5->Name = S"pictureBox5";
 			this->pictureBox5->Size = System::Drawing::Size(19, 19);
 			this->pictureBox5->TabIndex = 37;
 			this->pictureBox5->TabStop = false;
 			this->pictureBox5->Visible = false;
-			this->pictureBox7->Image = __try_cast<System::Drawing::Image*>(resources->GetObject(S"pictureBox7.Image"));
+			// 
+			// pictureBox7
+			// 
+			this->pictureBox7->Image = (__try_cast<System::Drawing::Image *  >(resources->GetObject(S"pictureBox7.Image")));
 			this->pictureBox7->Location = System::Drawing::Point(160, 104);
 			this->pictureBox7->Name = S"pictureBox7";
 			this->pictureBox7->Size = System::Drawing::Size(19, 19);
 			this->pictureBox7->TabIndex = 36;
 			this->pictureBox7->TabStop = false;
 			this->pictureBox7->Visible = false;
+			// 
+			// label131
+			// 
 			this->label131->Location = System::Drawing::Point(88, 104);
 			this->label131->Name = S"label131";
 			this->label131->Size = System::Drawing::Size(112, 16);
 			this->label131->TabIndex = 35;
+			// 
+			// label130
+			// 
 			this->label130->Location = System::Drawing::Point(16, 104);
 			this->label130->Name = S"label130";
 			this->label130->Size = System::Drawing::Size(56, 16);
 			this->label130->TabIndex = 34;
 			this->label130->Text = S"DVD Key:";
+			// 
+			// label92
+			// 
 			this->label92->Location = System::Drawing::Point(88, 82);
 			this->label92->Name = S"label92";
 			this->label92->Size = System::Drawing::Size(176, 16);
 			this->label92->TabIndex = 13;
+			// 
+			// label93
+			// 
 			this->label93->Location = System::Drawing::Point(16, 82);
 			this->label93->Name = S"label93";
 			this->label93->Size = System::Drawing::Size(72, 16);
 			this->label93->TabIndex = 12;
 			this->label93->Text = S"Reserved:";
+			// 
+			// label94
+			// 
 			this->label94->Location = System::Drawing::Point(16, 16);
 			this->label94->Name = S"label94";
 			this->label94->Size = System::Drawing::Size(72, 16);
 			this->label94->TabIndex = 11;
 			this->label94->Text = S"Vendor:";
+			// 
+			// label106
+			// 
 			this->label106->Location = System::Drawing::Point(88, 60);
 			this->label106->Name = S"label106";
 			this->label106->Size = System::Drawing::Size(176, 16);
 			this->label106->TabIndex = 10;
+			// 
+			// label107
+			// 
 			this->label107->Location = System::Drawing::Point(16, 38);
 			this->label107->Name = S"label107";
 			this->label107->Size = System::Drawing::Size(56, 16);
 			this->label107->TabIndex = 9;
 			this->label107->Text = S"Name:";
+			// 
+			// label108
+			// 
 			this->label108->Location = System::Drawing::Point(16, 60);
 			this->label108->Name = S"label108";
 			this->label108->Size = System::Drawing::Size(64, 16);
 			this->label108->TabIndex = 8;
 			this->label108->Text = S"F/W Rev:";
+			// 
+			// label109
+			// 
 			this->label109->Location = System::Drawing::Point(88, 38);
 			this->label109->Name = S"label109";
 			this->label109->Size = System::Drawing::Size(176, 16);
 			this->label109->TabIndex = 7;
+			// 
+			// label110
+			// 
 			this->label110->Location = System::Drawing::Point(88, 16);
 			this->label110->Name = S"label110";
 			this->label110->Size = System::Drawing::Size(176, 16);
 			this->label110->TabIndex = 6;
+			// 
+			// comboBox1
+			// 
 			this->comboBox1->Cursor = System::Windows::Forms::Cursors::Default;
 			this->comboBox1->ItemHeight = 13;
 			this->comboBox1->Location = System::Drawing::Point(40, 48);
 			this->comboBox1->Name = S"comboBox1";
 			this->comboBox1->Size = System::Drawing::Size(80, 21);
 			this->comboBox1->TabIndex = 89;
-			this->comboBox1->SelectedIndexChanged += new System::EventHandler(this, &Form1::comboBox1_SelectedIndexChanged);
+			this->comboBox1->SelectedIndexChanged += new System::EventHandler(this, comboBox1_SelectedIndexChanged);
+			// 
+			// label111
+			// 
 			this->label111->Location = System::Drawing::Point(40, 24);
 			this->label111->Name = S"label111";
 			this->label111->Size = System::Drawing::Size(56, 16);
 			this->label111->TabIndex = 88;
 			this->label111->Text = S"I/O Port";
+			// 
+			// groupBox17
+			// 
 			this->groupBox17->Controls->Add(this->pictureBox10);
 			this->groupBox17->Controls->Add(this->pictureBox8);
 			this->groupBox17->Controls->Add(this->label112);
@@ -2215,75 +2713,120 @@ namespace JungleFlasher
 			this->groupBox17->TabStop = false;
 			this->groupBox17->Text = S"Port Properties";
 			this->toolTip_0->SetToolTip(this->groupBox17, S"Properites of IO port selected");
-			this->pictureBox10->Image = __try_cast<System::Drawing::Image*>(resources->GetObject(S"pictureBox10.Image"));
+			// 
+			// pictureBox10
+			// 
+			this->pictureBox10->Image = (__try_cast<System::Drawing::Image *  >(resources->GetObject(S"pictureBox10.Image")));
 			this->pictureBox10->Location = System::Drawing::Point(232, 16);
 			this->pictureBox10->Name = S"pictureBox10";
 			this->pictureBox10->Size = System::Drawing::Size(35, 29);
 			this->pictureBox10->TabIndex = 39;
 			this->pictureBox10->TabStop = false;
-			this->pictureBox8->Image = __try_cast<System::Drawing::Image*>(resources->GetObject(S"pictureBox8.Image"));
+			// 
+			// pictureBox8
+			// 
+			this->pictureBox8->Image = (__try_cast<System::Drawing::Image *  >(resources->GetObject(S"pictureBox8.Image")));
 			this->pictureBox8->Location = System::Drawing::Point(232, 16);
 			this->pictureBox8->Name = S"pictureBox8";
 			this->pictureBox8->Size = System::Drawing::Size(35, 29);
 			this->pictureBox8->TabIndex = 38;
 			this->pictureBox8->TabStop = false;
 			this->pictureBox8->Visible = false;
+			// 
+			// label112
+			// 
 			this->label112->Location = System::Drawing::Point(16, 112);
 			this->label112->Name = S"label112";
 			this->label112->Size = System::Drawing::Size(72, 16);
 			this->label112->TabIndex = 12;
 			this->label112->Text = S"Device:";
+			// 
+			// label113
+			// 
 			this->label113->Location = System::Drawing::Point(88, 112);
 			this->label113->Name = S"label113";
 			this->label113->Size = System::Drawing::Size(176, 32);
 			this->label113->TabIndex = 11;
+			// 
+			// label115
+			// 
 			this->label115->Location = System::Drawing::Point(88, 88);
 			this->label115->Name = S"label115";
 			this->label115->Size = System::Drawing::Size(176, 16);
 			this->label115->TabIndex = 10;
+			// 
+			// label116
+			// 
 			this->label116->Location = System::Drawing::Point(88, 64);
 			this->label116->Name = S"label116";
 			this->label116->Size = System::Drawing::Size(176, 16);
 			this->label116->TabIndex = 9;
+			// 
+			// label117
+			// 
 			this->label117->Location = System::Drawing::Point(88, 40);
 			this->label117->Name = S"label117";
 			this->label117->Size = System::Drawing::Size(176, 16);
 			this->label117->TabIndex = 8;
+			// 
+			// label123
+			// 
 			this->label123->Location = System::Drawing::Point(88, 16);
 			this->label123->Name = S"label123";
 			this->label123->Size = System::Drawing::Size(176, 16);
 			this->label123->TabIndex = 7;
+			// 
+			// label124
+			// 
 			this->label124->Location = System::Drawing::Point(16, 16);
 			this->label124->Name = S"label124";
 			this->label124->Size = System::Drawing::Size(88, 16);
 			this->label124->TabIndex = 6;
 			this->label124->Text = S"I/O Address:";
+			// 
+			// label125
+			// 
 			this->label125->Location = System::Drawing::Point(16, 40);
 			this->label125->Name = S"label125";
 			this->label125->Size = System::Drawing::Size(72, 16);
 			this->label125->TabIndex = 5;
 			this->label125->Text = S"Type:";
+			// 
+			// label126
+			// 
 			this->label126->Location = System::Drawing::Point(16, 64);
 			this->label126->Name = S"label126";
 			this->label126->Size = System::Drawing::Size(72, 16);
 			this->label126->TabIndex = 4;
 			this->label126->Text = S"Channel:";
+			// 
+			// label127
+			// 
 			this->label127->Location = System::Drawing::Point(16, 88);
 			this->label127->Name = S"label127";
 			this->label127->Size = System::Drawing::Size(72, 16);
 			this->label127->TabIndex = 3;
 			this->label127->Text = S"Postion:";
+			// 
+			// comboBox10
+			// 
 			this->comboBox10->Cursor = System::Windows::Forms::Cursors::Default;
 			this->comboBox10->Location = System::Drawing::Point(352, 48);
 			this->comboBox10->Name = S"comboBox10";
 			this->comboBox10->Size = System::Drawing::Size(96, 21);
 			this->comboBox10->TabIndex = 27;
-			this->comboBox10->SelectedIndexChanged += new System::EventHandler(this, &Form1::comboBox10_SelectedIndexChanged);
+			this->comboBox10->SelectedIndexChanged += new System::EventHandler(this, comboBox10_SelectedIndexChanged);
+			// 
+			// label57
+			// 
 			this->label57->Location = System::Drawing::Point(352, 24);
 			this->label57->Name = S"label57";
 			this->label57->Size = System::Drawing::Size(96, 16);
 			this->label57->TabIndex = 19;
 			this->label57->Text = S"Com Port";
+			// 
+			// groupBox2
+			// 
 			this->groupBox2->ContextMenu = this->contextMenu_5;
 			this->groupBox2->Controls->Add(this->label103);
 			this->groupBox2->Controls->Add(this->label63);
@@ -2301,6 +2844,9 @@ namespace JungleFlasher
 			this->groupBox2->TabStop = false;
 			this->groupBox2->Text = S"Com Port Properties";
 			this->toolTip_0->SetToolTip(this->groupBox2, S"Properites of COM port selected");
+			// 
+			// contextMenu_5
+			// 
 			System::Windows::Forms::MenuItem* __mcTemp__5[] = new System::Windows::Forms::MenuItem*[7];
 			__mcTemp__5[0] = this->menuItem_25;
 			__mcTemp__5[1] = this->menuItem_26;
@@ -2310,62 +2856,110 @@ namespace JungleFlasher
 			__mcTemp__5[5] = this->menuItem_30;
 			__mcTemp__5[6] = this->menuItem_31;
 			this->contextMenu_5->MenuItems->AddRange(__mcTemp__5);
+			// 
+			// menuItem_25
+			// 
 			this->menuItem_25->Index = 0;
 			this->menuItem_25->Text = S"Open Tray";
-			this->menuItem_25->Click += new System::EventHandler(this, &Form1::menuItem_25_Click);
+			this->menuItem_25->Click += new System::EventHandler(this, menuItem_25_Click);
+			// 
+			// menuItem_26
+			// 
 			this->menuItem_26->Index = 1;
 			this->menuItem_26->Text = S"Close Tray";
-			this->menuItem_26->Click += new System::EventHandler(this, &Form1::menuItem_26_Click);
+			this->menuItem_26->Click += new System::EventHandler(this, menuItem_26_Click);
+			// 
+			// menuItem_27
+			// 
 			this->menuItem_27->Index = 2;
 			this->menuItem_27->Text = S"Half Tray";
-			this->menuItem_27->Click += new System::EventHandler(this, &Form1::menuItem_27_Click);
+			this->menuItem_27->Click += new System::EventHandler(this, menuItem_27_Click);
+			// 
+			// menuItem_29
+			// 
 			this->menuItem_29->Index = 3;
 			this->menuItem_29->Text = S"-";
+			// 
+			// menuItem_28
+			// 
 			this->menuItem_28->Index = 4;
 			this->menuItem_28->Text = S"Power On";
-			this->menuItem_28->Click += new System::EventHandler(this, &Form1::menuItem_28_Click);
+			this->menuItem_28->Click += new System::EventHandler(this, menuItem_28_Click);
+			// 
+			// menuItem_30
+			// 
 			this->menuItem_30->Index = 5;
 			this->menuItem_30->Text = S"Power Off";
-			this->menuItem_30->Click += new System::EventHandler(this, &Form1::menuItem_30_Click);
+			this->menuItem_30->Click += new System::EventHandler(this, menuItem_30_Click);
+			// 
+			// menuItem_31
+			// 
 			this->menuItem_31->Index = 6;
 			this->menuItem_31->Text = S"Power Cycle";
-			this->menuItem_31->Click += new System::EventHandler(this, &Form1::menuItem_31_Click);
+			this->menuItem_31->Click += new System::EventHandler(this, menuItem_31_Click);
+			// 
+			// label103
+			// 
 			this->label103->Location = System::Drawing::Point(64, 88);
 			this->label103->Name = S"label103";
 			this->label103->Size = System::Drawing::Size(208, 16);
 			this->label103->TabIndex = 16;
+			// 
+			// label63
+			// 
 			this->label63->Location = System::Drawing::Point(16, 88);
 			this->label63->Name = S"label63";
 			this->label63->Size = System::Drawing::Size(40, 16);
 			this->label63->TabIndex = 15;
 			this->label63->Text = S"Status:";
+			// 
+			// label105
+			// 
 			this->label105->Location = System::Drawing::Point(64, 64);
 			this->label105->Name = S"label105";
 			this->label105->Size = System::Drawing::Size(208, 16);
 			this->label105->TabIndex = 14;
+			// 
+			// label104
+			// 
 			this->label104->Location = System::Drawing::Point(64, 40);
 			this->label104->Name = S"label104";
 			this->label104->Size = System::Drawing::Size(208, 16);
 			this->label104->TabIndex = 13;
+			// 
+			// label102
+			// 
 			this->label102->Location = System::Drawing::Point(64, 16);
 			this->label102->Name = S"label102";
 			this->label102->Size = System::Drawing::Size(200, 16);
 			this->label102->TabIndex = 11;
+			// 
+			// label64
+			// 
 			this->label64->Location = System::Drawing::Point(16, 40);
 			this->label64->Name = S"label64";
 			this->label64->Size = System::Drawing::Size(40, 16);
 			this->label64->TabIndex = 9;
 			this->label64->Text = S"Type:";
+			// 
+			// label65
+			// 
 			this->label65->Location = System::Drawing::Point(16, 64);
 			this->label65->Name = S"label65";
 			this->label65->Size = System::Drawing::Size(40, 16);
 			this->label65->TabIndex = 8;
 			this->label65->Text = S"Name:";
+			// 
+			// label66
+			// 
 			this->label66->Location = System::Drawing::Point(16, 16);
 			this->label66->Name = S"label66";
 			this->label66->Size = System::Drawing::Size(40, 16);
 			this->label66->TabIndex = 7;
 			this->label66->Text = S"Port:";
+			// 
+			// groupBox4
+			// 
 			this->groupBox4->Controls->Add(this->label88);
 			this->groupBox4->Controls->Add(this->label87);
 			this->groupBox4->Controls->Add(this->label69);
@@ -2378,24 +2972,39 @@ namespace JungleFlasher
 			this->groupBox4->TabStop = false;
 			this->groupBox4->Text = S"Drive Key";
 			this->toolTip_0->SetToolTip(this->groupBox4, S"Key from Lite-On Drive");
+			// 
+			// label88
+			// 
 			this->label88->Location = System::Drawing::Point(72, 40);
 			this->label88->Name = S"label88";
 			this->label88->Size = System::Drawing::Size(128, 16);
 			this->label88->TabIndex = 15;
+			// 
+			// label87
+			// 
 			this->label87->Location = System::Drawing::Point(46, 16);
 			this->label87->Name = S"label87";
 			this->label87->Size = System::Drawing::Size(230, 16);
 			this->label87->TabIndex = 14;
+			// 
+			// label69
+			// 
 			this->label69->Location = System::Drawing::Point(8, 16);
 			this->label69->Name = S"label69";
 			this->label69->Size = System::Drawing::Size(48, 16);
 			this->label69->TabIndex = 8;
 			this->label69->Text = S"Key:";
+			// 
+			// label70
+			// 
 			this->label70->Location = System::Drawing::Point(8, 40);
 			this->label70->Name = S"label70";
 			this->label70->Size = System::Drawing::Size(48, 16);
 			this->label70->TabIndex = 11;
 			this->label70->Text = S"Status:";
+			// 
+			// Benq
+			// 
 			this->Benq->Controls->Add(this->checkBox16);
 			this->Benq->Controls->Add(this->checkBox10);
 			this->Benq->Controls->Add(this->checkBox11);
@@ -2414,6 +3023,9 @@ namespace JungleFlasher
 			this->Benq->Size = System::Drawing::Size(656, 374);
 			this->Benq->TabIndex = 3;
 			this->Benq->Text = S"  MTK Flash 32  ";
+			// 
+			// checkBox16
+			// 
 			this->checkBox16->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->checkBox16->Location = System::Drawing::Point(136, 24);
 			this->checkBox16->Name = S"checkBox16";
@@ -2422,7 +3034,10 @@ namespace JungleFlasher
 			this->checkBox16->TabIndex = 103;
 			this->checkBox16->Text = S"USB Only";
 			this->toolTip_0->SetToolTip(this->checkBox16, S"List only Via ports, may help if Mobo has unfriendly chipset");
-			this->checkBox16->CheckedChanged += new System::EventHandler(this, &Form1::checkBox16_CheckedChanged);
+			this->checkBox16->CheckedChanged += new System::EventHandler(this, checkBox16_CheckedChanged);
+			// 
+			// checkBox10
+			// 
 			this->checkBox10->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->checkBox10->Location = System::Drawing::Point(216, 24);
 			this->checkBox10->Name = S"checkBox10";
@@ -2431,7 +3046,10 @@ namespace JungleFlasher
 			this->checkBox10->TabIndex = 100;
 			this->checkBox10->Text = S"VIA ports Only";
 			this->toolTip_0->SetToolTip(this->checkBox10, S"List only Via ports, may help if Mobo has unfriendly chipset");
-			this->checkBox10->CheckedChanged += new System::EventHandler(this, &Form1::checkBox10_CheckedChanged);
+			this->checkBox10->CheckedChanged += new System::EventHandler(this, checkBox10_CheckedChanged);
+			// 
+			// checkBox11
+			// 
 			this->checkBox11->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->checkBox11->Location = System::Drawing::Point(160, 48);
 			this->checkBox11->Name = S"checkBox11";
@@ -2441,8 +3059,11 @@ namespace JungleFlasher
 			this->checkBox11->Text = S"Include non-IDE Ports";
 			this->toolTip_0->SetToolTip(this->checkBox11, S" IO ports in the SCSIAdapter Device Class");
 			this->checkBox11->Visible = false;
-			this->checkBox11->CheckedChanged += new System::EventHandler(this, &Form1::checkBox11_CheckedChanged);
-			this->linkLabel2->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, 0);
+			this->checkBox11->CheckedChanged += new System::EventHandler(this, checkBox11_CheckedChanged);
+			// 
+			// linkLabel2
+			// 
+			this->linkLabel2->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->linkLabel2->Location = System::Drawing::Point(544, 8);
 			this->linkLabel2->Name = S"linkLabel2";
 			this->linkLabel2->Size = System::Drawing::Size(80, 16);
@@ -2451,7 +3072,10 @@ namespace JungleFlasher
 			this->linkLabel2->Text = S"activate.iso";
 			this->linkLabel2->TextAlign = System::Drawing::ContentAlignment::MiddleCenter;
 			this->toolTip_0->SetToolTip(this->linkLabel2, S"Burn to DL-DVD, then Insert to Unlock iXtreme Sammy.");
-			this->linkLabel2->LinkClicked += new System::Windows::Forms::LinkLabelLinkClickedEventHandler(this, &Form1::linkLabel2_LinkClicked);
+			this->linkLabel2->LinkClicked += new System::Windows::Forms::LinkLabelLinkClickedEventHandler(this, linkLabel2_LinkClicked);
+			// 
+			// groupBox9
+			// 
 			this->groupBox9->Controls->Add(this->radioButton21);
 			this->groupBox9->Controls->Add(this->button42);
 			this->groupBox9->Controls->Add(this->radioButton20);
@@ -2468,6 +3092,9 @@ namespace JungleFlasher
 			this->groupBox9->TabIndex = 97;
 			this->groupBox9->TabStop = false;
 			this->groupBox9->Text = S"Flashing Tasks";
+			// 
+			// radioButton21
+			// 
 			this->radioButton21->Location = System::Drawing::Point(136, 88);
 			this->radioButton21->Name = S"radioButton21";
 			this->radioButton21->RightToLeft = System::Windows::Forms::RightToLeft::Yes;
@@ -2476,6 +3103,9 @@ namespace JungleFlasher
 			this->radioButton21->Text = S"Slim2";
 			this->toolTip_0->SetToolTip(this->radioButton21, S"Select Newer Slim MTK Vendor Commands");
 			this->radioButton21->Visible = false;
+			// 
+			// button42
+			// 
 			this->button42->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button42->Location = System::Drawing::Point(208, 80);
 			this->button42->Name = S"button42";
@@ -2483,7 +3113,10 @@ namespace JungleFlasher
 			this->button42->TabIndex = 62;
 			this->button42->Text = S"Lock Spi";
 			this->toolTip_0->SetToolTip(this->button42, S"Lock/UnLock external Spi on 0225 replacement PCB");
-			this->button42->Click += new System::EventHandler(this, &Form1::button42_Click);
+			this->button42->Click += new System::EventHandler(this, button42_Click);
+			// 
+			// radioButton20
+			// 
 			this->radioButton20->Checked = true;
 			this->radioButton20->Location = System::Drawing::Point(16, 88);
 			this->radioButton20->Name = S"radioButton20";
@@ -2493,6 +3126,9 @@ namespace JungleFlasher
 			this->radioButton20->TabStop = true;
 			this->radioButton20->Text = S"Phat";
 			this->toolTip_0->SetToolTip(this->radioButton20, S"Select Legacy MTK Vendor Commands");
+			// 
+			// radioButton19
+			// 
 			this->radioButton19->Location = System::Drawing::Point(80, 88);
 			this->radioButton19->Name = S"radioButton19";
 			this->radioButton19->RightToLeft = System::Windows::Forms::RightToLeft::Yes;
@@ -2500,7 +3136,10 @@ namespace JungleFlasher
 			this->radioButton19->TabIndex = 60;
 			this->radioButton19->Text = S"Slim";
 			this->toolTip_0->SetToolTip(this->radioButton19, S"Select Newer Slim MTK Vendor Commands");
-			this->radioButton19->CheckedChanged += new System::EventHandler(this, &Form1::radioButton19_CheckedChanged);
+			this->radioButton19->CheckedChanged += new System::EventHandler(this, radioButton19_CheckedChanged);
+			// 
+			// button14
+			// 
 			this->button14->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button14->Location = System::Drawing::Point(104, 48);
 			this->button14->Name = S"button14";
@@ -2508,7 +3147,10 @@ namespace JungleFlasher
 			this->button14->TabIndex = 58;
 			this->button14->Text = S"Erase";
 			this->toolTip_0->SetToolTip(this->button14, S"Erase Flash Device");
-			this->button14->Click += new System::EventHandler(this, &Form1::button14_Click);
+			this->button14->Click += new System::EventHandler(this, button14_Click);
+			// 
+			// button13
+			// 
 			this->button13->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button13->Location = System::Drawing::Point(192, 48);
 			this->button13->Name = S"button13";
@@ -2516,7 +3158,10 @@ namespace JungleFlasher
 			this->button13->TabIndex = 59;
 			this->button13->Text = S"Write";
 			this->toolTip_0->SetToolTip(this->button13, S"Erase and Write Target Buffer to Flash Device");
-			this->button13->Click += new System::EventHandler(this, &Form1::button13_Click);
+			this->button13->Click += new System::EventHandler(this, button13_Click);
+			// 
+			// button15
+			// 
 			this->button15->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button15->Location = System::Drawing::Point(16, 48);
 			this->button15->Name = S"button15";
@@ -2524,7 +3169,10 @@ namespace JungleFlasher
 			this->button15->TabIndex = 57;
 			this->button15->Text = S"Read";
 			this->toolTip_0->SetToolTip(this->button15, S"Read Flash to Source Buffer");
-			this->button15->Click += new System::EventHandler(this, &Form1::button15_Click);
+			this->button15->Click += new System::EventHandler(this, button15_Click);
+			// 
+			// button17
+			// 
 			this->button17->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button17->Location = System::Drawing::Point(16, 16);
 			this->button17->Name = S"button17";
@@ -2532,7 +3180,10 @@ namespace JungleFlasher
 			this->button17->TabIndex = 56;
 			this->button17->Text = S" Intro / Device ID";
 			this->toolTip_0->SetToolTip(this->button17, S"Introduce Vendor Mode and get flash Device Info");
-			this->button17->Click += new System::EventHandler(this, &Form1::button17_Click);
+			this->button17->Click += new System::EventHandler(this, button17_Click);
+			// 
+			// button16
+			// 
 			this->button16->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button16->Location = System::Drawing::Point(148, 16);
 			this->button16->Name = S"button16";
@@ -2540,7 +3191,10 @@ namespace JungleFlasher
 			this->button16->TabIndex = 57;
 			this->button16->Text = S"Outro / ATA Reset";
 			this->toolTip_0->SetToolTip(this->button16, S"Leave Vendor Mode and reset then inquire drive");
-			this->button16->Click += new System::EventHandler(this, &Form1::button16_Click);
+			this->button16->Click += new System::EventHandler(this, button16_Click);
+			// 
+			// groupBox7
+			// 
 			this->groupBox7->Controls->Add(this->button40);
 			this->groupBox7->Controls->Add(this->button18);
 			this->groupBox7->Controls->Add(this->button7);
@@ -2552,6 +3206,9 @@ namespace JungleFlasher
 			this->groupBox7->TabIndex = 96;
 			this->groupBox7->TabStop = false;
 			this->groupBox7->Text = S"360 Tools";
+			// 
+			// button40
+			// 
 			this->button40->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button40->Location = System::Drawing::Point(208, 20);
 			this->button40->Name = S"button40";
@@ -2559,7 +3216,10 @@ namespace JungleFlasher
 			this->button40->TabIndex = 96;
 			this->button40->Text = S"Slim UnLock";
 			this->toolTip_0->SetToolTip(this->button40, S"Send Unique Password to unlock Spi!");
-			this->button40->Click += new System::EventHandler(this, &Form1::button40_Click);
+			this->button40->Click += new System::EventHandler(this, button40_Click);
+			// 
+			// button18
+			// 
 			this->button18->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button18->Location = System::Drawing::Point(16, 20);
 			this->button18->Name = S"button18";
@@ -2567,7 +3227,10 @@ namespace JungleFlasher
 			this->button18->TabIndex = 60;
 			this->button18->Text = S"Benq   UnLock";
 			this->toolTip_0->SetToolTip(this->button18, S"Send 49 Magic Keys to Unlock all VAD6038, Stock, pre ix1.5 to LT");
-			this->button18->Click += new System::EventHandler(this, &Form1::button18_Click);
+			this->button18->Click += new System::EventHandler(this, button18_Click);
+			// 
+			// button7
+			// 
 			this->button7->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button7->Location = System::Drawing::Point(144, 20);
 			this->button7->Name = S"button7";
@@ -2575,7 +3238,10 @@ namespace JungleFlasher
 			this->button7->TabIndex = 95;
 			this->button7->Text = S"Lite-On Erase";
 			this->toolTip_0->SetToolTip(this->button7, S"Erases Lite-on via Intro-of-Death... make sure you have your Keys!");
-			this->button7->Click += new System::EventHandler(this, &Form1::button7_Click);
+			this->button7->Click += new System::EventHandler(this, button7_Click);
+			// 
+			// button21
+			// 
 			this->button21->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button21->Location = System::Drawing::Point(80, 20);
 			this->button21->Name = S"button21";
@@ -2583,7 +3249,10 @@ namespace JungleFlasher
 			this->button21->TabIndex = 67;
 			this->button21->Text = S"Sammy UnLock";
 			this->toolTip_0->SetToolTip(this->button21, S"UnLocks Stock MS28s, for pre ix1.5 use activate.iso");
-			this->button21->Click += new System::EventHandler(this, &Form1::button21_Click);
+			this->button21->Click += new System::EventHandler(this, button21_Click);
+			// 
+			// groupBox1
+			// 
 			this->groupBox1->ContextMenu = this->contextMenu_4;
 			this->groupBox1->Controls->Add(this->pictureBox2);
 			this->groupBox1->Controls->Add(this->pictureBox6);
@@ -2605,77 +3274,122 @@ namespace JungleFlasher
 			this->groupBox1->TabStop = false;
 			this->groupBox1->Text = S"Drive Properties";
 			this->toolTip_0->SetToolTip(this->groupBox1, S"Properites of Drive on IO port selected");
-			this->pictureBox2->Image = __try_cast<System::Drawing::Image*>(resources->GetObject(S"pictureBox2.Image"));
+			// 
+			// pictureBox2
+			// 
+			this->pictureBox2->Image = (__try_cast<System::Drawing::Image *  >(resources->GetObject(S"pictureBox2.Image")));
 			this->pictureBox2->Location = System::Drawing::Point(160, 104);
 			this->pictureBox2->Name = S"pictureBox2";
 			this->pictureBox2->Size = System::Drawing::Size(19, 19);
 			this->pictureBox2->TabIndex = 32;
 			this->pictureBox2->TabStop = false;
 			this->pictureBox2->Visible = false;
-			this->pictureBox6->Image = __try_cast<System::Drawing::Image*>(resources->GetObject(S"pictureBox6.Image"));
+			// 
+			// pictureBox6
+			// 
+			this->pictureBox6->Image = (__try_cast<System::Drawing::Image *  >(resources->GetObject(S"pictureBox6.Image")));
 			this->pictureBox6->Location = System::Drawing::Point(160, 104);
 			this->pictureBox6->Name = S"pictureBox6";
 			this->pictureBox6->Size = System::Drawing::Size(19, 19);
 			this->pictureBox6->TabIndex = 35;
 			this->pictureBox6->TabStop = false;
 			this->pictureBox6->Visible = false;
+			// 
+			// label133
+			// 
 			this->label133->Location = System::Drawing::Point(88, 104);
 			this->label133->Name = S"label133";
 			this->label133->Size = System::Drawing::Size(112, 16);
 			this->label133->TabIndex = 34;
+			// 
+			// label132
+			// 
 			this->label132->Location = System::Drawing::Point(16, 104);
 			this->label132->Name = S"label132";
 			this->label132->Size = System::Drawing::Size(72, 16);
 			this->label132->TabIndex = 33;
 			this->label132->Text = S"DVD Key:";
+			// 
+			// label72
+			// 
 			this->label72->Location = System::Drawing::Point(88, 16);
 			this->label72->Name = S"label72";
 			this->label72->Size = System::Drawing::Size(176, 16);
 			this->label72->TabIndex = 6;
+			// 
+			// label58
+			// 
 			this->label58->Location = System::Drawing::Point(88, 82);
 			this->label58->Name = S"label58";
 			this->label58->Size = System::Drawing::Size(176, 16);
 			this->label58->TabIndex = 13;
+			// 
+			// label59
+			// 
 			this->label59->Location = System::Drawing::Point(16, 82);
 			this->label59->Name = S"label59";
 			this->label59->Size = System::Drawing::Size(72, 16);
 			this->label59->TabIndex = 12;
 			this->label59->Text = S"Reserved:";
+			// 
+			// label60
+			// 
 			this->label60->Location = System::Drawing::Point(16, 16);
 			this->label60->Name = S"label60";
 			this->label60->Size = System::Drawing::Size(72, 16);
 			this->label60->TabIndex = 11;
 			this->label60->Text = S"Vendor:";
+			// 
+			// label61
+			// 
 			this->label61->Location = System::Drawing::Point(88, 60);
 			this->label61->Name = S"label61";
 			this->label61->Size = System::Drawing::Size(176, 16);
 			this->label61->TabIndex = 10;
+			// 
+			// label62
+			// 
 			this->label62->Location = System::Drawing::Point(16, 38);
 			this->label62->Name = S"label62";
 			this->label62->Size = System::Drawing::Size(56, 16);
 			this->label62->TabIndex = 9;
 			this->label62->Text = S"Name:";
+			// 
+			// label67
+			// 
 			this->label67->Location = System::Drawing::Point(16, 60);
 			this->label67->Name = S"label67";
 			this->label67->Size = System::Drawing::Size(64, 16);
 			this->label67->TabIndex = 8;
 			this->label67->Text = S"F/W Rev:";
+			// 
+			// label68
+			// 
 			this->label68->Location = System::Drawing::Point(88, 38);
 			this->label68->Name = S"label68";
 			this->label68->Size = System::Drawing::Size(176, 16);
 			this->label68->TabIndex = 7;
+			// 
+			// comboBox7
+			// 
 			this->comboBox7->Cursor = System::Windows::Forms::Cursors::Default;
 			this->comboBox7->ItemHeight = 13;
 			this->comboBox7->Location = System::Drawing::Point(40, 48);
 			this->comboBox7->Name = S"comboBox7";
 			this->comboBox7->Size = System::Drawing::Size(80, 21);
 			this->comboBox7->TabIndex = 93;
-			this->comboBox7->SelectedIndexChanged += new System::EventHandler(this, &Form1::comboBox7_SelectedIndexChanged);
+			this->comboBox7->SelectedIndexChanged += new System::EventHandler(this, comboBox7_SelectedIndexChanged);
+			// 
+			// label73
+			// 
 			this->label73->Location = System::Drawing::Point(40, 24);
 			this->label73->Name = S"label73";
 			this->label73->Size = System::Drawing::Size(56, 16);
 			this->label73->TabIndex = 92;
 			this->label73->Text = S"I/O Port";
+			// 
+			// groupBox3
+			// 
 			this->groupBox3->Controls->Add(this->pictureBox11);
 			this->groupBox3->Controls->Add(this->pictureBox9);
 			this->groupBox3->Controls->Add(this->label74);
@@ -2696,64 +3410,103 @@ namespace JungleFlasher
 			this->groupBox3->TabStop = false;
 			this->groupBox3->Text = S"Port Properties";
 			this->toolTip_0->SetToolTip(this->groupBox3, S"Properites of IO port selected");
-			this->pictureBox11->Image = __try_cast<System::Drawing::Image*>(resources->GetObject(S"pictureBox11.Image"));
+			// 
+			// pictureBox11
+			// 
+			this->pictureBox11->Image = (__try_cast<System::Drawing::Image *  >(resources->GetObject(S"pictureBox11.Image")));
 			this->pictureBox11->Location = System::Drawing::Point(232, 16);
 			this->pictureBox11->Name = S"pictureBox11";
 			this->pictureBox11->Size = System::Drawing::Size(35, 29);
 			this->pictureBox11->TabIndex = 40;
 			this->pictureBox11->TabStop = false;
-			this->pictureBox9->Image = __try_cast<System::Drawing::Image*>(resources->GetObject(S"pictureBox9.Image"));
+			// 
+			// pictureBox9
+			// 
+			this->pictureBox9->Image = (__try_cast<System::Drawing::Image *  >(resources->GetObject(S"pictureBox9.Image")));
 			this->pictureBox9->Location = System::Drawing::Point(232, 16);
 			this->pictureBox9->Name = S"pictureBox9";
 			this->pictureBox9->Size = System::Drawing::Size(35, 29);
 			this->pictureBox9->TabIndex = 39;
 			this->pictureBox9->TabStop = false;
 			this->pictureBox9->Visible = false;
+			// 
+			// label74
+			// 
 			this->label74->Location = System::Drawing::Point(16, 112);
 			this->label74->Name = S"label74";
 			this->label74->Size = System::Drawing::Size(72, 16);
 			this->label74->TabIndex = 12;
 			this->label74->Text = S"Device:";
+			// 
+			// label75
+			// 
 			this->label75->Location = System::Drawing::Point(88, 112);
 			this->label75->Name = S"label75";
 			this->label75->Size = System::Drawing::Size(176, 32);
 			this->label75->TabIndex = 11;
+			// 
+			// label76
+			// 
 			this->label76->Location = System::Drawing::Point(88, 88);
 			this->label76->Name = S"label76";
 			this->label76->Size = System::Drawing::Size(176, 16);
 			this->label76->TabIndex = 10;
+			// 
+			// label81
+			// 
 			this->label81->Location = System::Drawing::Point(88, 64);
 			this->label81->Name = S"label81";
 			this->label81->Size = System::Drawing::Size(176, 16);
 			this->label81->TabIndex = 9;
+			// 
+			// label83
+			// 
 			this->label83->Location = System::Drawing::Point(88, 40);
 			this->label83->Name = S"label83";
 			this->label83->Size = System::Drawing::Size(176, 16);
 			this->label83->TabIndex = 8;
+			// 
+			// label84
+			// 
 			this->label84->Location = System::Drawing::Point(88, 16);
 			this->label84->Name = S"label84";
 			this->label84->Size = System::Drawing::Size(176, 16);
 			this->label84->TabIndex = 7;
+			// 
+			// label85
+			// 
 			this->label85->Location = System::Drawing::Point(16, 16);
 			this->label85->Name = S"label85";
 			this->label85->Size = System::Drawing::Size(88, 16);
 			this->label85->TabIndex = 6;
 			this->label85->Text = S"I/O Address:";
+			// 
+			// label86
+			// 
 			this->label86->Location = System::Drawing::Point(16, 40);
 			this->label86->Name = S"label86";
 			this->label86->Size = System::Drawing::Size(72, 16);
 			this->label86->TabIndex = 5;
 			this->label86->Text = S"Type:";
+			// 
+			// label95
+			// 
 			this->label95->Location = System::Drawing::Point(16, 64);
 			this->label95->Name = S"label95";
 			this->label95->Size = System::Drawing::Size(72, 16);
 			this->label95->TabIndex = 4;
 			this->label95->Text = S"Channel:";
+			// 
+			// label96
+			// 
 			this->label96->Location = System::Drawing::Point(16, 88);
 			this->label96->Name = S"label96";
 			this->label96->Size = System::Drawing::Size(72, 16);
 			this->label96->TabIndex = 3;
 			this->label96->Text = S"Postion:";
+			// 
+			// groupBox6
+			// 
 			this->groupBox6->Controls->Add(this->label118);
 			this->groupBox6->Controls->Add(this->label122);
 			this->groupBox6->Controls->Add(this->label121);
@@ -2772,51 +3525,84 @@ namespace JungleFlasher
 			this->groupBox6->TabStop = false;
 			this->groupBox6->Text = S"Flash Chip Properties";
 			this->toolTip_0->SetToolTip(this->groupBox6, S"Properites of Flash device in Drive on IO port selected");
+			// 
+			// label118
+			// 
 			this->label118->Location = System::Drawing::Point(80, 24);
 			this->label118->Name = S"label118";
 			this->label118->Size = System::Drawing::Size(192, 16);
 			this->label118->TabIndex = 13;
+			// 
+			// label122
+			// 
 			this->label122->Location = System::Drawing::Point(80, 120);
 			this->label122->Name = S"label122";
 			this->label122->Size = System::Drawing::Size(192, 16);
 			this->label122->TabIndex = 17;
+			// 
+			// label121
+			// 
 			this->label121->Location = System::Drawing::Point(80, 96);
 			this->label121->Name = S"label121";
 			this->label121->Size = System::Drawing::Size(192, 16);
 			this->label121->TabIndex = 16;
+			// 
+			// label120
+			// 
 			this->label120->Location = System::Drawing::Point(80, 72);
 			this->label120->Name = S"label120";
 			this->label120->Size = System::Drawing::Size(192, 16);
 			this->label120->TabIndex = 15;
+			// 
+			// label119
+			// 
 			this->label119->Location = System::Drawing::Point(80, 48);
 			this->label119->Name = S"label119";
 			this->label119->Size = System::Drawing::Size(192, 16);
 			this->label119->TabIndex = 14;
+			// 
+			// label114
+			// 
 			this->label114->Location = System::Drawing::Point(16, 48);
 			this->label114->Name = S"label114";
 			this->label114->Size = System::Drawing::Size(56, 16);
 			this->label114->TabIndex = 12;
 			this->label114->Text = S"Device ID:";
+			// 
+			// label77
+			// 
 			this->label77->Location = System::Drawing::Point(16, 72);
 			this->label77->Name = S"label77";
 			this->label77->Size = System::Drawing::Size(56, 16);
 			this->label77->TabIndex = 9;
 			this->label77->Text = S"Name:";
+			// 
+			// label78
+			// 
 			this->label78->Location = System::Drawing::Point(16, 96);
 			this->label78->Name = S"label78";
 			this->label78->Size = System::Drawing::Size(56, 16);
 			this->label78->TabIndex = 8;
 			this->label78->Text = S"Size:";
+			// 
+			// label79
+			// 
 			this->label79->Location = System::Drawing::Point(16, 24);
 			this->label79->Name = S"label79";
 			this->label79->Size = System::Drawing::Size(64, 16);
 			this->label79->TabIndex = 7;
 			this->label79->Text = S"Vendor ID:";
+			// 
+			// label80
+			// 
 			this->label80->Location = System::Drawing::Point(16, 120);
 			this->label80->Name = S"label80";
 			this->label80->Size = System::Drawing::Size(56, 16);
 			this->label80->TabIndex = 11;
 			this->label80->Text = S"Type:";
+			// 
+			// checkBox5
+			// 
 			this->checkBox5->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->checkBox5->Location = System::Drawing::Point(344, 8);
 			this->checkBox5->Name = S"checkBox5";
@@ -2824,6 +3610,9 @@ namespace JungleFlasher
 			this->checkBox5->TabIndex = 94;
 			this->checkBox5->Text = S"Do Device ID";
 			this->checkBox5->Visible = false;
+			// 
+			// button9
+			// 
 			this->button9->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button9->Location = System::Drawing::Point(128, 48);
 			this->button9->Name = S"button9";
@@ -2831,7 +3620,10 @@ namespace JungleFlasher
 			this->button9->TabIndex = 60;
 			this->button9->Text = S"...";
 			this->toolTip_0->SetToolTip(this->button9, S"Refresh Drive Properties");
-			this->button9->Click += new System::EventHandler(this, &Form1::button9_Click);
+			this->button9->Click += new System::EventHandler(this, button9_Click);
+			// 
+			// Hitachi
+			// 
 			this->Hitachi->Controls->Add(this->radioButton18);
 			this->Hitachi->Controls->Add(this->radioButton17);
 			this->Hitachi->Controls->Add(this->groupBox8);
@@ -2846,6 +3638,9 @@ namespace JungleFlasher
 			this->Hitachi->Size = System::Drawing::Size(656, 374);
 			this->Hitachi->TabIndex = 6;
 			this->Hitachi->Text = S"  Hitachi GDR3120  ";
+			// 
+			// radioButton18
+			// 
 			this->radioButton18->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->radioButton18->Location = System::Drawing::Point(216, 40);
 			this->radioButton18->Name = S"radioButton18";
@@ -2854,7 +3649,10 @@ namespace JungleFlasher
 			this->radioButton18->TabIndex = 72;
 			this->radioButton18->Text = S"Use Port IO";
 			this->toolTip_0->SetToolTip(this->radioButton18, S"Communicate with drive via Port IO");
-			this->radioButton18->CheckedChanged += new System::EventHandler(this, &Form1::radioButton18_CheckedChanged);
+			this->radioButton18->CheckedChanged += new System::EventHandler(this, radioButton18_CheckedChanged);
+			// 
+			// radioButton17
+			// 
 			this->radioButton17->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->radioButton17->Location = System::Drawing::Point(200, 12);
 			this->radioButton17->Name = S"radioButton17";
@@ -2862,6 +3660,9 @@ namespace JungleFlasher
 			this->radioButton17->TabIndex = 71;
 			this->radioButton17->Text = S"Use Win API";
 			this->toolTip_0->SetToolTip(this->radioButton17, S"Communicate with drive via windows Drive letter");
+			// 
+			// groupBox8
+			// 
 			this->groupBox8->Controls->Add(this->radioButton5);
 			this->groupBox8->Controls->Add(this->radioButton4);
 			this->groupBox8->Controls->Add(this->radioButton3);
@@ -2874,6 +3675,9 @@ namespace JungleFlasher
 			this->groupBox8->TabIndex = 61;
 			this->groupBox8->TabStop = false;
 			this->groupBox8->Text = S"Drive Revision";
+			// 
+			// radioButton5
+			// 
 			this->radioButton5->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->radioButton5->Location = System::Drawing::Point(32, 128);
 			this->radioButton5->Name = S"radioButton5";
@@ -2881,7 +3685,10 @@ namespace JungleFlasher
 			this->radioButton5->Size = System::Drawing::Size(64, 24);
 			this->radioButton5->TabIndex = 4;
 			this->radioButton5->Text = S"79 / 78";
-			this->radioButton5->CheckedChanged += new System::EventHandler(this, &Form1::radioButton5_CheckedChanged);
+			this->radioButton5->CheckedChanged += new System::EventHandler(this, radioButton5_CheckedChanged);
+			// 
+			// radioButton4
+			// 
 			this->radioButton4->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->radioButton4->Location = System::Drawing::Point(32, 100);
 			this->radioButton4->Name = S"radioButton4";
@@ -2889,6 +3696,9 @@ namespace JungleFlasher
 			this->radioButton4->Size = System::Drawing::Size(64, 24);
 			this->radioButton4->TabIndex = 3;
 			this->radioButton4->Text = S"59 / 58";
+			// 
+			// radioButton3
+			// 
 			this->radioButton3->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->radioButton3->Location = System::Drawing::Point(32, 72);
 			this->radioButton3->Name = S"radioButton3";
@@ -2896,6 +3706,9 @@ namespace JungleFlasher
 			this->radioButton3->Size = System::Drawing::Size(64, 24);
 			this->radioButton3->TabIndex = 2;
 			this->radioButton3->Text = S"47 / 46";
+			// 
+			// radioButton2
+			// 
 			this->radioButton2->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->radioButton2->Location = System::Drawing::Point(32, 44);
 			this->radioButton2->Name = S"radioButton2";
@@ -2903,6 +3716,9 @@ namespace JungleFlasher
 			this->radioButton2->Size = System::Drawing::Size(64, 24);
 			this->radioButton2->TabIndex = 1;
 			this->radioButton2->Text = S"36";
+			// 
+			// radioButton1
+			// 
 			this->radioButton1->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->radioButton1->Location = System::Drawing::Point(32, 16);
 			this->radioButton1->Name = S"radioButton1";
@@ -2910,6 +3726,9 @@ namespace JungleFlasher
 			this->radioButton1->Size = System::Drawing::Size(64, 24);
 			this->radioButton1->TabIndex = 0;
 			this->radioButton1->Text = S"40 / 32";
+			// 
+			// groupBox15
+			// 
 			this->groupBox15->Controls->Add(this->button22);
 			this->groupBox15->Controls->Add(this->button3);
 			this->groupBox15->Controls->Add(this->comboBox16);
@@ -2922,6 +3741,9 @@ namespace JungleFlasher
 			this->groupBox15->TabIndex = 70;
 			this->groupBox15->TabStop = false;
 			this->groupBox15->Text = S"Drive";
+			// 
+			// button22
+			// 
 			this->button22->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button22->Location = System::Drawing::Point(160, 56);
 			this->button22->Name = S"button22";
@@ -2929,7 +3751,10 @@ namespace JungleFlasher
 			this->button22->TabIndex = 64;
 			this->button22->Text = S"Query";
 			this->toolTip_0->SetToolTip(this->button22, S"Inquire drive letter.");
-			this->button22->Click += new System::EventHandler(this, &Form1::button22_Click);
+			this->button22->Click += new System::EventHandler(this, button22_Click);
+			// 
+			// button3
+			// 
 			this->button3->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button3->Location = System::Drawing::Point(16, 56);
 			this->button3->Name = S"button3";
@@ -2937,12 +3762,18 @@ namespace JungleFlasher
 			this->button3->TabIndex = 63;
 			this->button3->Text = S"Refresh";
 			this->toolTip_0->SetToolTip(this->button3, S"Refresh Windows Drive list");
-			this->button3->Click += new System::EventHandler(this, &Form1::button3_Click);
+			this->button3->Click += new System::EventHandler(this, button3_Click);
+			// 
+			// comboBox16
+			// 
 			this->comboBox16->ContextMenu = this->contextMenu_0;
 			this->comboBox16->Location = System::Drawing::Point(16, 24);
 			this->comboBox16->Name = S"comboBox16";
 			this->comboBox16->Size = System::Drawing::Size(280, 21);
 			this->comboBox16->TabIndex = 5;
+			// 
+			// contextMenu_0
+			// 
 			System::Windows::Forms::MenuItem* __mcTemp__6[] = new System::Windows::Forms::MenuItem*[6];
 			__mcTemp__6[0] = this->menuItem_0;
 			__mcTemp__6[1] = this->menuItem_1;
@@ -2951,21 +3782,39 @@ namespace JungleFlasher
 			__mcTemp__6[4] = this->menuItem_10;
 			__mcTemp__6[5] = this->menuItem_38;
 			this->contextMenu_0->MenuItems->AddRange(__mcTemp__6);
+			// 
+			// menuItem_0
+			// 
 			this->menuItem_0->Index = 0;
 			this->menuItem_0->Text = S"Open";
-			this->menuItem_0->Click += new System::EventHandler(this, &Form1::menuItem_0_Click);
+			this->menuItem_0->Click += new System::EventHandler(this, menuItem_0_Click);
+			// 
+			// menuItem_1
+			// 
 			this->menuItem_1->Index = 1;
 			this->menuItem_1->Text = S"Close";
-			this->menuItem_1->Click += new System::EventHandler(this, &Form1::menuItem_1_Click);
+			this->menuItem_1->Click += new System::EventHandler(this, menuItem_1_Click);
+			// 
+			// menuItem_8
+			// 
 			this->menuItem_8->Index = 2;
 			this->menuItem_8->Text = S"Remove";
-			this->menuItem_8->Click += new System::EventHandler(this, &Form1::menuItem_8_Click);
+			this->menuItem_8->Click += new System::EventHandler(this, menuItem_8_Click);
+			// 
+			// menuItem_9
+			// 
 			this->menuItem_9->Index = 3;
 			this->menuItem_9->Text = S"Disable";
-			this->menuItem_9->Click += new System::EventHandler(this, &Form1::menuItem_9_Click);
+			this->menuItem_9->Click += new System::EventHandler(this, menuItem_9_Click);
+			// 
+			// menuItem_10
+			// 
 			this->menuItem_10->Index = 4;
 			this->menuItem_10->Text = S"Enable All";
-			this->menuItem_10->Click += new System::EventHandler(this, &Form1::menuItem_10_Click);
+			this->menuItem_10->Click += new System::EventHandler(this, menuItem_10_Click);
+			// 
+			// menuItem_38
+			// 
 			this->menuItem_38->Index = 5;
 			System::Windows::Forms::MenuItem* __mcTemp__7[] = new System::Windows::Forms::MenuItem*[14];
 			__mcTemp__7[0] = this->menuItem_39;
@@ -2985,44 +3834,89 @@ namespace JungleFlasher
 			this->menuItem_38->MenuItems->AddRange(__mcTemp__7);
 			this->menuItem_38->Text = S"BurnMax";
 			this->menuItem_38->Visible = false;
+			// 
+			// menuItem_39
+			// 
 			this->menuItem_39->Index = 0;
 			this->menuItem_39->Text = S"iHAS A";
-			this->menuItem_39->Click += new System::EventHandler(this, &Form1::menuItem_39_Click);
+			this->menuItem_39->Click += new System::EventHandler(this, menuItem_39_Click);
+			// 
+			// menuItem_40
+			// 
 			this->menuItem_40->Index = 1;
 			this->menuItem_40->Text = S"iHAS B";
-			this->menuItem_40->Click += new System::EventHandler(this, &Form1::menuItem_40_Click);
+			this->menuItem_40->Click += new System::EventHandler(this, menuItem_40_Click);
+			// 
+			// menuItem_41
+			// 
 			this->menuItem_41->Index = 2;
 			this->menuItem_41->Text = S"iHAS C/D";
-			this->menuItem_41->Click += new System::EventHandler(this, &Form1::menuItem_41_Click);
+			this->menuItem_41->Click += new System::EventHandler(this, menuItem_41_Click);
+			// 
+			// menuItem_42
+			// 
 			this->menuItem_42->Index = 3;
 			this->menuItem_42->Text = S"iHAS W";
-			this->menuItem_42->Click += new System::EventHandler(this, &Form1::menuItem_42_Click);
+			this->menuItem_42->Click += new System::EventHandler(this, menuItem_42_Click);
+			// 
+			// menuItem_49
+			// 
 			this->menuItem_49->Index = 4;
 			this->menuItem_49->Text = S"eTAU108";
-			this->menuItem_49->Click += new System::EventHandler(this, &Form1::menuItem_49_Click);
+			this->menuItem_49->Click += new System::EventHandler(this, menuItem_49_Click);
+			// 
+			// menuItem_48
+			// 
 			this->menuItem_48->Index = 5;
 			this->menuItem_48->Text = S"-";
+			// 
+			// menuItem_44
+			// 
 			this->menuItem_44->Index = 6;
 			this->menuItem_44->Text = S"DVR-220L";
-			this->menuItem_44->Click += new System::EventHandler(this, &Form1::menuItem_44_Click);
+			this->menuItem_44->Click += new System::EventHandler(this, menuItem_44_Click);
+			// 
+			// menuItem_46
+			// 
 			this->menuItem_46->Index = 7;
 			this->menuItem_46->Text = S"DVR-218L";
-			this->menuItem_46->Click += new System::EventHandler(this, &Form1::menuItem_46_Click);
+			this->menuItem_46->Click += new System::EventHandler(this, menuItem_46_Click);
+			// 
+			// menuItem_50
+			// 
 			this->menuItem_50->Index = 8;
 			this->menuItem_50->Text = S"-";
+			// 
+			// menuItem_45
+			// 
 			this->menuItem_45->Index = 9;
 			this->menuItem_45->Text = S"TSST SE-208AB";
-			this->menuItem_45->Click += new System::EventHandler(this, &Form1::menuItem_45_Click);
+			this->menuItem_45->Click += new System::EventHandler(this, menuItem_45_Click);
+			// 
+			// menuItem_51
+			// 
 			this->menuItem_51->Index = 10;
 			this->menuItem_51->Text = S"-";
+			// 
+			// menuItem_47
+			// 
 			this->menuItem_47->Index = 11;
 			this->menuItem_47->Text = S"DRW-24B1LT";
-			this->menuItem_47->Click += new System::EventHandler(this, &Form1::menuItem_47_Click);
+			this->menuItem_47->Click += new System::EventHandler(this, menuItem_47_Click);
+			// 
+			// menuItem_52
+			// 
 			this->menuItem_52->Index = 12;
 			this->menuItem_52->Text = S"-";
+			// 
+			// menuItem_43
+			// 
 			this->menuItem_43->Index = 13;
 			this->menuItem_43->Text = S"Scan";
-			this->menuItem_43->Click += new System::EventHandler(this, &Form1::menuItem_43_Click);
+			this->menuItem_43->Click += new System::EventHandler(this, menuItem_43_Click);
+			// 
+			// button27
+			// 
 			this->button27->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button27->Location = System::Drawing::Point(88, 56);
 			this->button27->Name = S"button27";
@@ -3030,14 +3924,20 @@ namespace JungleFlasher
 			this->button27->TabIndex = 94;
 			this->button27->Text = S"Scan";
 			this->toolTip_0->SetToolTip(this->button27, S"Scan for Hardware Changes");
-			this->button27->Click += new System::EventHandler(this, &Form1::button27_Click);
+			this->button27->Click += new System::EventHandler(this, button27_Click);
+			// 
+			// button23
+			// 
 			this->button23->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button23->Location = System::Drawing::Point(232, 56);
 			this->button23->Name = S"button23";
 			this->button23->Size = System::Drawing::Size(64, 24);
 			this->button23->TabIndex = 65;
 			this->button23->Text = S"USmodeB";
-			this->button23->Click += new System::EventHandler(this, &Form1::button23_Click);
+			this->button23->Click += new System::EventHandler(this, button23_Click);
+			// 
+			// groupBox14
+			// 
 			this->groupBox14->Controls->Add(this->button24);
 			this->groupBox14->Controls->Add(this->button12);
 			this->groupBox14->Controls->Add(this->checkBox1);
@@ -3049,6 +3949,9 @@ namespace JungleFlasher
 			this->groupBox14->TabIndex = 69;
 			this->groupBox14->TabStop = false;
 			this->groupBox14->Text = S"79 Unlock";
+			// 
+			// button24
+			// 
 			this->button24->Enabled = false;
 			this->button24->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button24->Location = System::Drawing::Point(16, 56);
@@ -3056,14 +3959,20 @@ namespace JungleFlasher
 			this->button24->Size = System::Drawing::Size(72, 24);
 			this->button24->TabIndex = 60;
 			this->button24->Text = S"Play";
-			this->button24->Click += new System::EventHandler(this, &Form1::button24_Click);
+			this->button24->Click += new System::EventHandler(this, button24_Click);
+			// 
+			// button12
+			// 
 			this->button12->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button12->Location = System::Drawing::Point(96, 56);
 			this->button12->Name = S"button12";
 			this->button12->Size = System::Drawing::Size(72, 24);
 			this->button12->TabIndex = 59;
 			this->button12->Text = S"79 Unlock";
-			this->button12->Click += new System::EventHandler(this, &Form1::button12_Click);
+			this->button12->Click += new System::EventHandler(this, button12_Click);
+			// 
+			// checkBox1
+			// 
 			this->checkBox1->Checked = true;
 			this->checkBox1->CheckState = System::Windows::Forms::CheckState::Checked;
 			this->checkBox1->FlatStyle = System::Windows::Forms::FlatStyle::System;
@@ -3073,8 +3982,11 @@ namespace JungleFlasher
 			this->checkBox1->Size = System::Drawing::Size(80, 24);
 			this->checkBox1->TabIndex = 61;
 			this->checkBox1->Text = S"automatic";
-			this->checkBox1->CheckedChanged += new System::EventHandler(this, &Form1::checkBox1_CheckedChanged);
-			this->linkLabel3->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, 0);
+			this->checkBox1->CheckedChanged += new System::EventHandler(this, checkBox1_CheckedChanged);
+			// 
+			// linkLabel3
+			// 
+			this->linkLabel3->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->linkLabel3->Location = System::Drawing::Point(8, 32);
 			this->linkLabel3->Name = S"linkLabel3";
 			this->linkLabel3->Size = System::Drawing::Size(168, 16);
@@ -3082,7 +3994,10 @@ namespace JungleFlasher
 			this->linkLabel3->TabStop = true;
 			this->linkLabel3->Text = S"Insert the 79 Unlock Audio CD.";
 			this->linkLabel3->TextAlign = System::Drawing::ContentAlignment::MiddleCenter;
-			this->linkLabel3->LinkClicked += new System::Windows::Forms::LinkLabelLinkClickedEventHandler(this, &Form1::linkLabel3_LinkClicked);
+			this->linkLabel3->LinkClicked += new System::Windows::Forms::LinkLabelLinkClickedEventHandler(this, linkLabel3_LinkClicked);
+			// 
+			// groupBox12
+			// 
 			this->groupBox12->Controls->Add(this->listBox5);
 			this->groupBox12->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->groupBox12->Location = System::Drawing::Point(504, 112);
@@ -3091,7 +4006,10 @@ namespace JungleFlasher
 			this->groupBox12->TabIndex = 68;
 			this->groupBox12->TabStop = false;
 			this->groupBox12->Text = S"Sector List";
-			this->listBox5->Font = new System::Drawing::Font(S"Courier New", 9.0F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, 0);
+			// 
+			// listBox5
+			// 
+			this->listBox5->Font = new System::Drawing::Font(S"Courier New", 9, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->listBox5->ItemHeight = 15;
 			System::Object* __mcTemp__8[] = new System::Object*[11];
 			__mcTemp__8[0] = S"0x90003000";
@@ -3111,6 +4029,9 @@ namespace JungleFlasher
 			this->listBox5->Size = System::Drawing::Size(112, 214);
 			this->listBox5->TabIndex = 3;
 			this->toolTip_0->SetToolTip(this->listBox5, S"List of sectors to be flashed");
+			// 
+			// groupBox13
+			// 
 			this->groupBox13->Controls->Add(this->button25);
 			this->groupBox13->Controls->Add(this->label99);
 			this->groupBox13->Controls->Add(this->label97);
@@ -3131,6 +4052,9 @@ namespace JungleFlasher
 			this->groupBox13->TabIndex = 67;
 			this->groupBox13->TabStop = false;
 			this->groupBox13->Text = S"Port Properties";
+			// 
+			// button25
+			// 
 			this->button25->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button25->Location = System::Drawing::Point(112, 24);
 			this->button25->Name = S"button25";
@@ -3138,69 +4062,108 @@ namespace JungleFlasher
 			this->button25->TabIndex = 94;
 			this->button25->Text = S"...";
 			this->toolTip_0->SetToolTip(this->button25, S"Refresh Drive Properties");
-			this->button25->Click += new System::EventHandler(this, &Form1::button25_Click);
+			this->button25->Click += new System::EventHandler(this, button25_Click);
+			// 
+			// label99
+			// 
 			this->label99->Location = System::Drawing::Point(56, 88);
 			this->label99->Name = S"label99";
 			this->label99->Size = System::Drawing::Size(120, 16);
 			this->label99->TabIndex = 70;
+			// 
+			// label97
+			// 
 			this->label97->Location = System::Drawing::Point(72, 152);
 			this->label97->Name = S"label97";
 			this->label97->Size = System::Drawing::Size(96, 32);
 			this->label97->TabIndex = 72;
+			// 
+			// label98
+			// 
 			this->label98->Location = System::Drawing::Point(72, 120);
 			this->label98->Name = S"label98";
 			this->label98->Size = System::Drawing::Size(96, 16);
 			this->label98->TabIndex = 71;
+			// 
+			// label100
+			// 
 			this->label100->Location = System::Drawing::Point(56, 56);
 			this->label100->Name = S"label100";
 			this->label100->Size = System::Drawing::Size(125, 16);
 			this->label100->TabIndex = 69;
+			// 
+			// button11
+			// 
 			this->button11->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button11->Location = System::Drawing::Point(16, 192);
 			this->button11->Name = S"button11";
 			this->button11->Size = System::Drawing::Size(152, 24);
 			this->button11->TabIndex = 66;
 			this->button11->Text = S"Send Mode-B";
-			this->button11->Click += new System::EventHandler(this, &Form1::button11_Click);
+			this->button11->Click += new System::EventHandler(this, button11_Click);
+			// 
+			// label82
+			// 
 			this->label82->Location = System::Drawing::Point(8, 56);
 			this->label82->Name = S"label82";
 			this->label82->Size = System::Drawing::Size(56, 16);
 			this->label82->TabIndex = 6;
 			this->label82->Text = S"Vendor:";
+			// 
+			// label89
+			// 
 			this->label89->Location = System::Drawing::Point(8, 88);
 			this->label89->Name = S"label89";
 			this->label89->Size = System::Drawing::Size(56, 16);
 			this->label89->TabIndex = 5;
 			this->label89->Text = S"Name:";
+			// 
+			// label91
+			// 
 			this->label91->Location = System::Drawing::Point(8, 152);
 			this->label91->Name = S"label91";
 			this->label91->Size = System::Drawing::Size(72, 16);
 			this->label91->TabIndex = 3;
 			this->label91->Text = S"Reserved:";
+			// 
+			// comboBox13
+			// 
 			this->comboBox13->Location = System::Drawing::Point(16, 24);
 			this->comboBox13->Name = S"comboBox13";
 			this->comboBox13->Size = System::Drawing::Size(88, 21);
 			this->comboBox13->TabIndex = 68;
-			this->comboBox13->SelectedIndexChanged += new System::EventHandler(this, &Form1::comboBox13_SelectedIndexChanged);
+			this->comboBox13->SelectedIndexChanged += new System::EventHandler(this, comboBox13_SelectedIndexChanged);
+			// 
+			// button20
+			// 
 			this->button20->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button20->Location = System::Drawing::Point(96, 224);
 			this->button20->Name = S"button20";
 			this->button20->Size = System::Drawing::Size(72, 24);
 			this->button20->TabIndex = 93;
 			this->button20->Text = S"Close";
-			this->button20->Click += new System::EventHandler(this, &Form1::button20_Click);
+			this->button20->Click += new System::EventHandler(this, button20_Click);
+			// 
+			// button19
+			// 
 			this->button19->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button19->Location = System::Drawing::Point(16, 224);
 			this->button19->Name = S"button19";
 			this->button19->Size = System::Drawing::Size(72, 24);
 			this->button19->TabIndex = 92;
 			this->button19->Text = S"Open";
-			this->button19->Click += new System::EventHandler(this, &Form1::button19_Click);
+			this->button19->Click += new System::EventHandler(this, button19_Click);
+			// 
+			// label90
+			// 
 			this->label90->Location = System::Drawing::Point(8, 120);
 			this->label90->Name = S"label90";
 			this->label90->Size = System::Drawing::Size(80, 16);
 			this->label90->TabIndex = 4;
 			this->label90->Text = S"F/W Rev:";
+			// 
+			// groupBox11
+			// 
 			this->groupBox11->Controls->Add(this->radioButton16);
 			this->groupBox11->Controls->Add(this->radioButton11);
 			this->groupBox11->Controls->Add(this->radioButton10);
@@ -3216,6 +4179,9 @@ namespace JungleFlasher
 			this->groupBox11->TabIndex = 62;
 			this->groupBox11->TabStop = false;
 			this->groupBox11->Text = S"Flashing Options";
+			// 
+			// radioButton16
+			// 
 			this->radioButton16->Enabled = false;
 			this->radioButton16->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->radioButton16->Location = System::Drawing::Point(16, 184);
@@ -3225,7 +4191,10 @@ namespace JungleFlasher
 			this->radioButton16->TabIndex = 62;
 			this->radioButton16->Text = S"Free Flash";
 			this->toolTip_0->SetToolTip(this->radioButton16, S"Flash what you like, checks can be ignored.. **BE WARNED**");
-			this->radioButton16->CheckedChanged += new System::EventHandler(this, &Form1::radioButton16_CheckedChanged);
+			this->radioButton16->CheckedChanged += new System::EventHandler(this, radioButton16_CheckedChanged);
+			// 
+			// radioButton11
+			// 
 			this->radioButton11->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->radioButton11->Location = System::Drawing::Point(16, 16);
 			this->radioButton11->Name = S"radioButton11";
@@ -3234,7 +4203,10 @@ namespace JungleFlasher
 			this->radioButton11->TabIndex = 61;
 			this->radioButton11->Text = S"Dump Drive";
 			this->toolTip_0->SetToolTip(this->radioButton11, S"Dump and save flash image.");
-			this->radioButton11->CheckedChanged += new System::EventHandler(this, &Form1::radioButton11_CheckedChanged);
+			this->radioButton11->CheckedChanged += new System::EventHandler(this, radioButton11_CheckedChanged);
+			// 
+			// radioButton10
+			// 
 			this->radioButton10->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->radioButton10->Location = System::Drawing::Point(16, 156);
 			this->radioButton10->Name = S"radioButton10";
@@ -3243,7 +4215,10 @@ namespace JungleFlasher
 			this->radioButton10->TabIndex = 4;
 			this->radioButton10->Text = S"Set Checksum";
 			this->toolTip_0->SetToolTip(this->radioButton10, S"Flash checkum if incorrect or master -OR- Flash master is correct.");
-			this->radioButton10->CheckedChanged += new System::EventHandler(this, &Form1::radioButton10_CheckedChanged);
+			this->radioButton10->CheckedChanged += new System::EventHandler(this, radioButton10_CheckedChanged);
+			// 
+			// radioButton9
+			// 
 			this->radioButton9->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->radioButton9->Location = System::Drawing::Point(16, 128);
 			this->radioButton9->Name = S"radioButton9";
@@ -3252,7 +4227,10 @@ namespace JungleFlasher
 			this->radioButton9->TabIndex = 3;
 			this->radioButton9->Text = S"Restore Firmware";
 			this->toolTip_0->SetToolTip(this->radioButton9, S"Dump flash, load stock, build sector list and flash them... fix checksum.");
-			this->radioButton9->CheckedChanged += new System::EventHandler(this, &Form1::radioButton9_CheckedChanged);
+			this->radioButton9->CheckedChanged += new System::EventHandler(this, radioButton9_CheckedChanged);
+			// 
+			// radioButton8
+			// 
 			this->radioButton8->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->radioButton8->Location = System::Drawing::Point(16, 100);
 			this->radioButton8->Name = S"radioButton8";
@@ -3261,7 +4239,10 @@ namespace JungleFlasher
 			this->radioButton8->TabIndex = 2;
 			this->radioButton8->Text = S"Flash LT-Plus";
 			this->toolTip_0->SetToolTip(this->radioButton8, S"Dump flash, load latest iXtreme, build sector list and flash them.");
-			this->radioButton8->CheckedChanged += new System::EventHandler(this, &Form1::radioButton8_CheckedChanged);
+			this->radioButton8->CheckedChanged += new System::EventHandler(this, radioButton8_CheckedChanged);
+			// 
+			// radioButton7
+			// 
 			this->radioButton7->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->radioButton7->Location = System::Drawing::Point(16, 72);
 			this->radioButton7->Name = S"radioButton7";
@@ -3270,7 +4251,10 @@ namespace JungleFlasher
 			this->radioButton7->TabIndex = 1;
 			this->radioButton7->Text = S"Auto Spoof";
 			this->toolTip_0->SetToolTip(this->radioButton7, S"Dump flash, Spoof from Source, flash Sector differences.");
-			this->radioButton7->CheckedChanged += new System::EventHandler(this, &Form1::radioButton7_CheckedChanged);
+			this->radioButton7->CheckedChanged += new System::EventHandler(this, radioButton7_CheckedChanged);
+			// 
+			// radioButton6
+			// 
 			this->radioButton6->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->radioButton6->Location = System::Drawing::Point(16, 44);
 			this->radioButton6->Name = S"radioButton6";
@@ -3279,14 +4263,20 @@ namespace JungleFlasher
 			this->radioButton6->TabIndex = 0;
 			this->radioButton6->Text = S"Manual Spoof";
 			this->toolTip_0->SetToolTip(this->radioButton6, S"Dump flash, spoof manually, flash sector differences.");
-			this->radioButton6->CheckedChanged += new System::EventHandler(this, &Form1::radioButton6_CheckedChanged);
+			this->radioButton6->CheckedChanged += new System::EventHandler(this, radioButton6_CheckedChanged);
+			// 
+			// button26
+			// 
 			this->button26->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button26->Location = System::Drawing::Point(16, 208);
 			this->button26->Name = S"button26";
 			this->button26->Size = System::Drawing::Size(120, 40);
 			this->button26->TabIndex = 60;
 			this->button26->Text = S"Delta Read";
-			this->button26->Click += new System::EventHandler(this, &Form1::button26_Click);
+			this->button26->Click += new System::EventHandler(this, button26_Click);
+			// 
+			// groupBox5
+			// 
 			this->groupBox5->Controls->Add(this->radioButton12);
 			this->groupBox5->Controls->Add(this->radioButton13);
 			this->groupBox5->Controls->Add(this->radioButton14);
@@ -3298,6 +4288,9 @@ namespace JungleFlasher
 			this->groupBox5->TabIndex = 62;
 			this->groupBox5->TabStop = false;
 			this->groupBox5->Text = S"Transfer Method";
+			// 
+			// radioButton12
+			// 
 			this->radioButton12->Enabled = false;
 			this->radioButton12->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->radioButton12->Location = System::Drawing::Point(8, 100);
@@ -3307,6 +4300,9 @@ namespace JungleFlasher
 			this->radioButton12->TabIndex = 3;
 			this->radioButton12->Text = S"Ram Poke";
 			this->toolTip_0->SetToolTip(this->radioButton12, S"Communicate with drive via Vendor Poke commands.");
+			// 
+			// radioButton13
+			// 
 			this->radioButton13->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->radioButton13->Location = System::Drawing::Point(8, 44);
 			this->radioButton13->Name = S"radioButton13";
@@ -3315,6 +4311,9 @@ namespace JungleFlasher
 			this->radioButton13->TabIndex = 2;
 			this->radioButton13->Text = S"Mode Select";
 			this->toolTip_0->SetToolTip(this->radioButton13, S"Communicate with drive via Mode Select commands, supports USB");
+			// 
+			// radioButton14
+			// 
 			this->radioButton14->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->radioButton14->Location = System::Drawing::Point(8, 72);
 			this->radioButton14->Name = S"radioButton14";
@@ -3323,6 +4322,9 @@ namespace JungleFlasher
 			this->radioButton14->TabIndex = 1;
 			this->radioButton14->Text = S"Ram Upload";
 			this->toolTip_0->SetToolTip(this->radioButton14, S"Communicate with drive via Vendor Ram Upload commands.");
+			// 
+			// radioButton15
+			// 
 			this->radioButton15->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->radioButton15->Location = System::Drawing::Point(8, 16);
 			this->radioButton15->Name = S"radioButton15";
@@ -3331,16 +4333,22 @@ namespace JungleFlasher
 			this->radioButton15->TabIndex = 0;
 			this->radioButton15->Text = S"Classic";
 			this->toolTip_0->SetToolTip(this->radioButton15, S"Dump via Classic ram peek Vendor command");
+			// 
+			// tabPage5
+			// 
 			this->tabPage5->Controls->Add(this->pictureBox4);
 			this->tabPage5->Controls->Add(this->button31);
 			this->tabPage5->Controls->Add(this->button30);
-			this->tabPage5->Controls->Add(this->axWebBrowser_1);
+			this->tabPage5->Controls->Add(this->axWebBrowser2);
 			this->tabPage5->Location = System::Drawing::Point(4, 22);
 			this->tabPage5->Name = S"tabPage5";
 			this->tabPage5->Size = System::Drawing::Size(656, 374);
 			this->tabPage5->TabIndex = 7;
 			this->tabPage5->Text = S"  IRC Channel  ";
-			this->pictureBox4->Image = __try_cast<System::Drawing::Image*>(resources->GetObject(S"pictureBox4.Image"));
+			// 
+			// pictureBox4
+			// 
+			this->pictureBox4->Image = (__try_cast<System::Drawing::Image *  >(resources->GetObject(S"pictureBox4.Image")));
 			this->pictureBox4->Location = System::Drawing::Point(552, 344);
 			this->pictureBox4->Name = S"pictureBox4";
 			this->pictureBox4->Size = System::Drawing::Size(92, 26);
@@ -3348,21 +4356,30 @@ namespace JungleFlasher
 			this->pictureBox4->TabStop = false;
 			this->toolTip_0->SetToolTip(this->pictureBox4, S"Help Support JungleFlasher Development!");
 			this->pictureBox4->Visible = false;
-			this->pictureBox4->Click += new System::EventHandler(this, &Form1::pictureBox4_Click);
-			this->pictureBox4->MouseEnter += new System::EventHandler(this, &Form1::pictureBox3_MouseEnter);
-			this->pictureBox4->MouseLeave += new System::EventHandler(this, &Form1::pictureBox3_MouseLeave);
+			this->pictureBox4->Click += new System::EventHandler(this, pictureBox4_Click);
+			this->pictureBox4->MouseEnter += new System::EventHandler(this, pictureBox3_MouseEnter);
+			this->pictureBox4->MouseLeave += new System::EventHandler(this, pictureBox3_MouseLeave);
+			// 
+			// button31
+			// 
 			this->button31->Location = System::Drawing::Point(112, 344);
 			this->button31->Name = S"button31";
 			this->button31->Size = System::Drawing::Size(80, 24);
 			this->button31->TabIndex = 76;
 			this->button31->Text = S"Disconnect";
-			this->button31->Click += new System::EventHandler(this, &Form1::button31_Click);
+			this->button31->Click += new System::EventHandler(this, button31_Click);
+			// 
+			// button30
+			// 
 			this->button30->Location = System::Drawing::Point(16, 344);
 			this->button30->Name = S"button30";
 			this->button30->Size = System::Drawing::Size(80, 24);
 			this->button30->TabIndex = 75;
 			this->button30->Text = S"Connect";
-			this->button30->Click += new System::EventHandler(this, &Form1::button30_Click);
+			this->button30->Click += new System::EventHandler(this, button30_Click);
+			// 
+			// checkBox7
+			// 
 			this->checkBox7->Checked = true;
 			this->checkBox7->CheckState = System::Windows::Forms::CheckState::Checked;
 			this->checkBox7->Location = System::Drawing::Point(536, 480);
@@ -3371,14 +4388,20 @@ namespace JungleFlasher
 			this->checkBox7->Size = System::Drawing::Size(88, 24);
 			this->checkBox7->TabIndex = 72;
 			this->checkBox7->Text = S"Intel";
+			// 
+			// checkBox6
+			// 
 			this->checkBox6->Location = System::Drawing::Point(328, 480);
 			this->checkBox6->Name = S"checkBox6";
 			this->checkBox6->RightToLeft = System::Windows::Forms::RightToLeft::Yes;
 			this->checkBox6->Size = System::Drawing::Size(88, 24);
 			this->checkBox6->TabIndex = 71;
 			this->checkBox6->Text = S"Use Port I/O";
+			// 
+			// textBox6
+			// 
 			this->textBox6->BackColor = System::Drawing::SystemColors::Window;
-			this->textBox6->Font = new System::Drawing::Font(S"Courier New", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, 0);
+			this->textBox6->Font = new System::Drawing::Font(S"Courier New", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->textBox6->Location = System::Drawing::Point(8, 416);
 			this->textBox6->MaxLength = 262142;
 			this->textBox6->Multiline = true;
@@ -3388,8 +4411,11 @@ namespace JungleFlasher
 			this->textBox6->Size = System::Drawing::Size(664, 152);
 			this->textBox6->TabIndex = 27;
 			this->textBox6->Text = S"";
-			this->textBox6->DoubleClick += new System::EventHandler(this, &Form1::textBox6_DoubleClick);
-			this->pictureBox3->Image = __try_cast<System::Drawing::Image*>(resources->GetObject(S"pictureBox3.Image"));
+			this->textBox6->DoubleClick += new System::EventHandler(this, textBox6_DoubleClick);
+			// 
+			// pictureBox3
+			// 
+			this->pictureBox3->Image = (__try_cast<System::Drawing::Image *  >(resources->GetObject(S"pictureBox3.Image")));
 			this->pictureBox3->Location = System::Drawing::Point(680, 8);
 			this->pictureBox3->Name = S"pictureBox3";
 			this->pictureBox3->Size = System::Drawing::Size(160, 560);
@@ -3398,70 +4424,97 @@ namespace JungleFlasher
 			this->pictureBox3->TabStop = false;
 			this->toolTip_0->SetToolTip(this->pictureBox3, S"http://www.modtraders.co.uk/");
 			this->pictureBox3->Visible = false;
-			this->pictureBox3->Click += new System::EventHandler(this, &Form1::pictureBox3_Click);
-			this->pictureBox3->MouseEnter += new System::EventHandler(this, &Form1::pictureBox3_MouseEnter);
-			this->pictureBox3->MouseLeave += new System::EventHandler(this, &Form1::pictureBox3_MouseLeave);
-			this->button48->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 6.0F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, 0);
+			this->pictureBox3->Click += new System::EventHandler(this, pictureBox3_Click);
+			this->pictureBox3->MouseEnter += new System::EventHandler(this, pictureBox3_MouseEnter);
+			this->pictureBox3->MouseLeave += new System::EventHandler(this, pictureBox3_MouseLeave);
+			// 
+			// button48
+			// 
+			this->button48->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 6, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->button48->Location = System::Drawing::Point(48, 80);
 			this->button48->Name = S"button48";
 			this->button48->Size = System::Drawing::Size(32, 24);
 			this->button48->TabIndex = 5;
 			this->button48->Text = S"Half";
 			this->toolTip_0->SetToolTip(this->button48, S"Click to half tray");
-			this->button48->Click += new System::EventHandler(this, &Form1::button48_Click);
-			this->button47->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 6.0F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, 0);
+			this->button48->Click += new System::EventHandler(this, button48_Click);
+			// 
+			// button47
+			// 
+			this->button47->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 6, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->button47->Location = System::Drawing::Point(48, 48);
 			this->button47->Name = S"button47";
 			this->button47->Size = System::Drawing::Size(32, 24);
 			this->button47->TabIndex = 4;
 			this->button47->Text = S"Close";
 			this->toolTip_0->SetToolTip(this->button47, S"Click to close tray");
-			this->button47->Click += new System::EventHandler(this, &Form1::button47_Click);
-			this->button46->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 6.0F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, 0);
+			this->button47->Click += new System::EventHandler(this, button47_Click);
+			// 
+			// button46
+			// 
+			this->button46->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 6, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->button46->Location = System::Drawing::Point(48, 16);
 			this->button46->Name = S"button46";
 			this->button46->Size = System::Drawing::Size(32, 24);
 			this->button46->TabIndex = 3;
 			this->button46->Text = S"Open";
 			this->toolTip_0->SetToolTip(this->button46, S"Click to open tray");
-			this->button46->Click += new System::EventHandler(this, &Form1::button46_Click);
-			this->button45->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 6.0F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, 0);
+			this->button46->Click += new System::EventHandler(this, button46_Click);
+			// 
+			// button45
+			// 
+			this->button45->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 6, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->button45->Location = System::Drawing::Point(8, 80);
 			this->button45->Name = S"button45";
 			this->button45->Size = System::Drawing::Size(32, 24);
 			this->button45->TabIndex = 2;
 			this->button45->Text = S"Cycle";
 			this->toolTip_0->SetToolTip(this->button45, S"Click to power cycle drive");
-			this->button45->Click += new System::EventHandler(this, &Form1::button45_Click);
-			this->button44->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 6.0F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, 0);
+			this->button45->Click += new System::EventHandler(this, button45_Click);
+			// 
+			// button44
+			// 
+			this->button44->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 6, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->button44->Location = System::Drawing::Point(8, 48);
 			this->button44->Name = S"button44";
 			this->button44->Size = System::Drawing::Size(32, 24);
 			this->button44->TabIndex = 1;
 			this->button44->Text = S"OFF";
 			this->toolTip_0->SetToolTip(this->button44, S"Click to power off drive");
-			this->button44->Click += new System::EventHandler(this, &Form1::button44_Click);
-			this->button43->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 6.0F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, 0);
+			this->button44->Click += new System::EventHandler(this, button44_Click);
+			// 
+			// button43
+			// 
+			this->button43->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 6, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->button43->Location = System::Drawing::Point(8, 16);
 			this->button43->Name = S"button43";
 			this->button43->Size = System::Drawing::Size(32, 24);
 			this->button43->TabIndex = 0;
 			this->button43->Text = S"ON";
 			this->toolTip_0->SetToolTip(this->button43, S"Click to power on drive");
-			this->button43->Click += new System::EventHandler(this, &Form1::button43_Click);
+			this->button43->Click += new System::EventHandler(this, button43_Click);
+			// 
+			// textBox20
+			// 
 			this->textBox20->BackColor = System::Drawing::SystemColors::Window;
 			this->textBox20->Location = System::Drawing::Point(232, 432);
 			this->textBox20->Name = S"textBox20";
 			this->textBox20->Size = System::Drawing::Size(112, 20);
 			this->textBox20->TabIndex = 73;
 			this->textBox20->Text = S"EasyToFindUpdate";
-			this->textBox20->TextChanged += new System::EventHandler(this, &Form1::textBox20_TextChanged);
-			this->label135->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point, 0);
+			this->textBox20->TextChanged += new System::EventHandler(this, textBox20_TextChanged);
+			// 
+			// label135
+			// 
+			this->label135->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->label135->Location = System::Drawing::Point(504, 12);
 			this->label135->Name = S"label135";
 			this->label135->RightToLeft = System::Windows::Forms::RightToLeft::No;
 			this->label135->Size = System::Drawing::Size(160, 16);
 			this->label135->TabIndex = 75;
+			// 
+			// groupBox18
+			// 
 			this->groupBox18->ContextMenu = this->contextMenu_6;
 			this->groupBox18->Controls->Add(this->button48);
 			this->groupBox18->Controls->Add(this->button47);
@@ -3476,19 +4529,34 @@ namespace JungleFlasher
 			this->groupBox18->TabStop = false;
 			this->groupBox18->Text = S"CK3i";
 			this->groupBox18->Visible = false;
+			// 
+			// contextMenu_6
+			// 
 			System::Windows::Forms::MenuItem* __mcTemp__9[] = new System::Windows::Forms::MenuItem*[3];
 			__mcTemp__9[0] = this->menuItem_34;
 			__mcTemp__9[1] = this->menuItem_35;
 			__mcTemp__9[2] = this->menuItem_36;
 			this->contextMenu_6->MenuItems->AddRange(__mcTemp__9);
+			// 
+			// menuItem_34
+			// 
 			this->menuItem_34->Index = 0;
 			this->menuItem_34->Text = S"750nS";
+			// 
+			// menuItem_35
+			// 
 			this->menuItem_35->Index = 1;
 			this->menuItem_35->Text = S"+ 50mS";
-			this->menuItem_35->Click += new System::EventHandler(this, &Form1::menuItem_35_Click);
+			this->menuItem_35->Click += new System::EventHandler(this, menuItem_35_Click);
+			// 
+			// menuItem_36
+			// 
 			this->menuItem_36->Index = 2;
 			this->menuItem_36->Text = S"- 50mS";
-			this->menuItem_36->Click += new System::EventHandler(this, &Form1::menuItem_36_Click);
+			this->menuItem_36->Click += new System::EventHandler(this, menuItem_36_Click);
+			// 
+			// Form1
+			// 
 			this->AutoScaleBaseSize = System::Drawing::Size(5, 13);
 			this->BackColor = System::Drawing::SystemColors::Control;
 			this->ClientSize = System::Drawing::Size(850, 576);
@@ -3501,11 +4569,11 @@ namespace JungleFlasher
 			this->Controls->Add(this->checkBox7);
 			this->Controls->Add(this->tabControl5);
 			this->Controls->Add(this->checkBox6);
-			this->Controls->Add(this->axWebBrowser_0);
+			this->Controls->Add(this->axWebBrowser1);
 			this->Controls->Add(this->pictureBox3);
 			this->FormBorderStyle = System::Windows::Forms::FormBorderStyle::FixedDialog;
 			this->HelpButton = true;
-			this->Icon = __try_cast<System::Drawing::Icon*>(resources->GetObject(S"$this.Icon"));
+			this->Icon = (__try_cast<System::Drawing::Icon *  >(resources->GetObject(S"$this.Icon")));
 			this->KeyPreview = true;
 			this->MaximizeBox = false;
 			this->MaximumSize = System::Drawing::Size(856, 608);
@@ -3513,14 +4581,14 @@ namespace JungleFlasher
 			this->Name = S"Form1";
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterScreen;
 			this->Text = S"JungleFlasher 0.1.96 Beta";
-			this->KeyDown += new System::Windows::Forms::KeyEventHandler(this, &Form1::Form1_KeyDown);
-			this->Closing += new System::ComponentModel::CancelEventHandler(this, &Form1::Form1_Closing);
-			this->Load += new System::EventHandler(this, &Form1::Form1_Load);
-			this->Closed += new System::EventHandler(this, &Form1::Form1_Closed);
+			this->KeyDown += new System::Windows::Forms::KeyEventHandler(this, Form1_KeyDown);
+			this->Closing += new System::ComponentModel::CancelEventHandler(this, Form1_Closing);
+			this->Load += new System::EventHandler(this, Form1_Load);
+			this->Closed += new System::EventHandler(this, Form1_Closed);
 			this->tabControl1->ResumeLayout(false);
 			this->tabPage9->ResumeLayout(false);
-			(__try_cast<System::ComponentModel::ISupportInitialize*>(this->axWebBrowser_0))->EndInit();
-			(__try_cast<System::ComponentModel::ISupportInitialize*>(this->axWebBrowser_1))->EndInit();
+			(__try_cast<System::ComponentModel::ISupportInitialize *  >(this->axWebBrowser1))->EndInit();
+			(__try_cast<System::ComponentModel::ISupportInitialize *  >(this->axWebBrowser2))->EndInit();
 			this->tabControl2->ResumeLayout(false);
 			this->tabPage10->ResumeLayout(false);
 			this->tabControl3->ResumeLayout(false);
@@ -3557,6 +4625,7 @@ namespace JungleFlasher
 			this->tabPage5->ResumeLayout(false);
 			this->groupBox18->ResumeLayout(false);
 			this->ResumeLayout(false);
+
 		}
 
 
@@ -4174,8 +5243,8 @@ namespace JungleFlasher
 		}
 		if (String::Compare(sponsor, S"1") != 0)
 		{
-			axWebBrowser_0->Width = dpi * 160 / 96 + 4;
-			axWebBrowser_0->Height = dpi * 560 / 96 + 4;
+			axWebBrowser1->Width = dpi * 160 / 96 + 4;
+			axWebBrowser1->Height = dpi * 560 / 96 + 4;
 			pictureBox3->Width = dpi * 160 / 96;
 			pictureBox3->Height = dpi * 560 / 96;
 			if (vertRes == 600)
@@ -4922,19 +5991,19 @@ namespace JungleFlasher
 		HDC hdc = CreateDC("DISPLAY", 0, 0, 0);
 		dpi = GetDeviceCaps(hdc, LOGPIXELSX);
 		pictureBox3->Visible = false;
-		axWebBrowser_0->Visible = true;
+		axWebBrowser1->Visible = true;
 		if (dpi == 120)
-			axWebBrowser_0->Navigate(S"http://jungleflasher.net/flash/loader1.html");
+			axWebBrowser1->Navigate(S"http://jungleflasher.net/flash/loader1.html");
 		else
-			axWebBrowser_0->Navigate(S"http://jungleflasher.net/flash/loader.html");
-		while (axWebBrowser_0->Busy == true)
+			axWebBrowser1->Navigate(S"http://jungleflasher.net/flash/loader.html");
+		while (axWebBrowser1->Busy == true)
 			Application::DoEvents();
 	}
 	private: void axWebBrowser_0_NavigateError(System::Object* object_0, AxSHDocVw::DWebBrowserEvents2_NavigateErrorEvent* dwebBrowserEvents2_NavigateErrorEvent_0)
 	{
 		pictureBox3->Visible = true;
-		axWebBrowser_0->Visible = false;
-		axWebBrowser_0->Stop();
+		axWebBrowser1->Visible = false;
+		axWebBrowser1->Stop();
 	}
 	private: void axWebBrowser_0_NavigateComplete2(System::Object* object_0, AxSHDocVw::DWebBrowserEvents2_NavigateComplete2Event* dwebBrowserEvents2_NavigateComplete2Event_0)
 	{
@@ -5110,18 +6179,18 @@ namespace JungleFlasher
 	}
 	private: void button30_Click(System::Object* sender, System::EventArgs* e)
 	{
-		axWebBrowser_1->Navigate(S"http://jungleflasher.net/chat/support.html");
+		axWebBrowser2->Navigate(S"http://jungleflasher.net/chat/support.html");
 	}
 	private: void button31_Click(System::Object* sender, System::EventArgs* e)
 	{
-		axWebBrowser_1->Navigate(S"http://jungleflasher.net/chat/leave.html");
+		axWebBrowser2->Navigate(S"http://jungleflasher.net/chat/leave.html");
 	}
 	private: void method_20()
 	{
 		if (usbState.flag12 == 1)
-			axWebBrowser_1->Navigate(S"http://jungleflasher.net/chat/jf196u.html");
+			axWebBrowser2->Navigate(S"http://jungleflasher.net/chat/jf196u.html");
 		else
-			axWebBrowser_1->Navigate(S"http://jungleflasher.net/chat/jf196.html");
+			axWebBrowser2->Navigate(S"http://jungleflasher.net/chat/jf196.html");
 	}
 	private: void axWebBrowser_1_NavigateError(System::Object* object_0, AxSHDocVw::DWebBrowserEvents2_NavigateErrorEvent* dwebBrowserEvents2_NavigateErrorEvent_0)
 	{
@@ -5147,7 +6216,7 @@ namespace JungleFlasher
 			fputs(text, file);
 			fclose(file);
 		}
-		axWebBrowser_1->Navigate(path);
+		axWebBrowser2->Navigate(path);
 	}
 	private: void axWebBrowser_1_NewWindow3(System::Object* object_0, AxSHDocVw::DWebBrowserEvents2_NewWindow3Event* dwebBrowserEvents2_NewWindow3Event_0)
 	{

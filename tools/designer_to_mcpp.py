@@ -12,7 +12,7 @@ ILSpy does to designer code and writes it the way the designer did:
   copies of a Color) are inlined: `this->x->Size = System::Drawing::Size(..);`;
 * array initializers become the designer's `__mcTemp__N` arrays filled element by element;
 * `this.`/`base.` member access becomes `this->`, static and enum names `::`, strings `S"..."`, floats `F`;
-* delegates `new EventHandler(button1_Click)` become `new System::EventHandler(this, &Form::button1_Click)`;
+* delegates `new EventHandler(button1_Click)` become `new System::EventHandler(this, button1_Click)`;
 * ILSpy's upcasts (`((Control)x).Location`) are dropped and its downcasts become `__try_cast<T*>`.
 
 Statements it doesn't recognize are written as `#error` lines with the C#, so the build stops there.
@@ -261,7 +261,8 @@ class Converter:
             if typ in VALUE_TYPES:
                 return '%s(%s)' % (self.ctype(typ, False), ', '.join(self.e(a) for a in x[2]))
             if len(x[2]) == 1 and x[2][0][0] == 'name' and len(x[2][0][1]) == 1 and typ.endswith('Handler'):
-                return 'new %s(this, &%s::%s)' % (self.ctype(typ, False), self.form, x[2][0][1][0])
+                # unqualified, as the designer writes it: it reads &Form::h as 'Form.h', an invalid identifier
+                return 'new %s(this, %s)' % (self.ctype(typ, False), x[2][0][1][0])
             return 'new %s(%s)' % (self.ctype(typ, False), ', '.join(self.e(a) for a in x[2]))
         raise ValueError('cannot print %r' % (k,))
 

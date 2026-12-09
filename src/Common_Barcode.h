@@ -30,9 +30,9 @@ namespace JungleFlasher
 	protected:
 		void Dispose(Boolean disposing)
 		{
-			if (disposing && icontainer_0)
+			if (disposing && components)
 			{
-				icontainer_0->Dispose();
+				components->Dispose();
 			}
 			__super::Dispose(disposing);
 		}
@@ -43,23 +43,26 @@ namespace JungleFlasher
 	private: System::Windows::Forms::Button* button1;
 	private: System::Windows::Forms::Button* button2;
 	private: System::Windows::Forms::ToolTip* toolTip_0;
-	private: System::ComponentModel::IContainer* icontainer_0;
+	private: System::ComponentModel::IContainer* components;
 	public: unsigned char* pByte_0;
 	public: bool bool_0;
 
 	private:
 		void InitializeComponent(void)
 		{
-			this->icontainer_0 = new System::ComponentModel::Container();
+			this->components = new System::ComponentModel::Container();
 			System::Resources::ResourceManager *  resources = new System::Resources::ResourceManager(__typeof(JungleFlasher::Common_Barcode));
 			this->groupBox3 = new System::Windows::Forms::GroupBox();
 			this->textBox3 = new System::Windows::Forms::TextBox();
 			this->pictureBox3 = new System::Windows::Forms::PictureBox();
 			this->button1 = new System::Windows::Forms::Button();
 			this->button2 = new System::Windows::Forms::Button();
-			this->toolTip_0 = new System::Windows::Forms::ToolTip(this->icontainer_0);
+			this->toolTip_0 = new System::Windows::Forms::ToolTip(this->components);
 			this->groupBox3->SuspendLayout();
 			this->SuspendLayout();
+			// 
+			// groupBox3
+			// 
 			this->groupBox3->Controls->Add(this->textBox3);
 			this->groupBox3->Controls->Add(this->pictureBox3);
 			this->groupBox3->FlatStyle = System::Windows::Forms::FlatStyle::System;
@@ -69,7 +72,10 @@ namespace JungleFlasher
 			this->groupBox3->TabIndex = 5;
 			this->groupBox3->TabStop = false;
 			this->groupBox3->Text = S"Cover";
-			this->textBox3->Font = new System::Drawing::Font(S"Courier New", 12.0F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, 0);
+			// 
+			// textBox3
+			// 
+			this->textBox3->Font = new System::Drawing::Font(S"Courier New", 12, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->textBox3->Location = System::Drawing::Point(53, 24);
 			this->textBox3->MaxLength = 17;
 			this->textBox3->Name = S"textBox3";
@@ -77,12 +83,18 @@ namespace JungleFlasher
 			this->textBox3->TabIndex = 1;
 			this->textBox3->Text = S"D608CG73880800348   ";
 			this->toolTip_0->SetToolTip(this->textBox3, S"Enter 17 digit barcode from drive lid");
-			this->pictureBox3->Image = __try_cast<System::Drawing::Image*>(resources->GetObject(S"pictureBox3.Image"));
+			// 
+			// pictureBox3
+			// 
+			this->pictureBox3->Image = (__try_cast<System::Drawing::Image *  >(resources->GetObject(S"pictureBox3.Image")));
 			this->pictureBox3->Location = System::Drawing::Point(14, 56);
 			this->pictureBox3->Name = S"pictureBox3";
 			this->pictureBox3->Size = System::Drawing::Size(260, 40);
 			this->pictureBox3->TabIndex = 0;
 			this->pictureBox3->TabStop = false;
+			// 
+			// button1
+			// 
 			this->button1->DialogResult = System::Windows::Forms::DialogResult::OK;
 			this->button1->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button1->Location = System::Drawing::Point(56, 136);
@@ -90,6 +102,9 @@ namespace JungleFlasher
 			this->button1->Size = System::Drawing::Size(80, 32);
 			this->button1->TabIndex = 2;
 			this->button1->Text = S"OK";
+			// 
+			// button2
+			// 
 			this->button2->DialogResult = System::Windows::Forms::DialogResult::Cancel;
 			this->button2->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button2->Location = System::Drawing::Point(184, 136);
@@ -97,6 +112,9 @@ namespace JungleFlasher
 			this->button2->Size = System::Drawing::Size(80, 32);
 			this->button2->TabIndex = 3;
 			this->button2->Text = S"Cancel";
+			// 
+			// Common_Barcode
+			// 
 			this->AcceptButton = this->button1;
 			this->AutoScaleBaseSize = System::Drawing::Size(5, 13);
 			this->CancelButton = this->button2;
@@ -111,6 +129,7 @@ namespace JungleFlasher
 			this->Text = S"Barcode Search";
 			this->groupBox3->ResumeLayout(false);
 			this->ResumeLayout(false);
+
 		}
 
 	public: void method_0()

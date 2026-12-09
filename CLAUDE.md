@@ -10,12 +10,28 @@ compiled IL is identical to the release's, function by function.
   **`docs/DECOMPILATION.md` phases A and B** (2026-12-08): `src/` is the whole program with every method
   written, it builds, and all 870 of 870 method bodies match the reference, 100% of the IL, with no
   issues outside the bodies (`reports/src_match.txt`).
-- **Next: phase C**, the whole program (DECOMPILATION.md): definition order, data layout, resources, and
-  the match report's "Other differences" (the seven libusb signatures, one native name). Its comparator
-  is still to be written.
-- **The user's goal after matching: phase E.** Once phase C makes the whole program match, tag that
-  commit as the known good starting point and add a VS .NET 2003 solution that builds it (proven by
-  `match_il.py`, designer checked), so the user can modify JungleFlasher on a branch.
+- **Done: phase C** (2026-12-08, commit `7d7ef6d`): `tools/match_program.py` finds the build identical to
+  the release as a whole program (every metadata table, all 870 bodies byte for byte with token numbers,
+  data, imports, relocations, resources, assembly) apart from the obfuscator, the signing key, build paths
+  and times and the build machine, **with two known differences**: the `.bss` order of zero-filled
+  storage, and the rich header's count of C++ objects (43 in the release, 41 in ours; one fits the VS
+  template's `stdafx.cpp`, which is not in `src/`, the other is unidentified). See
+  `reports/program_match.txt` and DECOMPILATION.md phase C.
+- **Done: phase E, steps 2 to 4** (2026-12-08, DECOMPILATION.md phase E): `src/JungleFlasher.sln` builds
+  the same program as `src\build.cmd` in the VS .NET 2003 IDE. Proof: `devenv src\JungleFlasher.sln
+  /build Debug`, then `match_il.py` gives 870/870, and `match_program.py` gives `build.cmd`'s report apart
+  from build path and time. `build.cmd` now compiles the IDE's way: `.\<unit>.cpp` from `src\`, with the
+  project's References as `/FU` (the designer needs them; `md5wrapper.cpp` lost its `<windows.h>` to keep
+  its fault clauses). For the designer, the forms' container field is `components` (was de4dot's
+  `icontainer_0`), and `InitializeComponent`'s event hookups are written `(this, handler)` (was
+  `(this, &Form::handler)`). The IL is the same. The `.bss` known difference is now 28 globals and a
+  `.bss` 0x40 bytes smaller than the release's. It moves with names and source details, a lead for the
+  deferred research. The forms' `.resx` come from `src\gen_resx.cmd` (git-ignored). Step 4: every form
+  opens and saves in the designer, and `src/`'s forms are now as the designer saved them, building the
+  same program (Form1's browser fields got the author's names, `axWebBrowser1`/`2`, for their resource
+  names). The `.resx` it writes rename de4dot-named components' design-time entries: regenerate them after
+  a designer session. No tag: the user deferred it. The `.bss` research is deferred too.
+- **Next, the user's call:** modify on a branch (phase E step 5), phase D, or the `.bss` research.
 - Keep this section current when a phase ends.
 
 ## Starting a session

@@ -23,8 +23,8 @@ Other metadata tables (the release's rows, the obfuscator's left out, against ou
   FieldMarshal     release    20 rows (12 the obfuscator's), ours    20; equal by position    20
   DeclSecurity     release     2 rows (0 the obfuscator's), ours     2; equal by position     2
   ClassLayout      release   255 rows (1 the obfuscator's), ours   255; equal by position   255
-  FieldRva         release   661 rows (2 the obfuscator's), ours   661; equal by position   634
-    first divergence at row 12 (release row 12, ours 12): release (2537796, <Module>::gstruct10_0); ours (2537916, <Module>::gstruct10_0)
+  FieldRva         release   661 rows (2 the obfuscator's), ours   661; equal by position   633
+    first divergence at row 12 (release row 12, ours 12): release (2537796, <Module>::gstruct10_0); ours (2538032, <Module>::gstruct10_0)
     the rows that differ are zero-filled globals' (.bss) addresses: the .bss layout, under Native layout
   NestedClass      release    14 rows (14 the obfuscator's), ours    14; equal by position    14
   Param            release    26 rows (24 the obfuscator's), ours    26; equal by position    26
@@ -34,9 +34,9 @@ IL bodies against the release, raw bytes with token numbers (strings and the obf
 
 Native layout:
   method RVAs: 997 of 997 the same
-  global (FieldRVA) addresses: 634 of 661 the same; 27 zero-filled ones (.bss) elsewhere, below
+  global (FieldRVA) addresses: 633 of 661 the same; 28 zero-filled ones (.bss) elsewhere, below
   vtfixup slots: release 159, ours 159; same slot address and method 159
-  the end of .rdata after the metadata is ours moved by 0x9cc (by 0x9d0 from 0x25df10 on, ours): the obfuscator rewrote the metadata in place, 0x98c bytes larger, and the CodeView record carries the build's PDB path (the release's C:\Documents and Settings\Administrator\My Documents\Visual Studio Projects\Podges\JungleFlasher\Debug\JungleFlasher.pdb, ours Z:\GitHub\JungleFlasherDecomp\work\src\JungleFlasher.pdb)
+  the end of .rdata after the metadata is ours moved by 0x9d8 (by 0x9d0 from 0x25df0c on, ours): the obfuscator rewrote the metadata in place, 0x998 bytes larger, and the CodeView record carries the build's PDB path (the release's C:\Documents and Settings\Administrator\My Documents\Visual Studio Projects\Podges\JungleFlasher\Debug\JungleFlasher.pdb, ours Z:\GitHub\JungleFlasherDecomp\work\src\JungleFlasher.pdb)
   base relocations: release 3630 (the obfuscator's section's left out), ours 3630; the same places 3630
   image bytes at the same RVA (the moved end of .rdata at its place), outside metadata, IL bodies, resources, signature and debug data:
     .text   12 addresses and RVAs of the moved end of .rdata, moved with it
@@ -47,7 +47,7 @@ Native layout:
     .rsrc   0x324000:       0 unexplained differing bytes
     .reloc  0x328000:       0 unexplained differing bytes
     .odata  the obfuscator's (its methods and string table)
-  .bss layout: 27 zero-filled globals at other addresses than the release's (first: <Module>::gstruct10_0 at 0x26b944, ours (<Module>::usbState) at 0x26b9bc), and with them 644 addresses of .bss in the CRT's code and data. The compiler also gives each local of a managed function dead storage in its unit's .bss, in an order its internal counters give (docs/DECOMPILATION.md, ".bss")
+  .bss layout: 28 zero-filled globals at other addresses than the release's (first: <Module>::gstruct10_0 at 0x26b944, ours (<Module>::usbState) at 0x26ba30), and with them 1064 addresses of .bss in the CRT's code and data; .bss 0xb79bc bytes, ours 0xb797c. The compiler also gives each local of a managed function dead storage in its unit's .bss, in an order its internal counters give (docs/DECOMPILATION.md, ".bss")
 
 Headers:
   PE header: time stamp differs (the time of the build); differs in SizeOfCode, SizeOfImage, CheckSum (the obfuscator's added section, .odata, and the checksum it wrote)
@@ -55,7 +55,7 @@ Headers:
   rich header: tool 0x60 build 3077, release 43 objects, ours 41 (C++ objects, cl 13.10.3077: the release has units that add nothing else to the image, one of them the template's stdafx.cpp)
 
 Assembly:
-  assembly version 1.0.5004.40451, ours 1.0.9838.37960: AssemblyVersion("1.0.*"), whose build and revision the linker takes from the time of the build (the release's 2013-09-13 22:28:22, ours 2026-12-08 21:05:20, local time)
+  assembly version 1.0.5004.40451, ours 1.0.9838.41328: AssemblyVersion("1.0.*"), whose build and revision the linker takes from the time of the build (the release's 2013-09-13 22:28:22, ours 2026-12-08 22:57:36, local time)
   public key: the same
   assembly reference mscorlib: hash 400758a135bf79a7, ours d8d63c423d9ee0ba: the build machine's copy of the referenced assembly, not counted
   assembly reference System: hash 0e0bc97cb1300a23, ours ea4a2aa652f2c89b: the build machine's copy of the referenced assembly, not counted
@@ -65,5 +65,5 @@ Differences:
   none
 
 Known differences (docs/DECOMPILATION.md, phase C; not counted):
-  [native] .bss layout: 27 zero-filled globals at other addresses than the release's (first: <Module>::gstruct10_0 at 0x26b944, ours (<Module>::usbState) at 0x26b9bc), and with them 644 addresses of .bss in the CRT's code and data. The compiler also gives each local of a managed function dead storage in its unit's .bss, in an order its internal counters give (docs/DECOMPILATION.md, ".bss")
+  [native] .bss layout: 28 zero-filled globals at other addresses than the release's (first: <Module>::gstruct10_0 at 0x26b944, ours (<Module>::usbState) at 0x26ba30), and with them 1064 addresses of .bss in the CRT's code and data; .bss 0xb79bc bytes, ours 0xb797c. The compiler also gives each local of a managed function dead storage in its unit's .bss, in an order its internal counters give (docs/DECOMPILATION.md, ".bss")
   [headers] rich header: tool 0x60 build 3077, release 43 objects, ours 41 (C++ objects, cl 13.10.3077: the release has units that add nothing else to the image, one of them the template's stdafx.cpp)

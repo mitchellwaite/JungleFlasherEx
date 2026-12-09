@@ -50,6 +50,9 @@ namespace JungleFlasher
 			this->button1 = new System::Windows::Forms::Button();
 			this->textBox1 = new System::Windows::Forms::TextBox();
 			this->SuspendLayout();
+			// 
+			// button3
+			// 
 			this->button3->DialogResult = System::Windows::Forms::DialogResult::Cancel;
 			this->button3->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button3->Location = System::Drawing::Point(32, 48);
@@ -57,6 +60,9 @@ namespace JungleFlasher
 			this->button3->Size = System::Drawing::Size(80, 24);
 			this->button3->TabIndex = 3;
 			this->button3->Text = S"Cancel";
+			// 
+			// button1
+			// 
 			this->button1->DialogResult = System::Windows::Forms::DialogResult::OK;
 			this->button1->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button1->Location = System::Drawing::Point(128, 48);
@@ -64,11 +70,17 @@ namespace JungleFlasher
 			this->button1->Size = System::Drawing::Size(80, 24);
 			this->button1->TabIndex = 2;
 			this->button1->Text = S"OK";
+			// 
+			// textBox1
+			// 
 			this->textBox1->Location = System::Drawing::Point(24, 16);
 			this->textBox1->Name = S"textBox1";
 			this->textBox1->Size = System::Drawing::Size(192, 20);
 			this->textBox1->TabIndex = 1;
 			this->textBox1->Text = S"";
+			// 
+			// ProjectName
+			// 
 			this->AcceptButton = this->button1;
 			this->AutoScaleBaseSize = System::Drawing::Size(5, 13);
 			this->CancelButton = this->button3;
@@ -78,12 +90,13 @@ namespace JungleFlasher
 			this->Controls->Add(this->button3);
 			this->Controls->Add(this->button1);
 			this->FormBorderStyle = System::Windows::Forms::FormBorderStyle::FixedSingle;
-			this->Icon = __try_cast<System::Drawing::Icon*>(resources->GetObject(S"$this.Icon"));
+			this->Icon = (__try_cast<System::Drawing::Icon *  >(resources->GetObject(S"$this.Icon")));
 			this->Name = S"ProjectName";
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterParent;
 			this->Text = S"Enter Job Name";
-			this->Load += new System::EventHandler(this, &ProjectName::ProjectName_Load);
+			this->Load += new System::EventHandler(this, ProjectName_Load);
 			this->ResumeLayout(false);
+
 		}
 
 	private: void ProjectName_Load(System::Object* sender, System::EventArgs* e)

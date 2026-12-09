@@ -35,9 +35,9 @@ namespace JungleFlasher
 	protected:
 		void Dispose(Boolean disposing)
 		{
-			if (disposing && icontainer_0)
+			if (disposing && components)
 			{
-				icontainer_0->Dispose();
+				components->Dispose();
 			}
 			__super::Dispose(disposing);
 		}
@@ -57,7 +57,7 @@ namespace JungleFlasher
 	private: System::Windows::Forms::Button* button1;
 	private: System::Windows::Forms::Button* button2;
 	private: System::Windows::Forms::ToolTip* toolTip_0;
-	private: System::ComponentModel::IContainer* icontainer_0;
+	private: System::ComponentModel::IContainer* components;
 	public: unsigned char* pByte_0;
 	public: unsigned char* pByte_1;
 	public: unsigned long uint_0;
@@ -73,7 +73,7 @@ namespace JungleFlasher
 	private:
 		void InitializeComponent(void)
 		{
-			this->icontainer_0 = new System::ComponentModel::Container();
+			this->components = new System::ComponentModel::Container();
 			System::Resources::ResourceManager *  resources = new System::Resources::ResourceManager(__typeof(JungleFlasher::FixSerial));
 			this->pictureBox1 = new System::Windows::Forms::PictureBox();
 			this->textBox1 = new System::Windows::Forms::TextBox();
@@ -89,23 +89,29 @@ namespace JungleFlasher
 			this->textBox5 = new System::Windows::Forms::TextBox();
 			this->button1 = new System::Windows::Forms::Button();
 			this->button2 = new System::Windows::Forms::Button();
-			this->toolTip_0 = new System::Windows::Forms::ToolTip(this->icontainer_0);
+			this->toolTip_0 = new System::Windows::Forms::ToolTip(this->components);
 			this->groupBox1->SuspendLayout();
 			this->groupBox2->SuspendLayout();
 			this->groupBox3->SuspendLayout();
 			this->groupBox4->SuspendLayout();
 			this->SuspendLayout();
-			this->pictureBox1->Image = __try_cast<System::Drawing::Image*>(resources->GetObject(S"pictureBox1.Image"));
+			// 
+			// pictureBox1
+			// 
+			this->pictureBox1->Image = (__try_cast<System::Drawing::Image *  >(resources->GetObject(S"pictureBox1.Image")));
 			this->pictureBox1->Location = System::Drawing::Point(24, 24);
 			this->pictureBox1->Name = S"pictureBox1";
 			this->pictureBox1->Size = System::Drawing::Size(32, 32);
 			this->pictureBox1->TabIndex = 0;
 			this->pictureBox1->TabStop = false;
 			this->toolTip_0->SetToolTip(this->pictureBox1, S"Click to see an Example");
-			this->pictureBox1->Click += new System::EventHandler(this, &FixSerial::pictureBox1_Click);
-			this->pictureBox1->MouseEnter += new System::EventHandler(this, &FixSerial::pictureBox1_MouseEnter);
-			this->pictureBox1->MouseLeave += new System::EventHandler(this, &FixSerial::pictureBox1_MouseLeave);
-			this->textBox1->Font = new System::Drawing::Font(S"Courier New", 12.0F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, 0);
+			this->pictureBox1->Click += new System::EventHandler(this, pictureBox1_Click);
+			this->pictureBox1->MouseEnter += new System::EventHandler(this, pictureBox1_MouseEnter);
+			this->pictureBox1->MouseLeave += new System::EventHandler(this, pictureBox1_MouseLeave);
+			// 
+			// textBox1
+			// 
+			this->textBox1->Font = new System::Drawing::Font(S"Courier New", 12, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->textBox1->Location = System::Drawing::Point(16, 72);
 			this->textBox1->MaxLength = 16;
 			this->textBox1->Multiline = true;
@@ -114,8 +120,11 @@ namespace JungleFlasher
 			this->textBox1->TabIndex = 4;
 			this->textBox1->Text = S"8G241076170514XX";
 			this->toolTip_0->SetToolTip(this->textBox1, S"Enter 16 digit barcode from drive laser, 4 x 4 ends in XX");
-			this->textBox1->TextChanged += new System::EventHandler(this, &FixSerial::textBox1_TextChanged);
-			this->textBox1->Leave += new System::EventHandler(this, &FixSerial::textBox1_Leave);
+			this->textBox1->TextChanged += new System::EventHandler(this, textBox1_TextChanged);
+			this->textBox1->Leave += new System::EventHandler(this, textBox1_Leave);
+			// 
+			// groupBox1
+			// 
 			this->groupBox1->Controls->Add(this->pictureBox1);
 			this->groupBox1->Controls->Add(this->textBox1);
 			this->groupBox1->FlatStyle = System::Windows::Forms::FlatStyle::System;
@@ -125,16 +134,22 @@ namespace JungleFlasher
 			this->groupBox1->TabIndex = 2;
 			this->groupBox1->TabStop = false;
 			this->groupBox1->Text = S"Laser";
-			this->pictureBox2->Image = __try_cast<System::Drawing::Image*>(resources->GetObject(S"pictureBox2.Image"));
+			// 
+			// pictureBox2
+			// 
+			this->pictureBox2->Image = (__try_cast<System::Drawing::Image *  >(resources->GetObject(S"pictureBox2.Image")));
 			this->pictureBox2->Location = System::Drawing::Point(136, 32);
 			this->pictureBox2->Name = S"pictureBox2";
 			this->pictureBox2->Size = System::Drawing::Size(48, 48);
 			this->pictureBox2->TabIndex = 3;
 			this->pictureBox2->TabStop = false;
 			this->toolTip_0->SetToolTip(this->pictureBox2, S"Click to see an Example");
-			this->pictureBox2->Click += new System::EventHandler(this, &FixSerial::pictureBox2_Click);
-			this->pictureBox2->MouseEnter += new System::EventHandler(this, &FixSerial::pictureBox2_MouseEnter);
-			this->pictureBox2->MouseLeave += new System::EventHandler(this, &FixSerial::pictureBox2_MouseLeave);
+			this->pictureBox2->Click += new System::EventHandler(this, pictureBox2_Click);
+			this->pictureBox2->MouseEnter += new System::EventHandler(this, pictureBox2_MouseEnter);
+			this->pictureBox2->MouseLeave += new System::EventHandler(this, pictureBox2_MouseLeave);
+			// 
+			// groupBox2
+			// 
 			this->groupBox2->Controls->Add(this->textBox4);
 			this->groupBox2->Controls->Add(this->textBox2);
 			this->groupBox2->Controls->Add(this->pictureBox2);
@@ -145,7 +160,10 @@ namespace JungleFlasher
 			this->groupBox2->TabIndex = 4;
 			this->groupBox2->TabStop = false;
 			this->groupBox2->Text = S"PCB";
-			this->textBox4->Font = new System::Drawing::Font(S"Courier New", 12.0F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, 0);
+			// 
+			// textBox4
+			// 
+			this->textBox4->Font = new System::Drawing::Font(S"Courier New", 12, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->textBox4->Location = System::Drawing::Point(16, 56);
 			this->textBox4->MaxLength = 8;
 			this->textBox4->Name = S"textBox4";
@@ -153,9 +171,12 @@ namespace JungleFlasher
 			this->textBox4->TabIndex = 6;
 			this->textBox4->Text = S"00240924";
 			this->toolTip_0->SetToolTip(this->textBox4, S"Enter 8 digit third row of PCB label");
-			this->textBox4->TextChanged += new System::EventHandler(this, &FixSerial::textBox4_TextChanged);
-			this->textBox4->Leave += new System::EventHandler(this, &FixSerial::textBox4_Leave);
-			this->textBox2->Font = new System::Drawing::Font(S"Courier New", 12.0F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, 0);
+			this->textBox4->TextChanged += new System::EventHandler(this, textBox4_TextChanged);
+			this->textBox4->Leave += new System::EventHandler(this, textBox4_Leave);
+			// 
+			// textBox2
+			// 
+			this->textBox2->Font = new System::Drawing::Font(S"Courier New", 12, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->textBox2->Location = System::Drawing::Point(16, 24);
 			this->textBox2->MaxLength = 10;
 			this->textBox2->Name = S"textBox2";
@@ -163,8 +184,11 @@ namespace JungleFlasher
 			this->textBox2->TabIndex = 5;
 			this->textBox2->Text = S"S4P8731000";
 			this->toolTip_0->SetToolTip(this->textBox2, S"Enter 10 digit second row of PCB label");
-			this->textBox2->TextChanged += new System::EventHandler(this, &FixSerial::textBox2_TextChanged);
-			this->textBox2->Leave += new System::EventHandler(this, &FixSerial::textBox2_Leave);
+			this->textBox2->TextChanged += new System::EventHandler(this, textBox2_TextChanged);
+			this->textBox2->Leave += new System::EventHandler(this, textBox2_Leave);
+			// 
+			// groupBox3
+			// 
 			this->groupBox3->Controls->Add(this->textBox3);
 			this->groupBox3->Controls->Add(this->pictureBox3);
 			this->groupBox3->FlatStyle = System::Windows::Forms::FlatStyle::System;
@@ -174,7 +198,10 @@ namespace JungleFlasher
 			this->groupBox3->TabIndex = 5;
 			this->groupBox3->TabStop = false;
 			this->groupBox3->Text = S"Cover";
-			this->textBox3->Font = new System::Drawing::Font(S"Courier New", 12.0F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, 0);
+			// 
+			// textBox3
+			// 
+			this->textBox3->Font = new System::Drawing::Font(S"Courier New", 12, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->textBox3->Location = System::Drawing::Point(41, 24);
 			this->textBox3->MaxLength = 20;
 			this->textBox3->Name = S"textBox3";
@@ -182,13 +209,19 @@ namespace JungleFlasher
 			this->textBox3->TabIndex = 3;
 			this->textBox3->Text = S"D608CG83290200BCZ   ";
 			this->toolTip_0->SetToolTip(this->textBox3, S"Enter 17 digit barcode from drive lid");
-			this->textBox3->TextChanged += new System::EventHandler(this, &FixSerial::textBox3_TextChanged);
-			this->pictureBox3->Image = __try_cast<System::Drawing::Image*>(resources->GetObject(S"pictureBox3.Image"));
+			this->textBox3->TextChanged += new System::EventHandler(this, textBox3_TextChanged);
+			// 
+			// pictureBox3
+			// 
+			this->pictureBox3->Image = (__try_cast<System::Drawing::Image *  >(resources->GetObject(S"pictureBox3.Image")));
 			this->pictureBox3->Location = System::Drawing::Point(14, 56);
 			this->pictureBox3->Name = S"pictureBox3";
 			this->pictureBox3->Size = System::Drawing::Size(260, 40);
 			this->pictureBox3->TabIndex = 0;
 			this->pictureBox3->TabStop = false;
+			// 
+			// groupBox4
+			// 
 			this->groupBox4->Controls->Add(this->textBox5);
 			this->groupBox4->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->groupBox4->Location = System::Drawing::Point(224, 128);
@@ -197,7 +230,10 @@ namespace JungleFlasher
 			this->groupBox4->TabIndex = 6;
 			this->groupBox4->TabStop = false;
 			this->groupBox4->Text = S"HW Ver";
-			this->textBox5->Font = new System::Drawing::Font(S"Courier New", 12.0F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, 0);
+			// 
+			// textBox5
+			// 
+			this->textBox5->Font = new System::Drawing::Font(S"Courier New", 12, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->textBox5->Location = System::Drawing::Point(16, 16);
 			this->textBox5->MaxLength = 4;
 			this->textBox5->Name = S"textBox5";
@@ -205,8 +241,11 @@ namespace JungleFlasher
 			this->textBox5->TabIndex = 7;
 			this->textBox5->Text = S"A0A1";
 			this->toolTip_0->SetToolTip(this->textBox5, S"Enter H/W rev from Lid label");
-			this->textBox5->TextChanged += new System::EventHandler(this, &FixSerial::textBox5_TextChanged);
-			this->textBox5->Leave += new System::EventHandler(this, &FixSerial::textBox5_Leave);
+			this->textBox5->TextChanged += new System::EventHandler(this, textBox5_TextChanged);
+			this->textBox5->Leave += new System::EventHandler(this, textBox5_Leave);
+			// 
+			// button1
+			// 
 			this->button1->DialogResult = System::Windows::Forms::DialogResult::OK;
 			this->button1->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button1->Location = System::Drawing::Point(224, 192);
@@ -214,7 +253,10 @@ namespace JungleFlasher
 			this->button1->Size = System::Drawing::Size(80, 32);
 			this->button1->TabIndex = 1;
 			this->button1->Text = S"OK";
-			this->button1->Click += new System::EventHandler(this, &FixSerial::button1_Click);
+			this->button1->Click += new System::EventHandler(this, button1_Click);
+			// 
+			// button2
+			// 
 			this->button2->DialogResult = System::Windows::Forms::DialogResult::Cancel;
 			this->button2->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button2->Location = System::Drawing::Point(320, 192);
@@ -222,6 +264,9 @@ namespace JungleFlasher
 			this->button2->Size = System::Drawing::Size(80, 32);
 			this->button2->TabIndex = 2;
 			this->button2->Text = S"Cancel";
+			// 
+			// FixSerial
+			// 
 			this->AcceptButton = this->button1;
 			this->AutoScaleBaseSize = System::Drawing::Size(5, 13);
 			this->CancelButton = this->button2;
@@ -234,16 +279,17 @@ namespace JungleFlasher
 			this->Controls->Add(this->groupBox2);
 			this->Controls->Add(this->groupBox1);
 			this->FormBorderStyle = System::Windows::Forms::FormBorderStyle::FixedSingle;
-			this->Icon = __try_cast<System::Drawing::Icon*>(resources->GetObject(S"$this.Icon"));
+			this->Icon = (__try_cast<System::Drawing::Icon *  >(resources->GetObject(S"$this.Icon")));
 			this->Name = S"FixSerial";
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterParent;
 			this->Text = S"Update Serial Info";
-			this->Load += new System::EventHandler(this, &FixSerial::FixSerial_Load);
+			this->Load += new System::EventHandler(this, FixSerial_Load);
 			this->groupBox1->ResumeLayout(false);
 			this->groupBox2->ResumeLayout(false);
 			this->groupBox3->ResumeLayout(false);
 			this->groupBox4->ResumeLayout(false);
 			this->ResumeLayout(false);
+
 		}
 
 	public: System::String* method_0(unsigned char* pByte_2, unsigned int uint_3)

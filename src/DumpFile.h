@@ -84,48 +84,69 @@ namespace JungleFlasher
 			this->textBox2 = new System::Windows::Forms::TextBox();
 			this->label3 = new System::Windows::Forms::Label();
 			this->SuspendLayout();
+			// 
+			// textBox5
+			// 
 			this->textBox5->Location = System::Drawing::Point(64, 72);
 			this->textBox5->Name = S"textBox5";
 			this->textBox5->ReadOnly = true;
 			this->textBox5->Size = System::Drawing::Size(424, 20);
 			this->textBox5->TabIndex = 23;
 			this->textBox5->Text = S"";
-			this->textBox5->TextChanged += new System::EventHandler(this, &DumpFile::textBox5_TextChanged);
+			this->textBox5->TextChanged += new System::EventHandler(this, textBox5_TextChanged);
+			// 
+			// button5
+			// 
 			this->button5->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button5->Location = System::Drawing::Point(16, 72);
 			this->button5->Name = S"button5";
 			this->button5->Size = System::Drawing::Size(36, 20);
 			this->button5->TabIndex = 24;
 			this->button5->Text = S"...";
-			this->button5->Click += new System::EventHandler(this, &DumpFile::button5_Click);
+			this->button5->Click += new System::EventHandler(this, button5_Click);
+			// 
+			// button4
+			// 
 			this->button4->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button4->Location = System::Drawing::Point(16, 24);
 			this->button4->Name = S"button4";
 			this->button4->Size = System::Drawing::Size(36, 20);
 			this->button4->TabIndex = 25;
 			this->button4->Text = S"...";
-			this->button4->Click += new System::EventHandler(this, &DumpFile::button4_Click);
+			this->button4->Click += new System::EventHandler(this, button4_Click);
+			// 
+			// textBox8
+			// 
 			this->textBox8->Location = System::Drawing::Point(64, 24);
 			this->textBox8->Name = S"textBox8";
 			this->textBox8->ReadOnly = true;
 			this->textBox8->Size = System::Drawing::Size(424, 20);
 			this->textBox8->TabIndex = 26;
 			this->textBox8->Text = S"";
-			this->textBox8->TextChanged += new System::EventHandler(this, &DumpFile::textBox8_TextChanged);
+			this->textBox8->TextChanged += new System::EventHandler(this, textBox8_TextChanged);
+			// 
+			// button7
+			// 
 			this->button7->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button7->Location = System::Drawing::Point(16, 120);
 			this->button7->Name = S"button7";
 			this->button7->Size = System::Drawing::Size(36, 20);
 			this->button7->TabIndex = 27;
 			this->button7->Text = S"...";
-			this->button7->Click += new System::EventHandler(this, &DumpFile::button7_Click);
+			this->button7->Click += new System::EventHandler(this, button7_Click);
+			// 
+			// textBox1
+			// 
 			this->textBox1->Location = System::Drawing::Point(64, 120);
 			this->textBox1->Name = S"textBox1";
 			this->textBox1->ReadOnly = true;
 			this->textBox1->Size = System::Drawing::Size(424, 20);
 			this->textBox1->TabIndex = 28;
 			this->textBox1->Text = S"";
-			this->textBox1->TextChanged += new System::EventHandler(this, &DumpFile::textBox1_TextChanged);
+			this->textBox1->TextChanged += new System::EventHandler(this, textBox1_TextChanged);
+			// 
+			// button1
+			// 
 			this->button1->DialogResult = System::Windows::Forms::DialogResult::OK;
 			this->button1->Enabled = false;
 			this->button1->FlatStyle = System::Windows::Forms::FlatStyle::System;
@@ -134,7 +155,10 @@ namespace JungleFlasher
 			this->button1->Size = System::Drawing::Size(80, 24);
 			this->button1->TabIndex = 30;
 			this->button1->Text = S"OK";
-			this->button1->Click += new System::EventHandler(this, &DumpFile::button1_Click);
+			this->button1->Click += new System::EventHandler(this, button1_Click);
+			// 
+			// button3
+			// 
 			this->button3->DialogResult = System::Windows::Forms::DialogResult::Cancel;
 			this->button3->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button3->Location = System::Drawing::Point(136, 200);
@@ -142,39 +166,60 @@ namespace JungleFlasher
 			this->button3->Size = System::Drawing::Size(80, 24);
 			this->button3->TabIndex = 32;
 			this->button3->Text = S"Cancel";
+			// 
+			// label15
+			// 
 			this->label15->Location = System::Drawing::Point(64, 8);
 			this->label15->Name = S"label15";
 			this->label15->Size = System::Drawing::Size(88, 16);
 			this->label15->TabIndex = 33;
 			this->label15->Text = S"Key.bin";
+			// 
+			// label1
+			// 
 			this->label1->Location = System::Drawing::Point(64, 56);
 			this->label1->Name = S"label1";
 			this->label1->Size = System::Drawing::Size(88, 16);
 			this->label1->TabIndex = 34;
 			this->label1->Text = S"Inquiry.bin";
+			// 
+			// label2
+			// 
 			this->label2->Location = System::Drawing::Point(64, 104);
 			this->label2->Name = S"label2";
 			this->label2->Size = System::Drawing::Size(88, 16);
 			this->label2->TabIndex = 35;
 			this->label2->Text = S"Identify.bin";
+			// 
+			// button2
+			// 
 			this->button2->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->button2->Location = System::Drawing::Point(16, 168);
 			this->button2->Name = S"button2";
 			this->button2->Size = System::Drawing::Size(36, 20);
 			this->button2->TabIndex = 36;
 			this->button2->Text = S"...";
-			this->button2->Click += new System::EventHandler(this, &DumpFile::button2_Click);
+			this->button2->Click += new System::EventHandler(this, button2_Click);
+			// 
+			// textBox2
+			// 
 			this->textBox2->Location = System::Drawing::Point(64, 168);
 			this->textBox2->Name = S"textBox2";
 			this->textBox2->ReadOnly = true;
 			this->textBox2->Size = System::Drawing::Size(424, 20);
 			this->textBox2->TabIndex = 37;
 			this->textBox2->Text = S"";
+			// 
+			// label3
+			// 
 			this->label3->Location = System::Drawing::Point(64, 152);
 			this->label3->Name = S"label3";
 			this->label3->Size = System::Drawing::Size(88, 16);
 			this->label3->TabIndex = 38;
 			this->label3->Text = S"Serial.bin";
+			// 
+			// DumpFile
+			// 
 			this->AutoScaleBaseSize = System::Drawing::Size(5, 13);
 			this->ClientSize = System::Drawing::Size(506, 240);
 			this->ControlBox = false;
@@ -193,7 +238,7 @@ namespace JungleFlasher
 			this->Controls->Add(this->button4);
 			this->Controls->Add(this->button5);
 			this->FormBorderStyle = System::Windows::Forms::FormBorderStyle::FixedSingle;
-			this->Icon = __try_cast<System::Drawing::Icon*>(resources->GetObject(S"$this.Icon"));
+			this->Icon = (__try_cast<System::Drawing::Icon *  >(resources->GetObject(S"$this.Icon")));
 			this->Location = System::Drawing::Point(150, 150);
 			this->MaximizeBox = false;
 			this->MinimizeBox = false;
@@ -201,9 +246,10 @@ namespace JungleFlasher
 			this->ShowInTaskbar = false;
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterParent;
 			this->Text = S"Load DVDKey Extracts";
-			this->Load += new System::EventHandler(this, &DumpFile::DumpFile_Load);
-			this->Closed += new System::EventHandler(this, &DumpFile::DumpFile_Closed);
+			this->Load += new System::EventHandler(this, DumpFile_Load);
+			this->Closed += new System::EventHandler(this, DumpFile_Closed);
 			this->ResumeLayout(false);
+
 		}
 
 	private: void DumpFile_Load(System::Object* sender, System::EventArgs* e)

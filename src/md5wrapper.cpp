@@ -1,12 +1,11 @@
 // JungleFlasher's MD5 helper (reference: <Module>::smethod_109 to 116), rebuilt from its IL for the
 // VS .NET 2003 pilot (docs/PLAN.md phase 3).
 
-// WIN32_LEAN_AND_MEAN (<windows.h> without its OLE headers), in this unit as in the release's: a fault
-// clause's class token is the unit's own TypeRef index of System.ClassReferenceNull, which the linker leaves
-// as it is, so the unit's count of TypeRefs shows (docs/DECOMPILATION.md, "Fault clauses"). <windows.h>
-// itself is unused here, but the release's unit has its TypeRef _GUID.
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
+// No <windows.h> and no #using: a fault clause's class token is the unit's own TypeRef index of
+// System.ClassReferenceNull, which the linker leaves as it is, so the unit's count of TypeRefs shows
+// (docs/DECOMPILATION.md, "Fault clauses"). The project's References, forced #usings (/FU), give this unit a
+// TypeRef to System.Object, and with it the release's count (phase E). Without them it took <windows.h>'s
+// _GUID (WIN32_LEAN_AND_MEAN) to make the count up.
 #include <stdio.h>
 #include <string.h>
 #include "md5wrapper.h"
