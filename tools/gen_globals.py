@@ -4,7 +4,7 @@
 usage: gen_globals.py <reference.exe> <reference.il> <out.inc> <field>=<name>[:<ctype>] ... | @<list.txt>
 
 A @<list.txt> argument reads the <field>=<name>[:<ctype>] entries from a file (whitespace-separated, `#`
-comments): src/form1_data.txt is Form1's.
+comments): tools/form1_data.txt is Form1's.
 
 Each <field> is a `<Module>` global of the reference, e.g. `struct45_0` (`.field public static valuetype
 ns0.Struct45 struct45_0 at D_00263380` in ildasm's output). Its size is its value type's `.size`, its

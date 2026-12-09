@@ -73,9 +73,11 @@ boundary.
 | `tools/drive_calls.py` | Lists `Form1`'s methods with the drive-layer functions and imports they call, marking the ones the match report lists as MATCH |
 | `tools/apply_methods.py` | Puts a batch of written methods in place of their stubs in a form's header (`--replace` also replaces written ones) |
 | `tools/gen_globals.py` | Writes C++ definitions of the reference's native data globals (key tables, uploaded drive code) with their initial bytes (`src/JungleFlasher/form1_data.inc`) |
-| `src/` | JungleFlasher as a self-contained VS .NET 2003 solution, laid out as the author's was: the solution folder (`JungleFlasher.sln`, the key `jf.snk`, `gen_resx.cmd` and the workbench's lists: `pairs.txt`, the anchors for `match_il.py`, `form1_data.txt`, `freekey_locals.txt`) and the project folder `src/JungleFlasher/`. Was `pilot/` until phase A. |
+| `src/` | JungleFlasher as a self-contained VS .NET 2003 solution, laid out as the author's was: the solution folder (`JungleFlasher.sln` and the key `jf.snk`) and the project folder `src/JungleFlasher/`. Nothing else: the workbench's files are in `tools/`. Was `pilot/` until phase A. |
+| `tools/pairs.txt` | Which of our definitions is which in the reference where the names differ: the anchors for `match_il.py` and `match_program.py` |
+| `tools/form1_data.txt`, `tools/freekey_locals.txt` | The lists `gen_globals.py` and `gen_arrays.py` need to regenerate `form1_data.inc` and `freekey_arrays.inc` byte for byte from the reference (names, not data) |
 | `src/JungleFlasher/` | The project (`JungleFlasher.vcproj`): one translation unit per group of global functions and per form (the forms' classes in their headers, as the designer saved them), the forms' `.resx`, the data the sources include (`*.inc`), the Win32 resources (`JungleFlasher.res`), the two SHDocVw interop assemblies and `libusb0.def`. The IDE builds into `src\Debug`. XP VM only. |
-| `src/gen_resx.cmd` | Writes a missing form `.resx` into the project from `work\res` (`resgen`, then `tools/resx_language.py`). The 12 `.resx` in the project are its output, which compiles to the release's resources. |
+| `tools/gen_resx.cmd` | Writes a missing form `.resx` into the project from `work\res` (`resgen`, then `tools/resx_language.py`). The 12 `.resx` in the project are its output, which compiles to the release's resources. |
 | `tools/resx_language.py` | Writes a form's `$this.Language` into its `.resx` as the release's serialized bytes, which `resgen` would write by display name and compile to other bytes (DECOMPILATION.md, phase E) |
 | `tools/cil.py` | Minimal CIL instruction decoder used by `verify_reference.py` |
 | `tools/inspect_pe.py` | PE, Rich-header, CLR and metadata summary of a mixed-mode exe |
@@ -141,11 +143,11 @@ release (phase C), proven for a clean build (`/rebuild`; an incremental relink i
 same layout):
 
 ```powershell
-work\venv\Scripts\python.exe tools\match_il.py work\ref\JungleFlasher.exe src\Debug\JungleFlasher.exe src\pairs.txt reports\src_match.txt
+work\venv\Scripts\python.exe tools\match_il.py work\ref\JungleFlasher.exe src\Debug\JungleFlasher.exe tools\pairs.txt reports\src_match.txt
 ```
 
 ```powershell
-work\venv\Scripts\python.exe tools\match_program.py "Y:\Xbox 360\_Utilities\X360ISO v6 No0b3rT\Jungle Flasher V0.1.96\JungleFlasher.exe" work\ref\JungleFlasher.exe src\Debug\JungleFlasher.exe src\pairs.txt reports\program_match.txt src\Debug\JungleFlasher.map
+work\venv\Scripts\python.exe tools\match_program.py "Y:\Xbox 360\_Utilities\X360ISO v6 No0b3rT\Jungle Flasher V0.1.96\JungleFlasher.exe" work\ref\JungleFlasher.exe src\Debug\JungleFlasher.exe tools\pairs.txt reports\program_match.txt src\Debug\JungleFlasher.map
 ```
 
 The build links in the project folder, where the release's `AssemblyKeyFile("..\\jf.snk")` finds
@@ -157,10 +159,10 @@ command-line build of phases A to C, was retired in phase E: one build to keep i
 
 The inputs in `src/` were made from the reference and the release with these (run them again only to
 check them; `gen_resources.py` writes the key and the resources to `work/`, which `src/` holds copies
-of, and `src\gen_resx.cmd` writes a missing `.resx` from `work\res`):
+of, and `tools\gen_resx.cmd` writes a missing `.resx` from `work\res`):
 
 ```powershell
-work\venv\Scripts\python.exe tools\gen_arrays.py work\ref\JungleFlasher.exe ns0.FreeKey::FreeKey_Load src\JungleFlasher\freekey_arrays.inc --prefix blk --rename src\freekey_locals.txt
+work\venv\Scripts\python.exe tools\gen_arrays.py work\ref\JungleFlasher.exe ns0.FreeKey::FreeKey_Load src\JungleFlasher\freekey_arrays.inc --prefix blk --rename tools\freekey_locals.txt
 ```
 
 ```powershell
@@ -168,14 +170,14 @@ work\venv\Scripts\python.exe tools\gen_arrays.py work\ref\JungleFlasher.exe "<Mo
 ```
 
 ```powershell
-work\venv\Scripts\python.exe tools\gen_globals.py work\ref\JungleFlasher.exe work\il\jf.il src\JungleFlasher\form1_data.inc '@src\form1_data.txt'
+work\venv\Scripts\python.exe tools\gen_globals.py work\ref\JungleFlasher.exe work\il\jf.il src\JungleFlasher\form1_data.inc '@tools\form1_data.txt'
 ```
 
 ```powershell
 work\venv\Scripts\python.exe tools\gen_resources.py "Y:\Xbox 360\_Utilities\X360ISO v6 No0b3rT\Jungle Flasher V0.1.96\JungleFlasher.exe" work\ref\JungleFlasher.exe work
 ```
 
-(`src/form1_data.txt` lists Form1's data globals by name, `structN_k=name`, and `src/freekey_locals.txt`
+(`tools/form1_data.txt` lists Form1's data globals by name, `structN_k=name`, and `tools/freekey_locals.txt`
 renames some of `FreeKey_Load`'s arrays; neither holds data.) The class headers were generated once
 (phase A: `gen_class.py --all`, with `designer_to_mcpp.py`'s `InitializeComponent`) and are edited by
 hand since: a stub is replaced by its method in place.

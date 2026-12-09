@@ -6,11 +6,11 @@ resgen writes a .resx's CultureInfo entries by display name ("Invariant Language
 compiling that gives a new CultureInfo whose caches are empty: 376 bytes serialized. The release's
 $this.Language (every form's) is the invariant culture serialized with its compare, text and number info
 filled in, 1447 bytes: the designer writes it as "(Default)", which compiles to .NET's shared invariant
-culture, whose caches the compiling process has used. src\\gen_resx.cmd writes the entry as the release's
+culture, whose caches the compiling process has used. tools\\gen_resx.cmd writes the entry as the release's
 bytes (application/x-microsoft.net.object.binary.base64), which compile back to the same bytes; a designer
 save turns them into "(Default)", with the same result (docs/DECOMPILATION.md, phase E).
 
-Runs in the XP VM (Python 3.4, from src\\gen_resx.cmd) and on the host.
+Runs in the XP VM (Python 3.4, from tools\\gen_resx.cmd) and on the host.
 """
 import base64
 import re

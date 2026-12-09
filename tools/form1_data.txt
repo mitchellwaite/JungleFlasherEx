@@ -1,6 +1,6 @@
 # Form1's initialized data globals: <reference field>=<our name>, for tools/gen_globals.py, which writes their
 # definitions with the reference's bytes to src/JungleFlasher/form1_data.inc (JungleFlasher's data):
-#   work\venv\Scripts\python.exe tools\gen_globals.py work\ref\JungleFlasher.exe work\il\jf.il src\JungleFlasher\form1_data.inc @src\form1_data.txt
+#   work\venv\Scripts\python.exe tools\gen_globals.py work\ref\JungleFlasher.exe work\il\jf.il src\JungleFlasher\form1_data.inc @tools\form1_data.txt
 # Each used one needs an extern in src/JungleFlasher/Form1.h.
 #
 # A name's _<tag> suffix (inq0272_x, hitachiUnlock47_q) has no meaning: the compiler emits a unit's defined

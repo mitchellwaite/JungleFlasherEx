@@ -2,7 +2,7 @@
 rem Writes each form's .resx next to its header (src\JungleFlasher\<form>.resx) from the release's compiled resources
 rem (work\res\JungleFlasher.<form>.resources, from tools\gen_resources.py), with .NET 1.1's resgen. Runs in the
 rem XP VM from the workbench root:
-rem   .\vm\vm.ps1 'src\gen_resx.cmd'
+rem   .\vm\vm.ps1 'tools\gen_resx.cmd'
 rem JungleFlasher.vcproj compiles them (the designer reads and writes them). They are in the repository, as
 rem this script wrote them, so it's needed only to write one again: an existing .resx is kept (the designer
 rem may have changed it); delete it to write it again, or restore it with git.

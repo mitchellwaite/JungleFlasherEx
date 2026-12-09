@@ -14,7 +14,7 @@ element type `unsigned char`, negative values `char`; arrays with neither are wr
 The output is JungleFlasher's data: write it under work/ (git-ignored), not into the repository.
 
 The arrays are named <prefix><local slot>; --rename reads <name>=<new name> entries (whitespace-separated, `#`
-comments) that rename some of them: src/freekey_locals.txt gives FreeKey_Load's the names whose hash order
+comments) that rename some of them: tools/freekey_locals.txt gives FreeKey_Load's the names whose hash order
 gives the release's order of their types.
 """
 import os

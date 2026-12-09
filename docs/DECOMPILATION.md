@@ -104,7 +104,7 @@ stubbed, so that every later session only replaces stubs.
 4. The byte blocks: `FreeKey::comboBox1_SelectedIndexChanged` initializes exactly `FreeKey_Load`'s 132
    arrays, so one generated include serves both; `<Module>::smethod_85` is a PCI scan around a 3,678-byte
    table of IDE controllers. Both matched, which with the designer code brings the total to 74.7%.
-5. `src\build.cmd` built it all in the VM (retired in phase E for the solution), and `src\pairs.txt`
+5. `src\build.cmd` built it all in the VM (retired in phase E for the solution), and `tools\pairs.txt`
    pairs every class and `<Module>` by name, so that stubs keep their reference names (`smethod_N`,
    `method_N`) and a written function with a new name gets one pair line.
 
@@ -130,7 +130,7 @@ Replace stubs with written functions, in this order (all four steps are done):
 4. The STL instantiations. They matched once their callers did, except five that no IL calls (the debug
    STL's copy constructors of `allocator<void>`, `_DebugHeapString`, `_Timevec` and `locale`, and
    `_DebugHeapString`'s destructor): the compiler emits them all the same, and the matcher reaches them only
-   through their lines in `src\pairs.txt` (the 18 functions they call then pair through calls).
+   through their lines in `tools\pairs.txt` (the 18 functions they call then pair through calls).
 
 A session can take 30–60 functions, more when they are small. The progress table at the top of
 `reports\*_match.txt` shows where things stand.
@@ -147,7 +147,7 @@ heredoc: heredocs mangle the `\\` of C++ escapes.
 
 Native data a method reads (a key table, uploaded drive code) is generated, not typed:
 `tools\gen_globals.py` writes `src\JungleFlasher\form1_data.inc`, which `Form1.cpp` includes (the command is
-in the README). Add the new global's `structN_k=name` to `src\form1_data.txt` (the list that command reads)
+in the README). Add the new global's `structN_k=name` to `tools\form1_data.txt` (the list that command reads)
 and an `extern` to `Form1.h`.
 
 Per function:
@@ -158,7 +158,7 @@ Per function:
    does).
 2. Write the MC++ in its TU, replacing the stub in place (a class method keeps its place in the header,
    which is its declaration order), following the playbook below. A global function gets a readable name
-   and a line in `src\pairs.txt`; a class method may keep its reference name (it then pairs by name) or
+   and a line in `tools\pairs.txt`; a class method may keep its reference name (it then pairs by name) or
    get a new one and a pair line.
 3. Build in the VM: `.\vm\vm.ps1 'devenv src\JungleFlasher.sln /build Debug' -TimeoutSec 1500` (it
    recompiles the units that changed; a full build takes about five minutes, so run it in the background
@@ -279,8 +279,9 @@ C (the whole program matches), so it can come before phase D.
      author's folders: its PDB path is `...\Visual Studio Projects\Podges\JungleFlasher\Debug\JungleFlasher.pdb`
      (the solution folder, with the template's output `$(SolutionDir)Debug`), and `Form1.h`'s `__FILE__` is
      `...\podges\jungleflasher\jungleflasher\Form1.h` (the project folder under it). So `src\` is the
-     solution folder: `JungleFlasher.sln`, the key `jf.snk`, `gen_resx.cmd` and the workbench's lists
-     (`pairs.txt`, `form1_data.txt`, `freekey_locals.txt`). `src\JungleFlasher\` is the project folder:
+     solution folder: `JungleFlasher.sln` and the key `jf.snk`. (The workbench's files, `pairs.txt`,
+     `form1_data.txt`, `freekey_locals.txt` and `gen_resx.cmd`, are in `tools\`: nothing in the build
+     reads them.) `src\JungleFlasher\` is the project folder:
      the sources and `.resx`, the data the sources include (`form1_data.inc`, `freekey_arrays.inc`,
      `setupdi_arrays.inc`), the Win32 resources `JungleFlasher.res`, the two SHDocVw interop assemblies
      and `libusb0.def`. The build reads nothing else. It links in the project folder, where the
@@ -311,7 +312,7 @@ C (the whole program matches), so it can come before phase D.
      author's code did too. The IL is the same (the field is a token), and only the `.bss` layout moved.
    - **Resources:** each form's `.resx` is nested under its header and compiled by the IDE to
      `JungleFlasher.<form>.resources`, the release's name. The `.resx` files (images, icons, the web
-     browsers' saved state, the designer's settings) are in the project, as `src\gen_resx.cmd` writes them
+     browsers' saved state, the designer's settings) are in the project, as `tools\gen_resx.cmd` writes them
      from `work\res` with .NET 1.1's `resgen`: they compile to the release's resources byte for byte. They
      were git-ignored until the user chose to commit them, for a self-contained `src/` (2026-12-08).
      The two interop assemblies are Embed Managed Resource Files.
@@ -415,7 +416,7 @@ C (the whole program matches), so it can come before phase D.
      by name hash), drops the byte order mark and writes `$this.Language` as `(Default)` (step 2). So
      after a designer session, `git diff` shows what it did to the `.resx`; restore the ones it saved
      with `git checkout`, unless the session changed a resource on purpose. Here they were written again
-     with `src\gen_resx.cmd`, and the IDE build matched again.
+     with `tools\gen_resx.cmd`, and the IDE build matched again.
    - **Two side effects in the VM.** The designer copies the two interop assemblies to the project's
      `temp` folder (git-ignored). And after VS closes, VMware's shared folder can keep the files VS had open locked
      against writes from the host (`vmware-vmx.exe` holds them): edit them from the guest
@@ -611,7 +612,7 @@ declared first within a bucket), and each local's type gets its TypeDef when the
   Field row then lands just before the next anchor's (the pool scripts in `work/exp`).
 - A name that has to move gets a `_<tag>` suffix that puts it in the right bucket. The tags mean nothing
   else.
-- Examples: `src/form1_data.txt` names `Form1`'s data globals this way. `src/freekey_locals.txt` renames
+- Examples: `tools/form1_data.txt` names `Form1`'s data globals this way. `tools/freekey_locals.txt` renames
   12 of `FreeKey_Load`'s 132 arrays through `gen_arrays.py --rename`. Locals such as `DumpFile`'s
   `image_a`, `method_62`'s `data_b` and `serial_a`, and the globals `slotPointers`, `usbDeviceList` and
   `FindCommPorts` were renamed the same way.
@@ -680,7 +681,7 @@ when a filter drops those lines: check the IL. The text is the global's initial 
 
 **Compiler-made members.** A `__gc` class with a destructor gets `Finalize` (the destructor's body) and a
 public `__dtor` (`GC::SuppressFinalize`, then `Finalize`), which the reference calls `method_N`: pair it in
-`src\pairs.txt`. A `.cctor` is a `static X()` constructor. `WndProc` overrides carry
+`tools\pairs.txt`. A `.cctor` is a `static X()` constructor. `WndProc` overrides carry
 `[PermissionSet(SecurityAction::Demand, Name="FullTrust")]`.
 
 **JungleFlasher's bugs are part of the original.** Keep them: `method_361` `sprintf`s 3 bytes into a

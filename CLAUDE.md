@@ -30,12 +30,13 @@ compiled IL is identical to the release's, function by function.
   for the deferred research. Step 4: every form opens and saves in the designer, and `src/`'s forms are now as
   the designer saved them, building the same program (Form1's browser fields got the author's names,
   `axWebBrowser1`/`2`, for their resource names). The forms' `.resx` are committed in `src/` as
-  `src\gen_resx.cmd` writes them (they compile to the release's resources); the designer's saves rename
+  `tools\gen_resx.cmd` writes them (they compile to the release's resources); the designer's saves rename
   de4dot-named components' design-time entries, so restore them with git after a designer session. No
   tag: the user deferred it. The `.bss` research is deferred too.
 - **Done: a self-contained `src/`** (the user's goal, 2026-12-08). `src/` is laid out as the
   author's solution was (the release's PDB and `__FILE__` paths show it): the solution folder `src\`
-  (`JungleFlasher.sln`, the key `jf.snk`, `gen_resx.cmd`, the workbench's lists) and the project folder
+  (`JungleFlasher.sln`, the key `jf.snk`; the workbench's files `pairs.txt`, `form1_data.txt`,
+  `freekey_locals.txt` and `gen_resx.cmd` are in `tools/`) and the project folder
   `src\JungleFlasher\` (the sources, `.resx`, the three data `.inc`, `JungleFlasher.res`, the two SHDocVw
   interop assemblies, `libusb0.def`). The build links in the project folder, so the release's
   `AssemblyKeyFile("..\\jf.snk")` finds `src\jf.snk`, and writes `src\Debug`. Proven with `work`'s former
@@ -55,10 +56,11 @@ compiled IL is identical to the release's, function by function.
 
 ## Commits
 
-- **Commit only at the end of a major phase, or when the user says to.** No commits per function,
-  per batch or per session. A major phase is one in `docs/PLAN.md` or `docs/DECOMPILATION.md`
-  (e.g. DECOMPILATION phase A: the whole program compiles). When a phase is done, say so and commit;
-  otherwise leave the changes uncommitted.
+- **Never commit without the user's approval** (the user's rule, 2026-12-08). When a piece of work is
+  done (a phase in `docs/PLAN.md` or `docs/DECOMPILATION.md`, or a task the user gave), say so, show
+  what would be committed, and ask; commit only after the user says yes to that commit. Approval of a
+  plan or a task is not approval to commit it, and one approval covers one commit. Until then, leave the
+  changes uncommitted. No commits per function, per batch or per session.
 - The repository is private and stays that way: `src/` is a reconstruction of JungleFlasher's source
   (designer code and field declarations included) and, since the user chose a self-contained project
   (2026-12-08), the data it builds from: the forms' `.resx`, the byte arrays and data tables, the Win32
