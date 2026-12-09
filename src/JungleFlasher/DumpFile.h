@@ -255,7 +255,7 @@ namespace JungleFlasher
 	private: void DumpFile_Load(System::Object* sender, System::EventArgs* e)
 	{
 		String* msg;
-		int result;
+		int answer;
 		msg = String::Concat(S"You are about to generate a Dummy.bin from previously     ", S"\n");
 		msg = String::Concat(msg, S"dumped files. This is intended for Legacy support only ", S"\n");
 		msg = String::Concat(msg, S"and creating a Dummy.bin in this way will mean ", S"\n");
@@ -268,10 +268,10 @@ namespace JungleFlasher
 		msg = String::Concat(msg, S"        3. DVDKey32 0.7+", S"\n");
 		msg = String::Concat(msg, S"Do you wish to proceed anyway ?", S"\n");
 		hDumpFileHook = SetWindowsHookExA(WH_CBT, &CBTProcDvdKey, 0, GetCurrentThreadId());
-		result = MessageBox::Show(msg, S"Load from dump files", MessageBoxButtons::YesNo, MessageBoxIcon::Hand,
+		answer = MessageBox::Show(msg, S"Load from dump files", MessageBoxButtons::YesNo, MessageBoxIcon::Hand,
 			MessageBoxDefaultButton::Button2);
 		UnhookWindowsHookEx(hDumpFileHook);
-		if (result == DialogResult::No)
+		if (answer == DialogResult::No)
 			Close();
 		isKeyLoaded = false;
 		isInquiryLoaded = false;

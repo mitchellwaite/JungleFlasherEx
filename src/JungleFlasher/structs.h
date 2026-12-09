@@ -52,8 +52,8 @@ struct AtaTaskFile                              // the task file values of a com
 struct AtaChannelInfo                           // an ATA channel found (setupdi.cpp)
 {
 	unsigned short port;                        // +0: the command block's base port (0x1F0, 0x170, a BAR)
-	unsigned char flag2;                        // +2
-	unsigned char flag3;                        // +3: 1 for the secondary channel
+	unsigned char portType;                     // +2
+	unsigned char secondary;                    // +3: 1 for the secondary channel
 	unsigned char drive;                        // +4: 0xA0 (master) or 0xB0 (slave)
 	char description[63];                       // +5: the controller's SPDRP_DEVICEDESC (given 1024 bytes)
 	unsigned long problem;                      // +68: its CM problem number
@@ -63,7 +63,7 @@ struct CommPortInfo                             // a serial port or USB device f
 	char portName[8];                           // +0: the port's PortName ("COMn")
 	int type;                                   // +8: the kind (devinst.cpp's FindCommPorts, ReadUsbLocation)
 	char description[60];                       // +12: SPDRP_DEVICEDESC
-	unsigned char flag;                         // +72
+	unsigned char available;                    // +72
 	char driverKey[60];                         // +73: SPDRP_DRIVER of the USB device (devinst.cpp's USB walk matches it)
 	char manufacturer[60];                      // +133: the USB device's string descriptors
 	char product[60];                           // +193
@@ -113,7 +113,7 @@ struct FirmwareSlot                             // a firmware slot's information
 	};
 	char osig[32];                              // +0x8EC: the firmware's OSIG text, a sprintf format (method_31)
 	char spoofOsig[32];                         // +0x90C: the OSIG the spoof writes (method_31)
-	unsigned char field92C[32];                 // +0x92C: method_99 puts the 18 bytes after iXtreme's key here
+	unsigned char firmwareVersion[32];          // +0x92C: method_99 puts the 18 bytes after iXtreme's key here
 	unsigned char field94C[2];                  // +0x94C
 	unsigned short spoofType;                   // +0x94E: the type and subtype of the drive spoofed (method_31)
 	unsigned short spoofSubtype;                // +0x950
@@ -125,17 +125,17 @@ typedef void* usb_dev_handle;                   // libusb's handle (usb.h)
 struct UsbState                                 // ns0.GStruct10: the X360USB PRO's libusb handles (ata.cpp, Form1)
 {
 	usb_dev_handle *handle;                     // +0: the device in use (ata.cpp's smethod_29 opens it)
-	usb_dev_handle *handle2;                    // +4: Form1's method_420 opens it (product ID 0x8333)
-	usb_dev_handle *handle3;                    // +8: method_421's
-	unsigned char flag12;                       // +12: a device with product ID 0x8333 was found (method_410)
-	unsigned char flag13;                       // +13: the same for handle3
+	usb_dev_handle *proHandle;                  // +4: Form1's method_420 opens it (product ID 0x8333)
+	usb_dev_handle *badAssHandle;               // +8: method_421's
+	unsigned char proFound;                     // +12: a device with product ID 0x8333 was found (method_410)
+	unsigned char badAssFound;                  // +13: the same for badAssHandle (product ID 0x8337)
 	unsigned char altProduct;                   // +14: 1 = product ID 0x8337, else 0x8333
 };
 extern UsbState usbState;                       // ata.cpp
 
 struct PortioDriver                             // the port I/O driver (portio.cpp's portDriver)
 {
-	int field0;
+	int reserved;
 	void* handle;                               // +4
 };
 

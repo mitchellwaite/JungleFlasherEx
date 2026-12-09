@@ -4637,7 +4637,7 @@ namespace JungleFlasher
 			System::Reflection::Assembly* assembly = 0;
 			System::IO::Stream* stream;
 			Byte buffer[];
-			Byte buffer2[];
+			Byte data[];
 
 			if (String::Compare(args->Name->Substring(0, args->Name->IndexOf(",")), S"AxInterop.SHDocVw") == 0)
 			{
@@ -4649,9 +4649,9 @@ namespace JungleFlasher
 			else if (String::Compare(args->Name->Substring(0, args->Name->IndexOf(",")), S"Interop.SHDocVw") == 0)
 			{
 				stream = System::Reflection::Assembly::GetExecutingAssembly()->GetManifestResourceStream(S"Interop.SHDocVw.dll");
-				buffer2 = new Byte[(int)stream->Length];
-				stream->Read(buffer2, 0, buffer2->Length);
-				return System::Reflection::Assembly::Load(buffer2);
+				data = new Byte[(int)stream->Length];
+				stream->Read(data, 0, data->Length);
+				return System::Reflection::Assembly::Load(data);
 			}
 			else
 				return 0;
@@ -4682,7 +4682,7 @@ namespace JungleFlasher
 		}
 		ClosePortio(portDriver.handle);
 		RemoveDriver("PORTIO64");
-		if (usbState.flag12 == 1 && SendX360UsbCommand(1) == 1)
+		if (usbState.proFound == 1 && SendX360UsbCommand(1) == 1)
 		{
 			Sleep(250);
 			CloseX360UsbPro();
@@ -5079,7 +5079,7 @@ namespace JungleFlasher
 		if (DetectX360UsbBadAss() == 1)
 		{
 			logTextBox->AppendText(S"X360USB BAD ASS detected, ");
-			if (usbState.flag12 == 1)
+			if (usbState.proFound == 1)
 				usbState.altProduct = 0;
 			else
 				usbState.altProduct = 1;
@@ -5088,10 +5088,10 @@ namespace JungleFlasher
 			CloseX360UsbBadAss();
 			logTextBox->AppendText(S"\r\n");
 		}
-		if (String::Compare(usbOnlySetting, S"1") == 0 && usbState.flag13 == 1)
+		if (String::Compare(usbOnlySetting, S"1") == 0 && usbState.badAssFound == 1)
 		{
 		}
-		else if (String::Compare(usbOnlySetting, S"1") == 0 && usbState.flag12 == 1)
+		else if (String::Compare(usbOnlySetting, S"1") == 0 && usbState.proFound == 1)
 		{
 		}
 		else
@@ -5526,11 +5526,11 @@ namespace JungleFlasher
 			}
 		}
 	}
-	private: void FormatHexDump(unsigned char* pByte_0, unsigned int uint_0, unsigned int uint_1)
+	private: void FormatHexDump(unsigned char* data, unsigned int length, unsigned int offset)
 	{
 		String* cr;
 		String* hex;
-		String* text;
+		String* dump;
 		unsigned int i;
 		unsigned int j;
 		unsigned int col;
@@ -5540,7 +5540,7 @@ namespace JungleFlasher
 		char buf[1];
 		sprintf(buf, "%c", 13);
 		cr = String::Concat(cr, new String(buf));
-		for (i = 0; i < uint_0; i++)
+		for (i = 0; i < length; i++)
 		{
 			col = i % 16;
 			if (col == 0)
@@ -5554,40 +5554,40 @@ namespace JungleFlasher
 							sprintf(buf, "%c", line_e[j]);
 							hex = "";
 							hex = String::Concat(hex, new String(buf));
-							text = String::Concat(text, hex);
+							dump = String::Concat(dump, hex);
 						}
 						else
-							text = String::Concat(text, S".");
+							dump = String::Concat(dump, S".");
 					}
-					text = String::Concat(text, S"\r\n");
+					dump = String::Concat(dump, S"\r\n");
 				}
-				sprintf(addr_a, "%04X: ", uint_1 + i);
+				sprintf(addr_a, "%04X: ", offset + i);
 				hex = "";
 				hex = String::Concat(hex, new String(addr_a));
-				text = String::Concat(text, hex);
+				dump = String::Concat(dump, hex);
 			}
 			else if (i != 0 && i % 8 == 0)
-				text = String::Concat(text, S"- ");
-			line_e[col] = pByte_0[i];
-			sprintf(byteHex, "%02X ", pByte_0[i]);
+				dump = String::Concat(dump, S"- ");
+			line_e[col] = data[i];
+			sprintf(byteHex, "%02X ", data[i]);
 			hex = "";
 			hex = String::Concat(hex, new String(byteHex));
-			text = String::Concat(text, hex);
+			dump = String::Concat(dump, hex);
 		}
-		if (uint_0 == 0)
-			text = String::Concat(text, S"\r\n");
+		if (length == 0)
+			dump = String::Concat(dump, S"\r\n");
 		else
 		{
-			uint_0 = 16 - uint_0 % 16;
-			if (uint_0 != 16)
+			length = 16 - length % 16;
+			if (length != 16)
 			{
-				if (uint_0 >= 8)
-					text = String::Concat(text, S"  ");
+				if (length >= 8)
+					dump = String::Concat(dump, S"  ");
 				col++;
-				for (i = 0; i < uint_0; i++)
+				for (i = 0; i < length; i++)
 				{
 					line_e[col + i] = 32;
-					text = String::Concat(text, S"   ");
+					dump = String::Concat(dump, S"   ");
 				}
 			}
 			for (j = 0; j < 16; j++)
@@ -5597,39 +5597,39 @@ namespace JungleFlasher
 					sprintf(buf, "%c", line_e[j]);
 					hex = "";
 					hex = String::Concat(hex, new String(buf));
-					text = String::Concat(text, hex);
+					dump = String::Concat(dump, hex);
 				}
 				else
-					text = String::Concat(text, S".");
+					dump = String::Concat(dump, S".");
 			}
-			text = String::Concat(text, S"\r\n");
+			dump = String::Concat(dump, S"\r\n");
 		}
-		formattedText = text;
+		formattedText = dump;
 	}
-	private: void FormatHexString(unsigned char* pByte_0, unsigned int uint_0, unsigned int uint_1)
+	private: void FormatHexString(unsigned char* data, unsigned int length, unsigned int offset)
 	{
 		String* hex;
 		String* text;
 		char buf[2];
-		for (unsigned int i = 0; i < uint_0; i++)
+		for (unsigned int i = 0; i < length; i++)
 		{
-			sprintf(buf, "%02X", pByte_0[i]);
+			sprintf(buf, "%02X", data[i]);
 			hex = "";
 			hex = String::Concat(hex, new String(buf));
 			text = String::Concat(text, hex);
 		}
 		formattedText = text;
 	}
-	private: void FormatAsciiText32(unsigned char* pByte_0)
+	private: void FormatAsciiText32(unsigned char* data)
 	{
 		String* hex;
 		String* text;
 		char buf[1];
 		for (unsigned int i = 0; i < 32; i++)
 		{
-			if (pByte_0[i] >= 32 && pByte_0[i] <= 126)
+			if (data[i] >= 32 && data[i] <= 126)
 			{
-				sprintf(buf, "%c", pByte_0[i]);
+				sprintf(buf, "%c", data[i]);
 				hex = "";
 				hex = String::Concat(hex, new String(buf));
 				text = String::Concat(text, hex);
@@ -5639,16 +5639,16 @@ namespace JungleFlasher
 		}
 		formattedText = text;
 	}
-	private: void FormatAsciiText28(unsigned char* pByte_0)
+	private: void FormatAsciiText28(unsigned char* data)
 	{
 		String* hex;
 		String* text;
 		char buf[1];
 		for (unsigned int i = 0; i < 28; i++)
 		{
-			if (pByte_0[i] >= 32 && pByte_0[i] <= 126)
+			if (data[i] >= 32 && data[i] <= 126)
 			{
-				sprintf(buf, "%c", pByte_0[i]);
+				sprintf(buf, "%c", data[i]);
 				hex = "";
 				hex = String::Concat(hex, new String(buf));
 				text = String::Concat(text, hex);
@@ -5658,16 +5658,16 @@ namespace JungleFlasher
 		}
 		formattedText = text;
 	}
-	private: void FormatAsciiText(unsigned char* pByte_0, unsigned int uint_0)
+	private: void FormatAsciiText(unsigned char* data, unsigned int length)
 	{
 		String* hex;
 		String* text;
 		char buf[1];
-		for (unsigned int i = 0; i < uint_0; i++)
+		for (unsigned int i = 0; i < length; i++)
 		{
-			if (pByte_0[i] >= 32 && pByte_0[i] <= 126)
+			if (data[i] >= 32 && data[i] <= 126)
 			{
-				sprintf(buf, "%c", pByte_0[i]);
+				sprintf(buf, "%c", data[i]);
 				hex = "";
 				hex = String::Concat(hex, new String(buf));
 				text = String::Concat(text, hex);
@@ -5677,31 +5677,31 @@ namespace JungleFlasher
 		}
 		formattedText = text;
 	}
-	private: int ParseHexValue(void* pVoid_3, char* pSbyte_0, int int_16)
+	private: int ParseHexValue(void* dest, char* hex, int length)
 	{
 		int i;
 		int n;
 		unsigned char val;
 		int last;
-		memset(pVoid_3, 0, int_16);
-		last = strlen(pSbyte_0) - 1;
+		memset(dest, 0, length);
+		last = strlen(hex) - 1;
 		for (i = last; i >= 0; i--)
 		{
-			if (pSbyte_0[i] >= 48 && pSbyte_0[i] <= 57)
-				val = pSbyte_0[i] - 48;
-			else if (pSbyte_0[i] >= 97 && pSbyte_0[i] <= 102)
-				val = pSbyte_0[i] - 96 + 9;
-			else if (pSbyte_0[i] >= 65 && pSbyte_0[i] <= 70)
-				val = pSbyte_0[i] - 64 + 9;
+			if (hex[i] >= 48 && hex[i] <= 57)
+				val = hex[i] - 48;
+			else if (hex[i] >= 97 && hex[i] <= 102)
+				val = hex[i] - 96 + 9;
+			else if (hex[i] >= 65 && hex[i] <= 70)
+				val = hex[i] - 64 + 9;
 			else
 				return 1;
 			n = last - i;
 			if (n & 1)
 				val = val << 4;
 			n = n >> 1;
-			if (n >= int_16 || n < 0)
+			if (n >= length || n < 0)
 				break;
-			((unsigned char*)pVoid_3)[n] = ((unsigned char*)pVoid_3)[n] | val;
+			((unsigned char*)dest)[n] = ((unsigned char*)dest)[n] | val;
 		}
 		return 0;
 	}
@@ -5999,16 +5999,16 @@ namespace JungleFlasher
 		while (bannerWebBrowser->Busy == true)
 			Application::DoEvents();
 	}
-	private: void bannerWebBrowser_NavigateError(System::Object* object_0, AxSHDocVw::DWebBrowserEvents2_NavigateErrorEvent* dwebBrowserEvents2_NavigateErrorEvent_0)
+	private: void bannerWebBrowser_NavigateError(System::Object* sender, AxSHDocVw::DWebBrowserEvents2_NavigateErrorEvent* dwebBrowserEvents2_NavigateErrorEvent_0)
 	{
 		sponsorPictureBox->Visible = true;
 		bannerWebBrowser->Visible = false;
 		bannerWebBrowser->Stop();
 	}
-	private: void bannerWebBrowser_NavigateComplete2(System::Object* object_0, AxSHDocVw::DWebBrowserEvents2_NavigateComplete2Event* dwebBrowserEvents2_NavigateComplete2Event_0)
+	private: void bannerWebBrowser_NavigateComplete2(System::Object* sender, AxSHDocVw::DWebBrowserEvents2_NavigateComplete2Event* dwebBrowserEvents2_NavigateComplete2Event_0)
 	{
 	}
-	private: void bannerWebBrowser_NewWindow3(System::Object* object_0, AxSHDocVw::DWebBrowserEvents2_NewWindow3Event* dwebBrowserEvents2_NewWindow3Event_0)
+	private: void bannerWebBrowser_NewWindow3(System::Object* sender, AxSHDocVw::DWebBrowserEvents2_NewWindow3Event* dwebBrowserEvents2_NewWindow3Event_0)
 	{
 		String* url = Convert::ToString(dwebBrowserEvents2_NewWindow3Event_0->bstrUrl);
 		if (String::Compare(url, S"http://jungleflasher.net/flash/loader.html") != 0
@@ -6107,7 +6107,7 @@ namespace JungleFlasher
 	private: void DisableMtkFlashButtons()
 	{
 		unsigned int index = ioPortComboBox->SelectedIndex;
-		if (channelList[index].port == 0 && channelList[index].flag3 == 0)
+		if (channelList[index].port == 0 && channelList[index].secondary == 0)
 			SendX360UsbCommand(2);
 		liteOnEraseButton->Enabled = false;
 		mtkWriteFlashButton->Enabled = false;
@@ -6154,7 +6154,7 @@ namespace JungleFlasher
 	private: void DisableDvdKeyButtons()
 	{
 		unsigned int index = ioPortComboBox->SelectedIndex;
-		if (channelList[index].port == 0 && channelList[index].flag3 == 0)
+		if (channelList[index].port == 0 && channelList[index].secondary == 0)
 			SendX360UsbCommand(2);
 		lo83InfoButton->Enabled = false;
 		dummyGenButton->Enabled = false;
@@ -6187,12 +6187,12 @@ namespace JungleFlasher
 	}
 	private: void LoadChatPage()
 	{
-		if (usbState.flag12 == 1)
+		if (usbState.proFound == 1)
 			ircWebBrowser->Navigate(S"http://jungleflasher.net/chat/jf196u.html");
 		else
 			ircWebBrowser->Navigate(S"http://jungleflasher.net/chat/jf196.html");
 	}
-	private: void ircWebBrowser_NavigateError(System::Object* object_0, AxSHDocVw::DWebBrowserEvents2_NavigateErrorEvent* dwebBrowserEvents2_NavigateErrorEvent_0)
+	private: void ircWebBrowser_NavigateError(System::Object* sender, AxSHDocVw::DWebBrowserEvents2_NavigateErrorEvent* dwebBrowserEvents2_NavigateErrorEvent_0)
 	{
 		String* args[];
 		String* dir;
@@ -6218,7 +6218,7 @@ namespace JungleFlasher
 		}
 		ircWebBrowser->Navigate(path);
 	}
-	private: void ircWebBrowser_NewWindow3(System::Object* object_0, AxSHDocVw::DWebBrowserEvents2_NewWindow3Event* dwebBrowserEvents2_NewWindow3Event_0)
+	private: void ircWebBrowser_NewWindow3(System::Object* sender, AxSHDocVw::DWebBrowserEvents2_NewWindow3Event* dwebBrowserEvents2_NewWindow3Event_0)
 	{
 		String* url = Convert::ToString(dwebBrowserEvents2_NewWindow3Event_0->bstrUrl);
 		if (String::Compare(url, S"http://jungleflasher.net/chat/jf196.html") != 0)
@@ -6247,7 +6247,7 @@ namespace JungleFlasher
 		key->Close();
 		return index;
 	}
-	private: int GetOrAddKeyDatabaseIndex(System::String* string_25)
+	private: int GetOrAddKeyDatabaseIndex(System::String* keyText)
 	{
 		RegistryKey* key;
 		String* value;
@@ -6256,18 +6256,18 @@ namespace JungleFlasher
 		int job = 0;
 		char liteonSerial[20];
 		char buf[260] = {0};
-		int result;
+		int answer;
 		key = Registry::CurrentUser->CreateSubKey(S"JF_KeyDB\\KeyList");
-		if (key->GetValue(string_25))
+		if (key->GetValue(keyText))
 		{
-			value = key->GetValue(string_25)->ToString();
+			value = key->GetValue(keyText)->ToString();
 			job = Convert::ToInt32(value);
 		}
 		else
 		{
 			job = NextKeyDatabaseIndex();
 			value = Convert::ToString(job);
-			key->SetValue(string_25, value);
+			key->SetValue(keyText, value);
 		}
 		key = Registry::CurrentUser->CreateSubKey(S"JF_KeyDB\\SerList");
 		if (slotPointers[0]->type == 4 && slotPointers[0]->serial[0] != 0 && slotPointers[0]->serial[0] != 0xFF)
@@ -6281,12 +6281,12 @@ namespace JungleFlasher
 			{
 				hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 					GetCurrentThreadId());
-				result = MessageBox::Show(String::Concat(S"Barcode is common to all Lite-On DG-16D2S following the 13146 System update", S"\n",
+				answer = MessageBox::Show(String::Concat(S"Barcode is common to all Lite-On DG-16D2S following the 13146 System update", S"\n",
 					S"Do you wish to enter the actual barcode as a second Key DB Barcode entry", S"\n",
 					S"Click YES to manually enter and include the Case Barcode."), S"PhatKey", MessageBoxButtons::YesNo,
 					MessageBoxIcon::Question, MessageBoxDefaultButton::Button1);
 				UnhookWindowsHookEx(hForm1Hook_cv);
-				if (result == DialogResult::Yes)
+				if (answer == DialogResult::Yes)
 				{
 					barcode = new Common_Barcode();
 					if (barcode->ShowDialog(this) == DialogResult::OK)
@@ -6326,7 +6326,7 @@ namespace JungleFlasher
 		key->Close();
 		return job;
 	}
-	private: void SaveKeyDatabaseEntry(int int_16)
+	private: void SaveKeyDatabaseEntry(int job)
 	{
 		String* keyText;
 		String* keyLoc;
@@ -6357,7 +6357,7 @@ namespace JungleFlasher
 		spoof = sourceSpoofOsigLabel->Text;
 		lastFile = sourcePathTextBox->Text;
 		n = 0;
-		index = Convert::ToString(int_16);
+		index = Convert::ToString(job);
 		key = Registry::CurrentUser->CreateSubKey(String::Concat(S"JF_KeyDB\\", index));
 		if (key->GetValue(S"Key"))
 		{
@@ -6686,7 +6686,7 @@ namespace JungleFlasher
 		RegistryKey* key;
 		FILE* file;
 		char* tok;
-		char* num;
+		char* countText;
 		char* name;
 		int i;
 		int j;
@@ -6714,8 +6714,8 @@ namespace JungleFlasher
 			tok = strtok(line, ",");
 			tok = strtok(0, ",");
 			tok = strtok(0, ",");
-			num = strtok(tok, " ");
-			count = String::Concat(S"", new String(num));
+			countText = strtok(tok, " ");
+			count = String::Concat(S"", new String(countText));
 			table = new String*[Convert::ToInt32(count), 15];
 			for (i = 0; i < Convert::ToInt32(count); i++)
 			{
@@ -6829,9 +6829,9 @@ namespace JungleFlasher
 			}
 		}
 	}
-	private: int IdentifyHitachiFirmware(int int_16)
+	private: int IdentifyHitachiFirmware(int slot)
 	{
-		unsigned char* image = slotData[int_16].image;
+		unsigned char* image = slotData[slot].image;
 		unsigned int word = 0;
 		unsigned int sum = 0;
 		unsigned int i;
@@ -6876,7 +6876,7 @@ namespace JungleFlasher
 			return 0;
 		return type;
 	}
-	private: int ParseFirmwareImage(int int_16)
+	private: int ParseFirmwareImage(int slot)
 	{
 		String* offset;
 		String* keyText;
@@ -6948,7 +6948,7 @@ namespace JungleFlasher
 		unsigned int block;
 		unsigned int model;
 		unsigned int checksum;
-		img = slotData[int_16].image;
+		img = slotData[slot].image;
 		img2 = slotData[2].image;
 		for (i = 0x2000; i < 0x3000; i++)
 		{
@@ -6957,9 +6957,9 @@ namespace JungleFlasher
 		}
 		if (i != 0x3000)
 		{
-			memcpy(slotPointers[int_16]->inquiry, img + i, 96);
-			memcpy(slotPointers[int_16]->spoofOsig, img + (i + 8), 28);
-			slotPointers[int_16]->inquiryOffset = i;
+			memcpy(slotPointers[slot]->inquiry, img + i, 96);
+			memcpy(slotPointers[slot]->spoofOsig, img + (i + 8), 28);
+			slotPointers[slot]->inquiryOffset = i;
 			logTextBox->AppendText(String::Concat(S"Inquiry string found", S"\r\n"));
 		}
 		for (j = 0x2000; j < 0x3000; j++)
@@ -6969,43 +6969,43 @@ namespace JungleFlasher
 		}
 		if (j != 0x3000)
 		{
-			memcpy(slotPointers[int_16]->identify, img + j, 180);
-			slotPointers[int_16]->identifyOffset = j;
+			memcpy(slotPointers[slot]->identify, img + j, 180);
+			slotPointers[slot]->identifyOffset = j;
 			logTextBox->AppendText(String::Concat(S"Identify string found", S"\r\n"));
 		}
 		if (i == 0x20B4)
 		{
-			slotPointers[int_16]->type = 1;
+			slotPointers[slot]->type = 1;
 			if (img[0x868] == 0xE6 && img[0x869] == 0xA0 && img[0x86E] == 0xBD)
 			{
-				slotPointers[int_16]->subtype = 1;
-				memcpy(slotPointers[int_16]->osig, "TSSTcorpDVD-ROM TS-H943Ams25", 28);
+				slotPointers[slot]->subtype = 1;
+				memcpy(slotPointers[slot]->osig, "TSSTcorpDVD-ROM TS-H943Ams25", 28);
 			}
 			else
 			{
-				slotPointers[int_16]->subtype = 2;
-				memcpy(slotPointers[int_16]->osig, "TSSTcorpDVD-ROM TS-H943Ams28", 28);
+				slotPointers[slot]->subtype = 2;
+				memcpy(slotPointers[slot]->osig, "TSSTcorpDVD-ROM TS-H943Ams28", 28);
 			}
 			if (img[0xFFE0] != 0 && img[0xFFE0] != 0xFF)
-				memcpy(slotPointers[int_16]->field92C, img + 0xFFE0, 32);
+				memcpy(slotPointers[slot]->firmwareVersion, img + 0xFFE0, 32);
 			else if (memcmp(samsungIxLt, img + 0x2380, 16) == 0)
-				memcpy(slotPointers[int_16]->field92C, "iXtreme LT", 10);
+				memcpy(slotPointers[slot]->firmwareVersion, "iXtreme LT", 10);
 			else if (memcmp(samsungLt19, img + 0x2380, 16) == 0)
 			{
-				memcpy(slotPointers[int_16]->field92C, "LT v1.9   ", 10);
+				memcpy(slotPointers[slot]->firmwareVersion, "LT v1.9   ", 10);
 				if (img[0x5000] == 2)
-					memcpy(slotPointers[int_16]->field92C, "LT v2.0   ", 10);
+					memcpy(slotPointers[slot]->firmwareVersion, "LT v2.0   ", 10);
 				if (img[0x5D4B] == 0x16)
-					memcpy(slotPointers[int_16]->field92C, "LT v2.01  ", 10);
+					memcpy(slotPointers[slot]->firmwareVersion, "LT v2.01  ", 10);
 			}
 			else
-				memcpy(slotPointers[int_16]->field92C, "Stock", 5);
+				memcpy(slotPointers[slot]->firmwareVersion, "Stock", 5);
 			for (n = 0x4016; n < 0x5000; n += 42)
 			{
 				if (memcmp(img + n, keyMarker, 20) == 0)
 				{
-					slotPointers[int_16]->keyOffset = n - 42 + 4;
-					memcpy(slotPointers[int_16]->key, img + (n - 42 + 4), 16);
+					slotPointers[slot]->keyOffset = n - 42 + 4;
+					memcpy(slotPointers[slot]->key, img + (n - 42 + 4), 16);
 					break;
 				}
 			}
@@ -7017,7 +7017,7 @@ namespace JungleFlasher
 				UnhookWindowsHookEx(hForm1Hook_cv);
 				return 0;
 			}
-			if (int_16 == 0 && memcmp(slotPointers[int_16]->key, zeroKey, 16) == 0)
+			if (slot == 0 && memcmp(slotPointers[slot]->key, zeroKey, 16) == 0)
 			{
 				ListSamsungKeySectorKeys();
 				RepairSamsungKeySector();
@@ -7025,7 +7025,7 @@ namespace JungleFlasher
 		}
 		else if (i == 0x20B2)
 		{
-			slotPointers[int_16]->type = 2;
+			slotPointers[slot]->type = 2;
 			for (i = 0x3C000; i < 0x3E000; i++)
 			{
 				if (img[i] == 5 && img[i + 1] == 0x80 && img[i + 2] == 0 && img[i + 3] == 0x32 && img[i + 5] == 0 && img[i + 7] == 0)
@@ -7039,7 +7039,7 @@ namespace JungleFlasher
 				UnhookWindowsHookEx(hForm1Hook_cv);
 				return 0;
 			}
-			slotPointers[int_16]->inquiryOffset = i;
+			slotPointers[slot]->inquiryOffset = i;
 			for (j = 0x3C000; j < 0x3E000; j++)
 			{
 				if (img[j] == 0xC0 && img[j + 1] == 0x85 && img[j + 2] == 0 && img[j + 3] == 0 && img[j + 4] == 0 && img[j + 5] == 0)
@@ -7053,128 +7053,128 @@ namespace JungleFlasher
 				UnhookWindowsHookEx(hForm1Hook_cv);
 				return 0;
 			}
-			slotPointers[int_16]->identifyOffset = j;
-			memcpy(slotPointers[int_16]->inquiry, img + i, 96);
-			memcpy(slotPointers[int_16]->spoofOsig, img + (i + 8), 28);
-			memcpy(slotPointers[int_16]->identify, img + j, 180);
-			model = IdentifyHitachiFirmware(int_16);
+			slotPointers[slot]->identifyOffset = j;
+			memcpy(slotPointers[slot]->inquiry, img + i, 96);
+			memcpy(slotPointers[slot]->spoofOsig, img + (i + 8), 28);
+			memcpy(slotPointers[slot]->identify, img + j, 180);
+			model = IdentifyHitachiFirmware(slot);
 			if (model == 0)
 				return 0;
-			slotPointers[int_16]->subtype = model;
-			slotPointers[int_16]->keyOffset = 0x4F00;
-			memcpy(slotPointers[int_16]->key, img + 0x4F00, 16);
+			slotPointers[slot]->subtype = model;
+			slotPointers[slot]->keyOffset = 0x4F00;
+			memcpy(slotPointers[slot]->key, img + 0x4F00, 16);
 			if (model == 1)
-				memcpy(slotPointers[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0032", 28);
+				memcpy(slotPointers[slot]->osig, "HL-DT-STDVD-ROM GDR3120L0032", 28);
 			else if (model == 2)
-				memcpy(slotPointers[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0036", 28);
+				memcpy(slotPointers[slot]->osig, "HL-DT-STDVD-ROM GDR3120L0036", 28);
 			else if (model == 3)
-				memcpy(slotPointers[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0040", 28);
+				memcpy(slotPointers[slot]->osig, "HL-DT-STDVD-ROM GDR3120L0040", 28);
 			else if (model == 4)
-				memcpy(slotPointers[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0046", 28);
+				memcpy(slotPointers[slot]->osig, "HL-DT-STDVD-ROM GDR3120L0046", 28);
 			else if (model == 5)
-				memcpy(slotPointers[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0047", 28);
+				memcpy(slotPointers[slot]->osig, "HL-DT-STDVD-ROM GDR3120L0047", 28);
 			else if (model == 6)
-				memcpy(slotPointers[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0058", 28);
+				memcpy(slotPointers[slot]->osig, "HL-DT-STDVD-ROM GDR3120L0058", 28);
 			else if (model == 7)
-				memcpy(slotPointers[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0059", 28);
+				memcpy(slotPointers[slot]->osig, "HL-DT-STDVD-ROM GDR3120L0059", 28);
 			else if (model == 8)
 			{
-				memcpy(slotPointers[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0078", 28);
-				slotPointers[int_16]->keyOffset = 0x4B00;
-				memcpy(slotPointers[int_16]->key, img + 0x4B00, 16);
+				memcpy(slotPointers[slot]->osig, "HL-DT-STDVD-ROM GDR3120L0078", 28);
+				slotPointers[slot]->keyOffset = 0x4B00;
+				memcpy(slotPointers[slot]->key, img + 0x4B00, 16);
 			}
 			else if (model == 9)
 			{
-				memcpy(slotPointers[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0078", 28);
-				slotPointers[int_16]->keyOffset = 0x4C30;
-				memcpy(slotPointers[int_16]->key, img + 0x4C30, 16);
+				memcpy(slotPointers[slot]->osig, "HL-DT-STDVD-ROM GDR3120L0078", 28);
+				slotPointers[slot]->keyOffset = 0x4C30;
+				memcpy(slotPointers[slot]->key, img + 0x4C30, 16);
 			}
 			else if (model == 10)
 			{
-				memcpy(slotPointers[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0078", 28);
-				slotPointers[int_16]->keyOffset = 0x4D20;
-				memcpy(slotPointers[int_16]->key, img + 0x4D20, 16);
+				memcpy(slotPointers[slot]->osig, "HL-DT-STDVD-ROM GDR3120L0078", 28);
+				slotPointers[slot]->keyOffset = 0x4D20;
+				memcpy(slotPointers[slot]->key, img + 0x4D20, 16);
 			}
 			else if (model == 11)
 			{
-				memcpy(slotPointers[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0078", 28);
-				slotPointers[int_16]->keyOffset = 0x4E10;
-				memcpy(slotPointers[int_16]->key, img + 0x4E10, 16);
+				memcpy(slotPointers[slot]->osig, "HL-DT-STDVD-ROM GDR3120L0078", 28);
+				slotPointers[slot]->keyOffset = 0x4E10;
+				memcpy(slotPointers[slot]->key, img + 0x4E10, 16);
 			}
 			else if (model == 12)
 			{
-				memcpy(slotPointers[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0079", 28);
-				slotPointers[int_16]->keyOffset = 0x4B00;
-				memcpy(slotPointers[int_16]->key, img + 0x4B00, 16);
+				memcpy(slotPointers[slot]->osig, "HL-DT-STDVD-ROM GDR3120L0079", 28);
+				slotPointers[slot]->keyOffset = 0x4B00;
+				memcpy(slotPointers[slot]->key, img + 0x4B00, 16);
 			}
 			else if (model == 13)
 			{
-				memcpy(slotPointers[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0079", 28);
-				slotPointers[int_16]->keyOffset = 0x4C30;
-				memcpy(slotPointers[int_16]->key, img + 0x4C30, 16);
+				memcpy(slotPointers[slot]->osig, "HL-DT-STDVD-ROM GDR3120L0079", 28);
+				slotPointers[slot]->keyOffset = 0x4C30;
+				memcpy(slotPointers[slot]->key, img + 0x4C30, 16);
 			}
 			else if (model == 14)
 			{
-				memcpy(slotPointers[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0079", 28);
-				slotPointers[int_16]->keyOffset = 0x4D20;
-				memcpy(slotPointers[int_16]->key, img + 0x4D20, 16);
+				memcpy(slotPointers[slot]->osig, "HL-DT-STDVD-ROM GDR3120L0079", 28);
+				slotPointers[slot]->keyOffset = 0x4D20;
+				memcpy(slotPointers[slot]->key, img + 0x4D20, 16);
 			}
 			else if (model == 15)
 			{
-				memcpy(slotPointers[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0079", 28);
-				slotPointers[int_16]->keyOffset = 0x4E10;
-				memcpy(slotPointers[int_16]->key, img + 0x4E10, 16);
+				memcpy(slotPointers[slot]->osig, "HL-DT-STDVD-ROM GDR3120L0079", 28);
+				slotPointers[slot]->keyOffset = 0x4E10;
+				memcpy(slotPointers[slot]->key, img + 0x4E10, 16);
 			}
-			memcpy(slotPointers[int_16]->serial, img + 0x4F80, 20);
-			slotPointers[int_16]->serialOffset = 0x4F80;
+			memcpy(slotPointers[slot]->serial, img + 0x4F80, 20);
+			slotPointers[slot]->serialOffset = 0x4F80;
 			checksum = (img[0x3E7FF] << 24) | (img[0x3E7FE] << 16) | (img[0x3E7FD] << 8) | img[0x3E7FC];
-			slotPointers[int_16]->fwChecksum = checksum;
+			slotPointers[slot]->fwChecksum = checksum;
 			if (img[0x37F0] != 0xFF)
-				memcpy(slotPointers[int_16]->field92C, img + 0x37F0, 32);
+				memcpy(slotPointers[slot]->firmwareVersion, img + 0x37F0, 32);
 			else if (img[0x3474] == 0xFF)
-				memcpy(slotPointers[int_16]->field92C, "Stock", 5);
+				memcpy(slotPointers[slot]->firmwareVersion, "Stock", 5);
 			else if (img[0x3474] == 0)
-				memcpy(slotPointers[int_16]->field92C, "LT-Plus 3.0 ", 12);
+				memcpy(slotPointers[slot]->firmwareVersion, "LT-Plus 3.0 ", 12);
 			else if (img[0x3445] == 0xFC)
-				memcpy(slotPointers[int_16]->field92C, "LT-Plus 2.0 ", 12);
+				memcpy(slotPointers[slot]->firmwareVersion, "LT-Plus 2.0 ", 12);
 			else if (img[0x36B0] != 0xFF)
-				memcpy(slotPointers[int_16]->field92C, "LT-Plus 1.91", 12);
+				memcpy(slotPointers[slot]->firmwareVersion, "LT-Plus 1.91", 12);
 			else if (img[0x3800] != 0xFF)
-				memcpy(slotPointers[int_16]->field92C, "LT-Plus 1.1 ", 12);
+				memcpy(slotPointers[slot]->firmwareVersion, "LT-Plus 1.1 ", 12);
 			else if (img[0x3474] != 0)
-				memcpy(slotPointers[int_16]->field92C, "LT-Plus 1.1 ", 12);
+				memcpy(slotPointers[slot]->firmwareVersion, "LT-Plus 1.1 ", 12);
 			else
-				memcpy(slotPointers[int_16]->field92C, "Stock", 5);
+				memcpy(slotPointers[slot]->firmwareVersion, "Stock", 5);
 		}
 		else if (i == 0x2E00)
 		{
-			slotPointers[int_16]->type = 4;
+			slotPointers[slot]->type = 4;
 			if (memcmp(img + 0x2E00, inq7485_l, 36) == 0)
 			{
-				slotPointers[int_16]->subtype = 1;
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D2S        7485", 28);
+				slotPointers[slot]->subtype = 1;
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D2S        7485", 28);
 			}
 			else if (memcmp(img + 0x2E00, inq8385_cd, 36) == 0)
 			{
-				slotPointers[int_16]->subtype = 2;
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D2S        8385", 28);
+				slotPointers[slot]->subtype = 2;
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D2S        8385", 28);
 				if (memcmp(img + 0x2F00, liteonInq9302, 36) == 0)
-					slotPointers[int_16]->subtype = 3;
+					slotPointers[slot]->subtype = 3;
 			}
 			else if (memcmp(img + 0x2E00, inq9345, 36) == 0)
 			{
-				slotPointers[int_16]->subtype = 4;
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D2S        9345", 28);
+				slotPointers[slot]->subtype = 4;
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D2S        9345", 28);
 			}
 			else if (memcmp(img + 0x2E00, inq0251_cf, 36) == 0)
 			{
-				slotPointers[int_16]->subtype = 5;
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D2S        0251", 28);
+				slotPointers[slot]->subtype = 5;
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D2S        0251", 28);
 			}
 			else if (memcmp(img + 0x2E00, inq9504_w, 36) == 0)
 			{
-				slotPointers[int_16]->type = 5;
-				slotPointers[int_16]->subtype = 1;
+				slotPointers[slot]->type = 5;
+				slotPointers[slot]->subtype = 1;
 				if (VerifySourceKeySector9504() == 0)
 				{
 					hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
@@ -7183,12 +7183,12 @@ namespace JungleFlasher
 					UnhookWindowsHookEx(hForm1Hook_cv);
 					return 0;
 				}
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D4S        9504", 28);
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D4S        9504", 28);
 			}
 			else if (memcmp(img + 0x2E00, inq0225_m, 36) == 0)
 			{
-				slotPointers[int_16]->type = 5;
-				slotPointers[int_16]->subtype = 2;
+				slotPointers[slot]->type = 5;
+				slotPointers[slot]->subtype = 2;
 				if (VerifySourceKeySector0225() == 0)
 				{
 					hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
@@ -7197,12 +7197,12 @@ namespace JungleFlasher
 					UnhookWindowsHookEx(hForm1Hook_cv);
 					return 0;
 				}
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D4S        0225", 28);
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D4S        0225", 28);
 			}
 			else if (memcmp(img + 0x2E00, inq0401_f, 36) == 0)
 			{
-				slotPointers[int_16]->type = 5;
-				slotPointers[int_16]->subtype = 3;
+				slotPointers[slot]->type = 5;
+				slotPointers[slot]->subtype = 3;
 				if (VerifySourceKeySector0401() == 0)
 				{
 					hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
@@ -7211,12 +7211,12 @@ namespace JungleFlasher
 					UnhookWindowsHookEx(hForm1Hook_cv);
 					return 0;
 				}
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D4S        0401", 28);
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D4S        0401", 28);
 			}
 			else if (memcmp(img + 0x2E00, inq0272_x, 36) == 0)
 			{
-				slotPointers[int_16]->type = 5;
-				slotPointers[int_16]->subtype = 4;
+				slotPointers[slot]->type = 5;
+				slotPointers[slot]->subtype = 4;
 				if (VerifySourceKeySector9504() == 0)
 				{
 					hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
@@ -7225,12 +7225,12 @@ namespace JungleFlasher
 					UnhookWindowsHookEx(hForm1Hook_cv);
 					return 0;
 				}
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D4S        0272", 28);
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D4S        0272", 28);
 			}
 			else if (memcmp(img + 0x2E00, inq1071, 36) == 0)
 			{
-				slotPointers[int_16]->type = 5;
-				slotPointers[int_16]->subtype = 5;
+				slotPointers[slot]->type = 5;
+				slotPointers[slot]->subtype = 5;
 				if (VerifySourceKeySector1071() == 0)
 				{
 					hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
@@ -7239,121 +7239,121 @@ namespace JungleFlasher
 					UnhookWindowsHookEx(hForm1Hook_cv);
 					return 0;
 				}
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D4S        1071", 28);
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D4S        1071", 28);
 			}
 			else if (memcmp(img + 0x2E00, inqMs25_dp, 36) == 0)
 			{
-				slotPointers[int_16]->subtype = 1;
-				slotPointers[int_16]->spoofType = 1;
-				slotPointers[int_16]->spoofSubtype = 1;
-				memcpy(slotPointers[int_16]->osig, "TSSTcorpDVD-ROM TS-H943Ams25", 28);
+				slotPointers[slot]->subtype = 1;
+				slotPointers[slot]->spoofType = 1;
+				slotPointers[slot]->spoofSubtype = 1;
+				memcpy(slotPointers[slot]->osig, "TSSTcorpDVD-ROM TS-H943Ams25", 28);
 			}
 			else if (memcmp(img + 0x2E00, inqMs28_de, 36) == 0)
 			{
-				slotPointers[int_16]->subtype = 1;
-				slotPointers[int_16]->spoofType = 1;
-				slotPointers[int_16]->spoofSubtype = 2;
-				memcpy(slotPointers[int_16]->osig, "TSSTcorpDVD-ROM TS-H943Ams28", 28);
+				slotPointers[slot]->subtype = 1;
+				slotPointers[slot]->spoofType = 1;
+				slotPointers[slot]->spoofSubtype = 2;
+				memcpy(slotPointers[slot]->osig, "TSSTcorpDVD-ROM TS-H943Ams28", 28);
 			}
 			else if (memcmp(img + 0x2E00, inqGdr0032_ev, 36) == 0)
 			{
-				slotPointers[int_16]->subtype = 1;
-				slotPointers[int_16]->spoofType = 2;
-				slotPointers[int_16]->spoofSubtype = 1;
-				memcpy(slotPointers[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0032", 28);
+				slotPointers[slot]->subtype = 1;
+				slotPointers[slot]->spoofType = 2;
+				slotPointers[slot]->spoofSubtype = 1;
+				memcpy(slotPointers[slot]->osig, "HL-DT-STDVD-ROM GDR3120L0032", 28);
 			}
 			else if (memcmp(img + 0x2E00, inqGdr0036_ay, 36) == 0)
 			{
-				slotPointers[int_16]->subtype = 1;
-				slotPointers[int_16]->spoofType = 2;
-				slotPointers[int_16]->spoofSubtype = 2;
-				memcpy(slotPointers[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0036", 28);
+				slotPointers[slot]->subtype = 1;
+				slotPointers[slot]->spoofType = 2;
+				slotPointers[slot]->spoofSubtype = 2;
+				memcpy(slotPointers[slot]->osig, "HL-DT-STDVD-ROM GDR3120L0036", 28);
 			}
 			else if (memcmp(img + 0x2E00, inqGdr0040_b, 36) == 0)
 			{
-				slotPointers[int_16]->subtype = 1;
-				slotPointers[int_16]->spoofType = 2;
-				slotPointers[int_16]->spoofSubtype = 3;
-				memcpy(slotPointers[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0040", 28);
+				slotPointers[slot]->subtype = 1;
+				slotPointers[slot]->spoofType = 2;
+				slotPointers[slot]->spoofSubtype = 3;
+				memcpy(slotPointers[slot]->osig, "HL-DT-STDVD-ROM GDR3120L0040", 28);
 			}
 			else if (memcmp(img + 0x2E00, inqGdr0046_j, 36) == 0)
 			{
-				slotPointers[int_16]->subtype = 1;
-				slotPointers[int_16]->spoofType = 2;
-				slotPointers[int_16]->spoofSubtype = 4;
-				memcpy(slotPointers[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0046", 28);
+				slotPointers[slot]->subtype = 1;
+				slotPointers[slot]->spoofType = 2;
+				slotPointers[slot]->spoofSubtype = 4;
+				memcpy(slotPointers[slot]->osig, "HL-DT-STDVD-ROM GDR3120L0046", 28);
 			}
 			else if (memcmp(img + 0x2E00, inqGdr0047_t, 36) == 0)
 			{
-				slotPointers[int_16]->subtype = 1;
-				slotPointers[int_16]->spoofType = 2;
-				slotPointers[int_16]->spoofSubtype = 5;
-				memcpy(slotPointers[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0047", 28);
+				slotPointers[slot]->subtype = 1;
+				slotPointers[slot]->spoofType = 2;
+				slotPointers[slot]->spoofSubtype = 5;
+				memcpy(slotPointers[slot]->osig, "HL-DT-STDVD-ROM GDR3120L0047", 28);
 			}
 			else if (memcmp(img + 0x2E00, inqGdr0058_bm, 36) == 0)
 			{
-				slotPointers[int_16]->subtype = 1;
-				slotPointers[int_16]->spoofType = 2;
-				slotPointers[int_16]->spoofSubtype = 6;
-				memcpy(slotPointers[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0058", 28);
+				slotPointers[slot]->subtype = 1;
+				slotPointers[slot]->spoofType = 2;
+				slotPointers[slot]->spoofSubtype = 6;
+				memcpy(slotPointers[slot]->osig, "HL-DT-STDVD-ROM GDR3120L0058", 28);
 			}
 			else if (memcmp(img + 0x2E00, inqGdr0059, 36) == 0)
 			{
-				slotPointers[int_16]->subtype = 1;
-				slotPointers[int_16]->spoofType = 2;
-				slotPointers[int_16]->spoofSubtype = 7;
-				memcpy(slotPointers[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0059", 28);
+				slotPointers[slot]->subtype = 1;
+				slotPointers[slot]->spoofType = 2;
+				slotPointers[slot]->spoofSubtype = 7;
+				memcpy(slotPointers[slot]->osig, "HL-DT-STDVD-ROM GDR3120L0059", 28);
 			}
 			else if (memcmp(img + 0x2E00, inqGdr0078_m, 36) == 0)
 			{
-				slotPointers[int_16]->subtype = 1;
-				slotPointers[int_16]->spoofType = 2;
-				slotPointers[int_16]->spoofSubtype = 8;
-				memcpy(slotPointers[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0078", 28);
+				slotPointers[slot]->subtype = 1;
+				slotPointers[slot]->spoofType = 2;
+				slotPointers[slot]->spoofSubtype = 8;
+				memcpy(slotPointers[slot]->osig, "HL-DT-STDVD-ROM GDR3120L0078", 28);
 			}
 			else if (memcmp(img + 0x2E00, inqGdr0079_ah, 36) == 0)
 			{
-				slotPointers[int_16]->subtype = 1;
-				slotPointers[int_16]->spoofType = 2;
-				slotPointers[int_16]->spoofSubtype = 12;
-				memcpy(slotPointers[int_16]->osig, "HL-DT-STDVD-ROM GDR3120L0079", 28);
+				slotPointers[slot]->subtype = 1;
+				slotPointers[slot]->spoofType = 2;
+				slotPointers[slot]->spoofSubtype = 12;
+				memcpy(slotPointers[slot]->osig, "HL-DT-STDVD-ROM GDR3120L0079", 28);
 			}
 			else if (memcmp(img + 0x2E00, inqSata6243_l, 36) == 0)
 			{
-				slotPointers[int_16]->subtype = 1;
-				slotPointers[int_16]->spoofType = 3;
-				slotPointers[int_16]->spoofSubtype = 1;
-				memcpy(slotPointers[int_16]->osig, "SATA    DVD-ROM         6243", 28);
+				slotPointers[slot]->subtype = 1;
+				slotPointers[slot]->spoofType = 3;
+				slotPointers[slot]->spoofSubtype = 1;
+				memcpy(slotPointers[slot]->osig, "SATA    DVD-ROM         6243", 28);
 			}
 			else if (memcmp(img + 0x2E00, inqVad6038_an, 36) == 0)
 			{
-				slotPointers[int_16]->subtype = 1;
-				slotPointers[int_16]->spoofType = 3;
-				slotPointers[int_16]->spoofSubtype = 2;
-				memcpy(slotPointers[int_16]->osig, "PBDS    VAD6038-64930C      ", 28);
+				slotPointers[slot]->subtype = 1;
+				slotPointers[slot]->spoofType = 3;
+				slotPointers[slot]->spoofSubtype = 2;
+				memcpy(slotPointers[slot]->osig, "PBDS    VAD6038-64930C      ", 28);
 			}
 			else
 				return 0;
-			memcpy(slotPointers[int_16]->field92C, img + 0x5FC0, 32);
-			slotPointers[int_16]->keyOffset = 0xA030;
-			memcpy(slotPointers[int_16]->key, img + 0xA030, 16);
-			memcpy(ident, slotPointers[int_16]->identify, 180);
+			memcpy(slotPointers[slot]->firmwareVersion, img + 0x5FC0, 32);
+			slotPointers[slot]->keyOffset = 0xA030;
+			memcpy(slotPointers[slot]->key, img + 0xA030, 16);
+			memcpy(ident, slotPointers[slot]->identify, 180);
 			for (k = 46; k < 93; k += 2)
 			{
-				slotPointers[int_16]->identify[k] = ident[k + 1];
-				slotPointers[int_16]->identify[k + 1] = ident[k];
+				slotPointers[slot]->identify[k] = ident[k + 1];
+				slotPointers[slot]->identify[k + 1] = ident[k];
 			}
-			if ((slotPointers[int_16]->identify[20] = '6') && (slotPointers[int_16]->identify[21] = 'D'))
+			if ((slotPointers[slot]->identify[20] = '6') && (slotPointers[slot]->identify[21] = 'D'))
 			{
 				for (k = 20; k < 40; k += 2)
 				{
-					slotPointers[int_16]->identify[k] = ident[k + 1];
-					slotPointers[int_16]->identify[k + 1] = ident[k];
+					slotPointers[slot]->identify[k] = ident[k + 1];
+					slotPointers[slot]->identify[k + 1] = ident[k];
 				}
 			}
-			memcpy(slotPointers[int_16]->serial, img + 0x1FF00, 224);
-			slotPointers[int_16]->serialOffset = 0x1FF00;
-			if (int_16 == 1)
+			memcpy(slotPointers[slot]->serial, img + 0x1FF00, 224);
+			slotPointers[slot]->serialOffset = 0x1FF00;
+			if (slot == 1)
 			{
 				hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 					GetCurrentThreadId());
@@ -7364,28 +7364,28 @@ namespace JungleFlasher
 		}
 		else if (i == 0x253A || i == 0x2D57 || i == 0x26A0)
 		{
-			slotPointers[int_16]->type = 3;
-			slotPointers[int_16]->subtype = 1;
-			memcpy(slotPointers[int_16]->osig, "SATA    DVD-ROM         6243", 28);
+			slotPointers[slot]->type = 3;
+			slotPointers[slot]->subtype = 1;
+			memcpy(slotPointers[slot]->osig, "SATA    DVD-ROM         6243", 28);
 			if (img[0x5FE0] != 0)
-				memcpy(slotPointers[int_16]->field92C, img + 0x5FE0, 32);
+				memcpy(slotPointers[slot]->firmwareVersion, img + 0x5FE0, 32);
 			else if (memcmp(vadLt, img + 0xFAB0, 16) == 0)
 			{
 				if (memcmp(vadIxLt, img + 0x16580, 16) == 0)
 				{
-					memcpy(slotPointers[int_16]->field92C, "iXtreme LT", 10);
+					memcpy(slotPointers[slot]->firmwareVersion, "iXtreme LT", 10);
 					if (img[0x1D006] == 'C')
-						memcpy(slotPointers[int_16]->field92C, "iXtreme LT 1.2", 14);
+						memcpy(slotPointers[slot]->firmwareVersion, "iXtreme LT 1.2", 14);
 					else if (img[0xF678] == 'T')
-						memcpy(slotPointers[int_16]->field92C, "iXtreme LT 1.1", 14);
+						memcpy(slotPointers[slot]->firmwareVersion, "iXtreme LT 1.1", 14);
 				}
 				if (memcmp(vadLtPlus, img + 0x16580, 16) == 0)
-					memcpy(slotPointers[int_16]->field92C, "LT-Plus", 7);
+					memcpy(slotPointers[slot]->firmwareVersion, "LT-Plus", 7);
 				if (memcmp(vadLtPlus11, img + 0x16580, 16) == 0)
-					memcpy(slotPointers[int_16]->field92C, "LT-Plus 1.1", 11);
+					memcpy(slotPointers[slot]->firmwareVersion, "LT-Plus 1.1", 11);
 			}
 			else
-				memcpy(slotPointers[int_16]->field92C, "Stock", 5);
+				memcpy(slotPointers[slot]->firmwareVersion, "Stock", 5);
 			for (block = 0xA000; block < 0xF000; block += 0x1000)
 			{
 				if (block == 0xD000)
@@ -7396,8 +7396,8 @@ namespace JungleFlasher
 				{
 					if (memcmp(img + (block + n + 16), blank, 16) == 0)
 					{
-						slotPointers[int_16]->keyOffset = block + n;
-						memcpy(slotPointers[int_16]->key, img + (block + n), 16);
+						slotPointers[slot]->keyOffset = block + n;
+						memcpy(slotPointers[slot]->key, img + (block + n), 16);
 						break;
 					}
 				}
@@ -7412,39 +7412,39 @@ namespace JungleFlasher
 				UnhookWindowsHookEx(hForm1Hook_cv);
 				return 0;
 			}
-			memcpy(ident, slotPointers[int_16]->identify, 180);
+			memcpy(ident, slotPointers[slot]->identify, 180);
 			for (k = 20; k < 93; k += 2)
 			{
-				slotPointers[int_16]->identify[k] = ident[k + 1];
-				slotPointers[int_16]->identify[k + 1] = ident[k];
+				slotPointers[slot]->identify[k] = ident[k + 1];
+				slotPointers[slot]->identify[k + 1] = ident[k];
 			}
-			memcpy(slotPointers[int_16]->serial, img + 0xFF00, 80);
-			slotPointers[int_16]->serialOffset = 0xFF00;
+			memcpy(slotPointers[slot]->serial, img + 0xFF00, 80);
+			slotPointers[slot]->serialOffset = 0xFF00;
 		}
 		else if (i == 0x26A5 || i == 0x2D5C)
 		{
-			slotPointers[int_16]->type = 3;
-			slotPointers[int_16]->subtype = 2;
-			memcpy(slotPointers[int_16]->osig, "PBDS    VAD6038-64930C      ", 28);
+			slotPointers[slot]->type = 3;
+			slotPointers[slot]->subtype = 2;
+			memcpy(slotPointers[slot]->osig, "PBDS    VAD6038-64930C      ", 28);
 			if (img[0x5FE0] != 0)
-				memcpy(slotPointers[int_16]->field92C, img + 0x5FE0, 32);
+				memcpy(slotPointers[slot]->firmwareVersion, img + 0x5FE0, 32);
 			else if (memcmp(vadLt, img + 0xFAB0, 16) == 0)
 			{
 				if (memcmp(vadIxLt, img + 0x16580, 16) == 0)
 				{
-					memcpy(slotPointers[int_16]->field92C, "iXtreme LT", 10);
+					memcpy(slotPointers[slot]->firmwareVersion, "iXtreme LT", 10);
 					if (img[0x1D006] == 'C')
-						memcpy(slotPointers[int_16]->field92C, "iXtreme LT 1.2", 14);
+						memcpy(slotPointers[slot]->firmwareVersion, "iXtreme LT 1.2", 14);
 					else if (img[0xF678] == 'T')
-						memcpy(slotPointers[int_16]->field92C, "iXtreme LT 1.1", 14);
+						memcpy(slotPointers[slot]->firmwareVersion, "iXtreme LT 1.1", 14);
 				}
 				if (memcmp(vadLtPlus, img + 0x16580, 16) == 0)
-					memcpy(slotPointers[int_16]->field92C, "LT-Plus", 7);
+					memcpy(slotPointers[slot]->firmwareVersion, "LT-Plus", 7);
 				if (memcmp(vadLtPlus11, img + 0x16580, 16) == 0)
-					memcpy(slotPointers[int_16]->field92C, "LT-Plus 1.1", 11);
+					memcpy(slotPointers[slot]->firmwareVersion, "LT-Plus 1.1", 11);
 			}
 			else
-				memcpy(slotPointers[int_16]->field92C, "Stock", 5);
+				memcpy(slotPointers[slot]->firmwareVersion, "Stock", 5);
 			for (block = 0xA000; block < 0xF000; block += 0x1000)
 			{
 				if (block == 0xD000)
@@ -7455,8 +7455,8 @@ namespace JungleFlasher
 				{
 					if (memcmp(img + (block + n + 16), blank, 16) == 0)
 					{
-						slotPointers[int_16]->keyOffset = n + block;
-						memcpy(slotPointers[int_16]->key, img + (block + n), 16);
+						slotPointers[slot]->keyOffset = n + block;
+						memcpy(slotPointers[slot]->key, img + (block + n), 16);
 						break;
 					}
 				}
@@ -7471,32 +7471,32 @@ namespace JungleFlasher
 				UnhookWindowsHookEx(hForm1Hook_cv);
 				return 0;
 			}
-			memcpy(ident, slotPointers[int_16]->identify, 180);
+			memcpy(ident, slotPointers[slot]->identify, 180);
 			for (k = 20; k < 93; k += 2)
 			{
-				slotPointers[int_16]->identify[k] = ident[k + 1];
-				slotPointers[int_16]->identify[k + 1] = ident[k];
+				slotPointers[slot]->identify[k] = ident[k + 1];
+				slotPointers[slot]->identify[k + 1] = ident[k];
 			}
-			memcpy(slotPointers[int_16]->serial, img + 0xFF00, 80);
-			slotPointers[int_16]->serialOffset = 0xFF00;
+			memcpy(slotPointers[slot]->serial, img + 0xFF00, 80);
+			slotPointers[slot]->serialOffset = 0xFF00;
 		}
 		else if (i == 0x26DC)
 		{
-			slotPointers[int_16]->type = 3;
-			slotPointers[int_16]->subtype = 3;
-			memcpy(slotPointers[int_16]->osig, "PBDS    VAD6038         0442", 28);
+			slotPointers[slot]->type = 3;
+			slotPointers[slot]->subtype = 3;
+			memcpy(slotPointers[slot]->osig, "PBDS    VAD6038         0442", 28);
 			if (img[0x5FE0] != 0)
-				memcpy(slotPointers[int_16]->field92C, img + 0x5FE0, 32);
+				memcpy(slotPointers[slot]->firmwareVersion, img + 0x5FE0, 32);
 			else if (img[0xD200] == '~')
-				memcpy(slotPointers[int_16]->field92C, "LT-Plus 3.0", 11);
+				memcpy(slotPointers[slot]->firmwareVersion, "LT-Plus 3.0", 11);
 			else if (memcmp(vad0442Lt20, img + 0x15000, 16) == 0)
-				memcpy(slotPointers[int_16]->field92C, "LT-Plus 2.0", 11);
+				memcpy(slotPointers[slot]->firmwareVersion, "LT-Plus 2.0", 11);
 			else if (memcmp(vad0442Lt191, img + 0xD160, 16) == 0)
-				memcpy(slotPointers[int_16]->field92C, "LT-Plus 1.91", 12);
+				memcpy(slotPointers[slot]->firmwareVersion, "LT-Plus 1.91", 12);
 			else if (memcmp(vad0442Lt19, img + 0xD000, 16) == 0)
-				memcpy(slotPointers[int_16]->field92C, "LT-Plus 1.9", 11);
+				memcpy(slotPointers[slot]->firmwareVersion, "LT-Plus 1.9", 11);
 			else
-				memcpy(slotPointers[int_16]->field92C, "Stock", 5);
+				memcpy(slotPointers[slot]->firmwareVersion, "Stock", 5);
 			for (block = 0xA000; block < 0xF000; block += 0x1000)
 			{
 				if (block == 0xD000)
@@ -7507,8 +7507,8 @@ namespace JungleFlasher
 				{
 					if (memcmp(img + (block + n + 16), blank, 16) == 0)
 					{
-						slotPointers[int_16]->keyOffset = n + block;
-						memcpy(slotPointers[int_16]->key, img + (block + n), 16);
+						slotPointers[slot]->keyOffset = n + block;
+						memcpy(slotPointers[slot]->key, img + (block + n), 16);
 						break;
 					}
 				}
@@ -7523,14 +7523,14 @@ namespace JungleFlasher
 				UnhookWindowsHookEx(hForm1Hook_cv);
 				return 0;
 			}
-			memcpy(ident, slotPointers[int_16]->identify, 180);
+			memcpy(ident, slotPointers[slot]->identify, 180);
 			for (k = 20; k < 93; k += 2)
 			{
-				slotPointers[int_16]->identify[k] = ident[k + 1];
-				slotPointers[int_16]->identify[k + 1] = ident[k];
+				slotPointers[slot]->identify[k] = ident[k + 1];
+				slotPointers[slot]->identify[k + 1] = ident[k];
 			}
-			memcpy(slotPointers[int_16]->serial, img + 0xFF00, 80);
-			slotPointers[int_16]->serialOffset = 0xFF00;
+			memcpy(slotPointers[slot]->serial, img + 0xFF00, 80);
+			slotPointers[slot]->serialOffset = 0xFF00;
 		}
 		else if (i == 0x3000)
 		{
@@ -7542,17 +7542,17 @@ namespace JungleFlasher
 			if ((i == 0x113E4) | (i == 0x11EF8) | (i == 0x14166))
 			{
 				logTextBox->AppendText(String::Concat(S"Kreon Inquiry found", S"\r\n"));
-				memcpy(slotPointers[int_16]->inquiry, img + i, 96);
-				memcpy(slotPointers[int_16]->osig, img + (i + 8), 28);
-				slotPointers[int_16]->inquiryOffset = i;
+				memcpy(slotPointers[slot]->inquiry, img + i, 96);
+				memcpy(slotPointers[slot]->osig, img + (i + 8), 28);
+				slotPointers[slot]->inquiryOffset = i;
 				for (j = 0x11000; j < 0x155000; j++)
 				{
 					if (img[j] == 0xC0 && img[j + 1] == 0x85 && img[j + 2] == 0 && img[j + 3] == 0 && img[j + 4] == 0 && img[j + 5] == 0)
 						break;
 				}
-				memcpy(slotPointers[int_16]->identify, img + j, 180);
-				slotPointers[int_16]->identifyOffset = j;
-				slotPointers[int_16]->type = 9;
+				memcpy(slotPointers[slot]->identify, img + j, 180);
+				slotPointers[slot]->identifyOffset = j;
+				slotPointers[slot]->type = 9;
 				return 3;
 			}
 			if (memcmp(encHitachi, img, 32) == 0)
@@ -7565,322 +7565,322 @@ namespace JungleFlasher
 			}
 			if (memcmp(img + 0x14100, fwSig7485_fb, 0x100) == 0)
 			{
-				slotPointers[int_16]->type = 4;
-				slotPointers[int_16]->subtype = 1;
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D2S        7485", 28);
-				memcpy(slotPointers[int_16]->inquiry, inq7485_l, 96);
-				memcpy(slotPointers[int_16]->liteonInquiry, liteonInq7491_u, 96);
-				memcpy(slotPointers[int_16]->identify, id7485_aa, 180);
-				memcpy(slotPointers[int_16]->field92C, "Stock", 5);
+				slotPointers[slot]->type = 4;
+				slotPointers[slot]->subtype = 1;
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D2S        7485", 28);
+				memcpy(slotPointers[slot]->inquiry, inq7485_l, 96);
+				memcpy(slotPointers[slot]->liteonInquiry, liteonInq7491_u, 96);
+				memcpy(slotPointers[slot]->identify, id7485_aa, 180);
+				memcpy(slotPointers[slot]->firmwareVersion, "Stock", 5);
 			}
 			else if (memcmp(img + 0x14100, fwSig8385_ms, 0x100) == 0)
 			{
-				slotPointers[int_16]->type = 4;
-				slotPointers[int_16]->subtype = 2;
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D2S        8385", 28);
-				memcpy(slotPointers[int_16]->inquiry, inq8385_cd, 96);
-				memcpy(slotPointers[int_16]->liteonInquiry, liteonInq8505_r, 96);
-				memcpy(slotPointers[int_16]->identify, id8385_o, 180);
-				memcpy(slotPointers[int_16]->field92C, "Stock", 5);
+				slotPointers[slot]->type = 4;
+				slotPointers[slot]->subtype = 2;
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D2S        8385", 28);
+				memcpy(slotPointers[slot]->inquiry, inq8385_cd, 96);
+				memcpy(slotPointers[slot]->liteonInquiry, liteonInq8505_r, 96);
+				memcpy(slotPointers[slot]->identify, id8385_o, 180);
+				memcpy(slotPointers[slot]->firmwareVersion, "Stock", 5);
 			}
 			else if (memcmp(img + 0x14100, fwSig9302, 0x100) == 0)
 			{
-				slotPointers[int_16]->type = 4;
-				slotPointers[int_16]->subtype = 3;
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D2S        8385", 28);
-				memcpy(slotPointers[int_16]->inquiry, inq8385_cd, 96);
-				memcpy(slotPointers[int_16]->liteonInquiry, liteonInq9302, 96);
-				memcpy(slotPointers[int_16]->identify, id8385_o, 180);
-				memcpy(slotPointers[int_16]->field92C, "Stock", 5);
+				slotPointers[slot]->type = 4;
+				slotPointers[slot]->subtype = 3;
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D2S        8385", 28);
+				memcpy(slotPointers[slot]->inquiry, inq8385_cd, 96);
+				memcpy(slotPointers[slot]->liteonInquiry, liteonInq9302, 96);
+				memcpy(slotPointers[slot]->identify, id8385_o, 180);
+				memcpy(slotPointers[slot]->firmwareVersion, "Stock", 5);
 			}
 			else if (memcmp(img + 0x14100, fwSig9345_a, 0x100) == 0)
 			{
-				slotPointers[int_16]->type = 4;
-				slotPointers[int_16]->subtype = 4;
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D2S        9345", 28);
-				memcpy(slotPointers[int_16]->inquiry, inq9345, 96);
-				memcpy(slotPointers[int_16]->liteonInquiry, liteonInq7491_u, 96);
-				memcpy(slotPointers[int_16]->identify, id9345_hw, 180);
-				memcpy(slotPointers[int_16]->field92C, "Stock", 5);
+				slotPointers[slot]->type = 4;
+				slotPointers[slot]->subtype = 4;
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D2S        9345", 28);
+				memcpy(slotPointers[slot]->inquiry, inq9345, 96);
+				memcpy(slotPointers[slot]->liteonInquiry, liteonInq7491_u, 96);
+				memcpy(slotPointers[slot]->identify, id9345_hw, 180);
+				memcpy(slotPointers[slot]->firmwareVersion, "Stock", 5);
 			}
 			else if (memcmp(img + 0x14100, fwSig0251_bd, 0x100) == 0)
 			{
-				slotPointers[int_16]->type = 4;
-				slotPointers[int_16]->subtype = 5;
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D2S        0251", 28);
-				memcpy(slotPointers[int_16]->inquiry, inq0251_cf, 96);
-				memcpy(slotPointers[int_16]->liteonInquiry, liteonInq0251_n, 96);
-				memcpy(slotPointers[int_16]->identify, id0251_ql, 180);
-				memcpy(slotPointers[int_16]->field92C, "Stock", 5);
+				slotPointers[slot]->type = 4;
+				slotPointers[slot]->subtype = 5;
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D2S        0251", 28);
+				memcpy(slotPointers[slot]->inquiry, inq0251_cf, 96);
+				memcpy(slotPointers[slot]->liteonInquiry, liteonInq0251_n, 96);
+				memcpy(slotPointers[slot]->identify, id0251_ql, 180);
+				memcpy(slotPointers[slot]->firmwareVersion, "Stock", 5);
 			}
 			else if (memcmp(img + 0x14100, fwSig8385b_sm, 0x100) == 0)
 			{
-				slotPointers[int_16]->type = 4;
-				slotPointers[int_16]->subtype = 2;
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D2S        8385", 28);
-				memcpy(slotPointers[int_16]->inquiry, inq8385_cd, 96);
-				memcpy(slotPointers[int_16]->liteonInquiry, liteonInq8505_r, 96);
-				memcpy(slotPointers[int_16]->identify, id8385_o, 180);
-				memcpy(slotPointers[int_16]->field92C, "Stock", 5);
+				slotPointers[slot]->type = 4;
+				slotPointers[slot]->subtype = 2;
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D2S        8385", 28);
+				memcpy(slotPointers[slot]->inquiry, inq8385_cd, 96);
+				memcpy(slotPointers[slot]->liteonInquiry, liteonInq8505_r, 96);
+				memcpy(slotPointers[slot]->identify, id8385_o, 180);
+				memcpy(slotPointers[slot]->firmwareVersion, "Stock", 5);
 			}
 			else if (memcmp(img + 0x14100, fwSig9302b_am, 0x100) == 0)
 			{
-				slotPointers[int_16]->type = 4;
-				slotPointers[int_16]->subtype = 3;
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D2S        8385", 28);
-				memcpy(slotPointers[int_16]->inquiry, inq8385_cd, 96);
-				memcpy(slotPointers[int_16]->liteonInquiry, liteonInq9302, 96);
-				memcpy(slotPointers[int_16]->identify, id8385_o, 180);
-				memcpy(slotPointers[int_16]->field92C, "Stock", 5);
+				slotPointers[slot]->type = 4;
+				slotPointers[slot]->subtype = 3;
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D2S        8385", 28);
+				memcpy(slotPointers[slot]->inquiry, inq8385_cd, 96);
+				memcpy(slotPointers[slot]->liteonInquiry, liteonInq9302, 96);
+				memcpy(slotPointers[slot]->identify, id8385_o, 180);
+				memcpy(slotPointers[slot]->firmwareVersion, "Stock", 5);
 			}
 			else if (memcmp(img + 0x14000, fwSig9504_c, 0x100) == 0)
 			{
-				slotPointers[int_16]->type = 5;
-				slotPointers[int_16]->subtype = 1;
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D4S        9504", 28);
-				memcpy(slotPointers[int_16]->inquiry, inq9504_w, 96);
-				memcpy(slotPointers[int_16]->liteonInquiry, liteonInq9504_d, 96);
-				memcpy(slotPointers[int_16]->identify, id9504_gy, 180);
-				memcpy(slotPointers[int_16]->field92C, "Stock", 5);
+				slotPointers[slot]->type = 5;
+				slotPointers[slot]->subtype = 1;
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D4S        9504", 28);
+				memcpy(slotPointers[slot]->inquiry, inq9504_w, 96);
+				memcpy(slotPointers[slot]->liteonInquiry, liteonInq9504_d, 96);
+				memcpy(slotPointers[slot]->identify, id9504_gy, 180);
+				memcpy(slotPointers[slot]->firmwareVersion, "Stock", 5);
 			}
 			else if (memcmp(img + 0x14000, fwSig0225, 0x100) == 0)
 			{
-				slotPointers[int_16]->type = 5;
-				slotPointers[int_16]->subtype = 2;
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D4S        0225", 28);
-				memcpy(slotPointers[int_16]->inquiry, inq0225_m, 96);
-				memcpy(slotPointers[int_16]->liteonInquiry, liteonInq0225_d, 96);
-				memcpy(slotPointers[int_16]->identify, id0225_fy, 180);
-				memcpy(slotPointers[int_16]->field92C, "Stock", 5);
+				slotPointers[slot]->type = 5;
+				slotPointers[slot]->subtype = 2;
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D4S        0225", 28);
+				memcpy(slotPointers[slot]->inquiry, inq0225_m, 96);
+				memcpy(slotPointers[slot]->liteonInquiry, liteonInq0225_d, 96);
+				memcpy(slotPointers[slot]->identify, id0225_fy, 180);
+				memcpy(slotPointers[slot]->firmwareVersion, "Stock", 5);
 			}
 			else if (memcmp(img + 0x14000, fwSig0401_v, 0x100) == 0)
 			{
-				slotPointers[int_16]->type = 5;
-				slotPointers[int_16]->subtype = 3;
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D4S        0401", 28);
-				memcpy(slotPointers[int_16]->inquiry, inq0401_f, 96);
-				memcpy(slotPointers[int_16]->liteonInquiry, liteonInq0401, 96);
-				memcpy(slotPointers[int_16]->identify, id0401, 180);
-				memcpy(slotPointers[int_16]->field92C, "Stock", 5);
+				slotPointers[slot]->type = 5;
+				slotPointers[slot]->subtype = 3;
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D4S        0401", 28);
+				memcpy(slotPointers[slot]->inquiry, inq0401_f, 96);
+				memcpy(slotPointers[slot]->liteonInquiry, liteonInq0401, 96);
+				memcpy(slotPointers[slot]->identify, id0401, 180);
+				memcpy(slotPointers[slot]->firmwareVersion, "Stock", 5);
 			}
 			else if (memcmp(img + 0x14000, fwSig0272_dg, 0x100) == 0)
 			{
-				slotPointers[int_16]->type = 5;
-				slotPointers[int_16]->subtype = 4;
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D4S        0272", 28);
-				memcpy(slotPointers[int_16]->inquiry, inq0272_x, 96);
-				memcpy(slotPointers[int_16]->liteonInquiry, liteonInq0272_ag, 96);
-				memcpy(slotPointers[int_16]->identify, id0272, 180);
-				memcpy(slotPointers[int_16]->field92C, "Stock", 5);
+				slotPointers[slot]->type = 5;
+				slotPointers[slot]->subtype = 4;
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D4S        0272", 28);
+				memcpy(slotPointers[slot]->inquiry, inq0272_x, 96);
+				memcpy(slotPointers[slot]->liteonInquiry, liteonInq0272_ag, 96);
+				memcpy(slotPointers[slot]->identify, id0272, 180);
+				memcpy(slotPointers[slot]->firmwareVersion, "Stock", 5);
 			}
 			else if (memcmp(img + 0x14000, fwSig0401_v, 0x100) == 0)
 			{
-				slotPointers[int_16]->type = 5;
-				slotPointers[int_16]->subtype = 3;
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D4S        0401", 28);
-				memcpy(slotPointers[int_16]->inquiry, inq0401_f, 96);
-				memcpy(slotPointers[int_16]->liteonInquiry, liteonInq0401, 96);
-				memcpy(slotPointers[int_16]->identify, id0401, 180);
-				memcpy(slotPointers[int_16]->field92C, "Stock", 5);
+				slotPointers[slot]->type = 5;
+				slotPointers[slot]->subtype = 3;
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D4S        0401", 28);
+				memcpy(slotPointers[slot]->inquiry, inq0401_f, 96);
+				memcpy(slotPointers[slot]->liteonInquiry, liteonInq0401, 96);
+				memcpy(slotPointers[slot]->identify, id0401, 180);
+				memcpy(slotPointers[slot]->firmwareVersion, "Stock", 5);
 			}
 			else if (memcmp(img + 0x14000, fwSig1071_je, 0x100) == 0)
 			{
-				slotPointers[int_16]->type = 5;
-				slotPointers[int_16]->subtype = 5;
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D4S        1071", 28);
-				memcpy(slotPointers[int_16]->inquiry, inq1071, 96);
-				memcpy(slotPointers[int_16]->liteonInquiry, liteonInq1071_dz, 96);
-				memcpy(slotPointers[int_16]->identify, id1071_aw, 180);
-				memcpy(slotPointers[int_16]->field92C, "Stock", 5);
+				slotPointers[slot]->type = 5;
+				slotPointers[slot]->subtype = 5;
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D4S        1071", 28);
+				memcpy(slotPointers[slot]->inquiry, inq1071, 96);
+				memcpy(slotPointers[slot]->liteonInquiry, liteonInq1071_dz, 96);
+				memcpy(slotPointers[slot]->identify, id1071_aw, 180);
+				memcpy(slotPointers[slot]->firmwareVersion, "Stock", 5);
 			}
 			else if (memcmp(img + 0x14000, ltuSig1175_kb, 0x100) == 0)
 			{
-				slotPointers[int_16]->type = 6;
-				slotPointers[int_16]->subtype = 1;
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D5S        1175", 28);
-				memcpy(slotPointers[int_16]->inquiry, inq1175_am, 96);
-				memcpy(slotPointers[int_16]->liteonInquiry, liteonInq1175_f, 96);
-				memcpy(slotPointers[int_16]->identify, id1175_bq, 180);
-				memcpy(slotPointers[int_16]->field92C, "LTU v1.0", 8);
+				slotPointers[slot]->type = 6;
+				slotPointers[slot]->subtype = 1;
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D5S        1175", 28);
+				memcpy(slotPointers[slot]->inquiry, inq1175_am, 96);
+				memcpy(slotPointers[slot]->liteonInquiry, liteonInq1175_f, 96);
+				memcpy(slotPointers[slot]->identify, id1175_bq, 180);
+				memcpy(slotPointers[slot]->firmwareVersion, "LTU v1.0", 8);
 			}
 			else if (memcmp(img + 0x14000, ltuSigDl10n, 0x100) == 0)
 			{
 				if (img[0x1E430] == 0x5D)
 				{
-					slotPointers[int_16]->type = 6;
-					slotPointers[int_16]->subtype = 3;
-					memcpy(slotPointers[int_16]->osig, "HL-DT-STDVD-ROM DL10N   0500", 28);
-					memcpy(slotPointers[int_16]->inquiry, inqDl10n0500_as, 96);
-					memcpy(slotPointers[int_16]->identify, idDl10n0500_h, 180);
-					memcpy(slotPointers[int_16]->field92C, "LTU v1.0", 8);
+					slotPointers[slot]->type = 6;
+					slotPointers[slot]->subtype = 3;
+					memcpy(slotPointers[slot]->osig, "HL-DT-STDVD-ROM DL10N   0500", 28);
+					memcpy(slotPointers[slot]->inquiry, inqDl10n0500_as, 96);
+					memcpy(slotPointers[slot]->identify, idDl10n0500_h, 180);
+					memcpy(slotPointers[slot]->firmwareVersion, "LTU v1.0", 8);
 				}
 				else if (img[0x1E430] == 0x55)
 				{
-					slotPointers[int_16]->type = 6;
-					slotPointers[int_16]->subtype = 4;
-					memcpy(slotPointers[int_16]->osig, "HL-DT-STDVD-ROM DL10N   0502", 28);
-					memcpy(slotPointers[int_16]->inquiry, inqDl10n0500_as, 96);
-					memcpy(slotPointers[int_16]->identify, idDl10n0500_h, 180);
-					memcpy(slotPointers[int_16]->field92C, "LTU v1.0", 8);
+					slotPointers[slot]->type = 6;
+					slotPointers[slot]->subtype = 4;
+					memcpy(slotPointers[slot]->osig, "HL-DT-STDVD-ROM DL10N   0502", 28);
+					memcpy(slotPointers[slot]->inquiry, inqDl10n0500_as, 96);
+					memcpy(slotPointers[slot]->identify, idDl10n0500_h, 180);
+					memcpy(slotPointers[slot]->firmwareVersion, "LTU v1.0", 8);
 				}
 			}
 			else if (memcmp(img + 0x14000, ltuSig0225_bn, 0x100) == 0)
 			{
-				slotPointers[int_16]->type = 6;
-				slotPointers[int_16]->subtype = 5;
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D4S        0225", 28);
-				memcpy(slotPointers[int_16]->inquiry, inq0225_m, 96);
-				memcpy(slotPointers[int_16]->liteonInquiry, liteonInq0225_d, 96);
-				memcpy(slotPointers[int_16]->identify, id0225_fy, 180);
-				memcpy(slotPointers[int_16]->field92C, "LTU v1.0", 8);
+				slotPointers[slot]->type = 6;
+				slotPointers[slot]->subtype = 5;
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D4S        0225", 28);
+				memcpy(slotPointers[slot]->inquiry, inq0225_m, 96);
+				memcpy(slotPointers[slot]->liteonInquiry, liteonInq0225_d, 96);
+				memcpy(slotPointers[slot]->identify, id0225_fy, 180);
+				memcpy(slotPointers[slot]->firmwareVersion, "LTU v1.0", 8);
 			}
 			else if (memcmp(img + 0x14000, ltuSig0401_z, 0x100) == 0)
 			{
-				slotPointers[int_16]->type = 6;
-				slotPointers[int_16]->subtype = 6;
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D4S        0401", 28);
-				memcpy(slotPointers[int_16]->inquiry, inq0401_f, 96);
-				memcpy(slotPointers[int_16]->liteonInquiry, liteonInq0401, 96);
-				memcpy(slotPointers[int_16]->identify, id0401, 180);
-				memcpy(slotPointers[int_16]->field92C, "LTU v1.0", 8);
+				slotPointers[slot]->type = 6;
+				slotPointers[slot]->subtype = 6;
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D4S        0401", 28);
+				memcpy(slotPointers[slot]->inquiry, inq0401_f, 96);
+				memcpy(slotPointers[slot]->liteonInquiry, liteonInq0401, 96);
+				memcpy(slotPointers[slot]->identify, id0401, 180);
+				memcpy(slotPointers[slot]->firmwareVersion, "LTU v1.0", 8);
 			}
 			else if (memcmp(img + 0x14000, ltuSig1071_bl, 0x100) == 0)
 			{
-				slotPointers[int_16]->type = 6;
-				slotPointers[int_16]->subtype = 7;
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D4S        1071", 28);
-				memcpy(slotPointers[int_16]->inquiry, inq1071, 96);
-				memcpy(slotPointers[int_16]->liteonInquiry, liteonInq1071_dz, 96);
-				memcpy(slotPointers[int_16]->identify, id1071_aw, 180);
-				memcpy(slotPointers[int_16]->field92C, "LTU v1.0", 8);
+				slotPointers[slot]->type = 6;
+				slotPointers[slot]->subtype = 7;
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D4S        1071", 28);
+				memcpy(slotPointers[slot]->inquiry, inq1071, 96);
+				memcpy(slotPointers[slot]->liteonInquiry, liteonInq1071_dz, 96);
+				memcpy(slotPointers[slot]->identify, id1071_aw, 180);
+				memcpy(slotPointers[slot]->firmwareVersion, "LTU v1.0", 8);
 			}
 			else if (memcmp(img + 0x14000, ltuSig1532_dh, 0x100) == 0)
 			{
-				slotPointers[int_16]->type = 6;
-				slotPointers[int_16]->subtype = 2;
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D5S        1532", 28);
-				memcpy(slotPointers[int_16]->inquiry, inq1532_c, 96);
-				memcpy(slotPointers[int_16]->liteonInquiry, liteonInq1532_d, 96);
-				memcpy(slotPointers[int_16]->identify, id1532_bg, 180);
-				memcpy(slotPointers[int_16]->field92C, "LTU v1.0", 8);
+				slotPointers[slot]->type = 6;
+				slotPointers[slot]->subtype = 2;
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D5S        1532", 28);
+				memcpy(slotPointers[slot]->inquiry, inq1532_c, 96);
+				memcpy(slotPointers[slot]->liteonInquiry, liteonInq1532_d, 96);
+				memcpy(slotPointers[slot]->identify, id1532_bg, 180);
+				memcpy(slotPointers[slot]->firmwareVersion, "LTU v1.0", 8);
 			}
 			else if (memcmp(img + 0x14100, ltu2Sig1175_d, 0x100) == 0)
 			{
-				slotPointers[int_16]->type = 7;
-				slotPointers[int_16]->subtype = 1;
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D5S        1175", 28);
-				memcpy(slotPointers[int_16]->inquiry, inq1175_am, 96);
-				memcpy(slotPointers[int_16]->liteonInquiry, liteonInq1175_f, 96);
-				memcpy(slotPointers[int_16]->identify, id1175_bq, 180);
-				memcpy(slotPointers[int_16]->field92C, "LTU2 v1.0", 9);
+				slotPointers[slot]->type = 7;
+				slotPointers[slot]->subtype = 1;
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D5S        1175", 28);
+				memcpy(slotPointers[slot]->inquiry, inq1175_am, 96);
+				memcpy(slotPointers[slot]->liteonInquiry, liteonInq1175_f, 96);
+				memcpy(slotPointers[slot]->identify, id1175_bq, 180);
+				memcpy(slotPointers[slot]->firmwareVersion, "LTU2 v1.0", 9);
 				if (img[0x13930] == 3)
 				{
-					memcpy(slotPointers[int_16]->osig, "HL-DT-STDVD-ROM DL10N   0500", 28);
-					memcpy(slotPointers[int_16]->inquiry, inqDl10n0500_as, 96);
-					memcpy(slotPointers[int_16]->identify, idDl10n0500_h, 180);
-					slotPointers[int_16]->subtype = 3;
+					memcpy(slotPointers[slot]->osig, "HL-DT-STDVD-ROM DL10N   0500", 28);
+					memcpy(slotPointers[slot]->inquiry, inqDl10n0500_as, 96);
+					memcpy(slotPointers[slot]->identify, idDl10n0500_h, 180);
+					slotPointers[slot]->subtype = 3;
 				}
 				if (img[0x13930] == 0x0B)
 				{
-					memcpy(slotPointers[int_16]->osig, "HL-DT-STDVD-ROM DL10N   0502", 28);
-					memcpy(slotPointers[int_16]->inquiry, inqDl10n0502, 96);
-					memcpy(slotPointers[int_16]->identify, idDl10n0502_b, 180);
-					slotPointers[int_16]->subtype = 4;
+					memcpy(slotPointers[slot]->osig, "HL-DT-STDVD-ROM DL10N   0502", 28);
+					memcpy(slotPointers[slot]->inquiry, inqDl10n0502, 96);
+					memcpy(slotPointers[slot]->identify, idDl10n0502_b, 180);
+					slotPointers[slot]->subtype = 4;
 				}
 			}
 			else if (memcmp(img + 0x14100, ltu2Sig1532_o, 0x100) == 0)
 			{
-				slotPointers[int_16]->type = 7;
-				slotPointers[int_16]->subtype = 2;
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D5S        1532", 28);
-				memcpy(slotPointers[int_16]->inquiry, inq1532_c, 96);
-				memcpy(slotPointers[int_16]->liteonInquiry, liteonInq1175_f, 96);
-				memcpy(slotPointers[int_16]->identify, id1532_bg, 180);
-				memcpy(slotPointers[int_16]->field92C, "LTU2 v1.0", 9);
+				slotPointers[slot]->type = 7;
+				slotPointers[slot]->subtype = 2;
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D5S        1532", 28);
+				memcpy(slotPointers[slot]->inquiry, inq1532_c, 96);
+				memcpy(slotPointers[slot]->liteonInquiry, liteonInq1175_f, 96);
+				memcpy(slotPointers[slot]->identify, id1532_bg, 180);
+				memcpy(slotPointers[slot]->firmwareVersion, "LTU2 v1.0", 9);
 			}
 			else if (memcmp(img + 0x14100, ltu2Sig0272_dn, 0x100) == 0)
 			{
-				slotPointers[int_16]->type = 7;
-				slotPointers[int_16]->subtype = 5;
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D4S        0272", 28);
-				memcpy(slotPointers[int_16]->inquiry, inq0272_x, 96);
-				memcpy(slotPointers[int_16]->liteonInquiry, liteonInq0272_ag, 96);
-				memcpy(slotPointers[int_16]->identify, id0272, 180);
-				memcpy(slotPointers[int_16]->field92C, "LTU2 v1.0", 9);
+				slotPointers[slot]->type = 7;
+				slotPointers[slot]->subtype = 5;
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D4S        0272", 28);
+				memcpy(slotPointers[slot]->inquiry, inq0272_x, 96);
+				memcpy(slotPointers[slot]->liteonInquiry, liteonInq0272_ag, 96);
+				memcpy(slotPointers[slot]->identify, id0272, 180);
+				memcpy(slotPointers[slot]->firmwareVersion, "LTU2 v1.0", 9);
 			}
 			else if (memcmp(img + 0x14100, ltu2Sig0225_bk, 0x100) == 0)
 			{
-				slotPointers[int_16]->type = 7;
-				slotPointers[int_16]->subtype = 6;
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D4S        0225", 28);
-				memcpy(slotPointers[int_16]->inquiry, inq0225_m, 96);
-				memcpy(slotPointers[int_16]->liteonInquiry, liteonInq0225_d, 96);
-				memcpy(slotPointers[int_16]->identify, id0225_fy, 180);
-				memcpy(slotPointers[int_16]->field92C, "LTU2 v1.0", 9);
+				slotPointers[slot]->type = 7;
+				slotPointers[slot]->subtype = 6;
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D4S        0225", 28);
+				memcpy(slotPointers[slot]->inquiry, inq0225_m, 96);
+				memcpy(slotPointers[slot]->liteonInquiry, liteonInq0225_d, 96);
+				memcpy(slotPointers[slot]->identify, id0225_fy, 180);
+				memcpy(slotPointers[slot]->firmwareVersion, "LTU2 v1.0", 9);
 			}
 			else if (memcmp(img + 0x14100, ltu2Sig0401_et, 0x100) == 0)
 			{
-				slotPointers[int_16]->type = 7;
-				slotPointers[int_16]->subtype = 7;
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D4S        0401", 28);
-				memcpy(slotPointers[int_16]->inquiry, inq0401_f, 96);
-				memcpy(slotPointers[int_16]->liteonInquiry, liteonInq0401, 96);
-				memcpy(slotPointers[int_16]->identify, id0401, 180);
-				memcpy(slotPointers[int_16]->field92C, "LTU2 v1.0", 9);
+				slotPointers[slot]->type = 7;
+				slotPointers[slot]->subtype = 7;
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D4S        0401", 28);
+				memcpy(slotPointers[slot]->inquiry, inq0401_f, 96);
+				memcpy(slotPointers[slot]->liteonInquiry, liteonInq0401, 96);
+				memcpy(slotPointers[slot]->identify, id0401, 180);
+				memcpy(slotPointers[slot]->firmwareVersion, "LTU2 v1.0", 9);
 			}
 			else if (memcmp(img + 0x14100, ltu2Sig1071_q, 0x100) == 0)
 			{
-				slotPointers[int_16]->type = 7;
-				slotPointers[int_16]->subtype = 8;
-				memcpy(slotPointers[int_16]->osig, "PLDS    DG-16D4S        1071", 28);
-				memcpy(slotPointers[int_16]->inquiry, inq1071, 96);
-				memcpy(slotPointers[int_16]->liteonInquiry, liteonInq1071_dz, 96);
-				memcpy(slotPointers[int_16]->identify, id1071_aw, 180);
-				memcpy(slotPointers[int_16]->field92C, "LTU2 v1.0", 9);
+				slotPointers[slot]->type = 7;
+				slotPointers[slot]->subtype = 8;
+				memcpy(slotPointers[slot]->osig, "PLDS    DG-16D4S        1071", 28);
+				memcpy(slotPointers[slot]->inquiry, inq1071, 96);
+				memcpy(slotPointers[slot]->liteonInquiry, liteonInq1071_dz, 96);
+				memcpy(slotPointers[slot]->identify, id1071_aw, 180);
+				memcpy(slotPointers[slot]->firmwareVersion, "LTU2 v1.0", 9);
 			}
 			else
 				return 0;
-			slotPointers[int_16]->keyOffset = 0x1C000;
+			slotPointers[slot]->keyOffset = 0x1C000;
 			if (memcmp(keyAt1A000, img + 0x1D000, 6) == 0)
-				slotPointers[int_16]->keyOffset = 0x1A000;
+				slotPointers[slot]->keyOffset = 0x1A000;
 			else if (memcmp(keyAt1C000, img + 0x1D000, 6) == 0)
-				slotPointers[int_16]->keyOffset = 0x1C000;
+				slotPointers[slot]->keyOffset = 0x1C000;
 			else if (memcmp(keyAt1E000, img + 0x1D000, 6) == 0)
-				slotPointers[int_16]->keyOffset = 0x1E000;
+				slotPointers[slot]->keyOffset = 0x1E000;
 			else if (memcmp(keyAt1B000, img + 0x1D000, 6) == 0)
-				slotPointers[int_16]->keyOffset = 0x1B000;
-			else if (slotPointers[int_16]->type == 5 && slotPointers[int_16]->subtype == 1)
-				slotPointers[int_16]->keyOffset = 0x2A000;
-			else if (slotPointers[int_16]->type == 5 && slotPointers[int_16]->subtype == 2)
-				slotPointers[int_16]->keyOffset = 0x2A000;
-			else if (slotPointers[int_16]->type == 5 && slotPointers[int_16]->subtype == 3)
-				slotPointers[int_16]->keyOffset = 0x2A000;
-			else if (slotPointers[int_16]->type == 5 && slotPointers[int_16]->subtype == 4)
-				slotPointers[int_16]->keyOffset = 0x2A000;
-			else if (slotPointers[int_16]->type == 5 && slotPointers[int_16]->subtype == 5)
-				slotPointers[int_16]->keyOffset = 0x2A000;
-			else if (slotPointers[int_16]->type == 6 && slotPointers[int_16]->subtype == 1)
-				slotPointers[int_16]->keyOffset = 0x1EFF0;
-			else if (slotPointers[int_16]->type == 6 && slotPointers[int_16]->subtype == 2)
-				slotPointers[int_16]->keyOffset = 0x1EFF0;
-			else if (slotPointers[int_16]->type == 6 && slotPointers[int_16]->subtype == 3)
-				slotPointers[int_16]->keyOffset = 0x1EFF0;
-			else if (slotPointers[int_16]->type == 6 && slotPointers[int_16]->subtype == 4)
-				slotPointers[int_16]->keyOffset = 0x1EFF0;
-			else if (slotPointers[int_16]->type == 6 && slotPointers[int_16]->subtype == 5)
-				slotPointers[int_16]->keyOffset = 0x1EFF0;
-			else if (slotPointers[int_16]->type == 6 && slotPointers[int_16]->subtype == 6)
-				slotPointers[int_16]->keyOffset = 0x1EFF0;
-			else if (slotPointers[int_16]->type == 6 && slotPointers[int_16]->subtype == 7)
-				slotPointers[int_16]->keyOffset = 0x1EFF0;
-			else if (slotPointers[int_16]->type == 7 && slotPointers[int_16]->subtype == 1)
-				slotPointers[int_16]->keyOffset = 0x1C000;
-			else if (slotPointers[int_16]->type == 7 && slotPointers[int_16]->subtype == 2)
-				slotPointers[int_16]->keyOffset = 0x1C000;
-			else if (slotPointers[int_16]->type == 7 && slotPointers[int_16]->subtype == 3)
-				slotPointers[int_16]->keyOffset = 0x1C000;
-			else if (slotPointers[int_16]->type == 7 && slotPointers[int_16]->subtype == 4)
-				slotPointers[int_16]->keyOffset = 0x1C000;
+				slotPointers[slot]->keyOffset = 0x1B000;
+			else if (slotPointers[slot]->type == 5 && slotPointers[slot]->subtype == 1)
+				slotPointers[slot]->keyOffset = 0x2A000;
+			else if (slotPointers[slot]->type == 5 && slotPointers[slot]->subtype == 2)
+				slotPointers[slot]->keyOffset = 0x2A000;
+			else if (slotPointers[slot]->type == 5 && slotPointers[slot]->subtype == 3)
+				slotPointers[slot]->keyOffset = 0x2A000;
+			else if (slotPointers[slot]->type == 5 && slotPointers[slot]->subtype == 4)
+				slotPointers[slot]->keyOffset = 0x2A000;
+			else if (slotPointers[slot]->type == 5 && slotPointers[slot]->subtype == 5)
+				slotPointers[slot]->keyOffset = 0x2A000;
+			else if (slotPointers[slot]->type == 6 && slotPointers[slot]->subtype == 1)
+				slotPointers[slot]->keyOffset = 0x1EFF0;
+			else if (slotPointers[slot]->type == 6 && slotPointers[slot]->subtype == 2)
+				slotPointers[slot]->keyOffset = 0x1EFF0;
+			else if (slotPointers[slot]->type == 6 && slotPointers[slot]->subtype == 3)
+				slotPointers[slot]->keyOffset = 0x1EFF0;
+			else if (slotPointers[slot]->type == 6 && slotPointers[slot]->subtype == 4)
+				slotPointers[slot]->keyOffset = 0x1EFF0;
+			else if (slotPointers[slot]->type == 6 && slotPointers[slot]->subtype == 5)
+				slotPointers[slot]->keyOffset = 0x1EFF0;
+			else if (slotPointers[slot]->type == 6 && slotPointers[slot]->subtype == 6)
+				slotPointers[slot]->keyOffset = 0x1EFF0;
+			else if (slotPointers[slot]->type == 6 && slotPointers[slot]->subtype == 7)
+				slotPointers[slot]->keyOffset = 0x1EFF0;
+			else if (slotPointers[slot]->type == 7 && slotPointers[slot]->subtype == 1)
+				slotPointers[slot]->keyOffset = 0x1C000;
+			else if (slotPointers[slot]->type == 7 && slotPointers[slot]->subtype == 2)
+				slotPointers[slot]->keyOffset = 0x1C000;
+			else if (slotPointers[slot]->type == 7 && slotPointers[slot]->subtype == 3)
+				slotPointers[slot]->keyOffset = 0x1C000;
+			else if (slotPointers[slot]->type == 7 && slotPointers[slot]->subtype == 4)
+				slotPointers[slot]->keyOffset = 0x1C000;
 			else
 			{
 				hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
@@ -7889,493 +7889,493 @@ namespace JungleFlasher
 				UnhookWindowsHookEx(hForm1Hook_cv);
 				return 0;
 			}
-			slotPointers[int_16]->key[0] = img[slotPointers[int_16]->keyOffset + 0x138];
-			slotPointers[int_16]->key[1] = img[slotPointers[int_16]->keyOffset + 0xAEC];
-			slotPointers[int_16]->key[2] = img[slotPointers[int_16]->keyOffset + 0x742];
-			slotPointers[int_16]->key[3] = img[slotPointers[int_16]->keyOffset + 0x680];
-			slotPointers[int_16]->key[4] = img[slotPointers[int_16]->keyOffset + 0xECD];
-			slotPointers[int_16]->key[5] = img[slotPointers[int_16]->keyOffset + 0xB34];
-			slotPointers[int_16]->key[6] = img[slotPointers[int_16]->keyOffset + 0x83F];
-			slotPointers[int_16]->key[7] = img[slotPointers[int_16]->keyOffset + 0x725];
-			slotPointers[int_16]->key[8] = img[slotPointers[int_16]->keyOffset + 0x52A];
-			slotPointers[int_16]->key[9] = img[slotPointers[int_16]->keyOffset + 0x201];
-			slotPointers[int_16]->key[10] = img[slotPointers[int_16]->keyOffset + 0x9DF];
-			slotPointers[int_16]->key[11] = img[slotPointers[int_16]->keyOffset + 0x23];
-			slotPointers[int_16]->key[12] = img[slotPointers[int_16]->keyOffset + 0x4A0];
-			slotPointers[int_16]->key[13] = img[slotPointers[int_16]->keyOffset + 0x59A];
-			slotPointers[int_16]->key[14] = img[slotPointers[int_16]->keyOffset + 0x3FE];
-			slotPointers[int_16]->key[15] = img[slotPointers[int_16]->keyOffset + 0xF49];
-			if (slotPointers[int_16]->type == 5 && slotPointers[int_16]->subtype == 2)
-				DecryptKeySector0225(int_16);
-			if (slotPointers[int_16]->type == 5 && slotPointers[int_16]->subtype == 3)
-				DecryptKeySector0401(int_16);
-			if (slotPointers[int_16]->type == 5 && slotPointers[int_16]->subtype == 5)
-				DecryptKeySector1071(int_16);
-			if (slotPointers[int_16]->type == 6 && slotPointers[int_16]->subtype == 1)
-				DecodeLtuKey(img + 0x1EFF0, slotPointers[int_16]->key);
-			if (slotPointers[int_16]->type == 6 && slotPointers[int_16]->subtype == 2)
-				DecodeLtuKey(img + 0x1EFF0, slotPointers[int_16]->key);
-			if (slotPointers[int_16]->type == 6 && slotPointers[int_16]->subtype == 3)
-				DecodeLtuKey(img + 0x1EFF0, slotPointers[int_16]->key);
-			if (slotPointers[int_16]->type == 6 && slotPointers[int_16]->subtype == 4)
-				DecodeLtuKey(img + 0x1EFF0, slotPointers[int_16]->key);
-			if (slotPointers[int_16]->type == 6 && slotPointers[int_16]->subtype == 5)
-				DecodeLtuKey(img + 0x1EFF0, slotPointers[int_16]->key);
-			if (slotPointers[int_16]->type == 6 && slotPointers[int_16]->subtype == 6)
-				DecodeLtuKey(img + 0x1EFF0, slotPointers[int_16]->key);
-			if (slotPointers[int_16]->type == 6 && slotPointers[int_16]->subtype == 7)
-				DecodeLtuKey(img + 0x1EFF0, slotPointers[int_16]->key);
+			slotPointers[slot]->key[0] = img[slotPointers[slot]->keyOffset + 0x138];
+			slotPointers[slot]->key[1] = img[slotPointers[slot]->keyOffset + 0xAEC];
+			slotPointers[slot]->key[2] = img[slotPointers[slot]->keyOffset + 0x742];
+			slotPointers[slot]->key[3] = img[slotPointers[slot]->keyOffset + 0x680];
+			slotPointers[slot]->key[4] = img[slotPointers[slot]->keyOffset + 0xECD];
+			slotPointers[slot]->key[5] = img[slotPointers[slot]->keyOffset + 0xB34];
+			slotPointers[slot]->key[6] = img[slotPointers[slot]->keyOffset + 0x83F];
+			slotPointers[slot]->key[7] = img[slotPointers[slot]->keyOffset + 0x725];
+			slotPointers[slot]->key[8] = img[slotPointers[slot]->keyOffset + 0x52A];
+			slotPointers[slot]->key[9] = img[slotPointers[slot]->keyOffset + 0x201];
+			slotPointers[slot]->key[10] = img[slotPointers[slot]->keyOffset + 0x9DF];
+			slotPointers[slot]->key[11] = img[slotPointers[slot]->keyOffset + 0x23];
+			slotPointers[slot]->key[12] = img[slotPointers[slot]->keyOffset + 0x4A0];
+			slotPointers[slot]->key[13] = img[slotPointers[slot]->keyOffset + 0x59A];
+			slotPointers[slot]->key[14] = img[slotPointers[slot]->keyOffset + 0x3FE];
+			slotPointers[slot]->key[15] = img[slotPointers[slot]->keyOffset + 0xF49];
+			if (slotPointers[slot]->type == 5 && slotPointers[slot]->subtype == 2)
+				DecryptKeySector0225(slot);
+			if (slotPointers[slot]->type == 5 && slotPointers[slot]->subtype == 3)
+				DecryptKeySector0401(slot);
+			if (slotPointers[slot]->type == 5 && slotPointers[slot]->subtype == 5)
+				DecryptKeySector1071(slot);
+			if (slotPointers[slot]->type == 6 && slotPointers[slot]->subtype == 1)
+				DecodeLtuKey(img + 0x1EFF0, slotPointers[slot]->key);
+			if (slotPointers[slot]->type == 6 && slotPointers[slot]->subtype == 2)
+				DecodeLtuKey(img + 0x1EFF0, slotPointers[slot]->key);
+			if (slotPointers[slot]->type == 6 && slotPointers[slot]->subtype == 3)
+				DecodeLtuKey(img + 0x1EFF0, slotPointers[slot]->key);
+			if (slotPointers[slot]->type == 6 && slotPointers[slot]->subtype == 4)
+				DecodeLtuKey(img + 0x1EFF0, slotPointers[slot]->key);
+			if (slotPointers[slot]->type == 6 && slotPointers[slot]->subtype == 5)
+				DecodeLtuKey(img + 0x1EFF0, slotPointers[slot]->key);
+			if (slotPointers[slot]->type == 6 && slotPointers[slot]->subtype == 6)
+				DecodeLtuKey(img + 0x1EFF0, slotPointers[slot]->key);
+			if (slotPointers[slot]->type == 6 && slotPointers[slot]->subtype == 7)
+				DecodeLtuKey(img + 0x1EFF0, slotPointers[slot]->key);
 			if (memcmp(ix150, img + 0x13FE0, 18) == 0)
-				memcpy(slotPointers[int_16]->field92C, "iXtreme v1.50-12X", 17);
+				memcpy(slotPointers[slot]->firmwareVersion, "iXtreme v1.50-12X", 17);
 			else if (memcmp(ix151, img + 0x13FE0, 18) == 0)
-				memcpy(slotPointers[int_16]->field92C, "iXtreme v1.51-12X", 17);
+				memcpy(slotPointers[slot]->firmwareVersion, "iXtreme v1.51-12X", 17);
 			else if (memcmp(ix160, img + 0x13FE0, 18) == 0)
-				memcpy(slotPointers[int_16]->field92C, "iXtreme v1.60-12X-FINAL-DG-16D2S", 32);
+				memcpy(slotPointers[slot]->firmwareVersion, "iXtreme v1.60-12X-FINAL-DG-16D2S", 32);
 			else if (memcmp(liteonAp25, img + 0x13FE0, 18) == 0)
-				memcpy(slotPointers[int_16]->field92C, "LITEON-AP25V3.0         DG-16D2S", 32);
+				memcpy(slotPointers[slot]->firmwareVersion, "LITEON-AP25V3.0         DG-16D2S", 32);
 			else if (memcmp(ix161, img + 0x13FE0, 18) == 0)
-				memcpy(slotPointers[int_16]->field92C, "iXtreme v1.61-12X-FINAL-DG-16D2S", 32);
-			else if (slotPointers[int_16]->type == 7 && slotPointers[int_16]->subtype == 1)
-				memcpy(slotPointers[int_16]->field92C, "LTU2 v1.0", 9);
-			else if (slotPointers[int_16]->type == 7 && slotPointers[int_16]->subtype == 2)
-				memcpy(slotPointers[int_16]->field92C, "LTU2 v1.0", 9);
-			else if (slotPointers[int_16]->type == 7 && slotPointers[int_16]->subtype == 3)
-				memcpy(slotPointers[int_16]->field92C, "LTU2 v1.0", 9);
-			else if (slotPointers[int_16]->type == 7 && slotPointers[int_16]->subtype == 4)
-				memcpy(slotPointers[int_16]->field92C, "LTU2 v1.0", 9);
-			else if (slotPointers[int_16]->type == 7 && slotPointers[int_16]->subtype == 5)
-				memcpy(slotPointers[int_16]->field92C, "LTU2 v1.0", 9);
-			else if (slotPointers[int_16]->type == 7 && slotPointers[int_16]->subtype == 6)
-				memcpy(slotPointers[int_16]->field92C, "LTU2 v1.0", 9);
-			else if (slotPointers[int_16]->type == 7 && slotPointers[int_16]->subtype == 7)
-				memcpy(slotPointers[int_16]->field92C, "LTU2 v1.0", 9);
-			else if (slotPointers[int_16]->type == 7 && slotPointers[int_16]->subtype == 8)
-				memcpy(slotPointers[int_16]->field92C, "LTU2 v1.0", 9);
+				memcpy(slotPointers[slot]->firmwareVersion, "iXtreme v1.61-12X-FINAL-DG-16D2S", 32);
+			else if (slotPointers[slot]->type == 7 && slotPointers[slot]->subtype == 1)
+				memcpy(slotPointers[slot]->firmwareVersion, "LTU2 v1.0", 9);
+			else if (slotPointers[slot]->type == 7 && slotPointers[slot]->subtype == 2)
+				memcpy(slotPointers[slot]->firmwareVersion, "LTU2 v1.0", 9);
+			else if (slotPointers[slot]->type == 7 && slotPointers[slot]->subtype == 3)
+				memcpy(slotPointers[slot]->firmwareVersion, "LTU2 v1.0", 9);
+			else if (slotPointers[slot]->type == 7 && slotPointers[slot]->subtype == 4)
+				memcpy(slotPointers[slot]->firmwareVersion, "LTU2 v1.0", 9);
+			else if (slotPointers[slot]->type == 7 && slotPointers[slot]->subtype == 5)
+				memcpy(slotPointers[slot]->firmwareVersion, "LTU2 v1.0", 9);
+			else if (slotPointers[slot]->type == 7 && slotPointers[slot]->subtype == 6)
+				memcpy(slotPointers[slot]->firmwareVersion, "LTU2 v1.0", 9);
+			else if (slotPointers[slot]->type == 7 && slotPointers[slot]->subtype == 7)
+				memcpy(slotPointers[slot]->firmwareVersion, "LTU2 v1.0", 9);
+			else if (slotPointers[slot]->type == 7 && slotPointers[slot]->subtype == 8)
+				memcpy(slotPointers[slot]->firmwareVersion, "LTU2 v1.0", 9);
 			else if (memcmp(liteonLt, img + 0x1F000, 16) == 0)
 			{
 				if (memcmp(liteonIxLt, img + 0x3D4B0, 16) == 0)
-					memcpy(slotPointers[int_16]->field92C, "iXtreme LT", 10);
+					memcpy(slotPointers[slot]->firmwareVersion, "iXtreme LT", 10);
 				else if (memcmp(liteonIxLt11, img + 0x3D4B0, 16) == 0)
 				{
-					memcpy(slotPointers[int_16]->field92C, "iXtreme LT 1.1", 14);
+					memcpy(slotPointers[slot]->firmwareVersion, "iXtreme LT 1.1", 14);
 					if (img[0x1B733] == 0xB2)
 					{
-						memcpy(slotPointers[int_16]->field92C, "LT-Plus 1.1   ", 14);
+						memcpy(slotPointers[slot]->firmwareVersion, "LT-Plus 1.1   ", 14);
 						if (img[0x3D4E0] == 0x69)
 						{
-							memcpy(slotPointers[int_16]->field92C, "LT-Plus 1.9   ", 14);
+							memcpy(slotPointers[slot]->firmwareVersion, "LT-Plus 1.9   ", 14);
 							if (img[0x1F39C] == 0x50)
-								memcpy(slotPointers[int_16]->field92C, "LT-Plus 1.91  ", 14);
+								memcpy(slotPointers[slot]->firmwareVersion, "LT-Plus 1.91  ", 14);
 						}
 						if (img[0x3D000] == 0x4A)
-							memcpy(slotPointers[int_16]->field92C, "LT-Plus 2.0   ", 14);
+							memcpy(slotPointers[slot]->firmwareVersion, "LT-Plus 2.0   ", 14);
 					}
 					if (img[0x1B693] == 0x3A)
-						memcpy(slotPointers[int_16]->field92C, "LT-Plus 3.0   ", 14);
+						memcpy(slotPointers[slot]->firmwareVersion, "LT-Plus 3.0   ", 14);
 				}
 				else if (memcmp(liteonLtPlus, img + 0x3D4B0, 16) == 0)
-					memcpy(slotPointers[int_16]->field92C, "LT-Plus", 7);
+					memcpy(slotPointers[slot]->firmwareVersion, "LT-Plus", 7);
 			}
 			else if (memcmp(stockLiteon1, img + 0x13FE0, 18) == 0)
-				memcpy(slotPointers[int_16]->field92C, "Stock", 5);
+				memcpy(slotPointers[slot]->firmwareVersion, "Stock", 5);
 			else if (memcmp(stockLiteon2, img + 0x13FE0, 18) == 0)
-				memcpy(slotPointers[int_16]->field92C, "Stock", 5);
+				memcpy(slotPointers[slot]->firmwareVersion, "Stock", 5);
 			else if (memcmp(stockLiteon3, img + 0x13FE0, 18) == 0)
-				memcpy(slotPointers[int_16]->field92C, "Stock", 5);
+				memcpy(slotPointers[slot]->firmwareVersion, "Stock", 5);
 			else if (memcmp(stockLiteon4, img + 0x13FE0, 18) == 0)
-				memcpy(slotPointers[int_16]->field92C, "Stock", 5);
+				memcpy(slotPointers[slot]->firmwareVersion, "Stock", 5);
 			else if (memcmp(stockLiteon5, img + 0x13FE0, 18) == 0)
-				memcpy(slotPointers[int_16]->field92C, "Stock", 5);
+				memcpy(slotPointers[slot]->firmwareVersion, "Stock", 5);
 			else if (memcmp(stockLiteon6, img + 0x13FE0, 18) == 0)
-				memcpy(slotPointers[int_16]->field92C, "Stock", 5);
+				memcpy(slotPointers[slot]->firmwareVersion, "Stock", 5);
 			else if (memcmp(stockLiteon7, img + 0x13FE0, 18) == 0)
-				memcpy(slotPointers[int_16]->field92C, "Stock", 5);
+				memcpy(slotPointers[slot]->firmwareVersion, "Stock", 5);
 			else if (memcmp(liteonLtPlus2, img + 0x243E0, 16) == 0)
-				memcpy(slotPointers[int_16]->field92C, "LT-Plus", 7);
+				memcpy(slotPointers[slot]->firmwareVersion, "LT-Plus", 7);
 			else if (memcmp(liteonStock, img + 0x243E0, 16) == 0)
-				memcpy(slotPointers[int_16]->field92C, "Stock", 5);
+				memcpy(slotPointers[slot]->firmwareVersion, "Stock", 5);
 			else if (memcmp(liteonLt19, img + 0x243E0, 16) == 0)
 			{
-				memcpy(slotPointers[int_16]->field92C, "LT-Plus 1.9", 11);
+				memcpy(slotPointers[slot]->firmwareVersion, "LT-Plus 1.9", 11);
 				if (img[0x2FD77] == 0xF7 && img[0x2FD78] == 0x53)
-					memcpy(slotPointers[int_16]->field92C, "LT-Plus 1.91", 12);
+					memcpy(slotPointers[slot]->firmwareVersion, "LT-Plus 1.91", 12);
 				if (img[0x2FDEF] == 0xFF && img[0x2FDF0] == 0xD0)
-					memcpy(slotPointers[int_16]->field92C, "LT-Plus 1.92  ", 14);
+					memcpy(slotPointers[slot]->firmwareVersion, "LT-Plus 1.92  ", 14);
 				if (img[0x3F0BB] == 0x12 && img[0x3F0BC] == 0xBE)
-					memcpy(slotPointers[int_16]->field92C, "LT-Plus 2.0   ", 14);
+					memcpy(slotPointers[slot]->firmwareVersion, "LT-Plus 2.0   ", 14);
 				if (img[0x2D577] == 0x76 && img[0x2D578] == 0xFB)
-					memcpy(slotPointers[int_16]->field92C, "LT-Plus 3.0   ", 14);
+					memcpy(slotPointers[slot]->firmwareVersion, "LT-Plus 3.0   ", 14);
 				if (img[0x2D0DD] == 0x10 && img[0x2D0DE] == 0x89)
-					memcpy(slotPointers[int_16]->field92C, "LT-Plus 3.0   ", 14);
+					memcpy(slotPointers[slot]->firmwareVersion, "LT-Plus 3.0   ", 14);
 			}
-			if (memcmp(slotPointers[1]->field92C, "iXtreme LT", 10) == 0 && slotPointers[1]->type == 4)
+			if (memcmp(slotPointers[1]->firmwareVersion, "iXtreme LT", 10) == 0 && slotPointers[1]->type == 4)
 			{
 				memcpy(img + 0x13E00, spoofBlockLt_q, 0x114);
-				memset(slotPointers[int_16]->spoofOsig, 0, 32);
+				memset(slotPointers[slot]->spoofOsig, 0, 32);
 				for (k = 0; k < 20; k++)
 				{
-					slotPointers[int_16]->inquiry[k + 42] = img[k + 0x1FF00];
-					slotPointers[int_16]->identify[k + 20] = img[k + 0x1FF00];
+					slotPointers[slot]->inquiry[k + 42] = img[k + 0x1FF00];
+					slotPointers[slot]->identify[k + 20] = img[k + 0x1FF00];
 				}
 				for (k = 0; k < 2; k++)
 				{
-					slotPointers[int_16]->inquiry[k + 38] = img[k + 0x1FF28];
-					slotPointers[int_16]->inquiry[k + 40] = img[k + 0x1FF4C];
+					slotPointers[slot]->inquiry[k + 38] = img[k + 0x1FF28];
+					slotPointers[slot]->inquiry[k + 40] = img[k + 0x1FF4C];
 				}
 			}
-			else if (memcmp(slotPointers[1]->field92C, "LT-Plus", 7) == 0 && slotPointers[1]->type == 4)
+			else if (memcmp(slotPointers[1]->firmwareVersion, "LT-Plus", 7) == 0 && slotPointers[1]->type == 4)
 			{
 				memcpy(img + 0x13E00, spoofBlockLt_q, 0x114);
-				memset(slotPointers[int_16]->spoofOsig, 0, 32);
+				memset(slotPointers[slot]->spoofOsig, 0, 32);
 				for (k = 0; k < 20; k++)
 				{
-					slotPointers[int_16]->inquiry[k + 42] = img[k + 0x1FF00];
-					slotPointers[int_16]->identify[k + 20] = img[k + 0x1FF00];
+					slotPointers[slot]->inquiry[k + 42] = img[k + 0x1FF00];
+					slotPointers[slot]->identify[k + 20] = img[k + 0x1FF00];
 				}
 				for (k = 0; k < 2; k++)
 				{
-					slotPointers[int_16]->inquiry[k + 38] = img[k + 0x1FF28];
-					slotPointers[int_16]->inquiry[k + 40] = img[k + 0x1FF4C];
+					slotPointers[slot]->inquiry[k + 38] = img[k + 0x1FF28];
+					slotPointers[slot]->inquiry[k + 40] = img[k + 0x1FF4C];
 				}
 			}
 			else if (memcmp(spoofMs25_bz, img + 0x13E00, 0x114) == 0)
 			{
-				memcpy(slotPointers[int_16]->spoofOsig, "TSSTcorpDVD-ROM TS-H943Ams25", 28);
-				memcpy(slotPointers[int_16]->inquiry, inqMs25_dp, 96);
-				memcpy(slotPointers[int_16]->identify, idMs25_ks, 180);
+				memcpy(slotPointers[slot]->spoofOsig, "TSSTcorpDVD-ROM TS-H943Ams25", 28);
+				memcpy(slotPointers[slot]->inquiry, inqMs25_dp, 96);
+				memcpy(slotPointers[slot]->identify, idMs25_ks, 180);
 			}
 			else if (memcmp(spoofMs28, img + 0x13E00, 0x114) == 0)
 			{
-				memcpy(slotPointers[int_16]->spoofOsig, "TSSTcorpDVD-ROM TS-H943Ams28", 28);
-				memcpy(slotPointers[int_16]->inquiry, inqMs28_de, 96);
-				memcpy(slotPointers[int_16]->identify, idMs28_r, 180);
+				memcpy(slotPointers[slot]->spoofOsig, "TSSTcorpDVD-ROM TS-H943Ams28", 28);
+				memcpy(slotPointers[slot]->inquiry, inqMs28_de, 96);
+				memcpy(slotPointers[slot]->identify, idMs28_r, 180);
 			}
 			else if (memcmp(spoofSata6243_fp, img + 0x13E00, 0x114) == 0)
 			{
-				memcpy(slotPointers[int_16]->spoofOsig, "SATA    DVD-ROM         6243", 28);
-				memcpy(slotPointers[int_16]->inquiry, inqSata6243_l, 96);
-				memcpy(slotPointers[int_16]->identify, idSata6243_by, 180);
+				memcpy(slotPointers[slot]->spoofOsig, "SATA    DVD-ROM         6243", 28);
+				memcpy(slotPointers[slot]->inquiry, inqSata6243_l, 96);
+				memcpy(slotPointers[slot]->identify, idSata6243_by, 180);
 			}
 			else if (memcmp(spoofVad6038_qw, img + 0x13E00, 0x114) == 0)
 			{
-				memcpy(slotPointers[int_16]->spoofOsig, "PBDS    VAD6038-64930C      ", 28);
-				memcpy(slotPointers[int_16]->inquiry, inqVad6038_an, 96);
-				memcpy(slotPointers[int_16]->identify, idVad6038_n, 180);
+				memcpy(slotPointers[slot]->spoofOsig, "PBDS    VAD6038-64930C      ", 28);
+				memcpy(slotPointers[slot]->inquiry, inqVad6038_an, 96);
+				memcpy(slotPointers[slot]->identify, idVad6038_n, 180);
 			}
 			else if (memcmp(spoofGdr0032_f, img + 0x13E00, 0x114) == 0)
 			{
-				memcpy(slotPointers[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0032", 28);
-				memcpy(slotPointers[int_16]->inquiry, inqGdr0032_ev, 96);
-				memcpy(slotPointers[int_16]->identify, idGdr0032_j, 180);
+				memcpy(slotPointers[slot]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0032", 28);
+				memcpy(slotPointers[slot]->inquiry, inqGdr0032_ev, 96);
+				memcpy(slotPointers[slot]->identify, idGdr0032_j, 180);
 			}
 			else if (memcmp(spoofGdr0036_x, img + 0x13E00, 0x114) == 0)
 			{
-				memcpy(slotPointers[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0036", 28);
-				memcpy(slotPointers[int_16]->inquiry, inqGdr0036_ay, 96);
-				memcpy(slotPointers[int_16]->identify, idGdr0036_w, 180);
+				memcpy(slotPointers[slot]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0036", 28);
+				memcpy(slotPointers[slot]->inquiry, inqGdr0036_ay, 96);
+				memcpy(slotPointers[slot]->identify, idGdr0036_w, 180);
 			}
 			else if (memcmp(spoofGdr0040_w, img + 0x13E00, 0x114) == 0)
 			{
-				memcpy(slotPointers[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0040", 28);
-				memcpy(slotPointers[int_16]->inquiry, inqGdr0040_b, 96);
-				memcpy(slotPointers[int_16]->identify, idGdr0040_is, 180);
+				memcpy(slotPointers[slot]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0040", 28);
+				memcpy(slotPointers[slot]->inquiry, inqGdr0040_b, 96);
+				memcpy(slotPointers[slot]->identify, idGdr0040_is, 180);
 			}
 			else if (memcmp(spoofGdr0046_rt, img + 0x13E00, 0x114) == 0)
 			{
-				memcpy(slotPointers[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0046", 28);
-				memcpy(slotPointers[int_16]->inquiry, inqGdr0046_j, 96);
-				memcpy(slotPointers[int_16]->identify, idGdr0046_fl, 180);
+				memcpy(slotPointers[slot]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0046", 28);
+				memcpy(slotPointers[slot]->inquiry, inqGdr0046_j, 96);
+				memcpy(slotPointers[slot]->identify, idGdr0046_fl, 180);
 			}
 			else if (memcmp(spoofGdr0047_u, img + 0x13E00, 0x114) == 0)
 			{
-				memcpy(slotPointers[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0047", 28);
-				memcpy(slotPointers[int_16]->inquiry, inqGdr0047_t, 96);
-				memcpy(slotPointers[int_16]->identify, idGdr0047_k, 180);
+				memcpy(slotPointers[slot]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0047", 28);
+				memcpy(slotPointers[slot]->inquiry, inqGdr0047_t, 96);
+				memcpy(slotPointers[slot]->identify, idGdr0047_k, 180);
 			}
 			else if (memcmp(spoofGdr0058_bs, img + 0x13E00, 0x114) == 0)
 			{
-				memcpy(slotPointers[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0058", 28);
-				memcpy(slotPointers[int_16]->inquiry, inqGdr0058_bm, 96);
-				memcpy(slotPointers[int_16]->identify, idGdr0058_aj, 180);
+				memcpy(slotPointers[slot]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0058", 28);
+				memcpy(slotPointers[slot]->inquiry, inqGdr0058_bm, 96);
+				memcpy(slotPointers[slot]->identify, idGdr0058_aj, 180);
 			}
 			else if (memcmp(spoofGdr0059_f, img + 0x13E00, 0x114) == 0)
 			{
-				memcpy(slotPointers[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0059", 28);
-				memcpy(slotPointers[int_16]->inquiry, inqGdr0059, 96);
-				memcpy(slotPointers[int_16]->identify, idGdr0059_r, 180);
+				memcpy(slotPointers[slot]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0059", 28);
+				memcpy(slotPointers[slot]->inquiry, inqGdr0059, 96);
+				memcpy(slotPointers[slot]->identify, idGdr0059_r, 180);
 			}
 			else if (memcmp(spoofGdr0078_k, img + 0x13E00, 0x114) == 0)
 			{
-				memcpy(slotPointers[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0078", 28);
-				memcpy(slotPointers[int_16]->inquiry, inqGdr0078_m, 96);
-				memcpy(slotPointers[int_16]->identify, idGdr0078_i, 180);
+				memcpy(slotPointers[slot]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0078", 28);
+				memcpy(slotPointers[slot]->inquiry, inqGdr0078_m, 96);
+				memcpy(slotPointers[slot]->identify, idGdr0078_i, 180);
 			}
 			else if (memcmp(spoofGdr0079_y, img + 0x13E00, 0x114) == 0)
 			{
-				memcpy(slotPointers[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0079", 28);
-				memcpy(slotPointers[int_16]->inquiry, inqGdr0079_ah, 96);
-				memcpy(slotPointers[int_16]->identify, idGdr0079_m, 180);
+				memcpy(slotPointers[slot]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0079", 28);
+				memcpy(slotPointers[slot]->inquiry, inqGdr0079_ah, 96);
+				memcpy(slotPointers[slot]->identify, idGdr0079_m, 180);
 			}
 			else
 			{
-				memset(slotPointers[int_16]->spoofOsig, 0, 32);
-				if (slotPointers[int_16]->type == 4)
+				memset(slotPointers[slot]->spoofOsig, 0, 32);
+				if (slotPointers[slot]->type == 4)
 				{
 					for (k = 0; k < 20; k++)
 					{
-						slotPointers[int_16]->inquiry[k + 42] = img[k + 0x1FF00];
-						slotPointers[int_16]->identify[k + 20] = img[k + 0x1FF00];
+						slotPointers[slot]->inquiry[k + 42] = img[k + 0x1FF00];
+						slotPointers[slot]->identify[k + 20] = img[k + 0x1FF00];
 					}
 					for (k = 0; k < 2; k++)
 					{
-						slotPointers[int_16]->inquiry[k + 38] = img[k + 0x1FF28];
-						slotPointers[int_16]->inquiry[k + 40] = img[k + 0x1FF4C];
+						slotPointers[slot]->inquiry[k + 38] = img[k + 0x1FF28];
+						slotPointers[slot]->inquiry[k + 40] = img[k + 0x1FF4C];
 					}
 				}
-				else if (slotPointers[int_16]->type == 5)
+				else if (slotPointers[slot]->type == 5)
 				{
 					for (k = 0; k < 20; k++)
 					{
-						slotPointers[int_16]->inquiry[k + 96] = img[k + 0x1FF00];
-						slotPointers[int_16]->identify[k + 20] = img[k + 0x1FF00];
+						slotPointers[slot]->inquiry[k + 96] = img[k + 0x1FF00];
+						slotPointers[slot]->identify[k + 20] = img[k + 0x1FF00];
 					}
 					for (k = 0; k < 2; k++)
 					{
-						slotPointers[int_16]->inquiry[k + 52] = img[k + 0x1FF28];
-						slotPointers[int_16]->inquiry[k + 54] = img[k + 0x1FF4C];
+						slotPointers[slot]->inquiry[k + 52] = img[k + 0x1FF28];
+						slotPointers[slot]->inquiry[k + 54] = img[k + 0x1FF4C];
 					}
 				}
-				else if (slotPointers[int_16]->type == 6)
+				else if (slotPointers[slot]->type == 6)
 				{
-					if (slotPointers[int_16]->subtype == 1 || slotPointers[int_16]->subtype == 2 || slotPointers[int_16]->subtype == 5 || slotPointers[int_16]->subtype == 6 || slotPointers[int_16]->subtype == 7)
+					if (slotPointers[slot]->subtype == 1 || slotPointers[slot]->subtype == 2 || slotPointers[slot]->subtype == 5 || slotPointers[slot]->subtype == 6 || slotPointers[slot]->subtype == 7)
 					{
 						for (k = 0; k < 20; k++)
-							slotPointers[int_16]->inquiry[k + 96] = img[k + 0x3FF00];
+							slotPointers[slot]->inquiry[k + 96] = img[k + 0x3FF00];
 						for (k = 0; k < 20; k += 2)
 						{
-							slotPointers[int_16]->identify[k + 20] = img[k + 0x3FF01];
-							slotPointers[int_16]->identify[k + 21] = img[k + 0x3FF00];
+							slotPointers[slot]->identify[k + 20] = img[k + 0x3FF01];
+							slotPointers[slot]->identify[k + 21] = img[k + 0x3FF00];
 						}
 						for (k = 0; k < 2; k++)
 						{
-							slotPointers[int_16]->inquiry[k + 52] = img[k + 0x3FF28];
-							slotPointers[int_16]->inquiry[k + 54] = img[k + 0x3FF4C];
+							slotPointers[slot]->inquiry[k + 52] = img[k + 0x3FF28];
+							slotPointers[slot]->inquiry[k + 54] = img[k + 0x3FF4C];
 						}
 					}
 					else
 					{
 						for (k = 0; k < 20; k++)
-							slotPointers[int_16]->inquiry[k + 96] = img[k + 0x3FF00];
+							slotPointers[slot]->inquiry[k + 96] = img[k + 0x3FF00];
 					}
 				}
-				else if (slotPointers[int_16]->type == 7)
+				else if (slotPointers[slot]->type == 7)
 				{
-					if (slotPointers[int_16]->subtype == 1 || slotPointers[int_16]->subtype == 2)
+					if (slotPointers[slot]->subtype == 1 || slotPointers[slot]->subtype == 2)
 					{
 						for (k = 0; k < 20; k++)
-							slotPointers[int_16]->inquiry[k + 96] = img[k + 0x1FF00];
+							slotPointers[slot]->inquiry[k + 96] = img[k + 0x1FF00];
 						for (k = 0; k < 20; k += 2)
 						{
-							slotPointers[int_16]->identify[k + 20] = img[k + 0x1FF01];
-							slotPointers[int_16]->identify[k + 21] = img[k + 0x1FF00];
+							slotPointers[slot]->identify[k + 20] = img[k + 0x1FF01];
+							slotPointers[slot]->identify[k + 21] = img[k + 0x1FF00];
 						}
 						for (k = 0; k < 2; k++)
 						{
-							slotPointers[int_16]->inquiry[k + 52] = img[k + 0x1FF28];
-							slotPointers[int_16]->inquiry[k + 54] = img[k + 0x1FF4C];
+							slotPointers[slot]->inquiry[k + 52] = img[k + 0x1FF28];
+							slotPointers[slot]->inquiry[k + 54] = img[k + 0x1FF4C];
 						}
 					}
 					else
 					{
 						for (k = 0; k < 20; k++)
-							slotPointers[int_16]->inquiry[k + 96] = img[k + 0x1FF00];
+							slotPointers[slot]->inquiry[k + 96] = img[k + 0x1FF00];
 					}
 				}
 			}
-			memcpy(slotPointers[int_16]->serial, img + 0x1FF00, 224);
-			slotPointers[int_16]->serialOffset = 0x1FF00;
-			if (slotPointers[int_16]->type == 6)
+			memcpy(slotPointers[slot]->serial, img + 0x1FF00, 224);
+			slotPointers[slot]->serialOffset = 0x1FF00;
+			if (slotPointers[slot]->type == 6)
 			{
-				memcpy(slotPointers[int_16]->serial, img + 0x3FF00, 0x100);
-				slotPointers[int_16]->serialOffset = 0x3FF00;
+				memcpy(slotPointers[slot]->serial, img + 0x3FF00, 0x100);
+				slotPointers[slot]->serialOffset = 0x3FF00;
 			}
-			if (slotPointers[int_16]->type == 7)
+			if (slotPointers[slot]->type == 7)
 			{
-				memcpy(slotPointers[int_16]->serial, img + 0x1FF00, 80);
-				slotPointers[int_16]->serialOffset = 0x1FF00;
+				memcpy(slotPointers[slot]->serial, img + 0x1FF00, 80);
+				slotPointers[slot]->serialOffset = 0x1FF00;
 			}
 		}
-		img = (unsigned char*)slotPointers[int_16]->spoofOsig;
-		if (memcmp(slotPointers[int_16]->spoofOsig, "TSSTcorpDVD-ROM TS-H943Ams25", 28) == 0)
+		img = (unsigned char*)slotPointers[slot]->spoofOsig;
+		if (memcmp(slotPointers[slot]->spoofOsig, "TSSTcorpDVD-ROM TS-H943Ams25", 28) == 0)
 		{
-			slotPointers[int_16]->spoofType = 1;
-			slotPointers[int_16]->spoofSubtype = 1;
+			slotPointers[slot]->spoofType = 1;
+			slotPointers[slot]->spoofSubtype = 1;
 		}
-		else if (memcmp(slotPointers[int_16]->spoofOsig, "TSSTcorpDVD-ROM TS-H943Ams28", 28) == 0)
+		else if (memcmp(slotPointers[slot]->spoofOsig, "TSSTcorpDVD-ROM TS-H943Ams28", 28) == 0)
 		{
-			slotPointers[int_16]->spoofType = 1;
-			slotPointers[int_16]->spoofSubtype = 2;
+			slotPointers[slot]->spoofType = 1;
+			slotPointers[slot]->spoofSubtype = 2;
 		}
-		else if (memcmp(slotPointers[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0032", 28) == 0)
+		else if (memcmp(slotPointers[slot]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0032", 28) == 0)
 		{
-			slotPointers[int_16]->spoofType = 2;
-			slotPointers[int_16]->spoofSubtype = 1;
+			slotPointers[slot]->spoofType = 2;
+			slotPointers[slot]->spoofSubtype = 1;
 		}
-		else if (memcmp(slotPointers[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0036", 28) == 0)
+		else if (memcmp(slotPointers[slot]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0036", 28) == 0)
 		{
-			slotPointers[int_16]->spoofType = 2;
-			slotPointers[int_16]->spoofSubtype = 2;
+			slotPointers[slot]->spoofType = 2;
+			slotPointers[slot]->spoofSubtype = 2;
 		}
-		else if (memcmp(slotPointers[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0040", 28) == 0)
+		else if (memcmp(slotPointers[slot]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0040", 28) == 0)
 		{
-			slotPointers[int_16]->spoofType = 2;
-			slotPointers[int_16]->spoofSubtype = 3;
+			slotPointers[slot]->spoofType = 2;
+			slotPointers[slot]->spoofSubtype = 3;
 		}
-		else if (memcmp(slotPointers[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0046", 28) == 0)
+		else if (memcmp(slotPointers[slot]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0046", 28) == 0)
 		{
-			slotPointers[int_16]->spoofType = 2;
-			slotPointers[int_16]->spoofSubtype = 4;
+			slotPointers[slot]->spoofType = 2;
+			slotPointers[slot]->spoofSubtype = 4;
 		}
-		else if (memcmp(slotPointers[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0047", 28) == 0)
+		else if (memcmp(slotPointers[slot]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0047", 28) == 0)
 		{
-			slotPointers[int_16]->spoofType = 2;
-			slotPointers[int_16]->spoofSubtype = 5;
+			slotPointers[slot]->spoofType = 2;
+			slotPointers[slot]->spoofSubtype = 5;
 		}
-		else if (memcmp(slotPointers[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0058", 28) == 0)
+		else if (memcmp(slotPointers[slot]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0058", 28) == 0)
 		{
-			slotPointers[int_16]->spoofType = 2;
-			slotPointers[int_16]->spoofSubtype = 6;
+			slotPointers[slot]->spoofType = 2;
+			slotPointers[slot]->spoofSubtype = 6;
 		}
-		else if (memcmp(slotPointers[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0059", 28) == 0)
+		else if (memcmp(slotPointers[slot]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0059", 28) == 0)
 		{
-			slotPointers[int_16]->spoofType = 2;
-			slotPointers[int_16]->spoofSubtype = 7;
+			slotPointers[slot]->spoofType = 2;
+			slotPointers[slot]->spoofSubtype = 7;
 		}
-		else if (memcmp(slotPointers[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0078", 28) == 0)
+		else if (memcmp(slotPointers[slot]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0078", 28) == 0)
 		{
-			slotPointers[int_16]->spoofType = 2;
-			slotPointers[int_16]->spoofSubtype = 8;
+			slotPointers[slot]->spoofType = 2;
+			slotPointers[slot]->spoofSubtype = 8;
 		}
-		else if (memcmp(slotPointers[int_16]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0079", 28) == 0)
+		else if (memcmp(slotPointers[slot]->spoofOsig, "HL-DT-STDVD-ROM GDR3120L0079", 28) == 0)
 		{
-			slotPointers[int_16]->spoofType = 2;
-			slotPointers[int_16]->spoofSubtype = 12;
+			slotPointers[slot]->spoofType = 2;
+			slotPointers[slot]->spoofSubtype = 12;
 		}
-		else if (memcmp(slotPointers[int_16]->spoofOsig, "SATA    DVD-ROM         6243", 28) == 0)
+		else if (memcmp(slotPointers[slot]->spoofOsig, "SATA    DVD-ROM         6243", 28) == 0)
 		{
-			slotPointers[int_16]->spoofType = 3;
-			slotPointers[int_16]->spoofSubtype = 1;
+			slotPointers[slot]->spoofType = 3;
+			slotPointers[slot]->spoofSubtype = 1;
 		}
-		else if (memcmp(slotPointers[int_16]->spoofOsig, "PBDS    VAD6038-64930C      ", 28) == 0)
+		else if (memcmp(slotPointers[slot]->spoofOsig, "PBDS    VAD6038-64930C      ", 28) == 0)
 		{
-			slotPointers[int_16]->spoofType = 3;
-			slotPointers[int_16]->spoofSubtype = 2;
+			slotPointers[slot]->spoofType = 3;
+			slotPointers[slot]->spoofSubtype = 2;
 		}
-		else if (memcmp(slotPointers[int_16]->spoofOsig, "PLDS    DG-16D2S        7485", 28) == 0)
+		else if (memcmp(slotPointers[slot]->spoofOsig, "PLDS    DG-16D2S        7485", 28) == 0)
 		{
-			slotPointers[int_16]->spoofType = 4;
-			slotPointers[int_16]->spoofSubtype = 1;
+			slotPointers[slot]->spoofType = 4;
+			slotPointers[slot]->spoofSubtype = 1;
 		}
-		else if (memcmp(slotPointers[int_16]->spoofOsig, "PLDS    DG-16D2S        8385", 28) == 0)
+		else if (memcmp(slotPointers[slot]->spoofOsig, "PLDS    DG-16D2S        8385", 28) == 0)
 		{
-			slotPointers[int_16]->spoofType = 4;
-			slotPointers[int_16]->spoofSubtype = 2;
+			slotPointers[slot]->spoofType = 4;
+			slotPointers[slot]->spoofSubtype = 2;
 		}
-		else if (memcmp(slotPointers[int_16]->spoofOsig, "PLDS    DG-16D2S        9345", 28) == 0)
+		else if (memcmp(slotPointers[slot]->spoofOsig, "PLDS    DG-16D2S        9345", 28) == 0)
 		{
-			slotPointers[int_16]->spoofType = 4;
-			slotPointers[int_16]->spoofSubtype = 4;
+			slotPointers[slot]->spoofType = 4;
+			slotPointers[slot]->spoofSubtype = 4;
 		}
-		else if (memcmp(slotPointers[int_16]->spoofOsig, "PLDS    DG-16D2S        0251", 28) == 0)
+		else if (memcmp(slotPointers[slot]->spoofOsig, "PLDS    DG-16D2S        0251", 28) == 0)
 		{
-			slotPointers[int_16]->spoofType = 4;
-			slotPointers[int_16]->spoofSubtype = 5;
+			slotPointers[slot]->spoofType = 4;
+			slotPointers[slot]->spoofSubtype = 5;
 		}
-		else if (memcmp(slotPointers[int_16]->spoofOsig, "PLDS    DG-16D4S        9504", 28) == 0)
+		else if (memcmp(slotPointers[slot]->spoofOsig, "PLDS    DG-16D4S        9504", 28) == 0)
 		{
-			slotPointers[int_16]->spoofType = 5;
-			slotPointers[int_16]->spoofSubtype = 1;
+			slotPointers[slot]->spoofType = 5;
+			slotPointers[slot]->spoofSubtype = 1;
 		}
-		else if (memcmp(slotPointers[int_16]->spoofOsig, "PLDS    DG-16D4S        0225", 28) == 0)
+		else if (memcmp(slotPointers[slot]->spoofOsig, "PLDS    DG-16D4S        0225", 28) == 0)
 		{
-			slotPointers[int_16]->spoofType = 5;
-			slotPointers[int_16]->spoofSubtype = 2;
+			slotPointers[slot]->spoofType = 5;
+			slotPointers[slot]->spoofSubtype = 2;
 		}
-		else if (memcmp(slotPointers[int_16]->spoofOsig, "PLDS    DG-16D4S        0401", 28) == 0)
+		else if (memcmp(slotPointers[slot]->spoofOsig, "PLDS    DG-16D4S        0401", 28) == 0)
 		{
-			slotPointers[int_16]->spoofType = 5;
-			slotPointers[int_16]->spoofSubtype = 3;
+			slotPointers[slot]->spoofType = 5;
+			slotPointers[slot]->spoofSubtype = 3;
 		}
-		else if (memcmp(slotPointers[int_16]->spoofOsig, "PLDS    DG-16D4S        0272", 28) == 0)
+		else if (memcmp(slotPointers[slot]->spoofOsig, "PLDS    DG-16D4S        0272", 28) == 0)
 		{
-			slotPointers[int_16]->spoofType = 5;
-			slotPointers[int_16]->spoofSubtype = 4;
+			slotPointers[slot]->spoofType = 5;
+			slotPointers[slot]->spoofSubtype = 4;
 		}
-		else if (memcmp(slotPointers[int_16]->spoofOsig, "PLDS    DG-16D5S        1175", 28) == 0)
+		else if (memcmp(slotPointers[slot]->spoofOsig, "PLDS    DG-16D5S        1175", 28) == 0)
 		{
-			slotPointers[int_16]->spoofType = 6;
-			slotPointers[int_16]->spoofSubtype = 1;
+			slotPointers[slot]->spoofType = 6;
+			slotPointers[slot]->spoofSubtype = 1;
 		}
-		else if (memcmp(slotPointers[int_16]->spoofOsig, "PLDS    DG-16D5S        1532", 28) == 0)
+		else if (memcmp(slotPointers[slot]->spoofOsig, "PLDS    DG-16D5S        1532", 28) == 0)
 		{
-			slotPointers[int_16]->spoofType = 6;
-			slotPointers[int_16]->spoofSubtype = 2;
+			slotPointers[slot]->spoofType = 6;
+			slotPointers[slot]->spoofSubtype = 2;
 		}
-		else if (memcmp(slotPointers[int_16]->spoofOsig, "HL-DT-STDVD-ROM DL10N   0500", 28) == 0)
+		else if (memcmp(slotPointers[slot]->spoofOsig, "HL-DT-STDVD-ROM DL10N   0500", 28) == 0)
 		{
-			slotPointers[int_16]->spoofType = 8;
-			slotPointers[int_16]->spoofSubtype = 1;
+			slotPointers[slot]->spoofType = 8;
+			slotPointers[slot]->spoofSubtype = 1;
 		}
-		else if (memcmp(slotPointers[int_16]->spoofOsig, "HL-DT-STDVD-ROM DL10N   0502", 28) == 0)
+		else if (memcmp(slotPointers[slot]->spoofOsig, "HL-DT-STDVD-ROM DL10N   0502", 28) == 0)
 		{
-			slotPointers[int_16]->spoofType = 8;
-			slotPointers[int_16]->spoofSubtype = 2;
+			slotPointers[slot]->spoofType = 8;
+			slotPointers[slot]->spoofSubtype = 2;
 		}
-		if (memcmp(slotPointers[int_16]->osig, slotPointers[int_16]->spoofOsig, 28) == 0)
+		if (memcmp(slotPointers[slot]->osig, slotPointers[slot]->spoofOsig, 28) == 0)
 		{
-			memset(slotPointers[int_16]->spoofOsig, 0, 32);
-			slotPointers[int_16]->spoofType = 0;
-			slotPointers[int_16]->spoofSubtype = 0;
+			memset(slotPointers[slot]->spoofOsig, 0, 32);
+			slotPointers[slot]->spoofType = 0;
+			slotPointers[slot]->spoofSubtype = 0;
 		}
-		sprintf(buf, "%04X", slotPointers[int_16]->keyOffset);
+		sprintf(buf, "%04X", slotPointers[slot]->keyOffset);
 		offset = "0x";
 		offset = String::Concat(offset, new String(buf));
-		if (slotPointers[int_16]->keyOffset == 0x1C000 || slotPointers[int_16]->keyOffset == 0x1E000 || slotPointers[int_16]->keyOffset == 0x1B000
-			|| slotPointers[int_16]->keyOffset == 0x1A000 || slotPointers[int_16]->keyOffset == 0x2A000)
+		if (slotPointers[slot]->keyOffset == 0x1C000 || slotPointers[slot]->keyOffset == 0x1E000 || slotPointers[slot]->keyOffset == 0x1B000
+			|| slotPointers[slot]->keyOffset == 0x1A000 || slotPointers[slot]->keyOffset == 0x2A000)
 			offset = "n/a";
 		keyText = S"";
 		sprintf(buf, "");
 		for (j = 0; j < 16; j++)
-			sprintf(buf, "%s%.2X", buf, slotPointers[int_16]->key[j]);
+			sprintf(buf, "%s%.2X", buf, slotPointers[slot]->key[j]);
 		keyText = String::Concat(keyText, new String(buf));
 		logTextBox->AppendText(String::Concat(S"Drive key @ ", offset, S" ", keyText, S"\r\n"));
 		osigText = S"";
 		sprintf(buf, "");
-		sprintf(buf, slotPointers[int_16]->osig);
+		sprintf(buf, slotPointers[slot]->osig);
 		osigText = String::Concat(osigText, new String(buf));
 		logTextBox->AppendText(String::Concat(S"Firmware Osig: [", osigText, S"]", S"\r\n"));
-		if (slotPointers[int_16]->spoofType != 0)
+		if (slotPointers[slot]->spoofType != 0)
 		{
 			spoofText = S"";
 			sprintf(buf, "");
-			sprintf(buf, slotPointers[int_16]->spoofOsig);
+			sprintf(buf, slotPointers[slot]->spoofOsig);
 			spoofText = String::Concat(spoofText, new String(buf));
 			logTextBox->AppendText(String::Concat(S"Spoofed As:", S"    [", spoofText, S"]", S"\r\n"));
 		}
 		return 1;
 	}
-	private: unsigned int PermuteWordBits(unsigned int uint_0, int* pInt_0);
-	private: unsigned char PermuteByteBits(unsigned char byte_0, int* pInt_0)
+	private: unsigned int PermuteWordBits(unsigned int value, int* perm);
+	private: unsigned char PermuteByteBits(unsigned char value, int* perm)
 	{
 		char result = 0;
 		for (int i = 0; i < 8; i++)
 		{
-			char bit = (byte_0 & (1 << pInt_0[i])) >> pInt_0[i];
+			char bit = (value & (1 << perm[i])) >> perm[i];
 			result = (result << 1) | bit;
 		}
 		return result;
 	}
-	private: void DecodeLtuKey(unsigned char* pByte_0, unsigned char* pByte_1)
+	private: void DecodeLtuKey(unsigned char* src, unsigned char* dest)
 	{
 		int perm[8] = {5, 4, 1, 0, 7, 6, 3, 2};
 		unsigned char key[16] = {0x6F, 0x9F, 0xA3, 0xBF, 0x3A, 0x23, 0xBB, 0xAD, 0x6F, 0x3B, 0xEE, 0xFE, 0x2D, 0x7D, 0x7C, 0xBC};
@@ -8384,12 +8384,12 @@ namespace JungleFlasher
 		unsigned char out;
 		for (i = 0; i < 16; i++)
 		{
-			in = pByte_0[i];
+			in = src[i];
 			out = PermuteByteBits(in, perm);
-			pByte_1[i] = out ^ key[i];
+			dest[i] = out ^ key[i];
 		}
 	}
-	private: void EncodeLtuKey(unsigned char* pByte_0, unsigned char* pByte_1)
+	private: void EncodeLtuKey(unsigned char* src, unsigned char* dest)
 	{
 		int perm[8] = {3, 2, 7, 6, 1, 0, 5, 4};
 		unsigned char key[16] = {0x6F, 0x9F, 0xA3, 0xBF, 0x3A, 0x23, 0xBB, 0xAD, 0x6F, 0x3B, 0xEE, 0xFE, 0x2D, 0x7D, 0x7C, 0xBC};
@@ -8398,12 +8398,12 @@ namespace JungleFlasher
 		unsigned char out;
 		for (i = 0; i < 16; i++)
 		{
-			in = pByte_0[i] ^ key[i];
+			in = src[i] ^ key[i];
 			out = PermuteByteBits(in, perm);
-			pByte_1[i] = out;
+			dest[i] = out;
 		}
 	}
-	private: int LoadFirmwareFile(System::String* string_25, int int_16)
+	private: int LoadFirmwareFile(System::String* firmwarePath, int slot)
 	{
 		String* hash = "";
 		int load = 1;
@@ -8414,15 +8414,15 @@ namespace JungleFlasher
 		int len;
 		unsigned char digest[16];
 		char buf[260];
-		if (int_16 == 5)
+		if (slot == 5)
 		{
-			int_16 = 0;
+			slot = 0;
 			load = 0;
 		}
-		memset(slotPointers[int_16], 0, 0x958);
+		memset(slotPointers[slot], 0, 0x958);
 		memset(buf, 0, 0x104);
 		path = "";
-		path = Path::GetFullPath(string_25);
+		path = Path::GetFullPath(firmwarePath);
 		p = 0;
 		p = (void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
 		try
@@ -8439,21 +8439,21 @@ namespace JungleFlasher
 			}
 		}
 		String* msg2;
-		len = GetLongPathName(buf, slotPointers[int_16]->filePath, 0x104);
-		memcpy(buf, slotPointers[int_16]->filePath, 0x104);
+		len = GetLongPathName(buf, slotPointers[slot]->filePath, 0x104);
+		memcpy(buf, slotPointers[slot]->filePath, 0x104);
 		path = Path::GetFileName(new String(buf));
 		p = 0;
 		p = (void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
-		if (!slotPointers[int_16]->fileName)
+		if (!slotPointers[slot]->fileName)
 			logTextBox->AppendText(String::Concat(S"Debug:: Gotcha 2", path, S"\r\n"));
 		try
 		{
-			memcpy(slotPointers[int_16]->fileName, p, 0x104);
+			memcpy(slotPointers[slot]->fileName, p, 0x104);
 		}
 		catch (Exception* ex)
 		{
 			msg2 = ex->Message;
-			if (memcmp(slotPointers[int_16]->fileName, p, strlen(slotData[int_16].fileName)))
+			if (memcmp(slotPointers[slot]->fileName, p, strlen(slotData[slot].fileName)))
 			{
 				logTextBox->AppendText(String::Concat(S"Debug:: Memcpy failed", S"\r\n"));
 				return 0;
@@ -8463,24 +8463,24 @@ namespace JungleFlasher
 		md5wrapper md5;
 		std::string md5Text = md5.getHashFromFile(buf);
 		md5.getHashFromFile(buf, digest);
-		memcpy(slotPointers[int_16]->fileMd5, digest, 16);
+		memcpy(slotPointers[slot]->fileMd5, digest, 16);
 		hash = new String(md5Text.c_str());
 		logTextBox->AppendText(String::Concat(S"MD5 hash:  ", hash, S"\r\n"));
 		ReportGenuineFirmware(hash);
-		ReadFirmwareImageFile(slotPointers[int_16]->filePath, int_16);
-		parsed = ParseFirmwareImage(int_16);
+		ReadFirmwareImageFile(slotPointers[slot]->filePath, slot);
+		parsed = ParseFirmwareImage(slot);
 		if (parsed == 2)
-			parsed = ParseFirmwareImage(int_16);
+			parsed = ParseFirmwareImage(slot);
 		if (parsed == 3)
 		{
-			if (int_16 == 0)
+			if (slot == 0)
 			{
 				ClearSourceFirmwareInfo();
 				ShowSourceKreonInfo();
 				mainTabControl->SelectedTab = Firmtools;
 				return 0;
 			}
-			if (int_16 == 1)
+			if (slot == 1)
 			{
 				ClearTargetFields();
 				ShowKreonTargetInfo();
@@ -8490,17 +8490,17 @@ namespace JungleFlasher
 		}
 		if (parsed == 0)
 		{
-			if (int_16 == 0)
+			if (slot == 0)
 				ClearSourceFirmwareInfo();
-			if (int_16 == 1)
+			if (slot == 1)
 				ClearTargetFields();
 			logTextBox->AppendText(String::Concat(S"Parse Failed !", S"\r\n\r\n"));
 			return 0;
 		}
 		formattedText = S"";
-		FormatAsciiText32(slotPointers[int_16]->field92C);
+		FormatAsciiText32(slotPointers[slot]->firmwareVersion);
 		logTextBox->AppendText(String::Concat(S"Firmware is:  ", formattedText, S"\r\n"));
-		if (int_16 == 0)
+		if (slot == 0)
 		{
 			ClearSourceFirmwareInfo();
 			ShowSourceFirmwareInfo();
@@ -8517,7 +8517,7 @@ namespace JungleFlasher
 				}
 			}
 		}
-		else if (int_16 == 1)
+		else if (slot == 1)
 		{
 			ClearTargetFields();
 			ShowTargetFirmwareInfo();
@@ -8527,7 +8527,7 @@ namespace JungleFlasher
 		mainTabControl->SelectedTab = Firmtools;
 		return 1;
 	}
-	private: int LoadFirmwareBuffer(System::String* string_25, int int_16, unsigned char* pByte_0)
+	private: int LoadFirmwareBuffer(System::String* firmwarePath, int slot, unsigned char* data)
 	{
 		void* p;
 		String* path;
@@ -8535,65 +8535,65 @@ namespace JungleFlasher
 		int parsed;
 		int load = 1;
 		char buf[260];
-		if (int_16 == 5)
+		if (slot == 5)
 		{
-			int_16 = 0;
+			slot = 0;
 			load = 0;
 		}
 		logTextBox->AppendText(String::Concat(S"Loading firmware from buffer", S"\r\n"));
-		memset(slotPointers[int_16], 0, 0x958);
+		memset(slotPointers[slot], 0, 0x958);
 		memset(buf, 0, 0x104);
-		if (String::Compare(string_25, S"") != 0)
+		if (String::Compare(firmwarePath, S"") != 0)
 		{
-			path = Path::GetFullPath(string_25);
+			path = Path::GetFullPath(firmwarePath);
 			p = 0;
 			p = (void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
 			try
 			{
-				memcpy(slotPointers[int_16]->filePath, p, 0x104);
+				memcpy(slotPointers[slot]->filePath, p, 0x104);
 			}
 			catch (Exception* ex)
 			{
 				msg1 = ex->Message;
-				if (memcmp(slotPointers[int_16]->filePath, p, strlen(buf)))
+				if (memcmp(slotPointers[slot]->filePath, p, strlen(buf)))
 				{
 					logTextBox->AppendText(String::Concat(S"Debug:: Memcpy failed", S"\r\n"));
 					return 0;
 				}
 			}
 			String* msg2;
-			memcpy(buf, slotPointers[int_16]->filePath, 0x104);
-			path = Path::GetFileName(string_25);
+			memcpy(buf, slotPointers[slot]->filePath, 0x104);
+			path = Path::GetFileName(firmwarePath);
 			p = 0;
 			p = (void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
-			if (!slotPointers[int_16]->fileName)
+			if (!slotPointers[slot]->fileName)
 				logTextBox->AppendText(String::Concat(S"Debug:: Gotcha 2", path, S"\r\n"));
 			try
 			{
-				memcpy(slotPointers[int_16]->fileName, p, 0x104);
+				memcpy(slotPointers[slot]->fileName, p, 0x104);
 			}
 			catch (Exception* ex)
 			{
 				msg2 = ex->Message;
-				if (memcmp(slotPointers[int_16]->fileName, p, strlen(slotData[int_16].fileName)))
+				if (memcmp(slotPointers[slot]->fileName, p, strlen(slotData[slot].fileName)))
 				{
 					logTextBox->AppendText(String::Concat(S"Debug:: Memcpy failed", S"\r\n"));
 					return 0;
 				}
 			}
 		}
-		memcpy(slotData[int_16].image, pByte_0, 0x40000);
-		parsed = ParseFirmwareImage(int_16);
+		memcpy(slotData[slot].image, data, 0x40000);
+		parsed = ParseFirmwareImage(slot);
 		if (parsed == 3)
 		{
-			if (int_16 == 0)
+			if (slot == 0)
 			{
 				ClearSourceFirmwareInfo();
 				ShowSourceKreonInfo();
 				mainTabControl->SelectedTab = Firmtools;
 				return 0;
 			}
-			if (int_16 == 1)
+			if (slot == 1)
 			{
 				ClearTargetFields();
 				ShowKreonTargetInfo();
@@ -8603,17 +8603,17 @@ namespace JungleFlasher
 		}
 		if (parsed == 0)
 		{
-			if (int_16 == 0)
+			if (slot == 0)
 				ClearSourceFirmwareInfo();
-			if (int_16 == 1)
+			if (slot == 1)
 				ClearTargetFields();
 			logTextBox->AppendText(String::Concat(S"Parse Failed !", S"\r\n\r\n"));
 			return 0;
 		}
 		formattedText = S"";
-		FormatAsciiText32(slotPointers[int_16]->field92C);
+		FormatAsciiText32(slotPointers[slot]->firmwareVersion);
 		logTextBox->AppendText(String::Concat(S"Firmware is:  ", formattedText, S"\r\n"));
-		if (int_16 == 0)
+		if (slot == 0)
 		{
 			ClearSourceFirmwareInfo();
 			ShowSourceFirmwareInfo();
@@ -8632,7 +8632,7 @@ namespace JungleFlasher
 				}
 			}
 		}
-		else if (int_16 == 1)
+		else if (slot == 1)
 		{
 			ClearTargetFields();
 			ShowTargetFirmwareInfo();
@@ -8644,7 +8644,7 @@ namespace JungleFlasher
 	}
 	private: void ShowSourceFirmwareInfo()
 	{
-		String* text;
+		String* offsetText;
 		String* keyText;
 		String* osigText;
 		String* sumText;
@@ -8658,10 +8658,10 @@ namespace JungleFlasher
 			slotPointers[0]->spoofType = 0;
 			slotPointers[0]->spoofSubtype = 0;
 		}
-		text = "";
+		offsetText = "";
 		sprintf(buf, "");
 		sprintf(buf, "%04X", slotPointers[0]->keyOffset);
-		sourceKeyOffsetLabel->Text = String::Concat(text, new String(buf));
+		sourceKeyOffsetLabel->Text = String::Concat(offsetText, new String(buf));
 		if (slotPointers[0]->keyOffset == 0x1C000 || slotPointers[0]->keyOffset == 0x1E000 || slotPointers[0]->keyOffset == 0x1A000
 			|| slotPointers[0]->keyOffset == 0x1B000 || slotPointers[0]->keyOffset == 0x2A000)
 			sourceKeyOffsetLabel->Text = S"n/a";
@@ -8707,7 +8707,7 @@ namespace JungleFlasher
 		pathText = S"";
 		sprintf(buf, "");
 		sprintf(buf, "%s", (unsigned char*)slotPointers[0]->filePath);
-		sourcePathTextBox->Text = String::Concat(text, new String(buf));
+		sourcePathTextBox->Text = String::Concat(offsetText, new String(buf));
 		advSourcePathTextBox->Text = sourcePathTextBox->Text;
 		if (slotPointers[0]->type == 1)
 		{
@@ -8838,7 +8838,7 @@ namespace JungleFlasher
 		advSourceModelLabel->Text = sourceModelLabel->Text;
 		advSourceRevLabel->Text = sourceRevLabel->Text;
 		formattedText = S"";
-		FormatAsciiText32(slotPointers[0]->field92C);
+		FormatAsciiText32(slotPointers[0]->firmwareVersion);
 		sourceFirmwareTypeLabel->Text = formattedText;
 		advSourceFirmwareTypeLabel->Text = sourceFirmwareTypeLabel->Text;
 		formattedText = S"";
@@ -8874,39 +8874,39 @@ namespace JungleFlasher
 	}
 	private: void ShowSourceKreonInfo()
 	{
-		String* s1;
-		String* s2;
-		String* s3;
-		String* s4;
+		String* osigText;
+		String* pathText;
+		String* modelText;
+		String* revText;
 		char buf[260] = {0};
 		char model[16] = {0};
 		char fw[16] = {0};
-		s1 = S"";
+		osigText = S"";
 		sprintf(buf, "");
 		sprintf(buf, "%s", (unsigned char*)slotPointers[0]->osig);
-		sourceOsigLabel->Text = String::Concat(s1, new String(buf));
+		sourceOsigLabel->Text = String::Concat(osigText, new String(buf));
 		advSourceOsigLabel->Text = sourceOsigLabel->Text;
-		s2 = S"";
+		pathText = S"";
 		sprintf(buf, "");
 		sprintf(buf, "%s", (unsigned char*)slotPointers[0]->filePath);
-		sourcePathTextBox->Text = String::Concat(s2, new String(buf));
+		sourcePathTextBox->Text = String::Concat(pathText, new String(buf));
 		advSourcePathTextBox->Text = sourcePathTextBox->Text;
 		sourceVendorLabel->Text = S"Samsung";
 		advSourceVendorLabel->Text = sourceVendorLabel->Text;
-		s3 = S"";
+		modelText = S"";
 		memcpy(model, &slotPointers[0]->osig[16], 8);
 		sprintf(buf, "");
 		sprintf(buf, "%s", model);
-		sourceModelLabel->Text = String::Concat(s3, new String(buf));
+		sourceModelLabel->Text = String::Concat(modelText, new String(buf));
 		advSourceModelLabel->Text = sourceModelLabel->Text;
-		s4 = S"";
+		revText = S"";
 		memcpy(fw, &slotPointers[0]->osig[24], 4);
 		sprintf(buf, "");
 		sprintf(buf, "%s", fw);
-		sourceRevLabel->Text = String::Concat(s4, new String(buf));
+		sourceRevLabel->Text = String::Concat(revText, new String(buf));
 		advSourceRevLabel->Text = sourceRevLabel->Text;
 		formattedText = S"";
-		FormatAsciiText32(slotPointers[0]->field92C);
+		FormatAsciiText32(slotPointers[0]->firmwareVersion);
 		sourceFirmwareTypeLabel->Text = formattedText;
 		advSourceFirmwareTypeLabel->Text = sourceFirmwareTypeLabel->Text;
 		formattedText = S"";
@@ -8953,7 +8953,7 @@ namespace JungleFlasher
 	}
 	private: void ShowTargetFirmwareInfo()
 	{
-		String* text;
+		String* offsetText;
 		String* keyText;
 		String* osigText;
 		String* sumText;
@@ -8967,10 +8967,10 @@ namespace JungleFlasher
 			slotPointers[1]->spoofType = 0;
 			slotPointers[1]->spoofSubtype = 0;
 		}
-		text = "";
+		offsetText = "";
 		sprintf(buf, "");
 		sprintf(buf, "%04X", slotPointers[1]->keyOffset);
-		targetKeyOffsetLabel->Text = String::Concat(text, new String(buf));
+		targetKeyOffsetLabel->Text = String::Concat(offsetText, new String(buf));
 		if (slotPointers[1]->keyOffset == 0x1C000 || slotPointers[1]->keyOffset == 0x1E000 || slotPointers[1]->keyOffset == 0x1A000
 			|| slotPointers[1]->keyOffset == 0x1B000 || slotPointers[1]->keyOffset == 0x2A000)
 			targetKeyOffsetLabel->Text = S"n/a";
@@ -9016,7 +9016,7 @@ namespace JungleFlasher
 		pathText = S"";
 		sprintf(buf, "");
 		sprintf(buf, "%s", (unsigned char*)slotPointers[1]->filePath);
-		targetPathTextBox->Text = String::Concat(text, new String(buf));
+		targetPathTextBox->Text = String::Concat(offsetText, new String(buf));
 		advTargetPathTextBox->Text = targetPathTextBox->Text;
 		if (slotPointers[1]->type == 1)
 		{
@@ -9147,7 +9147,7 @@ namespace JungleFlasher
 		advTargetModelLabel->Text = targetModelLabel->Text;
 		advTargetRevLabel->Text = targetRevLabel->Text;
 		formattedText = S"";
-		FormatAsciiText32(slotPointers[1]->field92C);
+		FormatAsciiText32(slotPointers[1]->firmwareVersion);
 		targetFirmwareTypeLabel->Text = formattedText;
 		advTargetFirmwareTypeLabel->Text = targetFirmwareTypeLabel->Text;
 		formattedText = S"";
@@ -9189,39 +9189,39 @@ namespace JungleFlasher
 	}
 	private: void ShowKreonTargetInfo()
 	{
-		String* s1;
-		String* s2;
-		String* s3;
-		String* s4;
+		String* osigText;
+		String* pathText;
+		String* modelText;
+		String* revText;
 		char buf[260] = {0};
 		char model[16] = {0};
 		char fw[16] = {0};
-		s1 = S"";
+		osigText = S"";
 		sprintf(buf, "");
 		sprintf(buf, "%s", (unsigned char*)slotPointers[1]->osig);
-		targetOsigLabel->Text = String::Concat(s1, new String(buf));
+		targetOsigLabel->Text = String::Concat(osigText, new String(buf));
 		advTargetOsigLabel->Text = targetOsigLabel->Text;
-		s2 = S"";
+		pathText = S"";
 		sprintf(buf, "");
 		sprintf(buf, "%s", (unsigned char*)slotPointers[1]->filePath);
-		targetPathTextBox->Text = String::Concat(s2, new String(buf));
+		targetPathTextBox->Text = String::Concat(pathText, new String(buf));
 		advTargetPathTextBox->Text = targetPathTextBox->Text;
 		targetVendorLabel->Text = S"Samsung";
 		advTargetVendorLabel->Text = targetVendorLabel->Text;
-		s3 = S"";
+		modelText = S"";
 		memcpy(model, &slotPointers[1]->osig[16], 8);
 		sprintf(buf, "");
 		sprintf(buf, "%s", model);
-		targetModelLabel->Text = String::Concat(s3, new String(buf));
+		targetModelLabel->Text = String::Concat(modelText, new String(buf));
 		advTargetModelLabel->Text = targetModelLabel->Text;
-		s4 = S"";
+		revText = S"";
 		memcpy(fw, &slotPointers[1]->osig[24], 4);
 		sprintf(buf, "");
 		sprintf(buf, "%s", fw);
-		targetRevLabel->Text = String::Concat(s4, new String(buf));
+		targetRevLabel->Text = String::Concat(revText, new String(buf));
 		advTargetRevLabel->Text = targetRevLabel->Text;
 		formattedText = S"";
-		FormatAsciiText32(slotPointers[1]->field92C);
+		FormatAsciiText32(slotPointers[1]->firmwareVersion);
 		targetFirmwareTypeLabel->Text = formattedText;
 		advTargetFirmwareTypeLabel->Text = targetFirmwareTypeLabel->Text;
 		formattedText = S"";
@@ -9269,11 +9269,11 @@ namespace JungleFlasher
 		isTargetSpoofed = false;
 		is0800FirmwareLoaded = false;
 	}
-	private: int ReadFirmwareImageFile(char* pSbyte_0, int int_16)
+	private: int ReadFirmwareImageFile(char* path, int slot)
 	{
 		FILE* file;
 		unsigned int size;
-		file = fopen(pSbyte_0, "rb");
+		file = fopen(path, "rb");
 		if (!file)
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
@@ -9294,7 +9294,7 @@ namespace JungleFlasher
 			fclose(file);
 			return 0;
 		}
-		if (fread(slotData[int_16].image, 0x40000, 1, file) != 1)
+		if (fread(slotData[slot].image, 0x40000, 1, file) != 1)
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
@@ -9306,384 +9306,384 @@ namespace JungleFlasher
 		fclose(file);
 		return 1;
 	}
-	private: int ReportGenuineFirmware(System::String* string_25)
+	private: int ReportGenuineFirmware(System::String* hash)
 	{
-		if (String::Compare(string_25, S"84e8290978447d9363762e57e5414054") == 0)
+		if (String::Compare(hash, S"84e8290978447d9363762e57e5414054") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine Lite-On iXtreme 1.5 rev 3", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"bc0309442c06e442e89f4c55d2c2859f") == 0)
+		if (String::Compare(hash, S"bc0309442c06e442e89f4c55d2c2859f") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine Lite-On iXtreme 1.5 rev 4", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"d0ff1f977f35d40a57d476ba5957c93b") == 0)
+		if (String::Compare(hash, S"d0ff1f977f35d40a57d476ba5957c93b") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine Lite-On iXtreme 1.5 rev 5", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"499c26f34c3093f13e9ef8d0198f80c8") == 0)
+		if (String::Compare(hash, S"499c26f34c3093f13e9ef8d0198f80c8") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine Lite-On iXtreme 1.5 rev 6", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"a6d4c666c0014cadd0ca51c98cd3c80b") == 0)
+		if (String::Compare(hash, S"a6d4c666c0014cadd0ca51c98cd3c80b") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine Benq iXtreme 1.5 Final", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"4bc77f39c4cc65d61b7cdc2574119912") == 0)
+		if (String::Compare(hash, S"4bc77f39c4cc65d61b7cdc2574119912") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine Sammy iXtreme 1.5 Final", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"d8aaa30797c7680109b395bc3a380d5f") == 0)
+		if (String::Compare(hash, S"d8aaa30797c7680109b395bc3a380d5f") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine Lite-On iXtreme 1.5 Final", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"933ed9c64d5839c69628059fc1e2806d") == 0)
+		if (String::Compare(hash, S"933ed9c64d5839c69628059fc1e2806d") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine Lite-On iXtreme 1.51", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"23f5a368839dfc10dabb8231ba64567a") == 0)
+		if (String::Compare(hash, S"23f5a368839dfc10dabb8231ba64567a") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine Samsung iXtreme 1.6", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"c3a17c9726f4be3cc3e597797caba7f9") == 0)
+		if (String::Compare(hash, S"c3a17c9726f4be3cc3e597797caba7f9") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine Lite-On iXtreme 1.6", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"bc61fac4efd37b69f88dfabe6e104117") == 0)
+		if (String::Compare(hash, S"bc61fac4efd37b69f88dfabe6e104117") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine Lite-On 83850c iXtreme 1.6", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"f36c85c5bfba325b283417f8643d7c27") == 0)
+		if (String::Compare(hash, S"f36c85c5bfba325b283417f8643d7c27") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine Benq iXtreme 1.6", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"d9b4a4b8c668e28268066ce639e9866e") == 0)
+		if (String::Compare(hash, S"d9b4a4b8c668e28268066ce639e9866e") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine Lite-On iXtreme 1.61", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"6695c239a716e84de3d6eefe64f9c3a7") == 0)
+		if (String::Compare(hash, S"6695c239a716e84de3d6eefe64f9c3a7") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine Lite-On iXtreme 1.61", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"7f2140e6f44b0d5fc59b4cbac0fc7f8a") == 0)
+		if (String::Compare(hash, S"7f2140e6f44b0d5fc59b4cbac0fc7f8a") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine Lite-On iXtreme 1.61", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"2f30e817ad4bd1b85743289738fbc1c3") == 0)
+		if (String::Compare(hash, S"2f30e817ad4bd1b85743289738fbc1c3") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine Lite-On iXtreme 1.61", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"b951b7e08650e775886b78a2c1901a08") == 0)
+		if (String::Compare(hash, S"b951b7e08650e775886b78a2c1901a08") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine iXtreme Lite-Touch", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"187ee5780d863922d49ec1d2ed0d9f48") == 0)
+		if (String::Compare(hash, S"187ee5780d863922d49ec1d2ed0d9f48") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine iXtreme Lite-Touch", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"7381f964ffef44da7bf94aa1dc067fb2") == 0)
+		if (String::Compare(hash, S"7381f964ffef44da7bf94aa1dc067fb2") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine iXtreme Lite-Touch", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"a6a01f28f4582afdefb6cf5367912a1d") == 0)
+		if (String::Compare(hash, S"a6a01f28f4582afdefb6cf5367912a1d") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine iXtreme Lite-Touch", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"b93c95db4fac3ca37c89c727e61c2453") == 0)
+		if (String::Compare(hash, S"b93c95db4fac3ca37c89c727e61c2453") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine iXtreme Lite-Touch 1.1", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"3de7ccb1e529ce588d66bbaacbdf353a") == 0)
+		if (String::Compare(hash, S"3de7ccb1e529ce588d66bbaacbdf353a") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine iXtreme Lite-Touch 1.1", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"7eb4e4ceeb720e24e6c1a77e4e2a66ae") == 0)
+		if (String::Compare(hash, S"7eb4e4ceeb720e24e6c1a77e4e2a66ae") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine iXtreme Lite-Touch 1.1", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"483ee55c9bbaf9db83331d8c8f6a551d") == 0)
+		if (String::Compare(hash, S"483ee55c9bbaf9db83331d8c8f6a551d") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine iXtreme Lite-Touch 1.1", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"c95fc1cf2f6f35bf1b84ae546cf58b97") == 0)
+		if (String::Compare(hash, S"c95fc1cf2f6f35bf1b84ae546cf58b97") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT-Plus", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"f5ec9fa4b16d624ca71074ac6e6641d9") == 0)
+		if (String::Compare(hash, S"f5ec9fa4b16d624ca71074ac6e6641d9") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT-Plus", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"4cb38e41d87c204df72a395c6354fc7a") == 0)
+		if (String::Compare(hash, S"4cb38e41d87c204df72a395c6354fc7a") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT-Plus", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"dc6b675de4c58a353d830f99a4a03d2e") == 0)
+		if (String::Compare(hash, S"dc6b675de4c58a353d830f99a4a03d2e") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT-Plus", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"53786fac70e9c6b895b2e99144c7fb6d") == 0)
+		if (String::Compare(hash, S"53786fac70e9c6b895b2e99144c7fb6d") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v1.1", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"020325ef05290fa80baec9863041a11c") == 0)
+		if (String::Compare(hash, S"020325ef05290fa80baec9863041a11c") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v1.1", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"acc8ce739377578df2ca33ba3680ff54") == 0)
+		if (String::Compare(hash, S"acc8ce739377578df2ca33ba3680ff54") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v1.1", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"d1671296ac52b8a67838f637f435fa6a") == 0)
+		if (String::Compare(hash, S"d1671296ac52b8a67838f637f435fa6a") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v1.1", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"71cfb6569fd42a1d4eb243dbd4d3b159") == 0)
+		if (String::Compare(hash, S"71cfb6569fd42a1d4eb243dbd4d3b159") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v1.9", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"5b94b528591d1028f6b1a9d7884c7a55") == 0)
+		if (String::Compare(hash, S"5b94b528591d1028f6b1a9d7884c7a55") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v1.91", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"0264149996f783b54629c1598072e50e") == 0)
+		if (String::Compare(hash, S"0264149996f783b54629c1598072e50e") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v2.0", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"d14fe82b96741b7a18e5c1e7adbf0a98") == 0)
+		if (String::Compare(hash, S"d14fe82b96741b7a18e5c1e7adbf0a98") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v3.0", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"693cfff56a632029f008295b06ce1021") == 0)
+		if (String::Compare(hash, S"693cfff56a632029f008295b06ce1021") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v1.9", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"21ea0e6d5c8f04f21f95bfb40ff1ae1e") == 0)
+		if (String::Compare(hash, S"21ea0e6d5c8f04f21f95bfb40ff1ae1e") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v1.9 (9504 upgrade)", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"bd05e901e072c08a92364ed864395fb3") == 0)
+		if (String::Compare(hash, S"bd05e901e072c08a92364ed864395fb3") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v1.9", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"37d3222c404a1f841584b2cd50a308ad") == 0)
+		if (String::Compare(hash, S"37d3222c404a1f841584b2cd50a308ad") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v1.9", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"5a14a34b933602a94f8375f9ce88f803") == 0)
+		if (String::Compare(hash, S"5a14a34b933602a94f8375f9ce88f803") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v1.91", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"c51e40b948dfd2591420111c57beca8e") == 0)
+		if (String::Compare(hash, S"c51e40b948dfd2591420111c57beca8e") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v1.91 (9504 upgrade)", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"b161fcb485d1aafa9d9986c82c0f5a20") == 0)
+		if (String::Compare(hash, S"b161fcb485d1aafa9d9986c82c0f5a20") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v1.91", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"02e542648c5d42f291e9c2a206c48770") == 0)
+		if (String::Compare(hash, S"02e542648c5d42f291e9c2a206c48770") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v1.91", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"55828ef0e599d07f33698e482c85af19") == 0)
+		if (String::Compare(hash, S"55828ef0e599d07f33698e482c85af19") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v1.91", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"c3f45b669000bb2d178394fa4164896d") == 0)
+		if (String::Compare(hash, S"c3f45b669000bb2d178394fa4164896d") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v1.92", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"2b4fce3f4da264939858d428971ce45b") == 0)
+		if (String::Compare(hash, S"2b4fce3f4da264939858d428971ce45b") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v1.92 (9504 upgrade)", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"3128442eae48cb5f9ffb0ce9778a3bd0") == 0)
+		if (String::Compare(hash, S"3128442eae48cb5f9ffb0ce9778a3bd0") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v1.92", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"26c9114d31ff459123fa8af7f50b93e3") == 0)
+		if (String::Compare(hash, S"26c9114d31ff459123fa8af7f50b93e3") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v1.92", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"92504d007f30c0e6bceeb12a092600be") == 0)
+		if (String::Compare(hash, S"92504d007f30c0e6bceeb12a092600be") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v1.92", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"1012021472620cad9adf1f838497668e") == 0)
+		if (String::Compare(hash, S"1012021472620cad9adf1f838497668e") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v2.0", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"a28aa0c2386925550f05b4b5af62d81b") == 0)
+		if (String::Compare(hash, S"a28aa0c2386925550f05b4b5af62d81b") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v2.0 (9504 upgrade)", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"0270d5174a07385eeb313c8371b547f8") == 0)
+		if (String::Compare(hash, S"0270d5174a07385eeb313c8371b547f8") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v2.0", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"e89c22ad8eecf634a3b27510901999c8") == 0)
+		if (String::Compare(hash, S"e89c22ad8eecf634a3b27510901999c8") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v2.0", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"2811f396793a42c2f284c4ac8f9c4dbc") == 0)
+		if (String::Compare(hash, S"2811f396793a42c2f284c4ac8f9c4dbc") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v2.0", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"1a38d3a2a6519339599fa1866642c513") == 0)
+		if (String::Compare(hash, S"1a38d3a2a6519339599fa1866642c513") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v3.0", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"db5c70eaaabb53501c2c4f53dce9abfd") == 0)
+		if (String::Compare(hash, S"db5c70eaaabb53501c2c4f53dce9abfd") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v3.0 (9504 upgrade)", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"faf085ff40fcbedf6a352318d55879c0") == 0)
+		if (String::Compare(hash, S"faf085ff40fcbedf6a352318d55879c0") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v3.0 (0401 downgrade)", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"87fba52607d01d3c73722f9f818588c9") == 0)
+		if (String::Compare(hash, S"87fba52607d01d3c73722f9f818588c9") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v3.0", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"76b991307ddd5b2af581d0608e671b36") == 0)
+		if (String::Compare(hash, S"76b991307ddd5b2af581d0608e671b36") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v3.0", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"3d1243454d9c6c1cd2760b8ea5f5c648") == 0)
+		if (String::Compare(hash, S"3d1243454d9c6c1cd2760b8ea5f5c648") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v3.0", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"be5a7720962eb20340d403004717931a") == 0)
+		if (String::Compare(hash, S"be5a7720962eb20340d403004717931a") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine iXtreme Benq LT", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"c89cc7d1740f421d5d48bd002120571b") == 0)
+		if (String::Compare(hash, S"c89cc7d1740f421d5d48bd002120571b") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine iXtreme Benq LT 1.1", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"26a2add0da187dbf6aebce59fd73a1d2") == 0)
+		if (String::Compare(hash, S"26a2add0da187dbf6aebce59fd73a1d2") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine iXtreme Benq LT 1.2", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"ef3a351f05699a3ee0ad86d63375725e") == 0)
+		if (String::Compare(hash, S"ef3a351f05699a3ee0ad86d63375725e") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v1.0", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"c45d60fbd68cc642b2235ba12e5aad7d") == 0)
+		if (String::Compare(hash, S"c45d60fbd68cc642b2235ba12e5aad7d") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v1.1", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"cf132deb838212288f8b365bd16e9d24") == 0)
+		if (String::Compare(hash, S"cf132deb838212288f8b365bd16e9d24") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v1.9", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"6a146d19c9c52c0933ed737305cb8383") == 0)
+		if (String::Compare(hash, S"6a146d19c9c52c0933ed737305cb8383") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v1.91", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"847700a6b5f12a88c61cfe31a5514772") == 0)
+		if (String::Compare(hash, S"847700a6b5f12a88c61cfe31a5514772") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v2.0", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"8784e0f4ce27941a2a3293c8a5ac85e4") == 0)
+		if (String::Compare(hash, S"8784e0f4ce27941a2a3293c8a5ac85e4") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT plus v3.0", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"6f7dd0c34da043f4b5d29828b661bba0") == 0)
+		if (String::Compare(hash, S"6f7dd0c34da043f4b5d29828b661bba0") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine iXtreme Samsung LT", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"dc3bceed3b58e39133df3e186d1e4271") == 0)
+		if (String::Compare(hash, S"dc3bceed3b58e39133df3e186d1e4271") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT v1.9", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"9e9ecbed96b490375497e9acef8326ac") == 0)
+		if (String::Compare(hash, S"9e9ecbed96b490375497e9acef8326ac") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT v2.0", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"d66252800c1c072bc612f2f72d1e3c76") == 0)
+		if (String::Compare(hash, S"d66252800c1c072bc612f2f72d1e3c76") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LT v2.01", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"fb7b3d4487cc17c6518b14e57ae82cc2") == 0)
+		if (String::Compare(hash, S"fb7b3d4487cc17c6518b14e57ae82cc2") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine Lite-On Slim 9504 LT", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"24305e18770955635041fd9221de4710") == 0)
+		if (String::Compare(hash, S"24305e18770955635041fd9221de4710") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine Benq iXtreme 1.6 0800", S"\r\n"));
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
@@ -9693,7 +9693,7 @@ namespace JungleFlasher
 			is0800FirmwareLoaded = true;
 			return 0;
 		}
-		if (String::Compare(string_25, S"83bd1232eb853b00e3f18c7d24b0e3c7") == 0)
+		if (String::Compare(hash, S"83bd1232eb853b00e3f18c7d24b0e3c7") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine Samsung iXtreme 1.6 0800", S"\r\n"));
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
@@ -9703,7 +9703,7 @@ namespace JungleFlasher
 			is0800FirmwareLoaded = true;
 			return 0;
 		}
-		if (String::Compare(string_25, S"bbc6a11e18d0a01842e63bfba6dcba1c") == 0)
+		if (String::Compare(hash, S"bbc6a11e18d0a01842e63bfba6dcba1c") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine Lite-On iXtreme 1.6 0800", S"\r\n"));
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
@@ -9713,7 +9713,7 @@ namespace JungleFlasher
 			is0800FirmwareLoaded = true;
 			return 0;
 		}
-		if (String::Compare(string_25, S"777e8c2d89e0f57f891aa6735ed1cc95") == 0)
+		if (String::Compare(hash, S"777e8c2d89e0f57f891aa6735ed1cc95") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine Lite-On LT 0800 v3", S"\r\n"));
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
@@ -9723,7 +9723,7 @@ namespace JungleFlasher
 			is0800FirmwareLoaded = true;
 			return 0;
 		}
-		if (String::Compare(string_25, S"31b7a19fa0e92c27060a77bb0cf37fcf") == 0)
+		if (String::Compare(hash, S"31b7a19fa0e92c27060a77bb0cf37fcf") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine Benq LT 0800 v3", S"\r\n"));
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
@@ -9733,67 +9733,67 @@ namespace JungleFlasher
 			is0800FirmwareLoaded = true;
 			return 0;
 		}
-		if (String::Compare(string_25, S"17eb69239a0b09774e8048e65f0fec73") == 0)
+		if (String::Compare(hash, S"17eb69239a0b09774e8048e65f0fec73") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine SH-D162C Kreon V1.00", S"\r\n"));
 			return 1;
 		}
-		if (String::Compare(string_25, S"6360057764b8c982ddad06de1c657378") == 0)
+		if (String::Compare(hash, S"6360057764b8c982ddad06de1c657378") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine SH-D162D Kreon V1.00", S"\r\n"));
 			return 1;
 		}
-		if (String::Compare(string_25, S"102564b8bc50918a68a25587e8b281ff") == 0)
+		if (String::Compare(hash, S"102564b8bc50918a68a25587e8b281ff") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine SH-D163A Kreon V1.00", S"\r\n"));
 			return 1;
 		}
-		if (String::Compare(string_25, S"356331d88a72bd20937dd8ebd1305f5a") == 0)
+		if (String::Compare(hash, S"356331d88a72bd20937dd8ebd1305f5a") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine SH-D163B Kreon V1.00", S"\r\n"));
 			return 1;
 		}
-		if (String::Compare(string_25, S"acb3a39456d2dd0e9380d365b4e6b122") == 0)
+		if (String::Compare(hash, S"acb3a39456d2dd0e9380d365b4e6b122") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine SH-D162C Kreon V0.80", S"\r\n"));
 			return 1;
 		}
-		if (String::Compare(string_25, S"16f38161d1db01ad96da6ec566377d99") == 0)
+		if (String::Compare(hash, S"16f38161d1db01ad96da6ec566377d99") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine SH-D162C Kreon V0.81", S"\r\n"));
 			return 1;
 		}
-		if (String::Compare(string_25, S"7722d31323e6d5d70b2f28a6755303f8") == 0)
+		if (String::Compare(hash, S"7722d31323e6d5d70b2f28a6755303f8") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LTU v1.0", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"d354a7c0681302300cfcd7e2e35c0e66") == 0)
+		if (String::Compare(hash, S"d354a7c0681302300cfcd7e2e35c0e66") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LTU v1.0", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"7c66816d5e144af6e638cc5e4ff39c55") == 0)
+		if (String::Compare(hash, S"7c66816d5e144af6e638cc5e4ff39c55") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LTU v1.0", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"5af581cd3c86022c5d1187a8a5cb51dd") == 0)
+		if (String::Compare(hash, S"5af581cd3c86022c5d1187a8a5cb51dd") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LTU v1.0", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"b20d3c83f3205c21375d8747d9c40cc8") == 0)
+		if (String::Compare(hash, S"b20d3c83f3205c21375d8747d9c40cc8") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LTU v1.0", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"b2912a15a6f571e5b39d758a10cdd791") == 0)
+		if (String::Compare(hash, S"b2912a15a6f571e5b39d758a10cdd791") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LTU v1.0", S"\r\n"));
 			return 0;
 		}
-		if (String::Compare(string_25, S"9ef0587eaf725808ccd251384b89aef8") == 0)
+		if (String::Compare(hash, S"9ef0587eaf725808ccd251384b89aef8") == 0)
 		{
 			logTextBox->AppendText(String::Concat(S"Genuine LTU v1.0", S"\r\n"));
 			return 0;
@@ -9884,9 +9884,9 @@ namespace JungleFlasher
 			slotPointers[1]->spoofType = slotPointers[0]->spoofType;
 			slotPointers[1]->spoofSubtype = slotPointers[0]->spoofSubtype;
 		}
-		if (slotPointers[1]->type == 4 && memcmp(slotPointers[1]->field92C, "iXtreme LT", 10) == 0)
+		if (slotPointers[1]->type == 4 && memcmp(slotPointers[1]->firmwareVersion, "iXtreme LT", 10) == 0)
 			logTextBox->AppendText(String::Concat(S"Target is LT - ID strings not copied to Target", S"\r\n"));
-		else if (slotPointers[1]->type == 4 && memcmp(slotPointers[1]->field92C, "LT-Plus", 7) == 0)
+		else if (slotPointers[1]->type == 4 && memcmp(slotPointers[1]->firmwareVersion, "LT-Plus", 7) == 0)
 			logTextBox->AppendText(String::Concat(S"Target is LT - ID strings not copied to Target", S"\r\n"));
 		else if (slotPointers[1]->type == 4 && slotPointers[1]->subtype == 5)
 			logTextBox->AppendText(String::Concat(S"Target is LT - ID strings not copied to Target", S"\r\n"));
@@ -9948,13 +9948,13 @@ namespace JungleFlasher
 			slotPointers[1]->spoofType = 0;
 			slotPointers[1]->spoofSubtype = 0;
 		}
-		if (slotPointers[1]->type == 4 && memcmp(slotPointers[1]->field92C, "iXtreme LT", 10) == 0)
+		if (slotPointers[1]->type == 4 && memcmp(slotPointers[1]->firmwareVersion, "iXtreme LT", 10) == 0)
 		{
 			memset(slotPointers[1]->spoofOsig, 0, 32);
 			slotPointers[1]->spoofType = 0;
 			slotPointers[1]->spoofSubtype = 0;
 		}
-		if (slotPointers[1]->type == 4 && memcmp(slotPointers[1]->field92C, "LT-Plus", 7) == 0)
+		if (slotPointers[1]->type == 4 && memcmp(slotPointers[1]->firmwareVersion, "LT-Plus", 7) == 0)
 		{
 			memset(slotPointers[1]->spoofOsig, 0, 32);
 			slotPointers[1]->spoofType = 0;
@@ -9983,160 +9983,160 @@ namespace JungleFlasher
 	}
 	private: int ApplyTargetInfoToImage()
 	{
-		unsigned char* ptr;
+		unsigned char* img;
 		int i;
 		unsigned char ident[180];
-		ptr = slotData[1].image;
+		img = slotData[1].image;
 		if (slotPointers[1]->type == 1)
 		{
-			memcpy(ptr + slotPointers[1]->inquiryOffset, slotPointers[1]->inquiry, 96);
-			memcpy(ptr + slotPointers[1]->identifyOffset, slotPointers[1]->identify, 0xB4);
-			memcpy(ptr + slotPointers[1]->keyOffset, slotPointers[1]->key, 16);
+			memcpy(img + slotPointers[1]->inquiryOffset, slotPointers[1]->inquiry, 96);
+			memcpy(img + slotPointers[1]->identifyOffset, slotPointers[1]->identify, 0xB4);
+			memcpy(img + slotPointers[1]->keyOffset, slotPointers[1]->key, 16);
 		}
 		if (slotPointers[1]->type == 2)
 		{
-			memcpy(ptr + slotPointers[1]->inquiryOffset, slotPointers[1]->inquiry, 96);
-			memcpy(ptr + slotPointers[1]->identifyOffset, slotPointers[1]->identify, 0xB4);
-			memcpy(ptr + slotPointers[1]->keyOffset, slotPointers[1]->key, 16);
-			memcpy(ptr + slotPointers[1]->serialOffset, slotPointers[1]->serial, 20);
-			ptr[0x3E7FC] = slotPointers[1]->fwChecksum & 0xFF;
-			ptr[0x3E7FD] = (slotPointers[1]->fwChecksum & 0xFF00) >> 8;
-			ptr[0x3E7FE] = (slotPointers[1]->fwChecksum & 0xFF0000) >> 16;
-			ptr[0x3E7FF] = (slotPointers[1]->fwChecksum & 0xFF000000) >> 24;
+			memcpy(img + slotPointers[1]->inquiryOffset, slotPointers[1]->inquiry, 96);
+			memcpy(img + slotPointers[1]->identifyOffset, slotPointers[1]->identify, 0xB4);
+			memcpy(img + slotPointers[1]->keyOffset, slotPointers[1]->key, 16);
+			memcpy(img + slotPointers[1]->serialOffset, slotPointers[1]->serial, 20);
+			img[0x3E7FC] = slotPointers[1]->fwChecksum & 0xFF;
+			img[0x3E7FD] = (slotPointers[1]->fwChecksum & 0xFF00) >> 8;
+			img[0x3E7FE] = (slotPointers[1]->fwChecksum & 0xFF0000) >> 16;
+			img[0x3E7FF] = (slotPointers[1]->fwChecksum & 0xFF000000) >> 24;
 		}
 		if (slotPointers[1]->type == 3)
 		{
-			memcpy(ptr + slotPointers[1]->inquiryOffset, slotPointers[1]->inquiry, 96);
-			memcpy(ptr + (slotPointers[1]->inquiryOffset + 0x10000), slotPointers[1]->inquiry, 96);
-			memcpy(ptr + (slotPointers[1]->inquiryOffset + 0x20000), slotPointers[1]->inquiry, 96);
-			memcpy(ptr + (slotPointers[1]->inquiryOffset + 0x30000), slotPointers[1]->inquiry, 96);
+			memcpy(img + slotPointers[1]->inquiryOffset, slotPointers[1]->inquiry, 96);
+			memcpy(img + (slotPointers[1]->inquiryOffset + 0x10000), slotPointers[1]->inquiry, 96);
+			memcpy(img + (slotPointers[1]->inquiryOffset + 0x20000), slotPointers[1]->inquiry, 96);
+			memcpy(img + (slotPointers[1]->inquiryOffset + 0x30000), slotPointers[1]->inquiry, 96);
 			memcpy(ident, slotPointers[1]->identify, 0xB4);
 			for (i = 20; i < 93; i += 2)
 			{
 				ident[i + 1] = slotPointers[1]->identify[i];
 				ident[i] = slotPointers[1]->identify[i + 1];
 			}
-			memcpy(ptr + slotPointers[1]->identifyOffset, ident, 0xB4);
-			memcpy(ptr + (slotPointers[1]->identifyOffset + 0x10000), ident, 0xB4);
-			memcpy(ptr + (slotPointers[1]->identifyOffset + 0x20000), ident, 0xB4);
-			memcpy(ptr + (slotPointers[1]->identifyOffset + 0x30000), ident, 0xB4);
-			memcpy(ptr + slotPointers[1]->keyOffset, slotPointers[1]->key, 16);
-			memcpy(ptr + slotPointers[1]->serialOffset, slotPointers[1]->serial, 80);
+			memcpy(img + slotPointers[1]->identifyOffset, ident, 0xB4);
+			memcpy(img + (slotPointers[1]->identifyOffset + 0x10000), ident, 0xB4);
+			memcpy(img + (slotPointers[1]->identifyOffset + 0x20000), ident, 0xB4);
+			memcpy(img + (slotPointers[1]->identifyOffset + 0x30000), ident, 0xB4);
+			memcpy(img + slotPointers[1]->keyOffset, slotPointers[1]->key, 16);
+			memcpy(img + slotPointers[1]->serialOffset, slotPointers[1]->serial, 80);
 		}
 		if (slotPointers[1]->type == 4)
 		{
-			ptr[slotPointers[1]->keyOffset + 0x138] = slotPointers[1]->key[0];
-			ptr[slotPointers[1]->keyOffset + 0xAEC] = slotPointers[1]->key[1];
-			ptr[slotPointers[1]->keyOffset + 0x742] = slotPointers[1]->key[2];
-			ptr[slotPointers[1]->keyOffset + 0x680] = slotPointers[1]->key[3];
-			ptr[slotPointers[1]->keyOffset + 0xECD] = slotPointers[1]->key[4];
-			ptr[slotPointers[1]->keyOffset + 0xB34] = slotPointers[1]->key[5];
-			ptr[slotPointers[1]->keyOffset + 0x83F] = slotPointers[1]->key[6];
-			ptr[slotPointers[1]->keyOffset + 0x725] = slotPointers[1]->key[7];
-			ptr[slotPointers[1]->keyOffset + 0x52A] = slotPointers[1]->key[8];
-			ptr[slotPointers[1]->keyOffset + 0x201] = slotPointers[1]->key[9];
-			ptr[slotPointers[1]->keyOffset + 0x9DF] = slotPointers[1]->key[10];
-			ptr[slotPointers[1]->keyOffset + 35] = slotPointers[1]->key[11];
-			ptr[slotPointers[1]->keyOffset + 0x4A0] = slotPointers[1]->key[12];
-			ptr[slotPointers[1]->keyOffset + 0x59A] = slotPointers[1]->key[13];
-			ptr[slotPointers[1]->keyOffset + 0x3FE] = slotPointers[1]->key[14];
-			ptr[slotPointers[1]->keyOffset + 0xF49] = slotPointers[1]->key[15];
+			img[slotPointers[1]->keyOffset + 0x138] = slotPointers[1]->key[0];
+			img[slotPointers[1]->keyOffset + 0xAEC] = slotPointers[1]->key[1];
+			img[slotPointers[1]->keyOffset + 0x742] = slotPointers[1]->key[2];
+			img[slotPointers[1]->keyOffset + 0x680] = slotPointers[1]->key[3];
+			img[slotPointers[1]->keyOffset + 0xECD] = slotPointers[1]->key[4];
+			img[slotPointers[1]->keyOffset + 0xB34] = slotPointers[1]->key[5];
+			img[slotPointers[1]->keyOffset + 0x83F] = slotPointers[1]->key[6];
+			img[slotPointers[1]->keyOffset + 0x725] = slotPointers[1]->key[7];
+			img[slotPointers[1]->keyOffset + 0x52A] = slotPointers[1]->key[8];
+			img[slotPointers[1]->keyOffset + 0x201] = slotPointers[1]->key[9];
+			img[slotPointers[1]->keyOffset + 0x9DF] = slotPointers[1]->key[10];
+			img[slotPointers[1]->keyOffset + 35] = slotPointers[1]->key[11];
+			img[slotPointers[1]->keyOffset + 0x4A0] = slotPointers[1]->key[12];
+			img[slotPointers[1]->keyOffset + 0x59A] = slotPointers[1]->key[13];
+			img[slotPointers[1]->keyOffset + 0x3FE] = slotPointers[1]->key[14];
+			img[slotPointers[1]->keyOffset + 0xF49] = slotPointers[1]->key[15];
 			if (slotPointers[1]->subtype == 5)
 			{
 				logTextBox->AppendText(String::Concat(S"Target rev is LT 02510C, serial info not copied", S"\r\n"));
 				return 1;
 			}
-			memcpy(ptr + slotPointers[1]->serialOffset, slotPointers[1]->serial, 80);
-			if (memcmp(slotPointers[1]->field92C, "iXtreme LT", 10) == 0)
+			memcpy(img + slotPointers[1]->serialOffset, slotPointers[1]->serial, 80);
+			if (memcmp(slotPointers[1]->firmwareVersion, "iXtreme LT", 10) == 0)
 			{
 				memset(slotPointers[1]->spoofOsig, 0, 32);
 				slotPointers[1]->spoofType = 0;
 				slotPointers[1]->spoofSubtype = 0;
 				for (i = 0; i < 20; i++)
 				{
-					slotPointers[1]->inquiry[i + 42] = ptr[i + 0x1FF00];
-					slotPointers[1]->identify[i + 20] = ptr[i + 0x1FF00];
+					slotPointers[1]->inquiry[i + 42] = img[i + 0x1FF00];
+					slotPointers[1]->identify[i + 20] = img[i + 0x1FF00];
 				}
 				for (i = 0; i < 2; i++)
 				{
-					slotPointers[1]->inquiry[i + 38] = ptr[i + 0x1FF28];
-					slotPointers[1]->inquiry[i + 40] = ptr[i + 0x1FF4C];
+					slotPointers[1]->inquiry[i + 38] = img[i + 0x1FF28];
+					slotPointers[1]->inquiry[i + 40] = img[i + 0x1FF4C];
 				}
 			}
-			else if (memcmp(slotPointers[1]->field92C, "LT-Plus", 7) == 0)
+			else if (memcmp(slotPointers[1]->firmwareVersion, "LT-Plus", 7) == 0)
 			{
 				memset(slotPointers[1]->spoofOsig, 0, 32);
 				slotPointers[1]->spoofType = 0;
 				slotPointers[1]->spoofSubtype = 0;
 				for (i = 0; i < 20; i++)
 				{
-					slotPointers[1]->inquiry[i + 42] = ptr[i + 0x1FF00];
-					slotPointers[1]->identify[i + 20] = ptr[i + 0x1FF00];
+					slotPointers[1]->inquiry[i + 42] = img[i + 0x1FF00];
+					slotPointers[1]->identify[i + 20] = img[i + 0x1FF00];
 				}
 				for (i = 0; i < 2; i++)
 				{
-					slotPointers[1]->inquiry[i + 38] = ptr[i + 0x1FF28];
-					slotPointers[1]->inquiry[i + 40] = ptr[i + 0x1FF4C];
+					slotPointers[1]->inquiry[i + 38] = img[i + 0x1FF28];
+					slotPointers[1]->inquiry[i + 40] = img[i + 0x1FF4C];
 				}
 			}
 			else if (slotPointers[1]->spoofType == 1)
 			{
 				if (slotPointers[1]->spoofSubtype == 1)
-					memcpy(ptr + 0x13E00, spoofMs25_bz, 0x114);
+					memcpy(img + 0x13E00, spoofMs25_bz, 0x114);
 				else if (slotPointers[1]->spoofSubtype == 2)
-					memcpy(ptr + 0x13E00, spoofMs28, 0x114);
+					memcpy(img + 0x13E00, spoofMs28, 0x114);
 			}
 			else if (slotPointers[1]->spoofType == 2)
 			{
 				if (slotPointers[1]->spoofSubtype == 1)
-					memcpy(ptr + 0x13E00, spoofGdr0032_f, 0x114);
+					memcpy(img + 0x13E00, spoofGdr0032_f, 0x114);
 				else if (slotPointers[1]->spoofSubtype == 2)
-					memcpy(ptr + 0x13E00, spoofGdr0036_x, 0x114);
+					memcpy(img + 0x13E00, spoofGdr0036_x, 0x114);
 				else if (slotPointers[1]->spoofSubtype == 3)
-					memcpy(ptr + 0x13E00, spoofGdr0040_w, 0x114);
+					memcpy(img + 0x13E00, spoofGdr0040_w, 0x114);
 				else if (slotPointers[1]->spoofSubtype == 4)
-					memcpy(ptr + 0x13E00, spoofGdr0046_rt, 0x114);
+					memcpy(img + 0x13E00, spoofGdr0046_rt, 0x114);
 				else if (slotPointers[1]->spoofSubtype == 5)
-					memcpy(ptr + 0x13E00, spoofGdr0047_u, 0x114);
+					memcpy(img + 0x13E00, spoofGdr0047_u, 0x114);
 				else if (slotPointers[1]->spoofSubtype == 6)
-					memcpy(ptr + 0x13E00, spoofGdr0058_bs, 0x114);
+					memcpy(img + 0x13E00, spoofGdr0058_bs, 0x114);
 				else if (slotPointers[1]->spoofSubtype == 7)
-					memcpy(ptr + 0x13E00, spoofGdr0059_f, 0x114);
+					memcpy(img + 0x13E00, spoofGdr0059_f, 0x114);
 				else if (slotPointers[1]->spoofSubtype == 8)
-					memcpy(ptr + 0x13E00, spoofGdr0078_k, 0x114);
+					memcpy(img + 0x13E00, spoofGdr0078_k, 0x114);
 				else if (slotPointers[1]->spoofSubtype == 9)
-					memcpy(ptr + 0x13E00, spoofGdr0078_k, 0x114);
+					memcpy(img + 0x13E00, spoofGdr0078_k, 0x114);
 				else if (slotPointers[1]->spoofSubtype == 10)
-					memcpy(ptr + 0x13E00, spoofGdr0078_k, 0x114);
+					memcpy(img + 0x13E00, spoofGdr0078_k, 0x114);
 				else if (slotPointers[1]->spoofSubtype == 11)
-					memcpy(ptr + 0x13E00, spoofGdr0078_k, 0x114);
+					memcpy(img + 0x13E00, spoofGdr0078_k, 0x114);
 				else if (slotPointers[1]->spoofSubtype == 12)
-					memcpy(ptr + 0x13E00, spoofGdr0079_y, 0x114);
+					memcpy(img + 0x13E00, spoofGdr0079_y, 0x114);
 				else if (slotPointers[1]->spoofSubtype == 13)
-					memcpy(ptr + 0x13E00, spoofGdr0079_y, 0x114);
+					memcpy(img + 0x13E00, spoofGdr0079_y, 0x114);
 				else if (slotPointers[1]->spoofSubtype == 14)
-					memcpy(ptr + 0x13E00, spoofGdr0079_y, 0x114);
+					memcpy(img + 0x13E00, spoofGdr0079_y, 0x114);
 				else if (slotPointers[1]->spoofSubtype == 15)
-					memcpy(ptr + 0x13E00, spoofGdr0079_y, 0x114);
+					memcpy(img + 0x13E00, spoofGdr0079_y, 0x114);
 			}
 			else if (slotPointers[1]->spoofType == 3)
 			{
 				if (slotPointers[1]->spoofSubtype == 1)
-					memcpy(ptr + 0x13E00, spoofSata6243_fp, 0x114);
+					memcpy(img + 0x13E00, spoofSata6243_fp, 0x114);
 				else if (slotPointers[1]->spoofSubtype == 2)
-					memcpy(ptr + 0x13E00, spoofVad6038_qw, 0x114);
+					memcpy(img + 0x13E00, spoofVad6038_qw, 0x114);
 			}
 			else if (slotPointers[1]->spoofType == 0)
 			{
 				for (i = 0; i < 20; i++)
 				{
-					slotPointers[1]->inquiry[i + 42] = ptr[i + 0x1FF00];
-					slotPointers[1]->identify[i + 20] = ptr[i + 0x1FF00];
+					slotPointers[1]->inquiry[i + 42] = img[i + 0x1FF00];
+					slotPointers[1]->identify[i + 20] = img[i + 0x1FF00];
 				}
 				for (i = 0; i < 2; i++)
 				{
-					slotPointers[1]->inquiry[i + 38] = ptr[i + 0x1FF28];
-					slotPointers[1]->inquiry[i + 40] = ptr[i + 0x1FF4C];
+					slotPointers[1]->inquiry[i + 38] = img[i + 0x1FF28];
+					slotPointers[1]->inquiry[i + 40] = img[i + 0x1FF4C];
 				}
 			}
 		}
@@ -10148,7 +10148,7 @@ namespace JungleFlasher
 				slotPointers[1]->serial[0x12] = 0;
 				slotPointers[1]->serial[0x13] = 0;
 			}
-			else if (slotPointers[1]->subtype == 2 && ptr[0x1F000] == 0x60)
+			else if (slotPointers[1]->subtype == 2 && img[0x1F000] == 0x60)
 			{
 				slotPointers[1]->serial[0x11] = 0;
 				slotPointers[1]->serial[0x12] = 0;
@@ -10160,11 +10160,11 @@ namespace JungleFlasher
 				slotPointers[1]->serial[0x12] = 32;
 				slotPointers[1]->serial[0x13] = 32;
 			}
-			memcpy(ptr + slotPointers[1]->serialOffset, slotPointers[1]->serial, 80);
+			memcpy(img + slotPointers[1]->serialOffset, slotPointers[1]->serial, 80);
 			if (slotPointers[1]->serial[0x80])
-				memcpy(ptr + slotPointers[1]->serialOffset, slotPointers[1]->serial, 0x90);
+				memcpy(img + slotPointers[1]->serialOffset, slotPointers[1]->serial, 0x90);
 			if (slotPointers[1]->serial[0x9F])
-				memcpy(ptr + slotPointers[1]->serialOffset, slotPointers[1]->serial, 0xE0);
+				memcpy(img + slotPointers[1]->serialOffset, slotPointers[1]->serial, 0xE0);
 			if (slotData[0].image[0x3F000])
 			{
 				slotData[1].image[0x3F000] = slotData[0].image[0x3F000];
@@ -10184,7 +10184,7 @@ namespace JungleFlasher
 		if (slotPointers[1]->type == 6)
 		{
 			EncodeLtuKey(slotPointers[1]->key, slotData[1].image + 0x1EFF0);
-			memcpy(ptr + slotPointers[1]->serialOffset, slotPointers[1]->serial, 0x100);
+			memcpy(img + slotPointers[1]->serialOffset, slotPointers[1]->serial, 0x100);
 			if (slotPointers[1]->subtype == 1 || slotPointers[1]->subtype == 2)
 			{
 				for (i = 0; i < 20; i++)
@@ -10208,23 +10208,23 @@ namespace JungleFlasher
 		}
 		if (slotPointers[1]->type == 7)
 		{
-			ptr[slotPointers[1]->keyOffset + 0x138] = slotPointers[1]->key[0];
-			ptr[slotPointers[1]->keyOffset + 0xAEC] = slotPointers[1]->key[1];
-			ptr[slotPointers[1]->keyOffset + 0x742] = slotPointers[1]->key[2];
-			ptr[slotPointers[1]->keyOffset + 0x680] = slotPointers[1]->key[3];
-			ptr[slotPointers[1]->keyOffset + 0xECD] = slotPointers[1]->key[4];
-			ptr[slotPointers[1]->keyOffset + 0xB34] = slotPointers[1]->key[5];
-			ptr[slotPointers[1]->keyOffset + 0x83F] = slotPointers[1]->key[6];
-			ptr[slotPointers[1]->keyOffset + 0x725] = slotPointers[1]->key[7];
-			ptr[slotPointers[1]->keyOffset + 0x52A] = slotPointers[1]->key[8];
-			ptr[slotPointers[1]->keyOffset + 0x201] = slotPointers[1]->key[9];
-			ptr[slotPointers[1]->keyOffset + 0x9DF] = slotPointers[1]->key[10];
-			ptr[slotPointers[1]->keyOffset + 35] = slotPointers[1]->key[11];
-			ptr[slotPointers[1]->keyOffset + 0x4A0] = slotPointers[1]->key[12];
-			ptr[slotPointers[1]->keyOffset + 0x59A] = slotPointers[1]->key[13];
-			ptr[slotPointers[1]->keyOffset + 0x3FE] = slotPointers[1]->key[14];
-			ptr[slotPointers[1]->keyOffset + 0xF49] = slotPointers[1]->key[15];
-			memcpy(ptr + slotPointers[1]->serialOffset, slotPointers[1]->serial, 80);
+			img[slotPointers[1]->keyOffset + 0x138] = slotPointers[1]->key[0];
+			img[slotPointers[1]->keyOffset + 0xAEC] = slotPointers[1]->key[1];
+			img[slotPointers[1]->keyOffset + 0x742] = slotPointers[1]->key[2];
+			img[slotPointers[1]->keyOffset + 0x680] = slotPointers[1]->key[3];
+			img[slotPointers[1]->keyOffset + 0xECD] = slotPointers[1]->key[4];
+			img[slotPointers[1]->keyOffset + 0xB34] = slotPointers[1]->key[5];
+			img[slotPointers[1]->keyOffset + 0x83F] = slotPointers[1]->key[6];
+			img[slotPointers[1]->keyOffset + 0x725] = slotPointers[1]->key[7];
+			img[slotPointers[1]->keyOffset + 0x52A] = slotPointers[1]->key[8];
+			img[slotPointers[1]->keyOffset + 0x201] = slotPointers[1]->key[9];
+			img[slotPointers[1]->keyOffset + 0x9DF] = slotPointers[1]->key[10];
+			img[slotPointers[1]->keyOffset + 35] = slotPointers[1]->key[11];
+			img[slotPointers[1]->keyOffset + 0x4A0] = slotPointers[1]->key[12];
+			img[slotPointers[1]->keyOffset + 0x59A] = slotPointers[1]->key[13];
+			img[slotPointers[1]->keyOffset + 0x3FE] = slotPointers[1]->key[14];
+			img[slotPointers[1]->keyOffset + 0xF49] = slotPointers[1]->key[15];
+			memcpy(img + slotPointers[1]->serialOffset, slotPointers[1]->serial, 80);
 			if (slotPointers[1]->subtype == 1 || slotPointers[1]->subtype == 2)
 			{
 				for (i = 0; i < 20; i++)
@@ -10252,7 +10252,7 @@ namespace JungleFlasher
 	{
 		String* msg;
 		unsigned char* serial;
-		int result;
+		int answer;
 		if (slotPointers[0]->type == 4 && slotPointers[0]->subtype == 5)
 			return;
 		serial = slotPointers[0]->serial;
@@ -10275,9 +10275,9 @@ namespace JungleFlasher
 			msg = String::Concat(msg, S"Do you wish to proceed anyway ?", S"\n");
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
-			result = MessageBox::Show(this, msg, S"Loading Dummy.bin", MessageBoxButtons::YesNo, MessageBoxIcon::Hand, MessageBoxDefaultButton::Button2);
+			answer = MessageBox::Show(this, msg, S"Loading Dummy.bin", MessageBoxButtons::YesNo, MessageBoxIcon::Hand, MessageBoxDefaultButton::Button2);
 			UnhookWindowsHookEx(hForm1Hook_cv);
-			if (result == DialogResult::No)
+			if (answer == DialogResult::No)
 			{
 				logTextBox->AppendText(String::Concat(S"Dummy.bin not loaded", S"\r\n"));
 				ClearSourceFirmwareInfo();
@@ -10287,9 +10287,9 @@ namespace JungleFlasher
 			msg = String::Concat(msg, S"Do you wish to repair the serial from drive barcodes ?", S"\n");
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
-			result = MessageBox::Show(this, msg, S"Loading Dummy.bin", MessageBoxButtons::YesNo, MessageBoxIcon::Hand, MessageBoxDefaultButton::Button2);
+			answer = MessageBox::Show(this, msg, S"Loading Dummy.bin", MessageBoxButtons::YesNo, MessageBoxIcon::Hand, MessageBoxDefaultButton::Button2);
 			UnhookWindowsHookEx(hForm1Hook_cv);
-			if (result == DialogResult::Yes)
+			if (answer == DialogResult::Yes)
 				RepairSourceSerial();
 		}
 	}
@@ -10301,7 +10301,7 @@ namespace JungleFlasher
 		String* path;
 		String* msg;
 		String* actual;
-		int result;
+		int answer;
 		char* name;
 		FILE* file;
 		args = Environment::GetCommandLineArgs();
@@ -10401,10 +10401,10 @@ namespace JungleFlasher
 				S" LT-Plus ?");
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
-			result = MessageBox::Show(this, msg, S"Loading Source", MessageBoxButtons::YesNo, MessageBoxIcon::Question,
+			answer = MessageBox::Show(this, msg, S"Loading Source", MessageBoxButtons::YesNo, MessageBoxIcon::Question,
 				MessageBoxDefaultButton::Button1);
 			UnhookWindowsHookEx(hForm1Hook_cv);
-			if (result == DialogResult::No)
+			if (answer == DialogResult::No)
 				return 0;
 		}
 		name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
@@ -10437,7 +10437,7 @@ namespace JungleFlasher
 	{
 		OpenSourceFirmwareFile(0);
 	}
-	private: void OpenSourceFirmwareFile(int int_16)
+	private: void OpenSourceFirmwareFile(int slot)
 	{
 		OpenFileDialog* dlg;
 		String* path;
@@ -10454,7 +10454,7 @@ namespace JungleFlasher
 		if (dlg->ShowDialog() == DialogResult::OK)
 		{
 			path = Path::GetFullPath(dlg->FileName);
-			LoadFirmwareFile(path, int_16);
+			LoadFirmwareFile(path, slot);
 		}
 	}
 	private: void sourceSerialTabPage_DragDrop(System::Object* sender, System::Windows::Forms::DragEventArgs* e)
@@ -10837,7 +10837,7 @@ namespace JungleFlasher
 		int lastCount;
 		unsigned char* p;
 		unsigned char* q;
-		int result;
+		int answer;
 		FILE* file;
 		char* name1;
 		for (off = 0x401A; off < 0x5000; off += 42)
@@ -10869,11 +10869,11 @@ namespace JungleFlasher
 		}
 		hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 			GetCurrentThreadId());
-		result = MessageBox::Show(String::Concat(S"Last good key ", formattedText, S" found ", Convert::ToString(lastCount),
+		answer = MessageBox::Show(String::Concat(S"Last good key ", formattedText, S" found ", Convert::ToString(lastCount),
 			S" times, starting at ", lastHex, S"\n", S"Do you wish to revert to this key ?", S"\n\n", S"Press yes to proceed."),
 			S"Sammy-Un-Lock Repair", MessageBoxButtons::YesNo, MessageBoxIcon::Question, MessageBoxDefaultButton::Button2);
 		UnhookWindowsHookEx(hForm1Hook_cv);
-		if (result == DialogResult::Yes)
+		if (answer == DialogResult::Yes)
 		{
 			logTextBox->AppendText(String::Concat(S"Reverting to last good key ", formattedText, S" found at ", lastHex, S"\r\n"));
 			memcpy(image, slotData[0].image, 0x40000);
@@ -11430,7 +11430,7 @@ namespace JungleFlasher
 		FILE* file;
 		char* name1;
 		char* name2;
-		int result;
+		int answer;
 		if (!isTargetSpoofed)
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
@@ -11476,10 +11476,10 @@ namespace JungleFlasher
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
-			result = MessageBox::Show(S"Do you wish to save an Encrypted copy?", S"Save Target", MessageBoxButtons::YesNo,
+			answer = MessageBox::Show(S"Do you wish to save an Encrypted copy?", S"Save Target", MessageBoxButtons::YesNo,
 				MessageBoxIcon::Question, MessageBoxDefaultButton::Button2);
 			UnhookWindowsHookEx(hForm1Hook_cv);
-			if (result == DialogResult::Yes)
+			if (answer == DialogResult::Yes)
 			{
 				dlgEnc = new SaveFileDialog();
 				dlgEnc->Filter = S"Firmware Images (*.bin)|*.bin|All Files (*.*)|*.*";
@@ -11671,11 +11671,11 @@ namespace JungleFlasher
 			}
 			else
 				logTextBox->AppendText(String::Concat(S"DVD Key already matches", S"\r\n"));
-			if (memcmp(slotPointers[1]->field92C, "iXtreme LT", 10) == 0 && slotPointers[1]->type == 4)
+			if (memcmp(slotPointers[1]->firmwareVersion, "iXtreme LT", 10) == 0 && slotPointers[1]->type == 4)
 				logTextBox->AppendText(String::Concat(S"Target is LT - ID strings not copied to Target", S"\r\n"));
-			if (memcmp(slotPointers[1]->field92C, "LT-Plus", 7) == 0 && slotPointers[1]->type == 4)
+			if (memcmp(slotPointers[1]->firmwareVersion, "LT-Plus", 7) == 0 && slotPointers[1]->type == 4)
 				logTextBox->AppendText(String::Concat(S"Target is LT - ID strings not copied to Target", S"\r\n"));
-			if (memcmp(slotPointers[1]->field92C, "LT-Plus", 7) == 0 && slotPointers[1]->type == 5)
+			if (memcmp(slotPointers[1]->firmwareVersion, "LT-Plus", 7) == 0 && slotPointers[1]->type == 5)
 				logTextBox->AppendText(String::Concat(S"Target is LT - ID strings not copied to Target", S"\r\n"));
 			else if (memcmp(slotPointers[1]->inquiry, freeKey->inquiryData, 96))
 			{
@@ -11994,7 +11994,7 @@ namespace JungleFlasher
 		}
 		logTextBox->AppendText(String::Concat(S"\r\n", S"Extracted drive key passed Verification !", S"\r\n\r\n"));
 		memcpy(slotPointers[2]->key, drvKey, 16);
-		memcpy(slotPointers[2]->field92C, source, 32);
+		memcpy(slotPointers[2]->firmwareVersion, source, 32);
 		return 1;
 	}
 	private: int ReadAndSaveInquiry()
@@ -12347,7 +12347,7 @@ namespace JungleFlasher
 		unsigned char* src;
 		unsigned short port;
 		unsigned char serial[80];
-		unsigned char b[2];
+		unsigned char rev2[2];
 		unsigned char a[2];
 		unsigned char id[20];
 		unsigned char key[16];
@@ -12417,7 +12417,7 @@ namespace JungleFlasher
 		cdb[5] = 'Q';
 		cdb[8] = 2;
 		cdb[10] = 20;
-		if (AtapiDataIn(cdb, 12, dev, 0x200, b, &done, 2, 1, &ctx))
+		if (AtapiDataIn(cdb, 12, dev, 0x200, rev2, &done, 2, 1, &ctx))
 			return 0;
 		memset(serial, 0xFF, 80);
 		dst = serial;
@@ -12430,7 +12430,7 @@ namespace JungleFlasher
 		dst = serial + 44;
 		memcpy(dst, id, 20);
 		dst = serial + 76;
-		memcpy(dst, b, 2);
+		memcpy(dst, rev2, 2);
 		memcpy(slotPointers[2]->serial, serial, 80);
 		FormatHexDump(serial, 80, 0);
 		logTextBox->AppendText(String::Concat(formattedText, S"\r\n"));
@@ -12609,7 +12609,7 @@ namespace JungleFlasher
 		int i;
 		int s;
 		int k;
-		int result;
+		int answer;
 		unsigned char sector[0x4000];
 		unsigned char buf[16];
 		unsigned char password[16];
@@ -12618,10 +12618,10 @@ namespace JungleFlasher
 		ReadDriveIdentify();
 		hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 			GetCurrentThreadId());
-		result = MessageBox::Show(S"Do you wish to send Unlock to Slim", S"SlimKey", MessageBoxButtons::YesNoCancel,
+		answer = MessageBox::Show(S"Do you wish to send Unlock to Slim", S"SlimKey", MessageBoxButtons::YesNoCancel,
 			MessageBoxIcon::Question);
 		UnhookWindowsHookEx(hForm1Hook_cv);
-		if (result == DialogResult::Yes)
+		if (answer == DialogResult::Yes)
 		{
 			ComputeSlimUnlockPassword(password);
 			if (!SendSlimUnlockPassword(password))
@@ -12629,12 +12629,12 @@ namespace JungleFlasher
 				Cursor = Cursors::Arrow;
 				hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 					GetCurrentThreadId());
-				result = MessageBox::Show(S"Unlock failed", S"SlimKey", MessageBoxButtons::OK, MessageBoxIcon::Information);
+				answer = MessageBox::Show(S"Unlock failed", S"SlimKey", MessageBoxButtons::OK, MessageBoxIcon::Information);
 				UnhookWindowsHookEx(hForm1Hook_cv);
 				return 0;
 			}
 		}
-		else if (result == DialogResult::Cancel)
+		else if (answer == DialogResult::Cancel)
 		{
 			Cursor = Cursors::Arrow;
 			return 0;
@@ -12719,7 +12719,7 @@ namespace JungleFlasher
 		memcpy(slotPointers[2]->serial, sector + 0xD0, 80);
 		memcpy(slotPointers[2]->serialInquiry, sector + 0x140, 96);
 		logTextBox->AppendText(String::Concat(S"\r\n"));
-		memcpy(slotPointers[2]->field92C, name, 32);
+		memcpy(slotPointers[2]->firmwareVersion, name, 32);
 		ApplySelectedPort();
 		Cursor = Cursors::Arrow;
 		return 1;
@@ -13054,7 +13054,7 @@ namespace JungleFlasher
 			return 1;
 		return 0;
 	}
-	private: int DecryptKeySector0225(int int_16)
+	private: int DecryptKeySector0225(int slot)
 	{
 		unsigned char secret[16] = {0xC3, 0xDC, 0x12, 0x5B, 0x6E, 0x55, 0xB7, 0x38, 0x2B, 0xCE, 0xF1, 0xBE, 0x13, 0x36, 0x44, 0x1E};
 		unsigned char iv[16] = {0};
@@ -13072,12 +13072,12 @@ namespace JungleFlasher
 		unsigned char block[16];
 		unsigned char plain[16];
 		int i;
-		memcpy(table, slotData[int_16].image + 0x2A000, 0x1000);
-		memcpy(serial, slotData[int_16].image + 0x1FF01, 16);
+		memcpy(table, slotData[slot].image + 0x2A000, 0x1000);
+		memcpy(serial, slotData[slot].image + 0x1FF01, 16);
 		memset(blank, 0xFF, 0x1000);
 		if (memcmp(table, blank, 0x1000) == 0)
 		{
-			memcpy(slotPointers[int_16]->key, blank, 16);
+			memcpy(slotPointers[slot]->key, blank, 16);
 			return 1;
 		}
 		for (i = 0; i < 16; i++)
@@ -13101,10 +13101,10 @@ namespace JungleFlasher
 		for (i = 0; i < 16; i++)
 			block[i] = table[index[i]];
 		AesDecryptCbcBlock(aesKey, secret, block, plain);
-		memcpy(slotPointers[int_16]->key, plain, 16);
+		memcpy(slotPointers[slot]->key, plain, 16);
 		return 1;
 	}
-	private: int DecryptKeySector0401(int int_16)
+	private: int DecryptKeySector0401(int slot)
 	{
 		unsigned char secret[16] = {0x11, 0xB1, 0x61, 0x05, 0xFC, 0x2A, 0x43, 0x20, 0xCA, 0x81, 0xB8, 0x4F, 0xB5, 0x5C, 0xEA, 0x7A};
 		unsigned char iv[16] = {0};
@@ -13122,12 +13122,12 @@ namespace JungleFlasher
 		unsigned char block[16];
 		unsigned char plain[16];
 		int i;
-		memcpy(table, slotData[int_16].image + 0x2A000, 0x1000);
-		memcpy(serial, slotData[int_16].image + 0x1FF01, 16);
+		memcpy(table, slotData[slot].image + 0x2A000, 0x1000);
+		memcpy(serial, slotData[slot].image + 0x1FF01, 16);
 		memset(blank, 0xFF, 0x1000);
 		if (memcmp(table, blank, 0x1000) == 0)
 		{
-			memcpy(slotPointers[int_16]->key, blank, 16);
+			memcpy(slotPointers[slot]->key, blank, 16);
 			return 1;
 		}
 		for (i = 0; i < 16; i++)
@@ -13151,10 +13151,10 @@ namespace JungleFlasher
 		for (i = 0; i < 16; i++)
 			block[i] = table[index[i]];
 		AesDecryptCbcBlock(aesKey, secret, block, plain);
-		memcpy(slotPointers[int_16]->key, plain, 16);
+		memcpy(slotPointers[slot]->key, plain, 16);
 		return 1;
 	}
-	private: int DecryptKeySector1071(int int_16)
+	private: int DecryptKeySector1071(int slot)
 	{
 		unsigned char secret[16] = {0xED, 0x58, 0x98, 0x34, 0x51, 0x05, 0x59, 0x5B, 0xB1, 0xE3, 0xDF, 0xE6, 0x0F, 0xE5, 0xAC, 0x1C};
 		unsigned char iv[16] = {0};
@@ -13172,12 +13172,12 @@ namespace JungleFlasher
 		unsigned char block[16];
 		unsigned char plain[16];
 		int i;
-		memcpy(table, slotData[int_16].image + 0x2A000, 0x1000);
-		memcpy(serial, slotData[int_16].image + 0x1FF01, 16);
+		memcpy(table, slotData[slot].image + 0x2A000, 0x1000);
+		memcpy(serial, slotData[slot].image + 0x1FF01, 16);
 		memset(blank, 0xFF, 0x1000);
 		if (memcmp(table, blank, 0x1000) == 0)
 		{
-			memcpy(slotPointers[int_16]->key, blank, 16);
+			memcpy(slotPointers[slot]->key, blank, 16);
 			return 1;
 		}
 		for (i = 0; i < 16; i++)
@@ -13201,7 +13201,7 @@ namespace JungleFlasher
 		for (i = 0; i < 16; i++)
 			block[i] = table[index[i]];
 		AesDecryptCbcBlock(aesKey, secret, block, plain);
-		memcpy(slotPointers[int_16]->key, plain, 16);
+		memcpy(slotPointers[slot]->key, plain, 16);
 		return 1;
 	}
 	private: int ReadSlimInquiry()
@@ -13305,7 +13305,7 @@ namespace JungleFlasher
 		memcpy(slotPointers[2]->identify, data, 0xB4);
 		return 1;
 	}
-	private: int ComputeSlimUnlockPassword(unsigned char* pByte_0)
+	private: int ComputeSlimUnlockPassword(unsigned char* password)
 	{
 		unsigned char key[16] = {0xDC, 0xAF, 0x0B, 0xC0, 0xFB, 0x2C, 0xF6, 3, 0x83, 0x0D, 0x0A, 0x96, 0xC5, 0xA5, 0x3E, 0xD9};
 		unsigned char iv[16] = {16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31};
@@ -13313,10 +13313,10 @@ namespace JungleFlasher
 		unsigned char out[16];
 		memcpy(in, &slotPointers[2]->inquiry[96], 16);
 		AesEncryptCbcBlock(key, iv, in, out);
-		memcpy(pByte_0, out, 16);
+		memcpy(password, out, 16);
 		return 1;
 	}
-	private: int ComputeSlimUnlockPasswordD5S(unsigned char* pByte_0)
+	private: int ComputeSlimUnlockPasswordD5S(unsigned char* password)
 	{
 		unsigned char key[16] = {0xF7, 0xB3, 0xCC, 0xD6, 0xE8, 0x21, 0xCE, 0xC5, 0x70, 0xFC, 0xAA, 0x86, 0x2D, 0x2F, 0x65, 7};
 		unsigned char iv[16] = {16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31};
@@ -13328,7 +13328,7 @@ namespace JungleFlasher
 		if (memcmp(blank, in, 16) == 0)
 			memset(in, 0xFF, 16);
 		AesEncryptCbcBlock(key, iv, in, out);
-		memcpy(pByte_0, out, 16);
+		memcpy(password, out, 16);
 		return 1;
 	}
 	private: int SendSlimUnlockPassword(unsigned char* password)
@@ -13506,7 +13506,7 @@ namespace JungleFlasher
 			return 0;
 		}
 		Sleep(1);
-		if (channelList[index].port == 0 && channelList[index].flag3 == 1)
+		if (channelList[index].port == 0 && channelList[index].secondary == 1)
 			SendX360UsbCommand(88);
 		memset(resp, 0, 58);
 		memset(cdb, 0, 12);
@@ -13583,7 +13583,7 @@ namespace JungleFlasher
 			return 0;
 		}
 		Sleep(1);
-		if (channelList[index].port == 0 && channelList[index].flag3 == 1)
+		if (channelList[index].port == 0 && channelList[index].secondary == 1)
 			SendX360UsbCommand(88);
 		memset(resp, 0, 58);
 		memset(cdb, 0, 12);
@@ -13671,7 +13671,7 @@ namespace JungleFlasher
 			return 0;
 		}
 		Sleep(1);
-		if (channelList[index].port == 0 && channelList[index].flag3 == 1)
+		if (channelList[index].port == 0 && channelList[index].secondary == 1)
 			SendX360UsbCommand(88);
 		memset(resp, 0, 58);
 		memset(cdb, 0, 12);
@@ -13699,7 +13699,7 @@ namespace JungleFlasher
 		}
 		return 0;
 	}
-	private: int MatchSlimDriveHashes(unsigned char* pByte_0)
+	private: int MatchSlimDriveHashes(unsigned char* driveHashes)
 	{
 		unsigned char hashA0[16] = {0xEF, 0xB4, 0x86, 0x0E, 0x33, 0xBA, 0x28, 0x58, 0x63, 0x34, 0x55, 0x73, 0x4F, 0xAD, 0x18, 0x93};
 		unsigned char hashA1[16] = {0xE9, 0x8F, 0x81, 0x9F, 0x8B, 0x1C, 0x84, 0x83, 0x8F, 0xE1, 0xC2, 0x2C, 0x31, 0x49, 0x6B, 0xB9};
@@ -13737,7 +13737,7 @@ namespace JungleFlasher
 		unsigned char hashF5[16] = {0x49, 0xB7, 0xC2, 0x22, 0x08, 0x83, 0x0E, 0x55, 0x8F, 0x72, 0x0F, 0xD1, 0x46, 0xBB, 0x36, 0x93};
 		unsigned char hashF6[16] = {0xEE, 0xF6, 0xD4, 0xFD, 0x57, 0x13, 0xAC, 0xD4, 0x2D, 0xB4, 0x9F, 0xB9, 0x01, 0xF6, 0x05, 0xFD};
 		unsigned char hashes[256];
-		memcpy(hashes, pByte_0, 0x100);
+		memcpy(hashes, driveHashes, 0x100);
 		slotData[2].image[0x3F000] = 0xFF;
 		slotData[2].image[0x3F001] = 0xFF;
 		slotData[2].image[0x3F002] = 0xFF;
@@ -14147,7 +14147,7 @@ namespace JungleFlasher
 		driveKeyLabel->Text = formattedText;
 		driveKeyStatusLabel->Text = S"Good";
 		memcpy(slotPointers[2]->key, key, 16);
-		memcpy(slotPointers[2]->field92C, source, 32);
+		memcpy(slotPointers[2]->firmwareVersion, source, 32);
 		Application::DoEvents();
 		return 1;
 	}
@@ -14418,8 +14418,8 @@ namespace JungleFlasher
 		if (data[0] == 5 && data[1] == 0x80 && data[2] == 0 && data[3] == 0x32)   // a plain INQUIRY answer
 			return 0;
 		memcpy(slotPointers[2]->key, data, 16);
-		memset(slotPointers[2]->field92C, 0, 32);
-		memcpy(slotPointers[2]->field92C, data + 16, 18);
+		memset(slotPointers[2]->firmwareVersion, 0, 32);
+		memcpy(slotPointers[2]->firmwareVersion, data + 16, 18);
 		FormatHexString(data, 16, 0);
 		driveKeyStatusLabel->Text = S"Good";
 		driveKeyLabel->Text = formattedText;
@@ -14629,7 +14629,7 @@ namespace JungleFlasher
 		int found;
 		unsigned char val;
 		char* p;
-		int result;
+		int answer;
 		unsigned char key[16];
 		driveKeyStatusLabel->Text = S"";
 		driveKeyLabel->Text = S"";
@@ -14641,11 +14641,11 @@ namespace JungleFlasher
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
-			result = MessageBox::Show(String::Concat(S"Lite-On barcode not found in KeyDB !", S"\n",
+			answer = MessageBox::Show(String::Concat(S"Lite-On barcode not found in KeyDB !", S"\n",
 				S"Do you wish to try all DB keys for a match.", S"\n", S"This could take a while"), S"Dummy from KeyDB",
 				MessageBoxButtons::YesNo, MessageBoxIcon::Question);
 			UnhookWindowsHookEx(hForm1Hook_cv);
-			if (result == DialogResult::No)
+			if (answer == DialogResult::No)
 				return;
 			if (ScanKeyDbForDriveKey() == 0)
 				return;
@@ -14840,7 +14840,7 @@ namespace JungleFlasher
 		driveKeyStatusLabel->Text = S"";
 		driveKeyLabel->Text = S"";
 		memcpy(slotPointers[2]->liteonKeys, data, 112);
-		memcpy(slotPointers[2]->field92C, source, 32);
+		memcpy(slotPointers[2]->firmwareVersion, source, 32);
 		return 1;
 	}
 	private: int ReadLo83InfoKeysNforce590()
@@ -14977,7 +14977,7 @@ namespace JungleFlasher
 		driveKeyStatusLabel->Text = S"";
 		driveKeyLabel->Text = S"";
 		memcpy(slotPointers[2]->liteonKeys, data + 8, 112);
-		memcpy(slotPointers[2]->field92C, source, 32);
+		memcpy(slotPointers[2]->firmwareVersion, source, 32);
 		return 1;
 	}
 	private: int DecryptLo83InfoDriveKey()
@@ -15014,29 +15014,29 @@ namespace JungleFlasher
 		Cursor = Cursors::Arrow;
 		return 1;
 	}
-	private: int VerifyDriveKeyWithNforceOption(unsigned char* pByte_0)
+	private: int VerifyDriveKeyWithNforceOption(unsigned char* driveKey)
 	{
 		RegistryKey* key = Registry::CurrentUser->CreateSubKey(S"JungleFlasher");
 		if (key->GetValue(S"Nforce590") == 0)
 		{
-			if (VerifyDriveKey(pByte_0) == 0)
+			if (VerifyDriveKey(driveKey) == 0)
 				return 0;
 			return 1;
 		}
-		if (VerifyDriveKeyNforce590(pByte_0) == 0)
+		if (VerifyDriveKeyNforce590(driveKey) == 0)
 			return 0;
 		return 1;
 	}
-	private: int VerifyDriveKey(unsigned char* pByte_0)
+	private: int VerifyDriveKey(unsigned char* key)
 	{
 		if (String::Compare(keyDriveModelLabel->Text, 0, S"DG-16D5S", 0, 8) == 0)
 		{
-			if (VerifySlimDriveKey(pByte_0) == 1)
+			if (VerifySlimDriveKey(key) == 1)
 				return 1;
 		}
 		else
 		{
-			if (VerifyPhatDriveKey(pByte_0) == 1)
+			if (VerifyPhatDriveKey(key) == 1)
 				return 1;
 		}
 		return 0;
@@ -15085,7 +15085,7 @@ namespace JungleFlasher
 			Cursor = Cursors::Arrow;
 			return 0;
 		}
-		if (channelList[index].port == 0 && channelList[index].flag3 == 1)
+		if (channelList[index].port == 0 && channelList[index].secondary == 1)
 			SendX360UsbCommand(88);
 		memset(resp, 0, 58);
 		memset(cdb, 0, 12);
@@ -15193,32 +15193,32 @@ namespace JungleFlasher
 		Cursor = Cursors::Arrow;
 		return 1;
 	}
-	private: int DeriveSlimSessionKey(unsigned char* pByte_0, unsigned char* pByte_1, unsigned char* pByte_2)
+	private: int DeriveSlimSessionKey(unsigned char* baseKey, unsigned char* seed, unsigned char* derived)
 	{
 		unsigned char ctr[16] = {0};
 		unsigned char iv[16] = {0};
 		unsigned char out[16] = {0};
 		char unused[16] = {0};
 		unsigned char carry;
-		unsigned char b;
+		unsigned char bit;
 		int i;
 		ctr[15] = 1;
-		memcpy(pByte_2, pByte_0, 16);
+		memcpy(derived, baseKey, 16);
 		for (i = 128; i > 0; i--)
 		{
 			ShiftBlockLeftOneBit(ctr);
 			carry = ctr[15];
-			b = *pByte_1;
-			b = b >> 7;
-			b = b | carry;
-			ctr[15] = b & 0xFF;
-			ShiftBlockLeftOneBit(pByte_1);
-			AesEncryptCbcBlock(pByte_2, iv, ctr, out);
-			memcpy(pByte_2, out, 16);
+			bit = *seed;
+			bit = bit >> 7;
+			bit = bit | carry;
+			ctr[15] = bit & 0xFF;
+			ShiftBlockLeftOneBit(seed);
+			AesEncryptCbcBlock(derived, iv, ctr, out);
+			memcpy(derived, out, 16);
 		}
 		return 1;
 	}
-	private: int DeriveAndLogNewDriveKey(unsigned char* pByte_0, unsigned char* pByte_1)
+	private: int DeriveAndLogNewDriveKey(unsigned char* baseKey, unsigned char* seed)
 	{
 		unsigned char ctr[16] = {0};
 		unsigned char iv[16] = {0};
@@ -15226,11 +15226,11 @@ namespace JungleFlasher
 		unsigned char key[16] = {0};
 		char text[16] = {0};
 		unsigned char carry;
-		unsigned char b;
+		unsigned char bit;
 		int i;
 		String* hex;
 		ctr[15] = 1;
-		memcpy(key, pByte_0, 16);
+		memcpy(key, baseKey, 16);
 		unsigned __int64 t0 = 0;
 		unsigned __int64 t1 = 0;
 		unsigned __int64 t2 = 0;
@@ -15238,11 +15238,11 @@ namespace JungleFlasher
 		{
 			ShiftBlockLeftOneBit(ctr);
 			carry = ctr[15];
-			b = *pByte_1;
-			b = b >> 7;
-			b = b | carry;
-			ctr[15] = b & 0xFF;
-			ShiftBlockLeftOneBit(pByte_1);
+			bit = *seed;
+			bit = bit >> 7;
+			bit = bit | carry;
+			ctr[15] = bit & 0xFF;
+			ShiftBlockLeftOneBit(seed);
 			AesEncryptCbcBlock(key, iv, ctr, out);
 			memcpy(key, out, 16);
 		}
@@ -15254,42 +15254,42 @@ namespace JungleFlasher
 		logTextBox->AppendText(String::Concat(S"New drive key is: ", hex, S"\r\n"));
 		return 1;
 	}
-	private: void ComputeSlimAuthMac(unsigned char* pByte_0, unsigned char* pByte_1, unsigned char* pByte_2)
+	private: void ComputeSlimAuthMac(unsigned char* message, unsigned char* keys, unsigned char* mac)
 	{
 		unsigned char block[16] = {0};
 		unsigned char enc[16] = {0};
 		unsigned char iv[16] = {0};
 		int i;
-		memcpy(block, pByte_0, 16);
-		AesEncryptCbcBlock(pByte_1, iv, block, enc);
+		memcpy(block, message, 16);
+		AesEncryptCbcBlock(keys, iv, block, enc);
 		for (i = 0; i < 16; i++)
 			block[i] = block[i] ^ enc[i];
-		AesEncryptCbcBlock(pByte_1 + 16, iv, block, enc);
+		AesEncryptCbcBlock(keys + 16, iv, block, enc);
 		for (i = 0; i < 16; i++)
 			block[i] = block[i] ^ enc[i];
-		memcpy(pByte_2, block, 16);
+		memcpy(mac, block, 16);
 	}
-	private: void ShiftBlockLeftOneBit(unsigned char* pByte_0)
+	private: void ShiftBlockLeftOneBit(unsigned char* block)
 	{
 		int unused = 0;
 		unsigned char shifted[16] = {0};
-		shifted[15] = (pByte_0[15] << 1) & 0xFE;
-		shifted[14] = ((pByte_0[14] << 1) & 0xFE) | ((pByte_0[15] >> 7) & 1);
-		shifted[13] = ((pByte_0[13] << 1) & 0xFE) | ((pByte_0[14] >> 7) & 1);
-		shifted[12] = ((pByte_0[12] << 1) & 0xFE) | ((pByte_0[13] >> 7) & 1);
-		shifted[11] = ((pByte_0[11] << 1) & 0xFE) | ((pByte_0[12] >> 7) & 1);
-		shifted[10] = ((pByte_0[10] << 1) & 0xFE) | ((pByte_0[11] >> 7) & 1);
-		shifted[9] = ((pByte_0[9] << 1) & 0xFE) | ((pByte_0[10] >> 7) & 1);
-		shifted[8] = ((pByte_0[8] << 1) & 0xFE) | ((pByte_0[9] >> 7) & 1);
-		shifted[7] = ((pByte_0[7] << 1) & 0xFE) | ((pByte_0[8] >> 7) & 1);
-		shifted[6] = ((pByte_0[6] << 1) & 0xFE) | ((pByte_0[7] >> 7) & 1);
-		shifted[5] = ((pByte_0[5] << 1) & 0xFE) | ((pByte_0[6] >> 7) & 1);
-		shifted[4] = ((pByte_0[4] << 1) & 0xFE) | ((pByte_0[5] >> 7) & 1);
-		shifted[3] = ((pByte_0[3] << 1) & 0xFE) | ((pByte_0[4] >> 7) & 1);
-		shifted[2] = ((pByte_0[2] << 1) & 0xFE) | ((pByte_0[3] >> 7) & 1);
-		shifted[1] = ((pByte_0[1] << 1) & 0xFE) | ((pByte_0[2] >> 7) & 1);
-		shifted[0] = ((pByte_0[0] << 1) & 0xFE) | ((pByte_0[1] >> 7) & 1);
-		memcpy(pByte_0, shifted, 16);
+		shifted[15] = (block[15] << 1) & 0xFE;
+		shifted[14] = ((block[14] << 1) & 0xFE) | ((block[15] >> 7) & 1);
+		shifted[13] = ((block[13] << 1) & 0xFE) | ((block[14] >> 7) & 1);
+		shifted[12] = ((block[12] << 1) & 0xFE) | ((block[13] >> 7) & 1);
+		shifted[11] = ((block[11] << 1) & 0xFE) | ((block[12] >> 7) & 1);
+		shifted[10] = ((block[10] << 1) & 0xFE) | ((block[11] >> 7) & 1);
+		shifted[9] = ((block[9] << 1) & 0xFE) | ((block[10] >> 7) & 1);
+		shifted[8] = ((block[8] << 1) & 0xFE) | ((block[9] >> 7) & 1);
+		shifted[7] = ((block[7] << 1) & 0xFE) | ((block[8] >> 7) & 1);
+		shifted[6] = ((block[6] << 1) & 0xFE) | ((block[7] >> 7) & 1);
+		shifted[5] = ((block[5] << 1) & 0xFE) | ((block[6] >> 7) & 1);
+		shifted[4] = ((block[4] << 1) & 0xFE) | ((block[5] >> 7) & 1);
+		shifted[3] = ((block[3] << 1) & 0xFE) | ((block[4] >> 7) & 1);
+		shifted[2] = ((block[2] << 1) & 0xFE) | ((block[3] >> 7) & 1);
+		shifted[1] = ((block[1] << 1) & 0xFE) | ((block[2] >> 7) & 1);
+		shifted[0] = ((block[0] << 1) & 0xFE) | ((block[1] >> 7) & 1);
+		memcpy(block, shifted, 16);
 	}
 	private: int VerifyDriveKeyNforce590(unsigned char* key)
 	{
@@ -15644,7 +15644,7 @@ namespace JungleFlasher
 		p = image + 0x2F00;
 		memcpy(p, slotPointers[2]->liteonInquiry, 96);
 		p = image + 0x5FC0;
-		memcpy(p, slotPointers[2]->field92C, 32);
+		memcpy(p, slotPointers[2]->firmwareVersion, 32);
 		p = image + 0xA000;
 		memcpy(p, blank, 0x1000);
 		p = image + 0xA000;
@@ -15692,7 +15692,7 @@ namespace JungleFlasher
 		p = image + 0x2F00;
 		memcpy(p, slotPointers[2]->liteonInquiry, 96);
 		p = image + 0x5FC0;
-		memcpy(p, slotPointers[2]->field92C, 32);
+		memcpy(p, slotPointers[2]->firmwareVersion, 32);
 		p = image + 0xA000;
 		memcpy(p, blank, 0x1000);
 		p = image + 0xA000;
@@ -16583,7 +16583,7 @@ namespace JungleFlasher
 			Application::DoEvents();
 			comPortStatusLabel->Text = S"Checking...";
 			Application::DoEvents();
-			usbDeviceList[sel].flag = 0;
+			usbDeviceList[sel].available = 0;
 			CloseHandle(h);
 			comPortStatusLabel->Text = S"Not available";
 			return 0;
@@ -16592,7 +16592,7 @@ namespace JungleFlasher
 		Application::DoEvents();
 		comPortStatusLabel->Text = S"Checking...";
 		Application::DoEvents();
-		usbDeviceList[sel].flag = 1;
+		usbDeviceList[sel].available = 1;
 		if (usbDeviceList[sel].type == 10)
 		{
 			comPortStatusLabel->Text = S"Fax Modem Detected:";
@@ -16629,11 +16629,11 @@ namespace JungleFlasher
 		if (h == INVALID_HANDLE_VALUE)
 		{
 			CloseHandle(h);
-			usbDeviceList[sel].flag = 0;
+			usbDeviceList[sel].available = 0;
 			return 0;
 		}
 		CloseHandle(h);
-		usbDeviceList[sel].flag = 1;
+		usbDeviceList[sel].available = 1;
 		return 1;
 	}
 	private: void comPortComboBox_SelectedIndexChanged(System::Object* sender, System::EventArgs* e)
@@ -17310,11 +17310,11 @@ namespace JungleFlasher
 	}
 	private: void ClearComDeviceStatusLater()
 	{
-		String* text;
+		String* status;
 
-		text = kitStatusLabel->Text;
+		status = kitStatusLabel->Text;
 		Sleep(1500);
-		if (String::Compare(text, kitStatusLabel->Text) == 0)
+		if (String::Compare(status, kitStatusLabel->Text) == 0)
 			kitStatusLabel->Text = S"";
 	}
 	private: void SetCk3cpMode(unsigned int mode)
@@ -17344,9 +17344,9 @@ namespace JungleFlasher
 		t = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::ClearComDeviceStatusLater));
 		t->Start();
 	}
-	private: void HandleCk3cpMenuButton(unsigned int uint_0)
+	private: void HandleCk3cpMenuButton(unsigned int button)
 	{
-		int num = 0;
+		int level = 0;
 		String* mtkFlash = S"MTK-Flash";
 		String* benqUnlock = S"Benq-UnLock";
 		String* sammyUnlock = S"Sammy-UnLock";
@@ -17377,11 +17377,11 @@ namespace JungleFlasher
 		RegistryKey* key;
 		String* delay;
 		HWND window;
-		if (uint_0 == 1)
+		if (button == 1)
 			ck3cpMenuLevel--;
-		else if (uint_0 == 2)
+		else if (button == 2)
 			ck3cpMenuLevel++;
-		else if (uint_0 == 3)
+		else if (button == 3)
 		{
 			if (ck3cpMenuLevel == 1)
 				ck3cpMenuIndex--;
@@ -17389,24 +17389,24 @@ namespace JungleFlasher
 				ck3cpSubMenuIndex--;
 			else if (ck3cpMenuLevel == 3 && ck3cpMenuIndex == 4 && ck3cpSubMenuIndex == 1)
 			{
-				num = Convert::ToInt16(ck3cpBacklight);
-				num--;
-				if (num < 0)
-					num = 0;
-				ck3cpBacklight = Convert::ToString(num);
-				SetCk3cpBacklight(num);
+				level = Convert::ToInt16(ck3cpBacklight);
+				level--;
+				if (level < 0)
+					level = 0;
+				ck3cpBacklight = Convert::ToString(level);
+				SetCk3cpBacklight(level);
 			}
 			else if (ck3cpMenuLevel == 3 && ck3cpMenuIndex == 4 && ck3cpSubMenuIndex == 2)
 			{
-				num = Convert::ToInt32(ck3cpContrast);
-				num--;
-				if (num < 0)
-					num = 0;
-				ck3cpContrast = Convert::ToString(num);
-				SetCk3cpContrast(num);
+				level = Convert::ToInt32(ck3cpContrast);
+				level--;
+				if (level < 0)
+					level = 0;
+				ck3cpContrast = Convert::ToString(level);
+				SetCk3cpContrast(level);
 			}
 		}
-		else if (uint_0 == 4)
+		else if (button == 4)
 		{
 			if (ck3cpMenuLevel == 1)
 				ck3cpMenuIndex++;
@@ -17546,21 +17546,21 @@ namespace JungleFlasher
 			}
 			else if (ck3cpMenuLevel == 3 && ck3cpMenuIndex == 4 && ck3cpSubMenuIndex == 1)
 			{
-				num = Convert::ToInt16(ck3cpBacklight);
-				num++;
-				if (num > 100)
-					num = 100;
-				ck3cpBacklight = Convert::ToString(num);
-				SetCk3cpBacklight(num);
+				level = Convert::ToInt16(ck3cpBacklight);
+				level++;
+				if (level > 100)
+					level = 100;
+				ck3cpBacklight = Convert::ToString(level);
+				SetCk3cpBacklight(level);
 			}
 			else if (ck3cpMenuLevel == 3 && ck3cpMenuIndex == 4 && ck3cpSubMenuIndex == 2)
 			{
-				num = Convert::ToInt32(ck3cpContrast);
-				num++;
-				if (num > 100)
-					num = 100;
-				ck3cpContrast = Convert::ToString(num);
-				SetCk3cpContrast(num);
+				level = Convert::ToInt32(ck3cpContrast);
+				level++;
+				if (level > 100)
+					level = 100;
+				ck3cpContrast = Convert::ToString(level);
+				SetCk3cpContrast(level);
 			}
 		}
 		if (ck3cpMenuLevel < 1)
@@ -18081,37 +18081,37 @@ rescan:
 		ioPortComboBox->Items->Clear();
 		mtkIoPortComboBox->Items->Clear();
 		hitachiIoPortComboBox->Items->Clear();
-		if (usbState.handle2)
+		if (usbState.proHandle)
 			CloseX360UsbPro();
-		if (usbState.handle3)
+		if (usbState.badAssHandle)
 			CloseX360UsbBadAss();
 		DetectX360UsbPro();
 		DetectX360UsbBadAss();
-		if (usbState.flag12 == 1)
+		if (usbState.proFound == 1)
 		{
 			channelList[n].port = 0;
-			channelList[n].flag2 = 2;
-			channelList[n].flag3 = 0;
+			channelList[n].portType = 2;
+			channelList[n].secondary = 0;
 			channelList[n].drive = 0xA0;
 			memcpy(channelList[n].description, "TX-360USB-Pro", 13);
 			n++;
 		}
-		if (usbState.flag13 == 1)
+		if (usbState.badAssFound == 1)
 		{
 			channelList[n].port = 0;
-			channelList[n].flag2 = 2;
-			channelList[n].flag3 = 1;
+			channelList[n].portType = 2;
+			channelList[n].secondary = 1;
 			channelList[n].drive = 0xA0;
 			memcpy(channelList[n].description, "TX-360USB-Bad-Ass", 17);
 			n++;
 		}
-		if (usbState.flag12 == 1)
+		if (usbState.proFound == 1)
 		{
 			usbState.altProduct = 0;
 			mtkUsbOnlyCheckBox->Enabled = true;
 			keyUsbOnlyCheckBox->Enabled = true;
 		}
-		else if (usbState.flag13 == 1)
+		else if (usbState.badAssFound == 1)
 		{
 			usbState.altProduct = 1;
 			mtkUsbOnlyCheckBox->Enabled = true;
@@ -18198,14 +18198,14 @@ rescan:
 		}
 		return found;
 	}
-	private: System::String* BytesToHexString(unsigned char* pByte_0, unsigned int uint_0, unsigned int uint_1)
+	private: System::String* BytesToHexString(unsigned char* data, unsigned int length, unsigned int unused)
 	{
 		String* hex;
 		String* text;
 		char buf[2];
-		for (unsigned int i = 0; i < uint_0; i++)
+		for (unsigned int i = 0; i < length; i++)
 		{
-			sprintf(buf, "%02X", pByte_0[i]);
+			sprintf(buf, "%02X", data[i]);
 			hex = "";
 			hex = String::Concat(hex, new String(buf));
 			text = String::Concat(text, hex);
@@ -18245,7 +18245,7 @@ rescan:
 		Cursor = Cursors::WaitCursor;
 		Sleep(100);
 		st = 0;
-		if (channelList[index].port == 0 && channelList[index].flag3 == 1)
+		if (channelList[index].port == 0 && channelList[index].secondary == 1)
 			SendAtapiDeviceReset();
 		InitAtaContext(&ctx, port, 0, 1, 1000);
 		WriteReg8(ctx.regs.command, st);
@@ -18536,7 +18536,7 @@ rescan:
 		unsigned short port;
 		char* hexPtr;
 		unsigned int done;
-		unsigned int result;
+		unsigned int answer;
 		unsigned int drv;
 		unsigned char drvKey[16];
 		unsigned char data[116];
@@ -18551,7 +18551,7 @@ rescan:
 		Cursor = Cursors::WaitCursor;
 		Sleep(100);
 		st = 0;
-		if (channelList[index].port == 0 && channelList[index].flag3 == 1)
+		if (channelList[index].port == 0 && channelList[index].secondary == 1)
 			SendAtapiDeviceReset();
 		InitAtaContext(&ctx, port, 0, 1, 1000);
 		WriteReg8(ctx.regs.command, st);
@@ -18698,7 +18698,7 @@ rescan:
 		keyDbRecordIndex = S"";
 		keyDbLastFile = S"";
 		keyDbWorkingDir = S"";
-		if (channelList[index].port == 0 && channelList[index].flag3 == 1)
+		if (channelList[index].port == 0 && channelList[index].secondary == 1)
 		{
 			Cursor = Cursors::Arrow;
 			return 1;
@@ -18817,12 +18817,12 @@ rescan:
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
-			result = MessageBox::Show(String::Concat(S"Barcode is common to all Lite-On DG-16D2S following the 13146 System update",
+			answer = MessageBox::Show(String::Concat(S"Barcode is common to all Lite-On DG-16D2S following the 13146 System update",
 				S"\n", S"Key DB entrys from before update may exist and match", S"\n",
 				S"Click YES to manually enter and search for the Case Barcode."), S"Dummy-From-KeyDB", MessageBoxButtons::YesNo,
 				MessageBoxIcon::Question, MessageBoxDefaultButton::Button1);
 			UnhookWindowsHookEx(hForm1Hook_cv);
-			if (result == 6)
+			if (answer == 6)
 			{
 				form = new Common_Barcode();
 				if (form->ShowDialog(this) == DialogResult::OK)
@@ -19027,16 +19027,16 @@ rescan:
 			return 0;
 		return 1;
 	}
-	private: System::String* BytesToAsciiString(unsigned char* pByte_0, unsigned int uint_0)
+	private: System::String* BytesToAsciiString(unsigned char* data, unsigned int length)
 	{
 		String* hex;
 		String* text;
 		char buf[1];
-		for (unsigned int i = 0; i < uint_0; i++)
+		for (unsigned int i = 0; i < length; i++)
 		{
-			if (pByte_0[i] >= 32 && pByte_0[i] <= 126)
+			if (data[i] >= 32 && data[i] <= 126)
 			{
-				sprintf(buf, "%c", pByte_0[i]);
+				sprintf(buf, "%c", data[i]);
 				hex = "";
 				hex = String::Concat(hex, new String(buf));
 				text = String::Concat(text, hex);
@@ -19087,16 +19087,16 @@ rescan:
 		flashTypeLabel->Text = S"";
 		mtkDvdKeyStatusLabel->Text = S"";
 		keyDvdKeyStatusLabel->Text = S"";
-		if (usbState.handle2)
+		if (usbState.proHandle)
 			CloseX360UsbPro();
-		if (usbState.handle3)
+		if (usbState.badAssHandle)
 			CloseX360UsbBadAss();
 		if (!channelList[sel].port)
 		{
-			if (!channelList[sel].flag3)
+			if (!channelList[sel].secondary)
 			{
 				usbState.altProduct = 0;
-				if (usbState.handle2)
+				if (usbState.proHandle)
 					CloseX360UsbPro();
 				if (OpenX360UsbPro() == 1)
 				{
@@ -19109,7 +19109,7 @@ rescan:
 			else
 			{
 				usbState.altProduct = 1;
-				if (usbState.handle3)
+				if (usbState.badAssHandle)
 					CloseX360UsbBadAss();
 				if (OpenX360UsbBadAss() == 1)
 				{
@@ -19122,7 +19122,7 @@ rescan:
 		}
 		else
 		{
-			if (usbState.handle2)
+			if (usbState.proHandle)
 			{
 				SendX360UsbCommand(1);
 				isUsbProReleased = true;
@@ -19132,7 +19132,7 @@ rescan:
 				t3 = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::ClearComDeviceStatusLater));
 				t3->Start();
 			}
-			if (usbState.handle3)
+			if (usbState.badAssHandle)
 			{
 				CloseX360UsbBadAss();
 				kitStatusLabel->Text = S"X360USB BADASS: Closed";
@@ -19141,12 +19141,12 @@ rescan:
 				t4->Start();
 			}
 		}
-		if (channelList[sel].flag2 == 1)
+		if (channelList[sel].portType == 1)
 		{
 			keyPortTypeLabel->Text = "SATA";
 			mtkPortTypeLabel->Text = "SATA";
 		}
-		else if (channelList[sel].flag2 == 2)
+		else if (channelList[sel].portType == 2)
 		{
 			keyPortTypeLabel->Text = "USB ";
 			mtkPortTypeLabel->Text = "USB ";
@@ -19156,7 +19156,7 @@ rescan:
 			keyPortTypeLabel->Text = "IDE ";
 			mtkPortTypeLabel->Text = "IDE ";
 		}
-		if (channelList[sel].flag3)
+		if (channelList[sel].secondary)
 		{
 			keyPortChannelLabel->Text = "Secondary";
 			mtkPortChannelLabel->Text = "Secondary";
@@ -19178,7 +19178,7 @@ rescan:
 		}
 		if (!channelList[sel].port)
 		{
-			if (!channelList[sel].flag3)
+			if (!channelList[sel].secondary)
 			{
 				keyPortDeviceLabel->Text = String::Concat(S"XECUTER X360USB PRO", Environment::NewLine, S"( Ver ", usbProVersion, S" )");
 				mtkPortDeviceLabel->Text = String::Concat(S"XECUTER X360USB PRO", Environment::NewLine, S"( Ver ", usbProVersion, S" )");
@@ -19540,7 +19540,7 @@ rescan:
 			return 0;
 		index = ioPortComboBox->SelectedIndex;
 		port = channelList[index].port;
-		if (channelList[index].port == 0 && channelList[index].flag3 == 1)
+		if (channelList[index].port == 0 && channelList[index].secondary == 1)
 			return 0;
 		if (channelList[index].drive == 0xA0)
 			dev = 0;
@@ -19745,7 +19745,7 @@ rescan:
 				return;
 			}
 			index = ioPortComboBox->SelectedIndex;
-			if (channelList[index].port == 0 && channelList[index].flag3 == 1)
+			if (channelList[index].port == 0 && channelList[index].secondary == 1)
 				SendX360UsbCommand(88);
 			logTextBox->AppendText(new String("."));
 		}
@@ -19781,7 +19781,7 @@ rescan:
 	{
 		String* msg;
 		int i;
-		int result;
+		int answer;
 		Cursor = Cursors::WaitCursor;
 		if (ReadSpi73FlashChip())
 		{
@@ -19801,9 +19801,9 @@ rescan:
 		msg = String::Concat(msg, S"Do You wish to proceed with erase and Flash", S"\n");
 		hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 			GetCurrentThreadId());
-		result = MessageBox::Show(msg, S"Auto Flash", MessageBoxButtons::YesNo, MessageBoxIcon::Asterisk, MessageBoxDefaultButton::Button2);
+		answer = MessageBox::Show(msg, S"Auto Flash", MessageBoxButtons::YesNo, MessageBoxIcon::Asterisk, MessageBoxDefaultButton::Button2);
 		UnhookWindowsHookEx(hForm1Hook_cv);
-		if (result == DialogResult::No)
+		if (answer == DialogResult::No)
 		{
 			logTextBox->AppendText(String::Concat(S"Auto-Flashing was aborted!", S"\r\n"));
 			return;
@@ -19838,7 +19838,7 @@ rescan:
 	{
 		int i;
 		String* msg;
-		int result;
+		int answer;
 		Cursor = Cursors::WaitCursor;
 		Application::DoEvents();
 		logTextBox->AppendText(S"\r\n");
@@ -19871,9 +19871,9 @@ rescan:
 		msg = String::Concat(msg, S"Do You wish to proceed with erase and Flash", S"\n");
 		hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 			GetCurrentThreadId());
-		result = MessageBox::Show(msg, S"Auto Flash", MessageBoxButtons::YesNo, MessageBoxIcon::Asterisk, MessageBoxDefaultButton::Button2);
+		answer = MessageBox::Show(msg, S"Auto Flash", MessageBoxButtons::YesNo, MessageBoxIcon::Asterisk, MessageBoxDefaultButton::Button2);
 		UnhookWindowsHookEx(hForm1Hook_cv);
-		if (result == DialogResult::No)
+		if (answer == DialogResult::No)
 		{
 			logTextBox->AppendText(String::Concat(S"Auto-Flashing was aborted!", S"\r\n"));
 			return;
@@ -19916,10 +19916,10 @@ rescan:
 	}
 	private: int UnlockSlimDrive()
 	{
-		String* text;
+		String* unused;
 		unsigned char password[16];
 		char buf[260] = {0};
-		text = S"";
+		unused = S"";
 		sprintf(buf, "");
 		Cursor = Cursors::WaitCursor;
 		IdentifySelectedDrive();
@@ -19965,10 +19965,10 @@ rescan:
 	}
 	private: int UnlockSlim2Drive()
 	{
-		String* text;
+		String* unused;
 		unsigned char password[16];
 		char buf[260] = {0};
-		text = S"";
+		unused = S"";
 		sprintf(buf, "");
 		Cursor = Cursors::WaitCursor;
 		IdentifySelectedDrive();
@@ -20027,7 +20027,7 @@ rescan:
 		String* none;                 // never assigned, so it adds nothing to the text
 		unsigned int id;
 		unsigned char* p;
-		int result;
+		int answer;
 		unsigned short port;
 		unsigned char buf[64];
 		unsigned int done;
@@ -20057,10 +20057,10 @@ rescan:
 			msg = String::Concat(msg, S"Do you wish to proceed anyway ?", S"\n");
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
-			result = MessageBox::Show(msg, S"Sammy-Un-Lock", MessageBoxButtons::YesNo, MessageBoxIcon::Information,
+			answer = MessageBox::Show(msg, S"Sammy-Un-Lock", MessageBoxButtons::YesNo, MessageBoxIcon::Information,
 				MessageBoxDefaultButton::Button2);
 			UnhookWindowsHookEx(hForm1Hook_cv);
-			if (result == 7)
+			if (answer == 7)
 			{
 				logTextBox->AppendText(String::Concat(S"Sammy-Un-Lock NOT sent ", S"\r\n"));
 				return;
@@ -20106,7 +20106,7 @@ rescan:
 			}
 		}
 		logTextBox->AppendText(String::Concat(S"Stage 2, Complete!", S"\r\n"));
-		if (channelList[index].port == 0 && channelList[index].flag3 == 1)
+		if (channelList[index].port == 0 && channelList[index].secondary == 1)
 			SendX360UsbCommand(88);
 		Sleep(2000);
 		p = buf + 10;
@@ -20120,7 +20120,7 @@ rescan:
 			return;
 		}
 		logTextBox->AppendText(String::Concat(S"Stage 3, Complete!", S"\r\n", S"Done!", S"\r\n"));
-		if (channelList[index].port == 0 && channelList[index].flag3 == 1)
+		if (channelList[index].port == 0 && channelList[index].secondary == 1)
 			SendX360UsbCommand(88);
 		Application::DoEvents();
 		logTextBox->AppendText(String::Concat(S"Sending Vendor Intro", none, S"\r\n"));
@@ -20231,7 +20231,7 @@ rescan:
 	{
 		String* msg;
 		int i;
-		int result;
+		int answer;
 		Cursor = Cursors::WaitCursor;
 		if (ReadParallelFlashChip())
 		{
@@ -20251,9 +20251,9 @@ rescan:
 		msg = String::Concat(msg, S"Do You wish to proceed with erase and Flash", S"\n");
 		hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 			GetCurrentThreadId());
-		result = MessageBox::Show(msg, S"Auto Flash", MessageBoxButtons::YesNo, MessageBoxIcon::Asterisk, MessageBoxDefaultButton::Button2);
+		answer = MessageBox::Show(msg, S"Auto Flash", MessageBoxButtons::YesNo, MessageBoxIcon::Asterisk, MessageBoxDefaultButton::Button2);
 		UnhookWindowsHookEx(hForm1Hook_cv);
-		if (result == DialogResult::No)
+		if (answer == DialogResult::No)
 		{
 			logTextBox->AppendText(String::Concat(S"Auto-Flashing was aborted!", S"\r\n"));
 			return;
@@ -20330,7 +20330,7 @@ rescan:
 			}
 		}
 		logTextBox->AppendText(String::Concat(S"Stage 1, Complete!", S"\r\n"));
-		if (channelList[index].port == 0 && channelList[index].flag3 == 1)
+		if (channelList[index].port == 0 && channelList[index].secondary == 1)
 			SendX360UsbCommand(88);
 		Sleep(2000);
 		p = data + 10;
@@ -20343,7 +20343,7 @@ rescan:
 			UnhookWindowsHookEx(hForm1Hook_cv);
 			return;
 		}
-		if (channelList[index].port == 0 && channelList[index].flag3 == 1)
+		if (channelList[index].port == 0 && channelList[index].secondary == 1)
 			SendX360UsbCommand(88);
 		logTextBox->AppendText(String::Concat(S"Stage 2, Complete!", S"\r\n", S"Done!", S"\r\n"));
 	}
@@ -20380,7 +20380,7 @@ rescan:
 			UnhookWindowsHookEx(hForm1Hook_cv);
 			return;
 		}
-		if (channelList[index].port == 0 && channelList[index].flag3 == 1)
+		if (channelList[index].port == 0 && channelList[index].secondary == 1)
 			SendX360UsbCommand(88);
 		logTextBox->AppendText(String::Concat(S"Stage 1, Complete!", S"\r\n", S"Done!", S"\r\n"));
 	}
@@ -20401,7 +20401,7 @@ rescan:
 		String* letter;
 		String* msg;
 		int i;
-		int result;
+		int answer;
 		int count;
 		RefreshCdDvdDriveList();
 		IdentifySelectedDrive();
@@ -20419,10 +20419,10 @@ rescan:
 				msg = String::Concat(msg, S"Do you wish to disable ", letter, S" ?");
 				hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 					GetCurrentThreadId());
-				result = MessageBox::Show(msg, S"Warning", MessageBoxButtons::YesNo, MessageBoxIcon::Hand,
+				answer = MessageBox::Show(msg, S"Warning", MessageBoxButtons::YesNo, MessageBoxIcon::Hand,
 					MessageBoxDefaultButton::Button1);
 				UnhookWindowsHookEx(hForm1Hook_cv);
-				if (result == 7)
+				if (answer == 7)
 					return;
 				DisableWindowsDriveLetter(letter);
 				return;
@@ -20434,7 +20434,7 @@ rescan:
 		unsigned int id;
 		unsigned char st;
 		String* s;
-		int result;
+		int answer;
 		bool retried = false;
 		String* all;
 		unsigned int index;
@@ -20502,10 +20502,10 @@ rescan:
 				{
 					hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 						GetCurrentThreadId());
-					result = MessageBox::Show(String::Concat(S"Please return MRA Hack device to the Normal position !", S"\r\n\r\n",
+					answer = MessageBox::Show(String::Concat(S"Please return MRA Hack device to the Normal position !", S"\r\n\r\n",
 						S"Then, press OK to continue."), S"Device ID Failed !", MessageBoxButtons::OKCancel, MessageBoxIcon::Exclamation);
 					UnhookWindowsHookEx(hForm1Hook_cv);
-					if (result == 1)
+					if (answer == 1)
 						id = ProbeSpiFlashIdAndModel();
 					else
 						return;
@@ -20521,7 +20521,7 @@ rescan:
 			logTextBox->AppendText(String::Concat(S"Status 0x", all, S"\r\n"));
 			if (PowerOffViaComDevice() == 1)
 			{
-				result = 6;
+				answer = 6;
 				thread = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::DelayedPowerOnViaComDevice));
 				thread->Start();
 			}
@@ -20529,12 +20529,12 @@ rescan:
 			{
 				hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 					GetCurrentThreadId());
-				result = MessageBox::Show(String::Concat(S"If you wish to resend the command you should click Yes.", S"\n",
+				answer = MessageBox::Show(String::Concat(S"If you wish to resend the command you should click Yes.", S"\n",
 					S"Power off the drive and then back on (within 1 second).", S"\n\n", S"Press Escape to cancel."),
 					S"MTK Vendor Intro failed", MessageBoxButtons::YesNo, MessageBoxIcon::Question);
 				UnhookWindowsHookEx(hForm1Hook_cv);
 			}
-			if (result == 6)
+			if (answer == 6)
 			{
 				logTextBox->AppendText(String::Concat(S"Re-sending Vendor Intro: ", S"\r\n"));
 				start = GetTime();
@@ -20606,10 +20606,10 @@ rescan:
 							{
 								hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 									GetCurrentThreadId());
-								result = MessageBox::Show(String::Concat(S"Please return MRA Hack Device to the Normal position !", S"\r\n\r\n",
+								answer = MessageBox::Show(String::Concat(S"Please return MRA Hack Device to the Normal position !", S"\r\n\r\n",
 									S"Then, press OK to continue."), S"Device ID Failed !", MessageBoxButtons::OKCancel, MessageBoxIcon::Exclamation);
 								UnhookWindowsHookEx(hForm1Hook_cv);
-								if (result == 1)
+								if (answer == 1)
 									id = ProbeSpiFlashIdAndModel();
 								else
 									return;
@@ -20623,7 +20623,7 @@ rescan:
 						if (PowerOffViaComDevice() == 1)
 							thread2 = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::DelayedPowerOnViaComDevice));
 					}
-					if (channelList[index].port == 0 && channelList[index].flag3 == 1)
+					if (channelList[index].port == 0 && channelList[index].secondary == 1)
 						Sleep(50);
 					else
 						Sleep(250);
@@ -20653,7 +20653,7 @@ rescan:
 		unsigned int i;
 		System::Threading::Thread* thread;
 		String* status;
-		int result;
+		int answer;
 		unsigned int now;
 		unsigned int start;
 		char hex[1];                  // JungleFlasher's size: sprintf writes 3 bytes into it
@@ -20686,7 +20686,7 @@ rescan:
 				flashDeviceIdLabel->Text = String::Concat(S"0x", s);
 				if (PowerOffViaComDevice() == 1)
 				{
-				result = 6;
+				answer = 6;
 					thread = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::DelayedPowerOnViaComDevice));
 					thread->Start();
 				}
@@ -20694,12 +20694,12 @@ rescan:
 				{
 					hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 						GetCurrentThreadId());
-					result = MessageBox::Show(String::Concat(S"If you wish to resend the command you should click Yes.", S"\n",
+					answer = MessageBox::Show(String::Concat(S"If you wish to resend the command you should click Yes.", S"\n",
 						S"Power off the drive and then back on (within 1 second).", S"\n\n", S"Press Escape to cancel."),
 						S"MTK Vendor Intro failed", MessageBoxButtons::YesNo, MessageBoxIcon::Question);
 					UnhookWindowsHookEx(hForm1Hook_cv);
 				}
-				if (result == 6)
+				if (answer == 6)
 				{
 					start = GetTime();
 					while ((st != 0x70) & (st != 0x72) & (st != 0x73) & (st != 0x70) & (st != 0x52))
@@ -20748,7 +20748,7 @@ rescan:
 		unsigned char st;
 		unsigned int id;
 		String* all;
-		int result;
+		int answer;
 		System::Threading::Thread* thread;
 		unsigned int now;
 		unsigned int start;
@@ -20782,7 +20782,7 @@ rescan:
 			logTextBox->AppendText(String::Concat(S"Status 0x", all, S"\r\n"));
 			if (PowerOffViaComDevice() == 1)
 			{
-				result = 6;
+				answer = 6;
 				thread = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::DelayedPowerOnViaComDevice));
 				thread->Start();
 			}
@@ -20790,12 +20790,12 @@ rescan:
 			{
 				hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 					GetCurrentThreadId());
-				result = MessageBox::Show(String::Concat(S"If you wish to resend the command you should click Yes.", S"\n",
+				answer = MessageBox::Show(String::Concat(S"If you wish to resend the command you should click Yes.", S"\n",
 					S"Power off the drive and then back on (within 1 second).", S"\n\n", S"Press Escape to cancel."),
 					S"MTK Vendor Intro failed", MessageBoxButtons::YesNo, MessageBoxIcon::Question);
 				UnhookWindowsHookEx(hForm1Hook_cv);
 			}
-			if (result == 6)
+			if (answer == 6)
 			{
 				logTextBox->AppendText(String::Concat(S"Re-sending Vendor Intro: ", S"\r\n"));
 				start = GetTime();
@@ -20847,7 +20847,7 @@ rescan:
 		unsigned char st;
 		unsigned int id;
 		String* all;
-		int result;
+		int answer;
 		System::Threading::Thread* thread;
 		unsigned int now;
 		unsigned int start;
@@ -20882,7 +20882,7 @@ rescan:
 			logTextBox->AppendText(String::Concat(S"Status 0x", all, S"\r\n"));
 			if (PowerOffViaComDevice() == 1)
 			{
-				result = 6;
+				answer = 6;
 				thread = new System::Threading::Thread(new System::Threading::ThreadStart(this, &Form1::DelayedPowerOnViaComDevice));
 				thread->Start();
 			}
@@ -20890,12 +20890,12 @@ rescan:
 			{
 				hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 					GetCurrentThreadId());
-				result = MessageBox::Show(String::Concat(S"If you wish to resend the command you should click Yes.", S"\n",
+				answer = MessageBox::Show(String::Concat(S"If you wish to resend the command you should click Yes.", S"\n",
 					S"Power off the drive and then back on (within 1 second).", S"\n\n", S"Press Escape to cancel."),
 					S"MTK Vendor Intro failed", MessageBoxButtons::YesNo, MessageBoxIcon::Question);
 				UnhookWindowsHookEx(hForm1Hook_cv);
 			}
-			if (result == 6)
+			if (answer == 6)
 			{
 				logTextBox->AppendText(String::Concat(S"Re-sending Vendor Intro: ", S"\r\n"));
 				start = GetTime();
@@ -20949,7 +20949,7 @@ rescan:
 		String* all;
 		unsigned int now;
 		unsigned int start;
-		int result;
+		int answer;
 		char hex[1];                  // JungleFlasher's size: sprintf writes 3 bytes into it
 
 		flashVendorIdLabel->Text = S"";
@@ -20990,11 +20990,11 @@ rescan:
 			logTextBox->AppendText(String::Concat(S"Status 0x", all, S"\r\n"));
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
-			result = MessageBox::Show(String::Concat(S"If you wish to resend the command you should click Yes.", S"\n",
+			answer = MessageBox::Show(String::Concat(S"If you wish to resend the command you should click Yes.", S"\n",
 				S"Power off the drive and then back on (within 1 second).", S"\n\n", S"Press Escape to cancel."),
 				S"MTK Vendor Intro failed", MessageBoxButtons::YesNo, MessageBoxIcon::Question);
 			UnhookWindowsHookEx(hForm1Hook_cv);
-			if (result == 6)
+			if (answer == 6)
 			{
 				logTextBox->AppendText(String::Concat(S"Re-sending Vendor Intro: ", S"\r\n"));
 				start = GetTime();
@@ -21061,7 +21061,7 @@ rescan:
 		String* all;
 		unsigned int now;
 		unsigned int start;
-		int result;
+		int answer;
 		char hex[1];                  // JungleFlasher's size: sprintf writes 3 bytes into it
 
 		flashVendorIdLabel->Text = S"";
@@ -21094,11 +21094,11 @@ rescan:
 		logTextBox->AppendText(String::Concat(S"Status 0x", all, S"\r\n"));
 		hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 			GetCurrentThreadId());
-		result = MessageBox::Show(String::Concat(S"To resend the command you should click Yes.", S"\n",
+		answer = MessageBox::Show(String::Concat(S"To resend the command you should click Yes.", S"\n",
 			S"Press and hold Probe 3 cable button... Probe MPX01... Then release cable button.", S"\n\n", S"Press Escape to cancel."),
 			S"MTK Vendor Intro failed", MessageBoxButtons::YesNo, MessageBoxIcon::Question);
 		UnhookWindowsHookEx(hForm1Hook_cv);
-		if (result == 6)
+		if (answer == 6)
 		{
 			logTextBox->AppendText(String::Concat(S"Re-sending Vendor Intro: ", S"\r\n"));
 			start = GetTime();
@@ -21193,29 +21193,29 @@ rescan:
 			return;
 		IdentifyFlashChip(id);
 	}
-	private: int IdentifyFlashChip(unsigned int uint_0)
+	private: int IdentifyFlashChip(unsigned int flashId)
 	{
-		String* tmp;
+		String* hex;
 		String* name;
 		String* size;
 		int error = 0;
 		unsigned int mfr;
 		unsigned int dev;
 		char buf[1];
-		mfr = (uint_0 & 0xFF00) >> 8;
+		mfr = (flashId & 0xFF00) >> 8;
 		sprintf(buf, "%01X", mfr);
-		tmp = "";
+		hex = "";
 		name = "";
-		tmp = String::Concat(tmp, new String(buf));
-		name = String::Concat(name, tmp);
+		hex = String::Concat(hex, new String(buf));
+		name = String::Concat(name, hex);
 		flashVendorIdLabel->Text = String::Concat(S"0x", name);
 		logTextBox->AppendText(String::Concat(S"Manufacturer ID: 0x", name, S"\r\n"));
-		dev = uint_0 & 0xFF;
+		dev = flashId & 0xFF;
 		sprintf(buf, "%01X", dev);
-		tmp = "";
+		hex = "";
 		name = "";
-		tmp = String::Concat(tmp, new String(buf));
-		name = String::Concat(name, tmp);
+		hex = String::Concat(hex, new String(buf));
+		name = String::Concat(name, hex);
 		flashDeviceIdLabel->Text = String::Concat(S"0x", name);
 		logTextBox->AppendText(String::Concat(S"Device ID: 0x", name, S"\r\n"));
 		if (mfr == 0xBF && dev == 0xB6)
@@ -21363,7 +21363,7 @@ rescan:
 	}
 	private: void SendLiteOnErase()
 	{
-		int result;
+		int answer;
 		System::Threading::Thread* thread;
 		String* s;
 		unsigned short st;
@@ -21389,10 +21389,10 @@ rescan:
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
-			result = MessageBox::Show(String::Concat(S"No Firmware is loaded to Target buffer,", S"\n", S"Are you sure you wish to proceed ?"),
+			answer = MessageBox::Show(String::Concat(S"No Firmware is loaded to Target buffer,", S"\n", S"Are you sure you wish to proceed ?"),
 				S"Lite-On Erase", MessageBoxButtons::YesNo, MessageBoxIcon::Hand, MessageBoxDefaultButton::Button2);
 			UnhookWindowsHookEx(hForm1Hook_cv);
-			if (result == 7)
+			if (answer == 7)
 			{
 				logTextBox->AppendText(String::Concat(S"Lite-On-Erase NOT sent ", S"\r\n"));
 				return;
@@ -21402,10 +21402,10 @@ rescan:
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
-			result = MessageBox::Show(String::Concat(S"Firmware in Target buffer is not Lite-On,", S"\n", S"Are you sure you wish to proceed ?"),
+			answer = MessageBox::Show(String::Concat(S"Firmware in Target buffer is not Lite-On,", S"\n", S"Are you sure you wish to proceed ?"),
 				S"Lite-On Erase", MessageBoxButtons::YesNo, MessageBoxIcon::Hand, MessageBoxDefaultButton::Button2);
 			UnhookWindowsHookEx(hForm1Hook_cv);
-			if (result == 7)
+			if (answer == 7)
 			{
 				logTextBox->AppendText(String::Concat(S"Lite-On-Erase NOT sent ", S"\r\n"));
 				return;
@@ -21415,10 +21415,10 @@ rescan:
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
-			result = MessageBox::Show(String::Concat(S"Target DVDKey Can't be verified to drive !", S"\n", S"Are you sure you wish to proceed ?"),
+			answer = MessageBox::Show(String::Concat(S"Target DVDKey Can't be verified to drive !", S"\n", S"Are you sure you wish to proceed ?"),
 				S"Lite-On Erase", MessageBoxButtons::YesNo, MessageBoxIcon::Hand, MessageBoxDefaultButton::Button2);
 			UnhookWindowsHookEx(hForm1Hook_cv);
-			if (result == 7)
+			if (answer == 7)
 			{
 				logTextBox->AppendText(String::Concat(S"Lite-On-Erase NOT sent ", S"\r\n"));
 				return;
@@ -21431,12 +21431,12 @@ rescan:
 			{
 				hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 					GetCurrentThreadId());
-				result = MessageBox::Show(String::Concat(S"The Target f/w in does not appear to match the attached drive !", S"\n",
+				answer = MessageBox::Show(String::Concat(S"The Target f/w in does not appear to match the attached drive !", S"\n",
 					S"This is based on a comparison of the drive barcode.", S"\n", S"Please make sure you have done DVDKey32.", S"\n\n",
 					S"Are you sure you wish to proceed ?"),
 					S"Lite-On Erase", MessageBoxButtons::YesNo, MessageBoxIcon::Hand, MessageBoxDefaultButton::Button2);
 				UnhookWindowsHookEx(hForm1Hook_cv);
-				if (result == 7)
+				if (answer == 7)
 				{
 					logTextBox->AppendText(String::Concat(S"Lite-On-Erase NOT sent ", S"\r\n"));
 					return;
@@ -21447,11 +21447,11 @@ rescan:
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
-			result = MessageBox::Show(String::Concat(S"Are you 100% sure you have the Correct Drive Key", S"\n\n",
+			answer = MessageBox::Show(String::Concat(S"Are you 100% sure you have the Correct Drive Key", S"\n\n",
 				S"This Command will Completely Erase your Drive f/w!", S"\n\n", S"                Do you Wish to Proceed ?"),
 				S"Lite-On-Erase", MessageBoxButtons::YesNo, MessageBoxIcon::Hand, MessageBoxDefaultButton::Button2);
 			UnhookWindowsHookEx(hForm1Hook_cv);
-			if (result == 7)
+			if (answer == 7)
 			{
 				logTextBox->AppendText(String::Concat(S"Lite-On-Erase NOT sent ", S"\r\n"));
 				return;
@@ -21461,12 +21461,12 @@ rescan:
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
-			result = MessageBox::Show(String::Concat(S"When Erase is complete, Vendor Intro will be sent.", S"\n\n",
+			answer = MessageBox::Show(String::Concat(S"When Erase is complete, Vendor Intro will be sent.", S"\n\n",
 				S"Power drive Off then On in quick succession, Once!", S"\n\n",
 				S"Drive should return Status 0x72 and a good Device ID.", S"\n\n", S"                Do you Wish to Proceed ?"),
 				S"Lite-On-Erase", MessageBoxButtons::YesNo, MessageBoxIcon::Hand, MessageBoxDefaultButton::Button2);
 			UnhookWindowsHookEx(hForm1Hook_cv);
-			if (result == 7)
+			if (answer == 7)
 			{
 				logTextBox->AppendText(String::Concat(S"Lite-On-Erase NOT sent ", S"\r\n"));
 				return;
@@ -22027,7 +22027,7 @@ rescan:
 		else if (WriteSlimSpiSector3E000(block) == 0)
 			Cursor = Cursors::Arrow;
 	}
-	private: int DumpSlimFlashBanks(unsigned char* pByte_0)
+	private: int DumpSlimFlashBanks(unsigned char* sector)
 	{
 		unsigned char bank;
 		unsigned char half;
@@ -22101,8 +22101,8 @@ rescan:
 				}
 			}
 		}
-		if (*pByte_0)
-			memcpy(image + 0x3E000, pByte_0, 0x1000);
+		if (*sector)
+			memcpy(image + 0x3E000, sector, 0x1000);
 		end = clock();
 		elapsed = end - start;
 		logTextBox->AppendText(String::Concat(S"\r\n", S"Dumped in ", Convert::ToString(elapsed), S"mS", S"\r\n"));
@@ -22191,11 +22191,11 @@ rescan:
 	}
 	private: void EraseFlashByStatus()
 	{
-		String* text;
+		String* hex;
 		int i;
 		unsigned int st;
 		int blank;
-		int result;
+		int answer;
 		char buf[1];
 		if (String::Compare(Convert::ToString(flashNameLabel->Text), S"Unknown type") == 0)
 		{
@@ -22204,16 +22204,16 @@ rescan:
 		}
 		hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 			GetCurrentThreadId());
-		result = MessageBox::Show(String::Concat(S"You are about to Erase your flash,", S"\n", S"Are you sure you wish to proceed ?"),
+		answer = MessageBox::Show(String::Concat(S"You are about to Erase your flash,", S"\n", S"Are you sure you wish to proceed ?"),
 			S"Erase Flash", MessageBoxButtons::YesNo, MessageBoxIcon::Hand, MessageBoxDefaultButton::Button2);
 		UnhookWindowsHookEx(hForm1Hook_cv);
-		if (result == DialogResult::No)
+		if (answer == DialogResult::No)
 			return;
 		st = GetPortStatus();
 		sprintf(buf, "%01X", st);
-		text = "";
-		text = String::Concat(text, new String(buf));
-		text = String::Concat(S"0x", text);
+		hex = "";
+		hex = String::Concat(hex, new String(buf));
+		hex = String::Concat(S"0x", hex);
 		if (st == 0x70)
 		{
 			logTextBox->AppendText(String::Concat(S"Parallel flash found with Status 0x70", S"\r\n"));
@@ -22267,7 +22267,7 @@ rescan:
 		}
 		else
 		{
-			logTextBox->AppendText(String::Concat(S"Invalid Status ", text, S"\r\n"));
+			logTextBox->AppendText(String::Concat(S"Invalid Status ", hex, S"\r\n"));
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
 			MessageBox::Show(S"Drive returned Invalid Status!", S"Flash Erase", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
@@ -22278,7 +22278,7 @@ rescan:
 	{
 		String* hex;
 		unsigned int st;
-		int result;
+		int answer;
 		char buf[1];
 		if (String::Compare(Convert::ToString(flashNameLabel->Text), S"Unknown type") == 0)
 		{
@@ -22287,10 +22287,10 @@ rescan:
 		}
 		hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 			GetCurrentThreadId());
-		result = MessageBox::Show(String::Concat(S"You are about to Erase your flash,", S"\n", S"Are you sure you wish to proceed ?"),
+		answer = MessageBox::Show(String::Concat(S"You are about to Erase your flash,", S"\n", S"Are you sure you wish to proceed ?"),
 			S"Erase Flash", MessageBoxButtons::YesNo, MessageBoxIcon::Hand, MessageBoxDefaultButton::Button2);
 		UnhookWindowsHookEx(hForm1Hook_cv);
-		if (result == 7)
+		if (answer == 7)
 			return;
 		st = GetPortStatus();
 		sprintf(buf, "%01X", st);
@@ -22318,7 +22318,7 @@ rescan:
 	{
 		String* hex;
 		unsigned int st;
-		int result;
+		int answer;
 		char buf[1];
 		if (String::Compare(Convert::ToString(flashNameLabel->Text), S"Unknown type") == 0)
 		{
@@ -22327,10 +22327,10 @@ rescan:
 		}
 		hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 			GetCurrentThreadId());
-		result = MessageBox::Show(String::Concat(S"You are about to Erase your flash,", S"\n", S"Are you sure you wish to proceed ?"),
+		answer = MessageBox::Show(String::Concat(S"You are about to Erase your flash,", S"\n", S"Are you sure you wish to proceed ?"),
 			S"Erase Flash", MessageBoxButtons::YesNo, MessageBoxIcon::Hand, MessageBoxDefaultButton::Button2);
 		UnhookWindowsHookEx(hForm1Hook_cv);
-		if (result == 7)
+		if (answer == 7)
 			return;
 		st = GetPortStatus();
 		sprintf(buf, "%01X", st);
@@ -22363,7 +22363,7 @@ rescan:
 	}
 	private: void ToggleSpiLock()
 	{
-		int result;
+		int answer;
 		int count = 0;
 		int rem;
 		Cursor = Cursors::WaitCursor;
@@ -22371,7 +22371,7 @@ rescan:
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
-			result = MessageBox::Show(String::Concat(S"This Lock is intended for:", S"\r\n",
+			answer = MessageBox::Show(String::Concat(S"This Lock is intended for:", S"\r\n",
 				S" - XECUTER DG-16D4S UNLOCKED PCB", S"\r\n",
 				S" - XECUTER DG-16D4S PRO INSTALL KIT", S"\r\n\r\n",
 				S"You should not attempt to lock a Phat Lite-on.", S"\r\n",
@@ -22379,7 +22379,7 @@ rescan:
 				S"You will have no recourse other than to MRA ", S"\r\n",
 				S"the drive to Intro it."), S"SPi Lock", MessageBoxButtons::OKCancel, MessageBoxIcon::Hand);
 			UnhookWindowsHookEx(hForm1Hook_cv);
-			if (result == DialogResult::Cancel)
+			if (answer == DialogResult::Cancel)
 			{
 				Cursor = Cursors::Arrow;
 				return;
@@ -22405,11 +22405,11 @@ rescan:
 			{
 				hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 					GetCurrentThreadId());
-				result = MessageBox::Show(String::Concat(S"Spi Status Register is H/W protected", S"\n",
+				answer = MessageBox::Show(String::Concat(S"Spi Status Register is H/W protected", S"\n",
 					S"If you wish to resend clear Spi Status Register", S"\n\n", S"Press Escape to cancel."),
 					S"SPI Status 0x8C", MessageBoxButtons::YesNo, MessageBoxIcon::Question);
 				UnhookWindowsHookEx(hForm1Hook_cv);
-				if (result == DialogResult::Yes)
+				if (answer == DialogResult::Yes)
 				{
 					Cursor = Cursors::AppStarting;
 					while (UnlockPhatSpiStatus() == 0)
@@ -22435,7 +22435,7 @@ rescan:
 	}
 	private: void ToggleSpiLockSlim()
 	{
-		int result;
+		int answer;
 		int count = 0;
 		int rem;
 		Cursor = Cursors::WaitCursor;
@@ -22443,13 +22443,13 @@ rescan:
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
-			result = MessageBox::Show(String::Concat(S"***                                 Warning                                     ***", S"\r\n\r\n",
+			answer = MessageBox::Show(String::Concat(S"***                                 Warning                                     ***", S"\r\n\r\n",
 				S"This lock can be quite permanent... You should stop if: ", S"\r\n",
 				S"You do not have a Sputnik or Russian type hack for MXIC.", S"\r\n",
 				S"                                      -OR-  ", S"\r\n",
 				S"Cannot do a Kamikaze hack on Winbond."), S"SPi Lock", MessageBoxButtons::OKCancel, MessageBoxIcon::Hand);
 			UnhookWindowsHookEx(hForm1Hook_cv);
-			if (result == DialogResult::Cancel)
+			if (answer == DialogResult::Cancel)
 			{
 				Cursor = Cursors::Arrow;
 				return;
@@ -22475,11 +22475,11 @@ rescan:
 			{
 				hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 					GetCurrentThreadId());
-				result = MessageBox::Show(String::Concat(S"Spi Status Register is H/W protected", S"\n",
+				answer = MessageBox::Show(String::Concat(S"Spi Status Register is H/W protected", S"\n",
 					S"If you wish to resend clear Spi Status Register", S"\n\n", S"Press Escape to cancel."),
 					S"SPI Status 0x8C", MessageBoxButtons::YesNo, MessageBoxIcon::Question);
 				UnhookWindowsHookEx(hForm1Hook_cv);
-				if (result == DialogResult::Yes)
+				if (answer == DialogResult::Yes)
 				{
 					Cursor = Cursors::AppStarting;
 					while (UnlockSlimSpiStatus() == 0)
@@ -22529,7 +22529,7 @@ rescan:
 		int i;
 		unsigned int st;
 		unsigned int spi;
-		int result;
+		int answer;
 		char buf[1];
 		if (String::Compare(Convert::ToString(flashNameLabel->Text), S"Unknown type") == 0)
 		{
@@ -22553,10 +22553,10 @@ rescan:
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
-			result = MessageBox::Show(String::Concat(S"Target has not been spoofed,", S"\n", S"Are you sure you wish to proceed ?"),
+			answer = MessageBox::Show(String::Concat(S"Target has not been spoofed,", S"\n", S"Are you sure you wish to proceed ?"),
 				S"F/W Write", MessageBoxButtons::YesNo, MessageBoxIcon::Hand, MessageBoxDefaultButton::Button2);
 			UnhookWindowsHookEx(hForm1Hook_cv);
-			if (result == DialogResult::No)
+			if (answer == DialogResult::No)
 				return;
 		}
 		Application::DoEvents();
@@ -22708,7 +22708,7 @@ rescan:
 		int offset = 0;
 		unsigned int spiLock;
 		unsigned int st;
-		int result;
+		int answer;
 		unsigned char block[16];
 		unsigned char patched[0x1000];
 		unsigned char orig[0x1000];
@@ -22738,10 +22738,10 @@ rescan:
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
-			result = MessageBox::Show(String::Concat(S"Target has not been spoofed,", S"\n", S"Are you sure you wish to proceed ?"),
+			answer = MessageBox::Show(String::Concat(S"Target has not been spoofed,", S"\n", S"Are you sure you wish to proceed ?"),
 				S"F/W Write", MessageBoxButtons::YesNo, MessageBoxIcon::Hand, MessageBoxDefaultButton::Button2);
 			UnhookWindowsHookEx(hForm1Hook_cv);
-			if (result == 7)
+			if (answer == 7)
 				return;
 		}
 		Application::DoEvents();
@@ -22911,11 +22911,11 @@ rescan:
 	}
 	private: void WriteSlim2Firmware()
 	{
-		String* text;
+		String* status;
 		int i;
 		unsigned int id;
 		unsigned int st;
-		int result;
+		int answer;
 		char buf[1];
 		if (String::Compare(Convert::ToString(flashNameLabel->Text), S"Unknown type") == 0)
 		{
@@ -22924,9 +22924,9 @@ rescan:
 		}
 		st = GetPortStatus();
 		sprintf(buf, "%01X", st);
-		text = "";
-		text = String::Concat(text, new String(buf));
-		text = String::Concat(S"0x", text);
+		status = "";
+		status = String::Concat(status, new String(buf));
+		status = String::Concat(S"0x", status);
 		if (slotPointers[1]->type == 0)
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
@@ -22939,10 +22939,10 @@ rescan:
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
-			result = MessageBox::Show(String::Concat(S"Target has not been spoofed,", S"\n", S"Are you sure you wish to proceed ?"),
+			answer = MessageBox::Show(String::Concat(S"Target has not been spoofed,", S"\n", S"Are you sure you wish to proceed ?"),
 				S"F/W Write", MessageBoxButtons::YesNo, MessageBoxIcon::Hand, MessageBoxDefaultButton::Button2);
 			UnhookWindowsHookEx(hForm1Hook_cv);
-			if (result == DialogResult::No)
+			if (answer == DialogResult::No)
 				return;
 		}
 		Application::DoEvents();
@@ -23000,7 +23000,7 @@ rescan:
 		}
 		else
 		{
-			logTextBox->AppendText(String::Concat(S"Invalid Status ", text, S"\r\n"));
+			logTextBox->AppendText(String::Concat(S"Invalid Status ", status, S"\r\n"));
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
 			MessageBox::Show(S"Drive returned Invalid Status!", S"F/W Write", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
@@ -23458,7 +23458,7 @@ rescan:
 		unsigned char st = 0;
 		int count = 0;
 		int mod;
-		int result;
+		int answer;
 		char buf[1];
 		unsigned char status[1];
 		if (ioPortComboBox->Items->Count == 0)
@@ -23478,11 +23478,11 @@ rescan:
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
-			result = MessageBox::Show(String::Concat(S"Spi Status Register is S/W protected", S"\n",
+			answer = MessageBox::Show(String::Concat(S"Spi Status Register is S/W protected", S"\n",
 				S"If you wish to resend clear Spi Status Register", S"\n\n", S"Press Escape to cancel."),
 				S"SPI Status 0x8C", MessageBoxButtons::YesNo, MessageBoxIcon::Question);
 			UnhookWindowsHookEx(hForm1Hook_cv);
-			if (result == 6)
+			if (answer == 6)
 			{
 				Cursor = Cursors::AppStarting;
 				while (UnlockSlimSpiStatus() == 0)
@@ -24215,26 +24215,26 @@ rescan:
 		else
 			LoadFirmwareBuffer(S"", 0, slotData[2].image);
 	}
-	private: int UsbReadPhatVendorBytes(unsigned char byte_0, unsigned short ushort_0, unsigned char byte_1, unsigned char* pByte_0)
+	private: int UsbReadPhatVendorBytes(unsigned char ready, unsigned short addr, unsigned char length, unsigned char* data)
 	{
 		char cmd[64] = {0};
 		char reply[64] = {0};
 		int tries = 0;
 		unsigned int cmdLen = 6;
-		unsigned int replyLen = byte_1 + 6;
+		unsigned int replyLen = length + 6;
 		cmd[0] = 0x50;
-		cmd[1] = byte_0;
-		cmd[3] = byte_1;
-		cmd[4] = ushort_0 & 0xFF;
-		cmd[5] = (ushort_0 & 0xFF00) >> 8;
+		cmd[1] = ready;
+		cmd[3] = length;
+		cmd[4] = addr & 0xFF;
+		cmd[5] = (addr & 0xFF00) >> 8;
 	retry:
 		if (tries == 8)
 			return 0;
 		if (TransferX360UsbPacket(cmd, cmdLen, reply, replyLen) == 1)
 		{
-			if (reply[0] == 0x50 && reply[2] == byte_0)
+			if (reply[0] == 0x50 && reply[2] == ready)
 			{
-				memcpy(pByte_0, reply + 6, byte_1);
+				memcpy(data, reply + 6, length);
 				return 1;
 			}
 			if (reply[0] != 0x51)
@@ -24242,7 +24242,7 @@ rescan:
 				tries++;
 				goto retry;
 			}
-			if (reply[2] != byte_0)
+			if (reply[2] != ready)
 			{
 				tries++;
 				goto retry;
@@ -24423,32 +24423,32 @@ rescan:
 			tries++;
 		}
 	}
-	private: int UsbWritePhatVendorBytes(unsigned char byte_0, unsigned short ushort_0, unsigned char byte_1, unsigned char* pByte_0)
+	private: int UsbWritePhatVendorBytes(unsigned char ready, unsigned short addr, unsigned char length, unsigned char* data)
 	{
 		char cmd[64] = {0};
 		char reply[64] = {0};
-		int cmdLen = byte_1 + 6;
+		int cmdLen = length + 6;
 		int replyLen = 6;
 		int tries = 0;
 		cmd[0] = 0x51;
-		cmd[1] = byte_0;
-		cmd[3] = byte_1;
-		cmd[4] = ushort_0 & 0xFF;
-		cmd[5] = (ushort_0 & 0xFF00) >> 8;
-		memcpy(cmd + 6, pByte_0, byte_1);
+		cmd[1] = ready;
+		cmd[3] = length;
+		cmd[4] = addr & 0xFF;
+		cmd[5] = (addr & 0xFF00) >> 8;
+		memcpy(cmd + 6, data, length);
 	retry:
 		if (tries == 8)
 			return 0;
 		if (TransferX360UsbPacket(cmd, cmdLen, reply, replyLen) == 1)
 		{
-			if (reply[0] == 0x51 && reply[2] == byte_0)
+			if (reply[0] == 0x51 && reply[2] == ready)
 				return 1;
 			if (reply[0] != 0x51)
 			{
 				tries++;
 				goto retry;
 			}
-			if (reply[2] != byte_0)
+			if (reply[2] != ready)
 			{
 				tries++;
 				goto retry;
@@ -24558,7 +24558,7 @@ rescan:
 		}
 		return 0;
 	}
-	private: int UsbExecPhatSpiCommand(unsigned char byte_0, unsigned char byte_1, unsigned char byte_2, unsigned char byte_3, unsigned char byte_4)
+	private: int UsbExecPhatSpiCommand(unsigned char ready, unsigned char features, unsigned char count, unsigned char mid, unsigned char high)
 	{
 		char cmd[64] = {0};
 		char reply[64] = {0};
@@ -24566,24 +24566,24 @@ rescan:
 		int replyLen = 7;
 		int tries = 0;
 		cmd[0] = 0x52;
-		cmd[1] = byte_0;
-		cmd[3] = byte_1;
-		cmd[4] = byte_2;
-		cmd[5] = byte_3;
-		cmd[6] = byte_4;
+		cmd[1] = ready;
+		cmd[3] = features;
+		cmd[4] = count;
+		cmd[5] = mid;
+		cmd[6] = high;
 	retry:
 		if (tries == 8)
 			return 0;
 		if (TransferX360UsbPacket(cmd, cmdLen, reply, replyLen) == 1)
 		{
-			if (reply[0] == 0x52 && reply[2] == byte_0)
+			if (reply[0] == 0x52 && reply[2] == ready)
 				return 1;
 			if (reply[0] != 0x51)
 			{
 				tries++;
 				goto retry;
 			}
-			if (reply[2] != byte_0)
+			if (reply[2] != ready)
 			{
 				tries++;
 				goto retry;
@@ -24596,26 +24596,26 @@ rescan:
 		}
 		return 0;
 	}
-	private: int UsbReadSlimVendorBytes(unsigned char byte_0, unsigned short ushort_0, unsigned char byte_1, unsigned char* pByte_0)
+	private: int UsbReadSlimVendorBytes(unsigned char ready, unsigned short addr, unsigned char length, unsigned char* data)
 	{
 		char cmd[64] = {0};
 		char reply[64] = {0};
 		int tries = 0;
 		unsigned int cmdLen = 6;
-		unsigned int replyLen = byte_1 + 6;
+		unsigned int replyLen = length + 6;
 		cmd[0] = 0x70;
-		cmd[1] = byte_0;
-		cmd[3] = byte_1;
-		cmd[4] = ushort_0 & 0xFF;
-		cmd[5] = (ushort_0 & 0xFF00) >> 8;
+		cmd[1] = ready;
+		cmd[3] = length;
+		cmd[4] = addr & 0xFF;
+		cmd[5] = (addr & 0xFF00) >> 8;
 	retry:
 		if (tries == 8)
 			return 0;
 		if (TransferX360UsbPacket(cmd, cmdLen, reply, replyLen) == 1)
 		{
-			if (reply[0] == 0x70 && reply[2] == byte_0)
+			if (reply[0] == 0x70 && reply[2] == ready)
 			{
-				memcpy(pByte_0, reply + 6, byte_1);
+				memcpy(data, reply + 6, length);
 				return 1;
 			}
 			if (reply[0] != 0x70)
@@ -24623,7 +24623,7 @@ rescan:
 				tries++;
 				goto retry;
 			}
-			if (reply[2] != byte_0)
+			if (reply[2] != ready)
 			{
 				tries++;
 				goto retry;
@@ -24804,32 +24804,32 @@ rescan:
 			tries++;
 		}
 	}
-	private: int UsbWriteSlimVendorBytes(unsigned char byte_0, unsigned short ushort_0, unsigned char byte_1, unsigned char* pByte_0)
+	private: int UsbWriteSlimVendorBytes(unsigned char ready, unsigned short addr, unsigned char length, unsigned char* data)
 	{
 		char cmd[64] = {0};
 		char reply[64] = {0};
-		int cmdLen = byte_1 + 6;
+		int cmdLen = length + 6;
 		int replyLen = 6;
 		int tries = 0;
 		cmd[0] = 0x71;
-		cmd[1] = byte_0;
-		cmd[3] = byte_1;
-		cmd[4] = ushort_0 & 0xFF;
-		cmd[5] = (ushort_0 & 0xFF00) >> 8;
-		memcpy(cmd + 6, pByte_0, byte_1);
+		cmd[1] = ready;
+		cmd[3] = length;
+		cmd[4] = addr & 0xFF;
+		cmd[5] = (addr & 0xFF00) >> 8;
+		memcpy(cmd + 6, data, length);
 	retry:
 		if (tries == 8)
 			return 0;
 		if (TransferX360UsbPacket(cmd, cmdLen, reply, replyLen) == 1)
 		{
-			if (reply[0] == 0x71 && reply[2] == byte_0)
+			if (reply[0] == 0x71 && reply[2] == ready)
 				return 1;
 			if (reply[0] != 0x71)
 			{
 				tries++;
 				goto retry;
 			}
-			if (reply[2] != byte_0)
+			if (reply[2] != ready)
 			{
 				tries++;
 				goto retry;
@@ -24888,7 +24888,7 @@ rescan:
 		}
 		return 0;
 	}
-	private: int UsbExecSlimSpiCommand(unsigned char byte_0, unsigned char byte_1, unsigned char byte_2, unsigned char byte_3, unsigned char byte_4)
+	private: int UsbExecSlimSpiCommand(unsigned char ready, unsigned char features, unsigned char count, unsigned char mid, unsigned char high)
 	{
 		char cmd[64] = {0};
 		char reply[64] = {0};
@@ -24896,24 +24896,24 @@ rescan:
 		int replyLen = 7;
 		int tries = 0;
 		cmd[0] = 0x72;
-		cmd[1] = byte_0;
-		cmd[3] = byte_1;
-		cmd[4] = byte_2;
-		cmd[5] = byte_3;
-		cmd[6] = byte_4;
+		cmd[1] = ready;
+		cmd[3] = features;
+		cmd[4] = count;
+		cmd[5] = mid;
+		cmd[6] = high;
 	retry:
 		if (tries == 8)
 			return 0;
 		if (TransferX360UsbPacket(cmd, cmdLen, reply, replyLen) == 1)
 		{
-			if (reply[0] == 0x72 && reply[2] == byte_0)
+			if (reply[0] == 0x72 && reply[2] == ready)
 				return 1;
 			if (reply[0] != 0x72)
 			{
 				tries++;
 				goto retry;
 			}
-			if (reply[2] != byte_0)
+			if (reply[2] != ready)
 			{
 				tries++;
 				goto retry;
@@ -24926,26 +24926,26 @@ rescan:
 		}
 		return 0;
 	}
-	private: int UsbReadSlim2VendorBytes(unsigned char byte_0, unsigned short ushort_0, unsigned char byte_1, unsigned char* pByte_0)
+	private: int UsbReadSlim2VendorBytes(unsigned char ready, unsigned short addr, unsigned char length, unsigned char* data)
 	{
 		char cmd[64] = {0};
 		char reply[64] = {0};
 		int tries = 0;
 		unsigned int cmdLen = 6;
-		unsigned int replyLen = byte_1 + 6;
+		unsigned int replyLen = length + 6;
 		cmd[0] = 0x80;
-		cmd[1] = byte_0;
-		cmd[3] = byte_1;
-		cmd[4] = ushort_0 & 0xFF;
-		cmd[5] = (ushort_0 & 0xFF00) >> 8;
+		cmd[1] = ready;
+		cmd[3] = length;
+		cmd[4] = addr & 0xFF;
+		cmd[5] = (addr & 0xFF00) >> 8;
 	retry:
 		if (tries == 8)
 			return 0;
 		if (TransferX360UsbPacket(cmd, cmdLen, reply, replyLen) == 1)
 		{
-			if ((unsigned char)reply[0] == 0x80 && (unsigned char)reply[2] == byte_0)
+			if ((unsigned char)reply[0] == 0x80 && (unsigned char)reply[2] == ready)
 			{
-				memcpy(pByte_0, reply + 6, byte_1);
+				memcpy(data, reply + 6, length);
 				return 1;
 			}
 			if ((unsigned char)reply[0] != 0x80)
@@ -24953,7 +24953,7 @@ rescan:
 				tries++;
 				goto retry;
 			}
-			if ((unsigned char)reply[2] != byte_0)
+			if ((unsigned char)reply[2] != ready)
 			{
 				tries++;
 				goto retry;
@@ -25078,32 +25078,32 @@ rescan:
 			tries++;
 		}
 	}
-	private: int UsbWriteSlim2VendorBytes(unsigned char byte_0, unsigned short ushort_0, unsigned char byte_1, unsigned char* pByte_0)
+	private: int UsbWriteSlim2VendorBytes(unsigned char ready, unsigned short addr, unsigned char length, unsigned char* data)
 	{
 		char cmd[64] = {0};
 		char reply[64] = {0};
-		int cmdLen = byte_1 + 6;
+		int cmdLen = length + 6;
 		int replyLen = 6;
 		int tries = 0;
 		cmd[0] = 0x81;
-		cmd[1] = byte_0;
-		cmd[3] = byte_1;
-		cmd[4] = ushort_0 & 0xFF;
-		cmd[5] = (ushort_0 & 0xFF00) >> 8;
-		memcpy(cmd + 6, pByte_0, byte_1);
+		cmd[1] = ready;
+		cmd[3] = length;
+		cmd[4] = addr & 0xFF;
+		cmd[5] = (addr & 0xFF00) >> 8;
+		memcpy(cmd + 6, data, length);
 	retry:
 		if (tries == 8)
 			return 0;
 		if (TransferX360UsbPacket(cmd, cmdLen, reply, replyLen) == 1)
 		{
-			if ((unsigned char)reply[0] == 0x81 && (unsigned char)reply[2] == byte_0)
+			if ((unsigned char)reply[0] == 0x81 && (unsigned char)reply[2] == ready)
 				return 1;
 			if ((unsigned char)reply[0] != 0x81)
 			{
 				tries++;
 				goto retry;
 			}
-			if ((unsigned char)reply[2] != byte_0)
+			if ((unsigned char)reply[2] != ready)
 			{
 				tries++;
 				goto retry;
@@ -25162,7 +25162,7 @@ rescan:
 		}
 		return 0;
 	}
-	private: int UsbExecSlim2SpiCommand(unsigned char byte_0, unsigned char byte_1, unsigned char byte_2, unsigned char byte_3, unsigned char byte_4)
+	private: int UsbExecSlim2SpiCommand(unsigned char ready, unsigned char features, unsigned char count, unsigned char mid, unsigned char high)
 	{
 		char cmd[64] = {0};
 		char reply[64] = {0};
@@ -25170,24 +25170,24 @@ rescan:
 		int replyLen = 7;
 		int tries = 0;
 		cmd[0] = 0x82;
-		cmd[1] = byte_0;
-		cmd[3] = byte_1;
-		cmd[4] = byte_2;
-		cmd[5] = byte_3;
-		cmd[6] = byte_4;
+		cmd[1] = ready;
+		cmd[3] = features;
+		cmd[4] = count;
+		cmd[5] = mid;
+		cmd[6] = high;
 	retry:
 		if (tries == 8)
 			return 0;
 		if (TransferX360UsbPacket(cmd, cmdLen, reply, replyLen) == 1)
 		{
-			if ((unsigned char)reply[0] == 0x82 && (unsigned char)reply[2] == byte_0)
+			if ((unsigned char)reply[0] == 0x82 && (unsigned char)reply[2] == ready)
 				return 1;
 			if ((unsigned char)reply[0] != 0x82)
 			{
 				tries++;
 				goto retry;
 			}
-			if ((unsigned char)reply[2] != byte_0)
+			if ((unsigned char)reply[2] != ready)
 			{
 				tries++;
 				goto retry;
@@ -25200,19 +25200,19 @@ rescan:
 		}
 		return 0;
 	}
-	private: int UsbReadParallelFlashBytes(unsigned char byte_0, unsigned char byte_1, unsigned char byte_2, unsigned char byte_3, unsigned char* pByte_0)
+	private: int UsbReadParallelFlashBytes(unsigned char bank, unsigned char page, unsigned char offset, unsigned char length, unsigned char* data)
 	{
 		char cmd[64] = {0};
 		char reply[64] = {0};
 		unsigned int cmdLen = 6;
-		unsigned int replyLen = byte_3 + 6;
+		unsigned int replyLen = length + 6;
 		int tries = 0;
 		cmd[0] = 0x55;
 		cmd[1] = 0;
-		cmd[2] = byte_3;
-		cmd[3] = byte_2;
-		cmd[4] = byte_1;
-		cmd[5] = byte_0;
+		cmd[2] = length;
+		cmd[3] = offset;
+		cmd[4] = page;
+		cmd[5] = bank;
 	retry:
 		if (tries == 2)
 			return 0;
@@ -25220,7 +25220,7 @@ rescan:
 		{
 			if (reply[0] == 0x55 && reply[1] == 0x70)
 			{
-				memcpy(pByte_0, reply + 6, byte_3);
+				memcpy(data, reply + 6, length);
 				return 1;
 			}
 			if (reply[0] != 0x55)
@@ -25241,20 +25241,20 @@ rescan:
 		}
 		return 0;
 	}
-	private: int UsbWriteParallelFlashBytes(unsigned char byte_0, unsigned char byte_1, unsigned char byte_2, unsigned char byte_3, unsigned char* pByte_0)
+	private: int UsbWriteParallelFlashBytes(unsigned char bank, unsigned char page, unsigned char offset, unsigned char length, unsigned char* data)
 	{
 		char cmd[64] = {0};
 		char reply[64] = {0};
 		int tries = 0;
-		unsigned int cmdLen = byte_3 + 6;
+		unsigned int cmdLen = length + 6;
 		unsigned int replyLen = 6;
 		cmd[0] = 0x56;
 		cmd[1] = 0;
-		cmd[2] = byte_3;
-		cmd[3] = byte_2;
-		cmd[4] = byte_1;
-		cmd[5] = byte_0;
-		memcpy(cmd + 6, pByte_0, byte_3);
+		cmd[2] = length;
+		cmd[3] = offset;
+		cmd[4] = page;
+		cmd[5] = bank;
+		memcpy(cmd + 6, data, length);
 	retry:
 		if (tries == 2)
 			return 0;
@@ -25411,8 +25411,8 @@ rescan:
 	}
 	private: int ReadParallelFlashChip()
 	{
-		unsigned char v1 = 0;
-		unsigned char v2 = 0;
+		unsigned char value = 0;
+		unsigned char check = 0;
 		unsigned int errors = 0;
 		int tries = 0;
 		unsigned int index = ioPortComboBox->SelectedIndex;
@@ -25486,9 +25486,9 @@ rescan:
 					for (j = 0; j < 0x100; j++)
 					{
 						addr = j | (page << 8) | (bank << 16);
-						ReadParallelFlashByte(port, drv, 0x70, addr, &v1);
-						ReadParallelFlashByte(port, drv, 0x70, addr, &v2);
-						if (v2 != v1)
+						ReadParallelFlashByte(port, drv, 0x70, addr, &value);
+						ReadParallelFlashByte(port, drv, 0x70, addr, &check);
+						if (check != value)
 						{
 							logTextBox->AppendText(S"x");
 							j--;
@@ -25500,7 +25500,7 @@ rescan:
 							}
 						}
 						else
-							image[addr] = v1;
+							image[addr] = value;
 					}
 				}
 			}
@@ -25602,7 +25602,7 @@ rescan:
 		}
 		return 1;
 	}
-	private: void EraseParallelFlashBank(int int_16)
+	private: void EraseParallelFlashBank(int bank)
 	{
 		unsigned int index = ioPortComboBox->SelectedIndex;
 		unsigned char drv = channelList[index].drive;
@@ -25611,7 +25611,7 @@ rescan:
 		unsigned int addr;
 		for (sector = 0; sector < 0x100; sector += 16)
 		{
-			addr = (sector << 8) | (int_16 << 16);
+			addr = (sector << 8) | (bank << 16);
 			WriteParallelFlashByte(port, drv, 0x70, 0x5555, 0xAA);
 			WriteParallelFlashByte(port, drv, 0x70, 0x2AAA, 0x55);
 			WriteParallelFlashByte(port, drv, 0x70, 0x5555, 0x80);
@@ -25621,7 +25621,7 @@ rescan:
 			Sleep(100);
 		}
 	}
-	private: int WriteParallelFlashBank(int int_16)
+	private: int WriteParallelFlashBank(int bank)
 	{
 		unsigned char readback = 0;
 		unsigned int retries = 0;
@@ -25638,8 +25638,8 @@ rescan:
 		unsigned char drv = channelList[index].drive;
 		unsigned short port = channelList[index].port;
 		memcpy(image, slotData[1].image, 0x40000);
-		logTextBox->AppendText(String::Concat(S"Writing Bank ", Convert::ToString(3 - int_16), S": "));
-		ck3cpLine1 = String::Concat(S"Writing Bank ", Convert::ToString(3 - int_16), S": ");
+		logTextBox->AppendText(String::Concat(S"Writing Bank ", Convert::ToString(3 - bank), S": "));
+		ck3cpLine1 = String::Concat(S"Writing Bank ", Convert::ToString(3 - bank), S": ");
 		ck3cpLine2 = S"";
 		for (i = 0; i < 0x100; i++)
 		{
@@ -25662,29 +25662,29 @@ rescan:
 			}
 			if (port == 0)
 			{
-				p = &image[i * 0x100 + int_16 * 0x10000];
+				p = &image[i * 0x100 + bank * 0x10000];
 				memcpy(chunk, p, 0x100);
-				if (UsbWriteParallelFlashBytes(int_16, i, 0, 56, chunk) == 0)
+				if (UsbWriteParallelFlashBytes(bank, i, 0, 56, chunk) == 0)
 				{
 					logTextBox->AppendText(String::Concat(S"Write Failed!", S"\r\n"));
 					return 1;
 				}
-				if (UsbWriteParallelFlashBytes(int_16, i, 56, 56, chunk + 56) == 0)
+				if (UsbWriteParallelFlashBytes(bank, i, 56, 56, chunk + 56) == 0)
 				{
 					logTextBox->AppendText(String::Concat(S"Write Failed!", S"\r\n"));
 					return 1;
 				}
-				if (UsbWriteParallelFlashBytes(int_16, i, 112, 56, chunk + 112) == 0)
+				if (UsbWriteParallelFlashBytes(bank, i, 112, 56, chunk + 112) == 0)
 				{
 					logTextBox->AppendText(String::Concat(S"Write Failed!", S"\r\n"));
 					return 1;
 				}
-				if (UsbWriteParallelFlashBytes(int_16, i, 0xA8, 56, chunk + 0xA8) == 0)
+				if (UsbWriteParallelFlashBytes(bank, i, 0xA8, 56, chunk + 0xA8) == 0)
 				{
 					logTextBox->AppendText(String::Concat(S"Write Failed!", S"\r\n"));
 					return 1;
 				}
-				if (UsbWriteParallelFlashBytes(int_16, i, 0xE0, 32, chunk + 0xE0) == 0)
+				if (UsbWriteParallelFlashBytes(bank, i, 0xE0, 32, chunk + 0xE0) == 0)
 				{
 					logTextBox->AppendText(String::Concat(S"Write Failed!", S"\r\n"));
 					return 1;
@@ -25694,7 +25694,7 @@ rescan:
 			{
 				for (j = 0; j < 0x100; j++)
 				{
-					addr = j | (i << 8) | (int_16 << 16);
+					addr = j | (i << 8) | (bank << 16);
 					val = image[addr];
 					WriteParallelFlashByte(port, drv, 0x70, 0x5555, 0xAA);
 					WriteParallelFlashByte(port, drv, 0x70, 0x2AAA, 0x55);
@@ -27043,7 +27043,7 @@ rescan:
 		logTextBox->AppendText(S"\r\n");
 		return 1;
 	}
-	private: int WriteSlimSpiSector3E000(unsigned char* pByte_0)
+	private: int WriteSlimSpiSector3E000(unsigned char* sector)
 	{
 		unsigned char unused[4] = {6, 0, 0, 0};
 		unsigned char data[260];
@@ -27058,7 +27058,7 @@ rescan:
 		data[1] = 0;
 		data[2] = 0;
 		data[3] = 0;
-		memcpy(buf, pByte_0, 0x1000);
+		memcpy(buf, sector, 0x1000);
 		index = ioPortComboBox->SelectedIndex;
 		drv = channelList[index].drive;
 		port = channelList[index].port;
@@ -27110,7 +27110,7 @@ rescan:
 		unsigned int tries;
 		unsigned short port;
 		unsigned int index;
-		unsigned int result;
+		unsigned int answer;
 		unsigned int done;
 		unsigned char inquiry[36];
 		unsigned char cdb[12];
@@ -27137,9 +27137,9 @@ rescan:
 			msg = String::Concat(msg, S"Press Escape to cancel.");
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
-			result = MessageBox::Show(msg, S"Send Mode-B Command", MessageBoxButtons::OKCancel, MessageBoxIcon::Question);
+			answer = MessageBox::Show(msg, S"Send Mode-B Command", MessageBoxButtons::OKCancel, MessageBoxIcon::Question);
 			UnhookWindowsHookEx(hForm1Hook_cv);
-			if (result == 2)
+			if (answer == 2)
 				return 1;
 		}
 		InitAtaContext(&ctx, port, 0, 1, 250);
@@ -27282,7 +27282,7 @@ retry:
 			logTextBox->AppendText(String::Concat(S"Done!", S"\r\n"));
 		RefreshCdDvdDriveList();
 	}
-	private: void DisableWindowsDriveLetter(System::String* string_25)
+	private: void DisableWindowsDriveLetter(System::String* driveRoot)
 	{
 		int result;
 		char letter[40];
@@ -27295,11 +27295,11 @@ retry:
 			UnhookWindowsHookEx(hForm1Hook_cv);
 			return;
 		}
-		sprintf(letter, "%s", string_25->Substring(0, 1));
-		logTextBox->AppendText(String::Concat(S"Attempting to disable ", string_25, S"\r\n"));
+		sprintf(letter, "%s", driveRoot->Substring(0, 1));
+		logTextBox->AppendText(String::Concat(S"Attempting to disable ", driveRoot, S"\r\n"));
 		result = DisableDriveByLetter((unsigned char*)letter);
 		if (result == 1)
-			logTextBox->AppendText(String::Concat(S"Disabling of ", string_25, S" Failed!", S"\r\n"));
+			logTextBox->AppendText(String::Concat(S"Disabling of ", driveRoot, S" Failed!", S"\r\n"));
 		else
 			logTextBox->AppendText(String::Concat(S"Done!", S"\r\n"));
 		RefreshCdDvdDriveList();
@@ -27341,7 +27341,7 @@ retry:
 	private: void usModeBButton_Click(System::Object* sender, System::EventArgs* e)
 	{
 		String* msg;
-		int result;
+		int answer;
 		msg = String::Concat(S"", S"You are about to scan for your Hitachi Drive and send USmodeB.", S"\n");
 		msg = String::Concat(msg, S"You will need to use the JungleUSB driver for this to work.", S"\n");
 		msg = String::Concat(msg, S"Connect the USB-2-SATA to the USB port with the drive connected", S"\n");
@@ -27349,9 +27349,9 @@ retry:
 		msg = String::Concat(msg, S"Press Escape to cancel.");
 		hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 			GetCurrentThreadId());
-		result = MessageBox::Show(msg, S"USmodeB", MessageBoxButtons::OKCancel, MessageBoxIcon::Question);
+		answer = MessageBox::Show(msg, S"USmodeB", MessageBoxButtons::OKCancel, MessageBoxIcon::Question);
 		UnhookWindowsHookEx(hForm1Hook_cv);
-		if (result == DialogResult::Cancel)
+		if (answer == DialogResult::Cancel)
 			return;
 		if (ScanForHitachiDrive())
 			SendModeBViaWinApi();
@@ -28413,7 +28413,7 @@ retry:
 		SaveAndLoadHitachiDump(1);
 		logTextBox->AppendText(String::Concat(S"Loading Hitachi Dump to Target Buffer ", S"\r\n"));
 	}
-	private: void SaveAndLoadHitachiDump(int int_16)
+	private: void SaveAndLoadHitachiDump(int slot)
 	{
 		String* path;
 		SaveFileDialog* dlg;
@@ -28469,17 +28469,17 @@ retry:
 			fwrite(slotData[2].image, 0x40000, 1, file);
 			fclose(file);
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Hitachi Dump file saved to ", fileName, S"\r\n"));
-			LoadFirmwareBuffer(full, int_16, slotData[2].image);
+			LoadFirmwareBuffer(full, slot, slotData[2].image);
 		}
 		else
-			LoadFirmwareBuffer(S"", int_16, slotData[2].image);
+			LoadFirmwareBuffer(S"", slot, slotData[2].image);
 	}
 	private: void ListCdDvdDrives()
 	{
 		String* allDrives;
 		String* cdDrives;
-		String* text;
-		String* text2;
+		String* failMsg;
+		String* error;
 		int count = 0;
 		int found = 0;
 		int selected = 0;
@@ -28516,8 +28516,8 @@ retry:
 						OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
 					if (hDrive != INVALID_HANDLE_VALUE)
 					{
-						text = S"";
-						text = String::Concat(S"Inquiry failed to drive ", Convert::ToString(i));
+						failMsg = S"";
+						failMsg = String::Concat(S"Inquiry failed to drive ", Convert::ToString(i));
 						memset(inquiry, '0', 56);
 						memset(spt, 0, 62);
 						spt->Cdb[0] = 0x12;     // INQUIRY
@@ -28537,7 +28537,7 @@ retry:
 						}
 						catch (Exception* ex)
 						{
-							text2 = ex->Message;
+							error = ex->Message;
 							CloseHandle(hDrive);
 							continue;
 						}
@@ -28583,8 +28583,8 @@ retry:
 	{
 		String* allDrives;
 		String* cdDrives;
-		String* text;
-		String* text2;
+		String* failMsg;
+		String* error;
 		int count = 0;
 		int found = 0;
 		int selected = 0;
@@ -28621,8 +28621,8 @@ retry:
 						OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
 					if (hDrive != INVALID_HANDLE_VALUE)
 					{
-						text = S"";
-						text = String::Concat(S"Inquiry failed to drive ", Convert::ToString(i));
+						failMsg = S"";
+						failMsg = String::Concat(S"Inquiry failed to drive ", Convert::ToString(i));
 						memset(inquiry, '0', 56);
 						memset(spt, 0, 62);
 						spt->Cdb[0] = 0x12;     // INQUIRY
@@ -28642,7 +28642,7 @@ retry:
 						}
 						catch (Exception* ex)
 						{
-							text2 = ex->Message;
+							error = ex->Message;
 							CloseHandle(hDrive);
 							continue;
 						}
@@ -28687,8 +28687,8 @@ retry:
 		// GDR3120L, setting its revision's radio button. Returns 1 if one was found.
 		int ScanForHitachiDrive()
 		{
-			String* text;
-			String* text2;
+			String* failMsg;
+			String* error;
 			DWORD mask = GetLogicalDrives();
 			int letter = 'A';
 			int count = 0;
@@ -28740,8 +28740,8 @@ retry:
 						if (hDrive != INVALID_HANDLE_VALUE)
 						{
 							count++;
-							text = S"";
-							text = String::Concat(S"Inquiry failed to drive ", Convert::ToString(i));
+							failMsg = S"";
+							failMsg = String::Concat(S"Inquiry failed to drive ", Convert::ToString(i));
 							memset(inquiry, '0', 56);
 							memset(spt, 0, 62);
 							spt->Cdb[0] = 0x12;     // INQUIRY
@@ -28761,7 +28761,7 @@ retry:
 							}
 							catch (Exception* ex)
 							{
-								text2 = ex->Message;
+								error = ex->Message;
 								CloseHandle(hDrive);
 								continue;
 							}
@@ -29066,7 +29066,7 @@ retry:
 		String* msg2;
 		int sectors[64] = {0};
 		unsigned int rev;
-		int result;
+		int answer;
 		int i;
 		unsigned int correct;
 		unsigned int start;
@@ -29105,7 +29105,7 @@ retry:
 			msg = String::Concat(msg, S"use one of the other transfer methods.", S"\r\n");
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
-			result = MessageBox::Show(msg, S"Classic Dump", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
+			answer = MessageBox::Show(msg, S"Classic Dump", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
 			UnhookWindowsHookEx(hForm1Hook_cv);
 			int t0 = clock();
 			if (DumpHitachiFlashClassicWinApi(start, count, size, dots))
@@ -29131,7 +29131,7 @@ retry:
 			msg = String::Concat(msg, S"A classic dump is no guarantee the drive is in mode-b.", S"\r\n");
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
-			result = MessageBox::Show(msg, S"Classic Dump", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
+			answer = MessageBox::Show(msg, S"Classic Dump", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
 			UnhookWindowsHookEx(hForm1Hook_cv);
 			int t0 = clock();
 			if (DumpHitachiFlashClassicPortIo(start, count, size, dots))
@@ -29248,10 +29248,10 @@ retry:
 			{
 				hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 					GetCurrentThreadId());
-				result = MessageBox::Show(String::Concat(S"Flashing stabilty test reports stable.", S"\n\n", S"Do you wish to Continue ?"),
+				answer = MessageBox::Show(String::Concat(S"Flashing stabilty test reports stable.", S"\n\n", S"Do you wish to Continue ?"),
 					S"Flash Keys", MessageBoxButtons::YesNo, MessageBoxIcon::Question, MessageBoxDefaultButton::Button2);
 				UnhookWindowsHookEx(hForm1Hook_cv);
-				if (result == 7)
+				if (answer == 7)
 				{
 					logTextBox->AppendText(String::Concat(S"Flash Keys Aborted !", S"\r\n"));
 					return;
@@ -29331,10 +29331,10 @@ retry:
 			{
 				hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 					GetCurrentThreadId());
-				result = MessageBox::Show(String::Concat(S"Flashing stabilty test reports stable.", S"\n\n", S"Do you wish to Continue ?"),
+				answer = MessageBox::Show(String::Concat(S"Flashing stabilty test reports stable.", S"\n\n", S"Do you wish to Continue ?"),
 					S"Flash ID Strings", MessageBoxButtons::YesNo, MessageBoxIcon::Question, MessageBoxDefaultButton::Button2);
 				UnhookWindowsHookEx(hForm1Hook_cv);
-				if (result == 7)
+				if (answer == 7)
 				{
 					logTextBox->AppendText(String::Concat(S"Flash ID Strings Aborted !", S"\r\n"));
 					return;
@@ -29421,10 +29421,10 @@ retry:
 			{
 				hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 					GetCurrentThreadId());
-				result = MessageBox::Show(String::Concat(S"Flashing stabilty test reports stable.", S"\n\n", S"Do you wish to Continue ?"),
+				answer = MessageBox::Show(String::Concat(S"Flashing stabilty test reports stable.", S"\n\n", S"Do you wish to Continue ?"),
 					S"Flash iXtreme", MessageBoxButtons::YesNo, MessageBoxIcon::Question, MessageBoxDefaultButton::Button2);
 				UnhookWindowsHookEx(hForm1Hook_cv);
-				if (result == 7)
+				if (answer == 7)
 				{
 					logTextBox->AppendText(String::Concat(S"Flash Aborted !", S"\r\n"));
 					return;
@@ -29511,10 +29511,10 @@ retry:
 			{
 				hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 					GetCurrentThreadId());
-				result = MessageBox::Show(String::Concat(S"Flashing stabilty test reports stable.", S"\n\n", S"Do you wish to Continue ?"),
+				answer = MessageBox::Show(String::Concat(S"Flashing stabilty test reports stable.", S"\n\n", S"Do you wish to Continue ?"),
 					S"Restore Firmware", MessageBoxButtons::YesNo, MessageBoxIcon::Question, MessageBoxDefaultButton::Button2);
 				UnhookWindowsHookEx(hForm1Hook_cv);
-				if (result == 7)
+				if (answer == 7)
 				{
 					logTextBox->AppendText(String::Concat(S"Restore Aborted !", S"\r\n"));
 					return;
@@ -29585,22 +29585,22 @@ retry:
 			{
 				hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 					GetCurrentThreadId());
-				result = MessageBox::Show(String::Concat(S"Master Checksum is Set, this is normal for a modded drive.", S"\n",
+				answer = MessageBox::Show(String::Concat(S"Master Checksum is Set, this is normal for a modded drive.", S"\n",
 					S"Do you wish to Continue ?"), S"Fix Checksum", MessageBoxButtons::YesNo, MessageBoxIcon::Question,
 					MessageBoxDefaultButton::Button2);
 				UnhookWindowsHookEx(hForm1Hook_cv);
-				if (result == 7)
+				if (answer == 7)
 					return;
 			}
 			if (checksum == correct)
 			{
 				hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 					GetCurrentThreadId());
-				result = MessageBox::Show(String::Concat(S"The Correct Checksum is already set !", S"\n",
+				answer = MessageBox::Show(String::Concat(S"The Correct Checksum is already set !", S"\n",
 					S"Continue and set Master Checksum ?"), S"Fix Checksum", MessageBoxButtons::YesNo, MessageBoxIcon::Question,
 					MessageBoxDefaultButton::Button2);
 				UnhookWindowsHookEx(hForm1Hook_cv);
-				if (result == 7)
+				if (answer == 7)
 					return;
 				slotData[2].image[0x3E7FC] = 0;
 				slotData[2].image[0x3E7FD] = 0;
@@ -29611,11 +29611,11 @@ retry:
 			{
 				hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 					GetCurrentThreadId());
-				result = MessageBox::Show(String::Concat(S"The current Checksum is incorrect, but is set to Master Checksum!", S"\n\n",
+				answer = MessageBox::Show(String::Concat(S"The current Checksum is incorrect, but is set to Master Checksum!", S"\n\n",
 					S"Continue and flash Checksum ?"), S"Fix Checksum", MessageBoxButtons::YesNo, MessageBoxIcon::Question,
 					MessageBoxDefaultButton::Button2);
 				UnhookWindowsHookEx(hForm1Hook_cv);
-				if (result == 7)
+				if (answer == 7)
 					return;
 				slotData[2].image[0x3E7FC] = correct & 0xFF;
 				slotData[2].image[0x3E7FD] = (correct & 0xFF00) >> 8;
@@ -29626,11 +29626,11 @@ retry:
 			{
 				hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 					GetCurrentThreadId());
-				result = MessageBox::Show(String::Concat(S"The current Checksum is incorrect, AND is NOT set to Master Checksum!", S"\n",
+				answer = MessageBox::Show(String::Concat(S"The current Checksum is incorrect, AND is NOT set to Master Checksum!", S"\n",
 					S"Drive will not boot next time if not corrected !!", S"\n", S"Continue and flash Checksum ?"), S"Fix Checksum",
 					MessageBoxButtons::YesNo, MessageBoxIcon::Question, MessageBoxDefaultButton::Button2);
 				UnhookWindowsHookEx(hForm1Hook_cv);
-				if (result == 7)
+				if (answer == 7)
 					return;
 				slotData[2].image[0x3E7FC] = correct & 0xFF;
 				slotData[2].image[0x3E7FD] = (correct & 0xFF00) >> 8;
@@ -29661,10 +29661,10 @@ retry:
 			{
 				hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 					GetCurrentThreadId());
-				result = MessageBox::Show(String::Concat(S"Flashing stabilty test reports stable.", S"\n\n", S"Do you wish to Continue ?"),
+				answer = MessageBox::Show(String::Concat(S"Flashing stabilty test reports stable.", S"\n\n", S"Do you wish to Continue ?"),
 					S"Fix Checksum", MessageBoxButtons::YesNo, MessageBoxIcon::Question, MessageBoxDefaultButton::Button2);
 				UnhookWindowsHookEx(hForm1Hook_cv);
-				if (result == 7)
+				if (answer == 7)
 				{
 					logTextBox->AppendText(String::Concat(S"Fix Checksum Aborted !", S"\r\n"));
 					return;
@@ -29709,11 +29709,11 @@ retry:
 				logTextBox->AppendText(String::Concat(S"Rev of Attached Drive and Target buffer do Not Match!", S"\r\n"));
 				hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 					GetCurrentThreadId());
-				result = MessageBox::Show(String::Concat(S"Rev of Attached Drive and Target buffer do Not Match!", S"\n\n",
+				answer = MessageBox::Show(String::Concat(S"Rev of Attached Drive and Target buffer do Not Match!", S"\n\n",
 					S"Are you absolutely sure you wish to Continue ?"), S"Free Flash Firmware", MessageBoxButtons::YesNo,
 					MessageBoxIcon::Question, MessageBoxDefaultButton::Button2);
 				UnhookWindowsHookEx(hForm1Hook_cv);
-				if (result == 7)
+				if (answer == 7)
 				{
 					logTextBox->AppendText(String::Concat(S"User Aborted !", S"\r\n"));
 					return;
@@ -29725,10 +29725,10 @@ retry:
 			msg2 = String::Concat(msg2, String::Concat(S"\n\n", S"Are you sure you wish to Continue ?"));
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
-			result = MessageBox::Show(msg2, S"Free Flash Firmware", MessageBoxButtons::YesNo, MessageBoxIcon::Question,
+			answer = MessageBox::Show(msg2, S"Free Flash Firmware", MessageBoxButtons::YesNo, MessageBoxIcon::Question,
 				MessageBoxDefaultButton::Button2);
 			UnhookWindowsHookEx(hForm1Hook_cv);
-			if (result == 7)
+			if (answer == 7)
 			{
 				logTextBox->AppendText(String::Concat(S"Free Flash Aborted by User !", S"\r\n"));
 				return;
@@ -29757,10 +29757,10 @@ retry:
 			{
 				hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 					GetCurrentThreadId());
-				result = MessageBox::Show(String::Concat(S"Flashing stabilty test reports stable.", S"\n\n", S"Do you wish to Continue ?"),
+				answer = MessageBox::Show(String::Concat(S"Flashing stabilty test reports stable.", S"\n\n", S"Do you wish to Continue ?"),
 					S"Restore Firmware", MessageBoxButtons::YesNo, MessageBoxIcon::Question, MessageBoxDefaultButton::Button2);
 				UnhookWindowsHookEx(hForm1Hook_cv);
-				if (result == 7)
+				if (answer == 7)
 				{
 					logTextBox->AppendText(String::Concat(S"Free Flash Aborted by User !", S"\r\n"));
 					return;
@@ -29784,7 +29784,7 @@ retry:
 			logTextBox->AppendText(String::Concat(S"Flash Complete !", S"\r\n"));
 		}
 	}
-	private: int AutoLoadLtPlusFirmware(unsigned int uint_0, unsigned int uint_1)
+	private: int AutoLoadLtPlusFirmware(unsigned int revChecksum, unsigned int checksum)
 	{
 		String* args[];
 		String* path;
@@ -29795,97 +29795,97 @@ retry:
 		args = Environment::GetCommandLineArgs();
 		path = Path::GetDirectoryName(args[0]);
 		expected = S"";
-		if ((uint_0 == 0x2F0D9D76) & (uint_1 == 0xC78D10D))
+		if ((revChecksum == 0x2F0D9D76) & (checksum == 0xC78D10D))
 		{
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is Stock, rev 0032", S"\r\n"));
 			path = String::Concat(path, S"\\firmware\\LTPlus-32-2.0.bin");
 			expected = S"b0967f0c91d94983bdc491b584376164";
 		}
-		else if ((uint_0 == 0x1F90D17E) & (uint_1 == 0x101594D5))
+		else if ((revChecksum == 0x1F90D17E) & (checksum == 0x101594D5))
 		{
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is Stock, rev 0036", S"\r\n"));
 			path = String::Concat(path, S"\\firmware\\LTPlus-36-2.0.bin");
 			expected = S"a7417f533673b4378d5899aa2703f80e";
 		}
-		else if ((uint_0 == 0x673151C9) & (uint_1 == 0x21A5CF5E))
+		else if ((revChecksum == 0x673151C9) & (checksum == 0x21A5CF5E))
 		{
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is Stock, rev 0040", S"\r\n"));
 			path = String::Concat(path, S"\\firmware\\LTPlus-40-2.0.bin");
 			expected = S"dbc02297fe8416c10d722e8febef3529";
 		}
-		else if ((uint_0 == 0xFC84038C) & (uint_1 == 0xDF4B94EC))
+		else if ((revChecksum == 0xFC84038C) & (checksum == 0xDF4B94EC))
 		{
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is Stock, rev 0046", S"\r\n"));
 			path = String::Concat(path, S"\\firmware\\LTPlus-46-2.0.bin");
 			expected = S"7b4277d66791adefca382dda7776c3fb";
 		}
-		else if ((uint_0 == 0x10C5FD1) & (uint_1 == 0x33681CB6))
+		else if ((revChecksum == 0x10C5FD1) & (checksum == 0x33681CB6))
 		{
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is Stock, rev 0047", S"\r\n"));
 			path = String::Concat(path, S"\\firmware\\LTPlus-47-2.0.bin");
 			expected = S"d0aa72da4a0663ba90dcd464ba70417f";
 		}
-		else if ((uint_0 == 0xB2CE9A7E) & (uint_1 == 0x7F153102))
+		else if ((revChecksum == 0xB2CE9A7E) & (checksum == 0x7F153102))
 		{
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is Stock, rev 0058", S"\r\n"));
 			path = String::Concat(path, S"\\firmware\\LTPlus-58-2.0.bin");
 			expected = S"3a5b12f9570dea10d5fcceab8f866777";
 		}
-		else if ((uint_0 == 0xF14E0C6) & (uint_1 == 0x671788B9))
+		else if ((revChecksum == 0xF14E0C6) & (checksum == 0x671788B9))
 		{
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is Stock, rev 0059", S"\r\n"));
 			path = String::Concat(path, S"\\firmware\\LTPlus-59-2.0.bin");
 			expected = S"eddd064142a0fc770bc6077e49de9791";
 		}
-		else if ((uint_0 == 0x2DF679D5) & (uint_1 == 0xDA7F6CAA))
+		else if ((revChecksum == 0x2DF679D5) & (checksum == 0xDA7F6CAA))
 		{
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is Stock, rev 0078", S"\r\n"));
 			path = String::Concat(path, S"\\firmware\\LTPlus-78-4b00-3.0.bin");
 			expected = S"8def3de4f7b43c49d5e2c70bbd7ca02f";
 		}
-		else if ((uint_0 == 0x9FC72E42) & (uint_1 == 0x16345FB6))
+		else if ((revChecksum == 0x9FC72E42) & (checksum == 0x16345FB6))
 		{
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is Stock, rev 0078", S"\r\n"));
 			path = String::Concat(path, S"\\firmware\\LTPlus-78-4c30-3.0.bin");
 			expected = S"234f01b84a4c1114082e94ebacf856d5";
 		}
-		else if ((uint_0 == 0xC098682C) & (uint_1 == 0x252BD54A))
+		else if ((revChecksum == 0xC098682C) & (checksum == 0x252BD54A))
 		{
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is Stock, rev 0078", S"\r\n"));
 			path = String::Concat(path, S"\\firmware\\LTPlus-78-4d20-3.0.bin");
 			expected = S"56633315e7ad292781dde92b9502682c";
 		}
-		else if ((uint_0 == 0x5857B477) & (uint_1 == 0x6D957603))
+		else if ((revChecksum == 0x5857B477) & (checksum == 0x6D957603))
 		{
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is Stock, rev 0078", S"\r\n"));
 			path = String::Concat(path, S"\\firmware\\LTPlus-78-4e10-3.0.bin");
 			expected = S"5851cf7254417842aa99e8fbdf741a29";
 		}
-		else if ((uint_0 == 0xA068C006) & (uint_1 == 0x657C07E1))
+		else if ((revChecksum == 0xA068C006) & (checksum == 0x657C07E1))
 		{
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is Stock, rev 0079", S"\r\n"));
 			path = String::Concat(path, S"\\firmware\\LTPlus-79-4b00-3.0.bin");
 			expected = S"ca7d8743b2574f99121791ee3e09d3ed";
 		}
-		else if ((uint_0 == 0x30579292) & (uint_1 == 0x2688ED20))
+		else if ((revChecksum == 0x30579292) & (checksum == 0x2688ED20))
 		{
 			logTextBox->AppendText(String::Concat(S"\r\n", S"LTPlus is Stock, rev 0079", S"\r\n"));
 			path = String::Concat(path, S"\\firmware\\LTPlus-79-4c30-3.0.bin");
 			expected = S"ba28a150680f636fbde8e493def1a51c";
 		}
-		else if ((uint_0 == 0x3C24A460) & (uint_1 == 0xAC7F040C))
+		else if ((revChecksum == 0x3C24A460) & (checksum == 0xAC7F040C))
 		{
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is Stock, rev 0079", S"\r\n"));
 			path = String::Concat(path, S"\\firmware\\LTPlus-79-4d20-3.0.bin");
 			expected = S"a10b48a812341119e1b7b926151ce3d1";
 		}
-		else if ((uint_0 == 0xCAC9FAA7) & (uint_1 == 0x34D6C96))
+		else if ((revChecksum == 0xCAC9FAA7) & (checksum == 0x34D6C96))
 		{
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is Stock, rev 0079", S"\r\n"));
 			path = String::Concat(path, S"\\firmware\\LTPlus-79-4e10-3.0.bin");
 			expected = S"f746451ff81bbf8546449223f9e88a10";
 		}
-		else if ((uint_0 == 0x2F0D9D76) & (uint_1 != 0xC78D10D))
+		else if ((revChecksum == 0x2F0D9D76) & (checksum != 0xC78D10D))
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
@@ -29894,7 +29894,7 @@ retry:
 			UnhookWindowsHookEx(hForm1Hook_cv);
 			return 1;
 		}
-		else if ((uint_0 == 0x1F90D17E) & (uint_1 != 0x101594D5))
+		else if ((revChecksum == 0x1F90D17E) & (checksum != 0x101594D5))
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
@@ -29903,7 +29903,7 @@ retry:
 			UnhookWindowsHookEx(hForm1Hook_cv);
 			return 1;
 		}
-		else if ((uint_0 == 0x673151C9) & (uint_1 != 0x21A5CF5E))
+		else if ((revChecksum == 0x673151C9) & (checksum != 0x21A5CF5E))
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
@@ -29912,7 +29912,7 @@ retry:
 			UnhookWindowsHookEx(hForm1Hook_cv);
 			return 1;
 		}
-		else if ((uint_0 == 0xFC84038C) & (uint_1 != 0xDF4B94EC))
+		else if ((revChecksum == 0xFC84038C) & (checksum != 0xDF4B94EC))
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
@@ -29921,7 +29921,7 @@ retry:
 			UnhookWindowsHookEx(hForm1Hook_cv);
 			return 1;
 		}
-		else if ((uint_0 == 0x10C5FD1) & (uint_1 != 0x33681CB6))
+		else if ((revChecksum == 0x10C5FD1) & (checksum != 0x33681CB6))
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
@@ -29930,7 +29930,7 @@ retry:
 			UnhookWindowsHookEx(hForm1Hook_cv);
 			return 1;
 		}
-		else if ((uint_0 == 0xB2CE9A7E) & (uint_1 != 0x7F153102))
+		else if ((revChecksum == 0xB2CE9A7E) & (checksum != 0x7F153102))
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
@@ -29939,7 +29939,7 @@ retry:
 			UnhookWindowsHookEx(hForm1Hook_cv);
 			return 1;
 		}
-		else if ((uint_0 == 0xF14E0C6) & (uint_1 != 0x671788B9))
+		else if ((revChecksum == 0xF14E0C6) & (checksum != 0x671788B9))
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
@@ -29948,7 +29948,7 @@ retry:
 			UnhookWindowsHookEx(hForm1Hook_cv);
 			return 1;
 		}
-		else if ((uint_0 == 0x2DF679D5) & (uint_1 != 0xDA7F6CAA))
+		else if ((revChecksum == 0x2DF679D5) & (checksum != 0xDA7F6CAA))
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
@@ -29957,7 +29957,7 @@ retry:
 			UnhookWindowsHookEx(hForm1Hook_cv);
 			return 1;
 		}
-		else if ((uint_0 == 0x9FC72E42) & (uint_1 != 0x16345FB6))
+		else if ((revChecksum == 0x9FC72E42) & (checksum != 0x16345FB6))
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
@@ -29966,7 +29966,7 @@ retry:
 			UnhookWindowsHookEx(hForm1Hook_cv);
 			return 1;
 		}
-		else if ((uint_0 == 0xC098682C) & (uint_1 != 0x252BD54A))
+		else if ((revChecksum == 0xC098682C) & (checksum != 0x252BD54A))
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
@@ -29975,7 +29975,7 @@ retry:
 			UnhookWindowsHookEx(hForm1Hook_cv);
 			return 1;
 		}
-		else if ((uint_0 == 0x5857B477) & (uint_1 != 0x6D957603))
+		else if ((revChecksum == 0x5857B477) & (checksum != 0x6D957603))
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
@@ -29984,7 +29984,7 @@ retry:
 			UnhookWindowsHookEx(hForm1Hook_cv);
 			return 1;
 		}
-		else if ((uint_0 == 0xA068C006) & (uint_1 != 0x657C07E1))
+		else if ((revChecksum == 0xA068C006) & (checksum != 0x657C07E1))
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
@@ -29993,7 +29993,7 @@ retry:
 			UnhookWindowsHookEx(hForm1Hook_cv);
 			return 1;
 		}
-		else if ((uint_0 == 0x30579292) & (uint_1 != 0x2688ED20))
+		else if ((revChecksum == 0x30579292) & (checksum != 0x2688ED20))
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
@@ -30002,7 +30002,7 @@ retry:
 			UnhookWindowsHookEx(hForm1Hook_cv);
 			return 1;
 		}
-		else if ((uint_0 == 0x3C24A460) & (uint_1 != 0xAC7F040C))
+		else if ((revChecksum == 0x3C24A460) & (checksum != 0xAC7F040C))
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
@@ -30011,7 +30011,7 @@ retry:
 			UnhookWindowsHookEx(hForm1Hook_cv);
 			return 1;
 		}
-		else if ((uint_0 == 0xCAC9FAA7) & (uint_1 != 0x34D6C96))
+		else if ((revChecksum == 0xCAC9FAA7) & (checksum != 0x34D6C96))
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
@@ -30048,7 +30048,7 @@ retry:
 		LoadFirmwareFile(path, 1);
 		return 0;
 	}
-	private: int AutoLoadStockFirmware(unsigned int uint_0)
+	private: int AutoLoadStockFirmware(unsigned int revChecksum)
 	{
 		String* args[];
 		String* path;
@@ -30059,91 +30059,91 @@ retry:
 		args = Environment::GetCommandLineArgs();
 		path = Path::GetDirectoryName(args[0]);
 		expected = S"";
-		if (uint_0 == 0x2F0D9D76)
+		if (revChecksum == 0x2F0D9D76)
 		{
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is rev 0032", S"\r\n"));
 			path = String::Concat(path, S"\\firmware\\orig32.bin");
 			expected = S"058074454a168a18129d44c4b504ae51";
 		}
-		else if (uint_0 == 0x1F90D17E)
+		else if (revChecksum == 0x1F90D17E)
 		{
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is rev 0036", S"\r\n"));
 			path = String::Concat(path, S"\\firmware\\orig36.bin");
 			expected = S"0de3e5f4a183ccad27b88c484770511e";
 		}
-		else if (uint_0 == 0x673151C9)
+		else if (revChecksum == 0x673151C9)
 		{
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is rev 0040", S"\r\n"));
 			path = String::Concat(path, S"\\firmware\\orig40.bin");
 			expected = S"c7ed7f4594262037abfc1dafd2319e02";
 		}
-		else if (uint_0 == 0xFC84038C)
+		else if (revChecksum == 0xFC84038C)
 		{
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is rev 0046", S"\r\n"));
 			path = String::Concat(path, S"\\firmware\\orig46.bin");
 			expected = S"8d6a1b95ca4ec5862be291446264aae7";
 		}
-		else if (uint_0 == 0x010C5FD1)
+		else if (revChecksum == 0x010C5FD1)
 		{
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is rev 0047", S"\r\n"));
 			path = String::Concat(path, S"\\firmware\\orig47.bin");
 			expected = S"a784664c1e38cb928014c60aa0ddbf9e";
 		}
-		else if (uint_0 == 0xB2CE9A7E)
+		else if (revChecksum == 0xB2CE9A7E)
 		{
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is rev 0058", S"\r\n"));
 			path = String::Concat(path, S"\\firmware\\orig58.bin");
 			expected = S"6c4fb9606c3594e061b09cb90629c149";
 		}
-		else if (uint_0 == 0x0F14E0C6)
+		else if (revChecksum == 0x0F14E0C6)
 		{
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is rev 0059", S"\r\n"));
 			path = String::Concat(path, S"\\firmware\\orig59.bin");
 			expected = S"8788995e164450f026f7bc0ac828e353";
 		}
-		else if (uint_0 == 0x2DF679D5)
+		else if (revChecksum == 0x2DF679D5)
 		{
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is rev 0078-4B00", S"\r\n"));
 			path = String::Concat(path, S"\\firmware\\orig78-4b00.bin");
 			expected = S"8b77fdc3478e8491da7b84a5225fd5d3";
 		}
-		else if (uint_0 == 0x9FC72E42)
+		else if (revChecksum == 0x9FC72E42)
 		{
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is rev 0078-4C30", S"\r\n"));
 			path = String::Concat(path, S"\\firmware\\orig78-4c30.bin");
 			expected = S"35cf4723847cdcb3e0fec8ec983058b5";
 		}
-		else if (uint_0 == 0xC098682C)
+		else if (revChecksum == 0xC098682C)
 		{
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is rev 0078-4D20", S"\r\n"));
 			path = String::Concat(path, S"\\firmware\\orig78-4d20.bin");
 			expected = S"ec14386c45bcb8f2915a122c0b84ca73";
 		}
-		else if (uint_0 == 0x5857B477)
+		else if (revChecksum == 0x5857B477)
 		{
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is rev 0078-4E10", S"\r\n"));
 			path = String::Concat(path, S"\\firmware\\orig78-4e10.bin");
 			expected = S"7446249cfbd63642632e2481e0dc7b7d";
 		}
-		else if (uint_0 == 0xA068C006)
+		else if (revChecksum == 0xA068C006)
 		{
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is rev 0079-4B00", S"\r\n"));
 			path = String::Concat(path, S"\\firmware\\orig79-4b00.bin");
 			expected = S"bb08e540dcabb44cb15551d10e6a4b03";
 		}
-		else if (uint_0 == 0x30579292)
+		else if (revChecksum == 0x30579292)
 		{
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is rev 0079-4C30", S"\r\n"));
 			path = String::Concat(path, S"\\firmware\\orig79-4c30.bin");
 			expected = S"53f8bb9c57b2e1f3d643adfe6fa3ff30";
 		}
-		else if (uint_0 == 0x3C24A460)
+		else if (revChecksum == 0x3C24A460)
 		{
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is rev 0079-4D20", S"\r\n"));
 			path = String::Concat(path, S"\\firmware\\orig79-4d20.bin");
 			expected = S"df7bcaa6c29063e3da95800d7694d5d9";
 		}
-		else if (uint_0 == 0xCAC9FAA7)
+		else if (revChecksum == 0xCAC9FAA7)
 		{
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is rev 0079-4E10", S"\r\n"));
 			path = String::Concat(path, S"\\firmware\\orig79-4e10.bin");
@@ -30180,7 +30180,7 @@ retry:
 		LoadFirmwareFile(path, 1);
 		return 0;
 	}
-	private: int ReportHitachiRevision(unsigned int uint_0)
+	private: int ReportHitachiRevision(unsigned int revChecksum)
 	{
 		String* args[];
 		String* dir;
@@ -30188,35 +30188,35 @@ retry:
 		args = Environment::GetCommandLineArgs();
 		dir = Path::GetDirectoryName(args[0]);
 		text = S"";
-		if (uint_0 == 0x2F0D9D76)
+		if (revChecksum == 0x2F0D9D76)
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is rev 0032", S"\r\n"));
-		else if (uint_0 == 0x1F90D17E)
+		else if (revChecksum == 0x1F90D17E)
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is rev 0036", S"\r\n"));
-		else if (uint_0 == 0x673151C9)
+		else if (revChecksum == 0x673151C9)
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is rev 0040", S"\r\n"));
-		else if (uint_0 == 0xFC84038C)
+		else if (revChecksum == 0xFC84038C)
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is rev 0046", S"\r\n"));
-		else if (uint_0 == 0x010C5FD1)
+		else if (revChecksum == 0x010C5FD1)
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is rev 0047", S"\r\n"));
-		else if (uint_0 == 0xB2CE9A7E)
+		else if (revChecksum == 0xB2CE9A7E)
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is rev 0058", S"\r\n"));
-		else if (uint_0 == 0x0F14E0C6)
+		else if (revChecksum == 0x0F14E0C6)
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is rev 0059", S"\r\n"));
-		else if (uint_0 == 0x2DF679D5)
+		else if (revChecksum == 0x2DF679D5)
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is rev 0078-4B00", S"\r\n"));
-		else if (uint_0 == 0x9FC72E42)
+		else if (revChecksum == 0x9FC72E42)
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is rev 0078-4C30", S"\r\n"));
-		else if (uint_0 == 0xC098682C)
+		else if (revChecksum == 0xC098682C)
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is rev 0078-4D20", S"\r\n"));
-		else if (uint_0 == 0x5857B477)
+		else if (revChecksum == 0x5857B477)
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is rev 0078-4E10", S"\r\n"));
-		else if (uint_0 == 0xA068C006)
+		else if (revChecksum == 0xA068C006)
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is rev 0079-4B00", S"\r\n"));
-		else if (uint_0 == 0x30579292)
+		else if (revChecksum == 0x30579292)
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is rev 0079-4C30", S"\r\n"));
-		else if (uint_0 == 0x3C24A460)
+		else if (revChecksum == 0x3C24A460)
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is rev 0079-4D20", S"\r\n"));
-		else if (uint_0 == 0xCAC9FAA7)
+		else if (revChecksum == 0xCAC9FAA7)
 			logTextBox->AppendText(String::Concat(S"\r\n", S"Drive is rev 0079-4E10", S"\r\n"));
 		else
 		{
@@ -30225,54 +30225,54 @@ retry:
 		}
 		return 0;
 	}
-	private: void SelectHitachiRevisionRadio(unsigned int uint_0)
+	private: void SelectHitachiRevisionRadio(unsigned int revChecksum)
 	{
-		if ((uint_0 == 0x2F0D9D76) | (uint_0 == 0x673151C9))
+		if ((revChecksum == 0x2F0D9D76) | (revChecksum == 0x673151C9))
 			hitachiRev32RadioButton->Checked = true;
-		else if (uint_0 == 0x1F90D17E)
+		else if (revChecksum == 0x1F90D17E)
 			hitachiRev36RadioButton->Checked = true;
-		else if ((uint_0 == 0xFC84038C) | (uint_0 == 0x010C5FD1))
+		else if ((revChecksum == 0xFC84038C) | (revChecksum == 0x010C5FD1))
 			hitachiRev47RadioButton->Checked = true;
-		else if ((uint_0 == 0xB2CE9A7E) | (uint_0 == 0x0F14E0C6))
+		else if ((revChecksum == 0xB2CE9A7E) | (revChecksum == 0x0F14E0C6))
 			hitachiRev59RadioButton->Checked = true;
-		else if ((uint_0 == 0x2DF679D5) | (uint_0 == 0x9FC72E42) | (uint_0 == 0xC098682C) | (uint_0 == 0x5857B477)
-			| (uint_0 == 0xA068C006) | (uint_0 == 0x30579292) | (uint_0 == 0x3C24A460) | (uint_0 == 0xCAC9FAA7))
+		else if ((revChecksum == 0x2DF679D5) | (revChecksum == 0x9FC72E42) | (revChecksum == 0xC098682C) | (revChecksum == 0x5857B477)
+			| (revChecksum == 0xA068C006) | (revChecksum == 0x30579292) | (revChecksum == 0x3C24A460) | (revChecksum == 0xCAC9FAA7))
 			hitachiRev79RadioButton->Checked = true;
 	}
-	private: int FindLtPlusSectorDiffs(unsigned char* pByte_0, unsigned char* pByte_1, int* pInt_0)
+	private: int FindLtPlusSectorDiffs(unsigned char* dump, unsigned char* target, int* sectors)
 	{
 		int i;
 		int count = 0;
 		unsigned char addr[4];
 		sectorListBox->Items->Clear();
-		if (SectorDiffers(pByte_0, pByte_1, 0x3E000))
+		if (SectorDiffers(dump, target, 0x3E000))
 		{
-			pInt_0[count] = 0x9003E000;
+			sectors[count] = 0x9003E000;
 			count++;
 		}
 		for (i = 0; i < 0x40000; i += 0x1000)
 		{
 			if ((i == 0x4000) | (i == 0x3E000))
 				continue;
-			if (SectorDiffers(pByte_0, pByte_1, i))
+			if (SectorDiffers(dump, target, i))
 			{
-				pInt_0[count] = i + 0x90000000;
+				sectors[count] = i + 0x90000000;
 				count++;
 			}
 		}
 		logTextBox->AppendText(String::Concat(Convert::ToString(count), S" Sector Differences Found", S"\r\n"));
 		for (i = 0; i < count; i++)
 		{
-			addr[3] = pInt_0[i] & 0xFF;
-			addr[2] = (pInt_0[i] & 0xFF00) >> 8;
-			addr[1] = (pInt_0[i] & 0xFF0000) >> 16;
-			addr[0] = (pInt_0[i] & 0xFF000000) >> 24;
+			addr[3] = sectors[i] & 0xFF;
+			addr[2] = (sectors[i] & 0xFF00) >> 8;
+			addr[1] = (sectors[i] & 0xFF0000) >> 16;
+			addr[0] = (sectors[i] & 0xFF000000) >> 24;
 			sectorListBox->Items->Add(BytesToHexString(addr, 4, 0));
 		}
 		Application::DoEvents();
 		return count;
 	}
-	private: int FindAllSectorDiffs(unsigned char* pByte_0, unsigned char* pByte_1, int* pInt_0)
+	private: int FindAllSectorDiffs(unsigned char* dump, unsigned char* target, int* sectors)
 	{
 		int i;
 		int count = 0;
@@ -30280,25 +30280,25 @@ retry:
 		sectorListBox->Items->Clear();
 		for (i = 0; i < 0x40000; i += 0x1000)
 		{
-			if (SectorDiffers(pByte_0, pByte_1, i))
+			if (SectorDiffers(dump, target, i))
 			{
-				pInt_0[count] = i + 0x90000000;
+				sectors[count] = i + 0x90000000;
 				count++;
 			}
 		}
 		logTextBox->AppendText(String::Concat(Convert::ToString(count), S" Sector Differences Found", S"\r\n"));
 		for (i = 0; i < count; i++)
 		{
-			addr[3] = pInt_0[i] & 0xFF;
-			addr[2] = (pInt_0[i] & 0xFF00) >> 8;
-			addr[1] = (pInt_0[i] & 0xFF0000) >> 16;
-			addr[0] = (pInt_0[i] & 0xFF000000) >> 24;
+			addr[3] = sectors[i] & 0xFF;
+			addr[2] = (sectors[i] & 0xFF00) >> 8;
+			addr[1] = (sectors[i] & 0xFF0000) >> 16;
+			addr[0] = (sectors[i] & 0xFF000000) >> 24;
 			sectorListBox->Items->Add(BytesToHexString(addr, 4, 0));
 		}
 		Application::DoEvents();
 		return count;
 	}
-	private: int FindRestoreSectorDiffs(unsigned char* pByte_0, unsigned char* pByte_1, int* pInt_0)
+	private: int FindRestoreSectorDiffs(unsigned char* dump, unsigned char* target, int* sectors)
 	{
 		int count = 0;
 		int i;
@@ -30308,99 +30308,99 @@ retry:
 		{
 			if ((i == 0x1D000) | (i == 0x24000) | (i == 0x25000) | (i == 0x3F000))
 				continue;
-			if (SectorDiffers(pByte_0, pByte_1, i))
+			if (SectorDiffers(dump, target, i))
 			{
-				pInt_0[count] = i + 0x90000000;
+				sectors[count] = i + 0x90000000;
 				count++;
 			}
 		}
-		if (SectorDiffers(pByte_0, pByte_1, 0x3000))
+		if (SectorDiffers(dump, target, 0x3000))
 		{
-			pInt_0[count] = 0x90003000;
+			sectors[count] = 0x90003000;
 			count++;
 		}
-		if (SectorDiffers(pByte_0, pByte_1, 0x1D000))
+		if (SectorDiffers(dump, target, 0x1D000))
 		{
-			pInt_0[count] = 0x9001D000;
+			sectors[count] = 0x9001D000;
 			count++;
 		}
-		if (SectorDiffers(pByte_0, pByte_1, 0x24000))
+		if (SectorDiffers(dump, target, 0x24000))
 		{
-			pInt_0[count] = 0x90024000;
+			sectors[count] = 0x90024000;
 			count++;
 		}
-		if (SectorDiffers(pByte_0, pByte_1, 0x25000))
+		if (SectorDiffers(dump, target, 0x25000))
 		{
-			pInt_0[count] = 0x90025000;
+			sectors[count] = 0x90025000;
 			count++;
 		}
-		if (SectorDiffers(pByte_0, pByte_1, 0x3F000))
+		if (SectorDiffers(dump, target, 0x3F000))
 		{
-			pInt_0[count] = 0x9003F000;
+			sectors[count] = 0x9003F000;
 			count++;
 		}
-		if (SectorDiffers(pByte_0, pByte_1, 0x5000))
+		if (SectorDiffers(dump, target, 0x5000))
 		{
-			pInt_0[count] = 0x90005000;
+			sectors[count] = 0x90005000;
 			count++;
 		}
 		logTextBox->AppendText(String::Concat(Convert::ToString(count), S" Sector Differences Found", S"\r\n"));
 		for (i = 0; i < count; i++)
 		{
-			addr[3] = pInt_0[i] & 0xFF;
-			addr[2] = (pInt_0[i] & 0xFF00) >> 8;
-			addr[1] = (pInt_0[i] & 0xFF0000) >> 16;
-			addr[0] = (pInt_0[i] & 0xFF000000) >> 24;
+			addr[3] = sectors[i] & 0xFF;
+			addr[2] = (sectors[i] & 0xFF00) >> 8;
+			addr[1] = (sectors[i] & 0xFF0000) >> 16;
+			addr[0] = (sectors[i] & 0xFF000000) >> 24;
 			sectorListBox->Items->Add(BytesToHexString(addr, 4, 0));
 		}
 		Application::DoEvents();
 		return count;
 	}
-	private: int FindFreeFlashSectorDiffs(unsigned char* pByte_0, unsigned char* pByte_1, int* pInt_0)
+	private: int FindFreeFlashSectorDiffs(unsigned char* dump, unsigned char* target, int* sectors)
 	{
 		int i;
 		int count = 0;
-		int result;
+		int answer;
 		unsigned char addr[4];
 		sectorListBox->Items->Clear();
 		for (i = 0; i < 0x40000; i += 0x1000)
 		{
 			if (i == 0x4000)
 			{
-				if (SectorDiffers(pByte_0, pByte_1, i))
+				if (SectorDiffers(dump, target, i))
 				{
 					hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 						GetCurrentThreadId());
-					result = MessageBox::Show("Key Sector shows differences, Do you want to sector 0x90004000 in the list for flashing?",
+					answer = MessageBox::Show("Key Sector shows differences, Do you want to sector 0x90004000 in the list for flashing?",
 						S"Free Flash Firmware", MessageBoxButtons::YesNo, MessageBoxIcon::Question, MessageBoxDefaultButton::Button2);
 					UnhookWindowsHookEx(hForm1Hook_cv);
-					if (result == 6)
+					if (answer == 6)
 					{
-						pInt_0[count] = i + 0x90000000;
+						sectors[count] = i + 0x90000000;
 						count++;
 					}
 				}
 				continue;
 			}
-			if (SectorDiffers(pByte_0, pByte_1, i))
+			if (SectorDiffers(dump, target, i))
 			{
-				pInt_0[count] = i + 0x90000000;
+				sectors[count] = i + 0x90000000;
 				count++;
 			}
 		}
 		logTextBox->AppendText(String::Concat(Convert::ToString(count), S" Sector Differences Found", S"\r\n"));
 		for (i = 0; i < count; i++)
 		{
-			addr[3] = pInt_0[i] & 0xFF;
-			addr[2] = (pInt_0[i] & 0xFF00) >> 8;
-			addr[1] = (pInt_0[i] & 0xFF0000) >> 16;
-			addr[0] = (pInt_0[i] & 0xFF000000) >> 24;
+			addr[3] = sectors[i] & 0xFF;
+			addr[2] = (sectors[i] & 0xFF00) >> 8;
+			addr[1] = (sectors[i] & 0xFF0000) >> 16;
+			addr[0] = (sectors[i] & 0xFF000000) >> 24;
 			sectorListBox->Items->Add(BytesToHexString(addr, 4, 0));
 		}
 		Application::DoEvents();
 		return count;
 	}
-	private: int CalculateFirmwareChecksum(unsigned char* pByte_0)
+	private: int CalculateFirmwareChecksum(unsigned char* image)
 	{
 		unsigned int word = 0;
 		unsigned int sum = 0;
@@ -30410,7 +30410,7 @@ retry:
 		for (i = 0x6000; i < 0x3E800; i += 4)
 		{
 			sum += word;
-			word = (pByte_0[i + 3] << 24) | (pByte_0[i + 2] << 16) | (pByte_0[i + 1] << 8) | pByte_0[i];
+			word = (image[i + 3] << 24) | (image[i + 2] << 16) | (image[i + 1] << 8) | image[i];
 		}
 		sum = 0 - sum;
 		cs[3] = sum & 0xFF;
@@ -30419,29 +30419,29 @@ retry:
 		cs[0] = (sum & 0xFF000000) >> 24;
 		logTextBox->AppendText(String::Concat(S"\r\n", S"Calculated Checksum ", BytesToHexString(cs, 4, 0), S"\r\n"));
 		diff = sum - word;
-		cs[3] = pByte_0[0x3E7FC];
-		cs[2] = pByte_0[0x3E7FD];
-		cs[1] = pByte_0[0x3E7FE];
-		cs[0] = pByte_0[0x3E7FF];
+		cs[3] = image[0x3E7FC];
+		cs[2] = image[0x3E7FD];
+		cs[1] = image[0x3E7FE];
+		cs[0] = image[0x3E7FF];
 		logTextBox->AppendText(String::Concat(S"Actual Checksum     ", BytesToHexString(cs, 4, 0), S"\r\n"));
 		return sum;
 	}
-	private: int CalculateRevisionChecksum(unsigned char* pByte_0)
+	private: int CalculateRevisionChecksum(unsigned char* image)
 	{
 		unsigned int word = 0;
 		unsigned int sum = 0;
 		for (unsigned int i = 0xB000; i < 0x1B000; i += 4)
 		{
 			sum += word;
-			word = (pByte_0[i + 3] << 24) | (pByte_0[i + 2] << 16) | (pByte_0[i + 1] << 8) | pByte_0[i];
+			word = (image[i + 3] << 24) | (image[i + 2] << 16) | (image[i + 1] << 8) | image[i];
 		}
 		sum = 0 - sum;
 		return sum;
 	}
-	private: int SectorDiffers(unsigned char* pByte_0, unsigned char* pByte_1, unsigned int uint_0)
+	private: int SectorDiffers(unsigned char* dump, unsigned char* target, unsigned int offset)
 	{
-		unsigned char* a = pByte_0 + uint_0;
-		unsigned char* b = pByte_1 + uint_0;
+		unsigned char* a = dump + offset;
+		unsigned char* b = target + offset;
 		for (int i = 0; i < 0x1000; i++)
 		{
 			if (a[i] != b[i])
@@ -31553,9 +31553,9 @@ retry:
 		logTextBox->AppendText(String::Concat(S"Done!", S"\r\n"));
 		Cursor = Cursors::Arrow;
 	}
-	private: void EncryptHitachiFirmware(unsigned char* pByte_0, unsigned char* pByte_1, int int_16);
-	private: void DecryptHitachiFirmware(unsigned char* pByte_0, unsigned char* pByte_1, int int_16);
-	private: int DumpHitachiFlash(unsigned int uint_0, unsigned int uint_1, unsigned int uint_2, unsigned int uint_3);
+	private: void EncryptHitachiFirmware(unsigned char* src, unsigned char* dest, int length);
+	private: void DecryptHitachiFirmware(unsigned char* src, unsigned char* dest, int length);
+	private: int DumpHitachiFlash(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery);
 	private: int DumpHitachiFlashClassicWinApi(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery);
 	private: int DumpHitachiFlashClassicPortIo(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery);
 	private: int DumpHitachiFlashRamUploadWinApi(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery);
@@ -31565,7 +31565,7 @@ retry:
 	private: int DumpHitachiFlashRamPokePortIo(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery);
 	private: int DumpHitachiFlashModeSelectWinApi(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery);
 	private: int DumpHitachiFlashModeSelectPortIo(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery);
-	private: int FlashHitachiSector(unsigned char* pByte_0, unsigned int uint_0, unsigned int uint_1);
+	private: int FlashHitachiSector(unsigned char* image, unsigned int addr, unsigned int len);
 	private: int FlashHitachiSectorRamUploadWinApi(unsigned char* image, unsigned int addr, unsigned int len);
 	private: int FlashHitachiSectorRamUploadPortIo(unsigned char* image, unsigned int addr, unsigned int len);
 	private: int FlashHitachiSectorRamPokeWinApi(unsigned char* image, unsigned int addr, unsigned int len);
@@ -31580,12 +31580,12 @@ retry:
 	private: void ReadX360UsbBadAssVersion();
 	private: int TransferX360UsbPacket(char* out, int outLen, char* in, int inLen);
 	private: int TransferX360UsbBadAssPacket(char* out, int outLen, char* in, int inLen);
-	private: int WriteX360UsbReg16(char sbyte_0, unsigned short ushort_0);
-	private: void ReadX360UsbReg16(char sbyte_0, unsigned char* pByte_0);
+	private: int WriteX360UsbReg16(char reg, unsigned short value);
+	private: void ReadX360UsbReg16(char reg, unsigned char* value);
 	private: int OpenX360UsbPro();
 	private: int OpenX360UsbBadAss();
 	private: int CloseX360UsbPro();
 	private: int CloseX360UsbBadAss();
-	private: int SendX360UsbCommand(unsigned char byte_0);
+	private: int SendX360UsbCommand(unsigned char command);
 	};
 }

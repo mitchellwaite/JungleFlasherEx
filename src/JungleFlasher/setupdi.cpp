@@ -160,15 +160,15 @@ int FindHdcChannels(AtaChannelInfo *channels, int count, unsigned short max)    
 					if (kind == 0 || kind == 2)
 					{
 						channels[count].port = 0x1F0;
-						channels[count].flag2 = 0;
-						channels[count].flag3 = 0;
+						channels[count].portType = 0;
+						channels[count].secondary = 0;
 						channels[count].drive = 0xA0;
 						memset(hardwareID, 0, 1024);
 						SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo_a, SPDRP_DEVICEDESC, NULL, (PBYTE)channels[count].description, 1024, NULL);
 						count++;
 						channels[count].port = 0x1F0;
-						channels[count].flag2 = 0;
-						channels[count].flag3 = 0;
+						channels[count].portType = 0;
+						channels[count].secondary = 0;
 						channels[count].drive = 0xB0;
 						memset(hardwareID, 0, 1024);
 						SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo_a, SPDRP_DEVICEDESC, NULL, (PBYTE)channels[count].description, 1024, NULL);
@@ -177,8 +177,8 @@ int FindHdcChannels(AtaChannelInfo *channels, int count, unsigned short max)    
 					else if (kind == 1)
 					{
 						channels[count].port = 0x1F0;
-						channels[count].flag2 = 1;
-						channels[count].flag3 = 0;
+						channels[count].portType = 1;
+						channels[count].secondary = 0;
 						channels[count].drive = 0xA0;
 						memset(hardwareID, 0, 1024);
 						SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo_a, SPDRP_DEVICEDESC, NULL, (PBYTE)channels[count].description, 1024, NULL);
@@ -190,15 +190,15 @@ int FindHdcChannels(AtaChannelInfo *channels, int count, unsigned short max)    
 					if (kind == 0 || kind == 2)
 					{
 						channels[count].port = 0x170;
-						channels[count].flag2 = 0;
-						channels[count].flag3 = 1;
+						channels[count].portType = 0;
+						channels[count].secondary = 1;
 						channels[count].drive = 0xA0;
 						memset(hardwareID, 0, 1024);
 						SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo_a, SPDRP_DEVICEDESC, NULL, (PBYTE)channels[count].description, 1024, NULL);
 						count++;
 						channels[count].port = 0x170;
-						channels[count].flag2 = 0;
-						channels[count].flag3 = 1;
+						channels[count].portType = 0;
+						channels[count].secondary = 1;
 						channels[count].drive = 0xB0;
 						memset(hardwareID, 0, 1024);
 						SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo_a, SPDRP_DEVICEDESC, NULL, (PBYTE)channels[count].description, 1024, NULL);
@@ -207,8 +207,8 @@ int FindHdcChannels(AtaChannelInfo *channels, int count, unsigned short max)    
 					else if (kind == 1)
 					{
 						channels[count].port = 0x170;
-						channels[count].flag2 = 1;
-						channels[count].flag3 = 1;
+						channels[count].portType = 1;
+						channels[count].secondary = 1;
 						channels[count].drive = 0xA0;
 						memset(hardwareID, 0, 1024);
 						SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo_a, SPDRP_DEVICEDESC, NULL, (PBYTE)channels[count].description, 1024, NULL);
@@ -218,15 +218,15 @@ int FindHdcChannels(AtaChannelInfo *channels, int count, unsigned short max)    
 				else if (kind == 1 || kind == 2)
 				{
 					channels[count].port = io_c->IO_Header.IOD_Alloc_Base;
-					channels[count].flag2 = 1;
+					channels[count].portType = 1;
 					if (secondary == 1)
 					{
-						channels[count].flag3 = 0;
+						channels[count].secondary = 0;
 						secondary = 0;
 					}
 					else
 					{
-						channels[count].flag3 = 1;
+						channels[count].secondary = 1;
 						secondary = 1;
 					}
 					channels[count].drive = 0xA0;
@@ -237,25 +237,25 @@ int FindHdcChannels(AtaChannelInfo *channels, int count, unsigned short max)    
 				else if (kind == 0)
 				{
 					channels[count].port = io_c->IO_Header.IOD_Alloc_Base;
-					channels[count].flag2 = 0;
+					channels[count].portType = 0;
 					if (secondary == 1)
-						channels[count].flag3 = 0;
+						channels[count].secondary = 0;
 					else
-						channels[count].flag3 = 1;
+						channels[count].secondary = 1;
 					channels[count].drive = 0xA0;
 					memset(hardwareID, 0, 1024);
 					SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo_a, SPDRP_DEVICEDESC, NULL, (PBYTE)channels[count].description, 1024, NULL);
 					count++;
 					channels[count].port = io_c->IO_Header.IOD_Alloc_Base;
-					channels[count].flag2 = 0;
+					channels[count].portType = 0;
 					if (secondary == 1)
 					{
-						channels[count].flag3 = 0;
+						channels[count].secondary = 0;
 						secondary = 0;
 					}
 					else
 					{
-						channels[count].flag3 = 1;
+						channels[count].secondary = 1;
 						secondary = 1;
 					}
 					channels[count].drive = 0xB0;
@@ -360,24 +360,24 @@ int FindVt6421Channels(AtaChannelInfo *channels, int count, unsigned short max) 
 					channels[count].port = io->IO_Header.IOD_Alloc_Base;
 					if (n == 0)
 					{
-						channels[count].flag2 = 1;
-						channels[count].flag3 = 0;
+						channels[count].portType = 1;
+						channels[count].secondary = 0;
 						channels[count].drive = 0xA0;
 						channels[count].problem = problem;
 						SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo, SPDRP_DEVICEDESC, NULL, (PBYTE)channels[count].description, 1024, NULL);
 					}
 					else if (n == 1)
 					{
-						channels[count].flag2 = 1;
-						channels[count].flag3 = 0;
+						channels[count].portType = 1;
+						channels[count].secondary = 0;
 						channels[count].drive = 0xA0;
 						channels[count].problem = problem;
 						SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo, SPDRP_DEVICEDESC, NULL, (PBYTE)channels[count].description, 1024, NULL);
 					}
 					else if (n == 2)
 					{
-						channels[count].flag2 = 0;
-						channels[count].flag3 = 0;
+						channels[count].portType = 0;
+						channels[count].secondary = 0;
 						channels[count].drive = 0xA0;
 						channels[count].problem = problem;
 						SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo, SPDRP_DEVICEDESC, NULL, (PBYTE)channels[count].description, 1024, NULL);
@@ -386,8 +386,8 @@ int FindVt6421Channels(AtaChannelInfo *channels, int count, unsigned short max) 
 						if (count > max)
 							return 3;
 						channels[count].port = io->IO_Header.IOD_Alloc_Base;
-						channels[count].flag2 = 0;
-						channels[count].flag3 = 0;
+						channels[count].portType = 0;
+						channels[count].secondary = 0;
 						channels[count].drive = 0xB0;
 						channels[count].problem = problem;
 						SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo, SPDRP_DEVICEDESC, NULL, (PBYTE)channels[count].description, 1024, NULL);
@@ -485,8 +485,8 @@ int FindViaChannels(AtaChannelInfo *channels, int count, unsigned short max)    
 					channels[count].port = io->IO_Header.IOD_Alloc_Base;
 					if (n == 0 || n == 2)
 					{
-						channels[count].flag2 = 1;
-						channels[count].flag3 = 0;
+						channels[count].portType = 1;
+						channels[count].secondary = 0;
 						channels[count].drive = 0xA0;
 						channels[count].problem = problem;
 						SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo, SPDRP_DEVICEDESC, NULL, (PBYTE)channels[count].description, 1024, NULL);
@@ -592,8 +592,8 @@ int FindScsiChannels(AtaChannelInfo *channels, int count, unsigned short max)   
 					if (io->IO_Header.IOD_Alloc_End - io->IO_Header.IOD_Alloc_Base + 1)
 					{
 						channels[count].port = io->IO_Header.IOD_Alloc_Base;
-						channels[count].flag2 = 1;
-						channels[count].flag3 = 0;
+						channels[count].portType = 1;
+						channels[count].secondary = 0;
 						channels[count].drive = 0xA0;
 						SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo, SPDRP_DEVICEDESC, NULL, (PBYTE)channels[count].description, 1024, NULL);
 						count++;
@@ -668,8 +668,8 @@ int FindPciAtaChannels(AtaChannelInfo* channels, int count, unsigned short max) 
 								if (count > max)
 									return count;
 								channels[count].port = port1;
-								channels[count].flag2 = 1;
-								channels[count].flag3 = 0;
+								channels[count].portType = 1;
+								channels[count].secondary = 0;
 								channels[count].drive = 0xA0;
 								count++;
 							}
@@ -678,8 +678,8 @@ int FindPciAtaChannels(AtaChannelInfo* channels, int count, unsigned short max) 
 								if (count > max)
 									return count;
 								channels[count].port = port1;
-								channels[count].flag2 = 1;
-								channels[count].flag3 = 0;
+								channels[count].portType = 1;
+								channels[count].secondary = 0;
 								channels[count].drive = 0xA0;
 								count++;
 							}
@@ -688,15 +688,15 @@ int FindPciAtaChannels(AtaChannelInfo* channels, int count, unsigned short max) 
 								if (count > max)
 									return count;
 								channels[count].port = port1;
-								channels[count].flag2 = 0;
-								channels[count].flag3 = 0;
+								channels[count].portType = 0;
+								channels[count].secondary = 0;
 								channels[count].drive = 0xA0;
 								count++;
 								if (count > max)
 									return count;
 								channels[count].port = port1;
-								channels[count].flag2 = 0;
-								channels[count].flag3 = 0;
+								channels[count].portType = 0;
+								channels[count].secondary = 0;
 								channels[count].drive = 0xB0;
 								count++;
 							}
@@ -722,8 +722,8 @@ int FindPciAtaChannels(AtaChannelInfo* channels, int count, unsigned short max) 
 								if (count > max)
 									return count;
 								channels[count].port = port2;
-								channels[count].flag2 = 1;
-								channels[count].flag3 = 0;
+								channels[count].portType = 1;
+								channels[count].secondary = 0;
 								channels[count].drive = 0xA0;   // the release doesn't count this one
 							}
 							else if (reg == 2)
@@ -731,8 +731,8 @@ int FindPciAtaChannels(AtaChannelInfo* channels, int count, unsigned short max) 
 								if (count > max)
 									return count;
 								channels[count].port = port2;
-								channels[count].flag2 = 1;
-								channels[count].flag3 = 0;
+								channels[count].portType = 1;
+								channels[count].secondary = 0;
 								channels[count].drive = 0xA0;
 								count++;
 							}
@@ -758,17 +758,17 @@ int FindPciAtaChannels(AtaChannelInfo* channels, int count, unsigned short max) 
 						{
 							if (count > max)
 								return count;
-							channels[count].flag2 = 1;
+							channels[count].portType = 1;
 							channels[count].port = 0x1F0;
-							channels[count].flag2 = 0;
-							channels[count].flag3 = 0;
+							channels[count].portType = 0;
+							channels[count].secondary = 0;
 							channels[count].drive = 0xA0;
 							count++;
 							if (count > max)
 								return count;
 							channels[count].port = 0x1F0;
-							channels[count].flag2 = 0;
-							channels[count].flag3 = 0;
+							channels[count].portType = 0;
+							channels[count].secondary = 0;
 							channels[count].drive = 0xB0;
 							count++;
 							found = 0;
@@ -778,8 +778,8 @@ int FindPciAtaChannels(AtaChannelInfo* channels, int count, unsigned short max) 
 							if (count > max)
 								return count;
 							channels[count].port = 0x1F0;
-							channels[count].flag2 = 1;
-							channels[count].flag3 = 0;
+							channels[count].portType = 1;
+							channels[count].secondary = 0;
 							channels[count].drive = 0xA0;
 							count++;
 							found = 0;
@@ -792,15 +792,15 @@ int FindPciAtaChannels(AtaChannelInfo* channels, int count, unsigned short max) 
 							if (count > max)
 								return count;
 							channels[count].port = 0x170;
-							channels[count].flag2 = 0;
-							channels[count].flag3 = 1;
+							channels[count].portType = 0;
+							channels[count].secondary = 1;
 							channels[count].drive = 0xA0;
 							count++;
 							if (count > max)
 								return count;
 							channels[count].port = 0x170;
-							channels[count].flag2 = 0;
-							channels[count].flag3 = 1;
+							channels[count].portType = 0;
+							channels[count].secondary = 1;
 							channels[count].drive = 0xB0;
 							count++;
 							found = 0;
@@ -810,8 +810,8 @@ int FindPciAtaChannels(AtaChannelInfo* channels, int count, unsigned short max) 
 							if (count > max)
 								return count;
 							channels[count].port = 0x170;
-							channels[count].flag2 = 1;
-							channels[count].flag3 = 1;
+							channels[count].portType = 1;
+							channels[count].secondary = 1;
 							channels[count].drive = 0xA0;
 							count++;
 							found = 0;
@@ -838,8 +838,8 @@ int FindPciAtaChannels(AtaChannelInfo* channels, int count, unsigned short max) 
 									if (count > max)
 										return count;
 									channels[count].port = port3;
-									channels[count].flag2 = 1;
-									channels[count].flag3 = 0;
+									channels[count].portType = 1;
+									channels[count].secondary = 0;
 									channels[count].drive = 0xA0;
 									count++;
 								}
@@ -848,15 +848,15 @@ int FindPciAtaChannels(AtaChannelInfo* channels, int count, unsigned short max) 
 									if (count > max)
 										return count;
 									channels[count].port = port3;
-									channels[count].flag2 = 0;
-									channels[count].flag3 = 0;
+									channels[count].portType = 0;
+									channels[count].secondary = 0;
 									channels[count].drive = 0xA0;
 									count++;
 									if (count > max)
 										return count;
 									channels[count].port = port3;
-									channels[count].flag2 = 0;
-									channels[count].flag3 = 0;
+									channels[count].portType = 0;
+									channels[count].secondary = 0;
 									channels[count].drive = 0xB0;
 									count++;
 								}
@@ -865,8 +865,8 @@ int FindPciAtaChannels(AtaChannelInfo* channels, int count, unsigned short max) 
 									if (count > max)
 										return count;
 									channels[count].port = port3;
-									channels[count].flag2 = 1;
-									channels[count].flag3 = 1;
+									channels[count].portType = 1;
+									channels[count].secondary = 1;
 									channels[count].drive = 0xA0;
 									count++;
 								}
@@ -875,15 +875,15 @@ int FindPciAtaChannels(AtaChannelInfo* channels, int count, unsigned short max) 
 									if (count > max)
 										return count;
 									channels[count].port = port3;
-									channels[count].flag2 = 0;
-									channels[count].flag3 = 1;
+									channels[count].portType = 0;
+									channels[count].secondary = 1;
 									channels[count].drive = 0xA0;
 									count++;
 									if (count > max)
 										return count;
 									channels[count].port = port3;
-									channels[count].flag2 = 0;
-									channels[count].flag3 = 1;
+									channels[count].portType = 0;
+									channels[count].secondary = 1;
 									channels[count].drive = 0xB0;
 									count++;
 								}
@@ -948,8 +948,8 @@ int FindPciSataChannels(AtaChannelInfo* channels, int count, unsigned short max)
 								if (count > max)
 									return count;
 								channels[count].port = port1;
-								channels[count].flag2 = 1;
-								channels[count].flag3 = 0;
+								channels[count].portType = 1;
+								channels[count].secondary = 0;
 								channels[count].drive = 0xA0;
 								count++;
 							}
@@ -958,8 +958,8 @@ int FindPciSataChannels(AtaChannelInfo* channels, int count, unsigned short max)
 								if (count > max)
 									return count;
 								channels[count].port = port1;
-								channels[count].flag2 = 1;
-								channels[count].flag3 = 0;
+								channels[count].portType = 1;
+								channels[count].secondary = 0;
 								channels[count].drive = 0xA0;
 								count++;
 							}
@@ -968,15 +968,15 @@ int FindPciSataChannels(AtaChannelInfo* channels, int count, unsigned short max)
 								if (count > max)
 									return count;
 								channels[count].port = port1;
-								channels[count].flag2 = 0;
-								channels[count].flag3 = 0;
+								channels[count].portType = 0;
+								channels[count].secondary = 0;
 								channels[count].drive = 0xA0;
 								count++;
 								if (count > max)
 									return count;
 								channels[count].port = port1;
-								channels[count].flag2 = 0;
-								channels[count].flag3 = 0;
+								channels[count].portType = 0;
+								channels[count].secondary = 0;
 								channels[count].drive = 0xB0;
 								count++;
 							}
@@ -1002,8 +1002,8 @@ int FindPciSataChannels(AtaChannelInfo* channels, int count, unsigned short max)
 								if (count > max)
 									return count;
 								channels[count].port = port2;
-								channels[count].flag2 = 1;
-								channels[count].flag3 = 0;
+								channels[count].portType = 1;
+								channels[count].secondary = 0;
 								channels[count].drive = 0xA0;   // the release doesn't count this one
 							}
 							else if (reg == 2)
@@ -1011,8 +1011,8 @@ int FindPciSataChannels(AtaChannelInfo* channels, int count, unsigned short max)
 								if (count > max)
 									return count;
 								channels[count].port = port2;
-								channels[count].flag2 = 1;
-								channels[count].flag3 = 0;
+								channels[count].portType = 1;
+								channels[count].secondary = 0;
 								channels[count].drive = 0xA0;
 								count++;
 							}
@@ -1031,7 +1031,7 @@ int GetWinfordIoProblem()                                                       
 {
 	DWORD i;
 	HDEVINFO hDevInfo;
-	DWORD result;
+	DWORD found;
 	ULONG problem;
 	DWORD *requiredSize;
 	const char *className;
@@ -1055,13 +1055,13 @@ int GetWinfordIoProblem()                                                       
 	i = 0;
 	status = 0;
 	problem = 0;
-	result = SetupDiEnumDeviceInfo(hDevInfo, i, &devInfo);
-	if (!result)
+	found = SetupDiEnumDeviceInfo(hDevInfo, i, &devInfo);
+	if (!found)
 	{
 		SetupDiDestroyDeviceInfoList(hDevInfo);
 		return 2;
 	}
-	for (i = 0; i < result; i++)
+	for (i = 0; i < found; i++)
 	{
 		unused = 0;
 		listDetail.cbSize = sizeof(SP_DEVINFO_LIST_DETAIL_DATA);

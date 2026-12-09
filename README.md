@@ -20,8 +20,8 @@ controls' new names. Compared as a whole executable, the build differs from the 
 - two linker details: the order of zero-initialized globals, and the count of object files recorded in
   the executable's header.
 
-Methods, fields, form controls and types have descriptive names. Parameters, local variables and
-native structure members still have the decompiler's.
+Methods, fields, form controls, types, parameters, local variables and native structure members have
+descriptive names.
 
 The rebuilt program hasn't been run yet.
 

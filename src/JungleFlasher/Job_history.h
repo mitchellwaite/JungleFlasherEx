@@ -91,14 +91,14 @@ namespace JungleFlasher
 		}
 	private: System::Void Job_history_Load(System::Object *  sender, System::EventArgs *  e)
 			 {
-				 String* num;
+				 String* record;
 				 RegistryKey* key;
 				 String* lastDate;
 				 String* updated;
 				 int i = 1;
 
-				 num = Convert::ToString(KeyNumber);
-				 key = Registry::CurrentUser->CreateSubKey(String::Concat(S"JF_KeyDB\\", num));
+				 record = Convert::ToString(KeyNumber);
+				 key = Registry::CurrentUser->CreateSubKey(String::Concat(S"JF_KeyDB\\", record));
 				 if (key->GetValue("Created"))
 					 historyListBox->Items->Add(String::Concat(S"Created", S"\t\t", key->GetValue("Created")->ToString()));
 				 while (1)

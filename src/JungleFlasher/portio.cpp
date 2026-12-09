@@ -100,8 +100,8 @@ unsigned char InPortByte(unsigned short port)                   // smethod_151
 {
 	unsigned char value = 0;
 	int ok;
-	DWORD bytes;
-	ok = DeviceIoControl(portDriver.handle, 0x9C406400, &port, 4, &value, 1, &bytes, NULL);
+	DWORD returned;
+	ok = DeviceIoControl(portDriver.handle, 0x9C406400, &port, 4, &value, 1, &returned, NULL);
 	return value;
 }
 
@@ -109,8 +109,8 @@ unsigned short InPortWord(unsigned short port)                  // smethod_152
 {
 	unsigned short value = 0;
 	int ok;
-	DWORD bytes;
-	ok = DeviceIoControl(portDriver.handle, 0x9C406404, &port, 4, &value, 2, &bytes, NULL);
+	DWORD returned;
+	ok = DeviceIoControl(portDriver.handle, 0x9C406404, &port, 4, &value, 2, &returned, NULL);
 	return value;
 }
 
@@ -118,41 +118,41 @@ unsigned int InPciData()                                        // smethod_153: 
 {
 	unsigned int value = 0;
 	int ok;
-	DWORD bytes;
+	DWORD returned;
 	unsigned int port = 0xCFC;
-	ok = DeviceIoControl(portDriver.handle, 0x9C406408, &port, 4, &value, 4, &bytes, NULL);
+	ok = DeviceIoControl(portDriver.handle, 0x9C406408, &port, 4, &value, 4, &returned, NULL);
 	return value;
 }
 
 void OutPortByte(unsigned short port, unsigned char value)      // smethod_154
 {
 	int ok;
-	DWORD bytes;
+	DWORD returned;
 	PORT_WRITE_INPUT input;
 	input.PortNumber = port;
 	input.CharData = value;
-	ok = DeviceIoControl(portDriver.handle, 0x9C402440, &input, 5, NULL, 0, &bytes, NULL);
+	ok = DeviceIoControl(portDriver.handle, 0x9C402440, &input, 5, NULL, 0, &returned, NULL);
 }
 
 void OutPortWord(unsigned short port, unsigned short value)     // smethod_155
 {
 	int ok;
-	DWORD bytes;
+	DWORD returned;
 	PORT_WRITE_INPUT input;
 	input.PortNumber = port;
 	input.ShortData = value;
-	ok = DeviceIoControl(portDriver.handle, 0x9C402444, &input, 6, NULL, 0, &bytes, NULL);
+	ok = DeviceIoControl(portDriver.handle, 0x9C402444, &input, 6, NULL, 0, &returned, NULL);
 }
 
 void OutPciAddress(unsigned int address)                        // smethod_156: the dword at port 0xCF8
 {
 	unsigned short port = 0xCF8;
 	int ok;
-	DWORD bytes;
+	DWORD returned;
 	PORT_WRITE_INPUT input;
 	input.PortNumber = port;
 	input.LongData = address;
-	ok = DeviceIoControl(portDriver.handle, 0x9C402448, &input, 8, NULL, 0, &bytes, NULL);
+	ok = DeviceIoControl(portDriver.handle, 0x9C402448, &input, 8, NULL, 0, &returned, NULL);
 }
 
 // The number of the last PCI bus with a device on it (0xFF if none answers).

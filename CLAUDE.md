@@ -25,8 +25,9 @@ compiled IL is identical to the release's, function by function.
   project's References as `/FU` (the designer needs them; `md5wrapper.cpp` lost its `<windows.h>` to keep
   its fault clauses). For the designer, the forms' container field is `components` (was de4dot's
   `icontainer_0`), and `InitializeComponent`'s event hookups are written `(this, handler)` (was
-  `(this, &Form::handler)`). The IL is the same. The `.bss` known difference is now 28 globals (and 644
-  CRT addresses), with `.bss` the release's size. It moves with names, paths and source details, a lead
+  `(this, &Form::handler)`). The IL is the same. The `.bss` known difference is now 28 globals (and 1064
+  CRT addresses), with `.bss` 0x20 bytes smaller than the release's since the parameters' and locals'
+  readable names (644 and the release's size before). It moves with names, paths and source details, a lead
   for the deferred research. Step 4: every form opens and saves in the designer, and `src/`'s forms are now as
   the designer saved them, building the same program. The forms' `.resx` are committed in `src/` (they
   compile to the release's resources, apart from the readable names below); the designer's saves still
@@ -48,11 +49,13 @@ compiled IL is identical to the release's, function by function.
   strings). Given `tools\renames.tsv` as a fifth argument, it checks those names against the file and
   reports the 12 as RENAMED (0 DIFFERENT, exit 0). `match_program.py`: the release's apart from the two known differences and those names in the
   forms' resources; the larger `.rdata` moves `.data`, `.rsrc` and `.reloc` up 0xB000, which it now
-  follows. Parameters, locals and native struct members keep de4dot's and ILSpy's names for now. Codes,
-  statuses, opcodes and masks are written in hex (719 literals), and counts and lengths in decimal. The
-  IL is unchanged; write new code the same way.
-- **Next, the user's call:** check the renamed forms in the designer; names for parameters, locals and
-  struct members; modify on a branch (phase E step 5), phase D, or the `.bss` research.
+  follows. Then 177 parameters, 94 locals and 9 native struct members (`param`, `local` and `member`
+  lines of `tools/renames.tsv`, applied by `tools/rename_scoped.py`): none is compared, the IL and
+  metadata are unchanged, and only the `.bss` known difference moved. The 41 locals left as `result`,
+  `text` and the like keep them on purpose. Codes, statuses, opcodes and masks are written in hex (719
+  literals), and counts and lengths in decimal. The IL is unchanged; write new code the same way.
+- **Next, the user's call:** check the renamed forms in the designer; modify on a branch (phase E step
+  5), phase D, or the `.bss` research.
 - Keep this section current when a phase ends.
 
 ## Starting a session

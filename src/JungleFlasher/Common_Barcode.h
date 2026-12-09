@@ -135,10 +135,10 @@ namespace JungleFlasher
 	public: void ApplyCoverBarcode()
 	{
 		unsigned char* p;
-		String* text;
+		String* input;
 		unsigned char barcode[17];
 		isBarcodeValid = false;
-		text = Convert::ToString(coverBarcodeTextBox->Text);
+		input = Convert::ToString(coverBarcodeTextBox->Text);
 		if (coverBarcodeTextBox->TextLength != 17)
 		{
 			hBarcodeHook = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
@@ -147,7 +147,7 @@ namespace JungleFlasher
 			UnhookWindowsHookEx(hBarcodeHook);
 			return;
 		}
-		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(text);
+		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(input);
 		memset(barcode, 0, 17);
 		if (HasInvalidChars(p, 17))
 		{
@@ -171,18 +171,18 @@ namespace JungleFlasher
 		else
 			okButton->Enabled = false;
 	}
-	public: System::String* ConvertBytesToText(unsigned char* pByte_1, unsigned int uint_0)
+	public: System::String* ConvertBytesToText(unsigned char* data, unsigned int length)
 	{
 		String* hex;
 		String* text;
 		char buf[1];
-		for (unsigned int i = 0; i < uint_0; i++)
+		for (unsigned int i = 0; i < length; i++)
 		{
-			if (pByte_1[i] >= 32 && pByte_1[i] <= 126)
+			if (data[i] >= 32 && data[i] <= 126)
 			{
-				if (pByte_1[i] >= 97 && pByte_1[i] <= 122)
-					pByte_1[i] = pByte_1[i] - 32;
-				sprintf(buf, "%c", pByte_1[i]);
+				if (data[i] >= 97 && data[i] <= 122)
+					data[i] = data[i] - 32;
+				sprintf(buf, "%c", data[i]);
 				hex = "";
 				hex = String::Concat(hex, new String(buf));
 				text = String::Concat(text, hex);
@@ -192,17 +192,17 @@ namespace JungleFlasher
 		}
 		return text;
 	}
-	public: int HasInvalidChars(unsigned char* pByte_1, unsigned int uint_0)
+	public: int HasInvalidChars(unsigned char* data, unsigned int length)
 	{
-		for (unsigned int i = 0; i < uint_0; i++)
+		for (unsigned int i = 0; i < length; i++)
 		{
-			if (pByte_1[i] == 32)
+			if (data[i] == 32)
 				continue;
-			if (pByte_1[i] >= 48 && pByte_1[i] <= 57)
+			if (data[i] >= 48 && data[i] <= 57)
 				continue;
-			if (pByte_1[i] >= 97 && pByte_1[i] <= 122)
+			if (data[i] >= 97 && data[i] <= 122)
 				continue;
-			if (pByte_1[i] >= 65 && pByte_1[i] <= 90)
+			if (data[i] >= 65 && data[i] <= 90)
 				continue;
 			return 1;
 		}

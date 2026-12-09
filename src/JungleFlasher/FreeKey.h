@@ -573,46 +573,46 @@ namespace JungleFlasher
 				 else
 					 okButton->Enabled = false;
 			 }
-	private: int ParseHexString(void* pVoid_0, char* pSbyte_0, int int_0)
+	private: int ParseHexString(void* dest, char* hex, int length)
 	{
 		int i;
 		int n;
 		unsigned char val;
 		int last;
-		memset(pVoid_0, 0, int_0);
-		last = strlen(pSbyte_0) - 1;
+		memset(dest, 0, length);
+		last = strlen(hex) - 1;
 		for (i = last; i >= 0; i--)
 		{
-			if (pSbyte_0[i] >= 48 && pSbyte_0[i] <= 57)
-				val = pSbyte_0[i] - 48;
-			else if (pSbyte_0[i] >= 97 && pSbyte_0[i] <= 102)
-				val = pSbyte_0[i] - 96 + 9;
-			else if (pSbyte_0[i] >= 65 && pSbyte_0[i] <= 70)
-				val = pSbyte_0[i] - 64 + 9;
+			if (hex[i] >= 48 && hex[i] <= 57)
+				val = hex[i] - 48;
+			else if (hex[i] >= 97 && hex[i] <= 102)
+				val = hex[i] - 96 + 9;
+			else if (hex[i] >= 65 && hex[i] <= 70)
+				val = hex[i] - 64 + 9;
 			else
 				return 1;
 			n = last - i;
 			if (n & 1)
 				val = val << 4;
 			n = n >> 1;
-			if (n >= int_0 || n < 0)
+			if (n >= length || n < 0)
 				break;
-			((unsigned char*)pVoid_0)[n] = ((unsigned char*)pVoid_0)[n] | val;
+			((unsigned char*)dest)[n] = ((unsigned char*)dest)[n] | val;
 		}
 		return 0;
 	}
-	private: void FormatAsciiText(unsigned char* pByte_6, unsigned int uint_0)
+	private: void FormatAsciiText(unsigned char* data, unsigned int length)
 	{
 		String* hex;
 		String* text;
 		char buf[1];
-		for (unsigned int i = 0; i < uint_0; i++)
+		for (unsigned int i = 0; i < length; i++)
 		{
-			if (pByte_6[i] >= 32 && pByte_6[i] <= 126)
+			if (data[i] >= 32 && data[i] <= 126)
 			{
-				if (pByte_6[i] >= 97 && pByte_6[i] <= 122)
-					pByte_6[i] = pByte_6[i] - 32;
-				sprintf(buf, "%c", pByte_6[i]);
+				if (data[i] >= 97 && data[i] <= 122)
+					data[i] = data[i] - 32;
+				sprintf(buf, "%c", data[i]);
 				hex = "";
 				hex = String::Concat(hex, new String(buf));
 				text = String::Concat(text, hex);
@@ -622,14 +622,14 @@ namespace JungleFlasher
 		}
 		formattedText = text;
 	}
-	private: void FormatHexText(unsigned char* pByte_6, unsigned int uint_0, unsigned int uint_1)
+	private: void FormatHexText(unsigned char* data, unsigned int length, unsigned int offset)
 	{
 		String* hex;
 		String* text;
 		char buf[2];
-		for (unsigned int i = 0; i < uint_0; i++)
+		for (unsigned int i = 0; i < length; i++)
 		{
-			sprintf(buf, "%02X", pByte_6[i]);
+			sprintf(buf, "%02X", data[i]);
 			hex = "";
 			hex = String::Concat(hex, new String(buf));
 			text = String::Concat(text, hex);
@@ -691,17 +691,17 @@ namespace JungleFlasher
 		ok0 = true;
 		UpdateButton();
 	}
-	private: int HasInvalidChars(unsigned char* pByte_6, unsigned int uint_0)
+	private: int HasInvalidChars(unsigned char* data, unsigned int length)
 	{
-		for (unsigned int i = 0; i < uint_0; i++)
+		for (unsigned int i = 0; i < length; i++)
 		{
-			if (pByte_6[i] == 32)
+			if (data[i] == 32)
 				continue;
-			if (pByte_6[i] >= 48 && pByte_6[i] <= 57)
+			if (data[i] >= 48 && data[i] <= 57)
 				continue;
-			if (pByte_6[i] >= 97 && pByte_6[i] <= 122)
+			if (data[i] >= 97 && data[i] <= 122)
 				continue;
-			if (pByte_6[i] >= 65 && pByte_6[i] <= 90)
+			if (data[i] >= 65 && data[i] <= 90)
 				continue;
 			return 1;
 		}

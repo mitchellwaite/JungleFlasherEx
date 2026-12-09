@@ -23,83 +23,83 @@ unsigned char uploadChunkAta_x[2048];           // struct120_1
 // unnamed global), where the release's share them (the ??_C@ literals).
 namespace JungleFlasher
 {
-	inline unsigned int Form1::PermuteWordBits(unsigned int uint_0, int* pInt_0)
+	inline unsigned int Form1::PermuteWordBits(unsigned int value, int* perm)
 	{
 		unsigned int result = 0;
 		for (int i = 0; i < 32; i++)
 		{
-			unsigned int bit = (uint_0 & (1 << pInt_0[i])) >> pInt_0[i];
+			unsigned int bit = (value & (1 << perm[i])) >> perm[i];
 			result = (result << 1) | bit;
 		}
 		return result;
 	}
 
-	inline void Form1::EncryptHitachiFirmware(unsigned char* pByte_0, unsigned char* pByte_1, int int_16)
+	inline void Form1::EncryptHitachiFirmware(unsigned char* src, unsigned char* dest, int length)
 	{
 		int perm[32] = {22, 27, 3, 10, 14, 16, 1, 28, 26, 7, 15, 21, 5, 19, 29, 12,
 			2, 11, 24, 20, 13, 18, 4, 30, 9, 17, 23, 0, 6, 31, 8, 25};
 		int i;
 		unsigned int word;
-		for (i = 0; i < int_16; i += 4)
+		for (i = 0; i < length; i += 4)
 		{
-			word = (pByte_0[i] << 24) | (pByte_0[i + 1] << 16) | (pByte_0[i + 2] << 8) | pByte_0[i + 3];
+			word = (src[i] << 24) | (src[i + 1] << 16) | (src[i + 2] << 8) | src[i + 3];
 			word = word ^ 0x8B8B8B8B;
 			word = PermuteWordBits(word, perm);
-			pByte_1[i] = word >> 24;
-			pByte_1[i + 1] = word >> 16;
-			pByte_1[i + 2] = word >> 8;
-			pByte_1[i + 3] = word;
+			dest[i] = word >> 24;
+			dest[i + 1] = word >> 16;
+			dest[i + 2] = word >> 8;
+			dest[i + 3] = word;
 		}
 	}
 
-	inline void Form1::DecryptHitachiFirmware(unsigned char* pByte_0, unsigned char* pByte_1, int int_16)
+	inline void Form1::DecryptHitachiFirmware(unsigned char* src, unsigned char* dest, int length)
 	{
 		int perm[32] = {2, 8, 17, 24, 30, 23, 0, 13, 5, 31, 20, 12, 18, 10, 6, 26,
 			21, 27, 11, 16, 14, 28, 7, 1, 22, 3, 19, 9, 29, 15, 25, 4};
 		int i;
 		unsigned int word;
-		for (i = 0; i < int_16; i += 4)
+		for (i = 0; i < length; i += 4)
 		{
-			word = (pByte_0[i] << 24) | (pByte_0[i + 1] << 16) | (pByte_0[i + 2] << 8) | pByte_0[i + 3];
+			word = (src[i] << 24) | (src[i + 1] << 16) | (src[i + 2] << 8) | src[i + 3];
 			word = PermuteWordBits(word, perm);
 			word = word ^ 0x8B8B8B8B;
-			pByte_1[i] = word >> 24;
-			pByte_1[i + 1] = word >> 16;
-			pByte_1[i + 2] = word >> 8;
-			pByte_1[i + 3] = word;
+			dest[i] = word >> 24;
+			dest[i + 1] = word >> 16;
+			dest[i + 2] = word >> 8;
+			dest[i + 3] = word;
 		}
 	}
 
-	inline int Form1::DumpHitachiFlash(unsigned int uint_0, unsigned int uint_1, unsigned int uint_2, unsigned int uint_3)
+	inline int Form1::DumpHitachiFlash(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
 	{
 		if (hitachiTransferMethod == 1 && hitachiAccessMethod == 0)
 		{
-			if (DumpHitachiFlashRamUploadWinApi(uint_0, uint_1, uint_2, uint_3))
+			if (DumpHitachiFlashRamUploadWinApi(start, count, size, dotEvery))
 				return 1;
 		}
 		else if (hitachiTransferMethod == 2 && hitachiAccessMethod == 0)
 		{
-			if (DumpHitachiFlashModeSelectWinApi(uint_0, uint_1, uint_2, uint_3))
+			if (DumpHitachiFlashModeSelectWinApi(start, count, size, dotEvery))
 				return 1;
 		}
 		else if (hitachiTransferMethod == 3 && hitachiAccessMethod == 0)
 		{
-			if (DumpHitachiFlashRamPokeWinApi(uint_0, uint_1, uint_2, uint_3))
+			if (DumpHitachiFlashRamPokeWinApi(start, count, size, dotEvery))
 				return 1;
 		}
 		else if (hitachiTransferMethod == 1 && hitachiAccessMethod == 1)
 		{
-			if (DumpHitachiFlashRamUploadPortIo(uint_0, uint_1, uint_2, uint_3))
+			if (DumpHitachiFlashRamUploadPortIo(start, count, size, dotEvery))
 				return 1;
 		}
 		else if (hitachiTransferMethod == 2 && hitachiAccessMethod == 1)
 		{
-			if (DumpHitachiFlashModeSelectPortIo(uint_0, uint_1, uint_2, uint_3))
+			if (DumpHitachiFlashModeSelectPortIo(start, count, size, dotEvery))
 				return 1;
 		}
 		else if (hitachiTransferMethod == 3 && hitachiAccessMethod == 1)
 		{
-			if (DumpHitachiFlashRamPokePortIo(uint_0, uint_1, uint_2, uint_3))
+			if (DumpHitachiFlashRamPokePortIo(start, count, size, dotEvery))
 				return 1;
 		}
 		else
@@ -625,7 +625,7 @@ namespace JungleFlasher
 		unsigned char* dest;
 		unsigned char image[0x40000];
 		unsigned char data[0x8000];
-		unsigned char data8[8];
+		unsigned char modeData[8];
 		DWORD returned;
 		char path[7];
 		unsigned char* sense;
@@ -703,15 +703,15 @@ namespace JungleFlasher
 			spt->Cdb[0] = 0x55;         // MODE SELECT(10): execute mode on
 			spt->Cdb[1] = 0x10;
 			spt->Cdb[8] = 8;
-			memset(data8, 0, 8);
-			data8[1] = 6;
+			memset(modeData, 0, 8);
+			modeData[1] = 6;
 			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
 			spt->CdbLength = 12;
 			spt->SenseInfoLength = 18;
 			spt->DataIn = SCSI_IOCTL_DATA_OUT;
 			spt->DataTransferLength = 8;
 			spt->TimeOutValue = 15;
-			spt->DataBuffer = data8;
+			spt->DataBuffer = modeData;
 			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
 			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) &&
 				!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) &&
@@ -792,7 +792,7 @@ namespace JungleFlasher
 		unsigned char image[0x40000];
 		unsigned char data[0x8000];
 		unsigned int done;
-		unsigned char data8[8];
+		unsigned char modeData[8];
 		unsigned char cdb[12];
 		AtaContext ctx;
 		unsigned char code[0x180];
@@ -858,12 +858,12 @@ namespace JungleFlasher
 				}
 			}
 			memset(cdb, 0, 12);
-			memset(data8, 0, 8);
+			memset(modeData, 0, 8);
 			cdb[0] = 0x55;              // MODE SELECT(10): execute mode on
 			cdb[1] = 0x10;
 			cdb[8] = 8;
-			data8[1] = 6;
-			if (AtapiDataOut(cdb, 12, dev, 0x200, data8, &done, 8, 1, &ctx))
+			modeData[1] = 6;
+			if (AtapiDataOut(cdb, 12, dev, 0x200, modeData, &done, 8, 1, &ctx))
 			{
 				logTextBox->AppendText(String::Concat(S"Execute Enable Failed", S"\r\n"));
 				Cursor = Cursors::Arrow;
@@ -892,12 +892,12 @@ namespace JungleFlasher
 				Application::DoEvents();
 			}
 			memset(cdb, 0, 12);
-			memset(data8, 0, 8);
+			memset(modeData, 0, 8);
 			cdb[0] = 0x55;              // the same MODE SELECT(10) again
 			cdb[1] = 0x10;
 			cdb[8] = 8;
-			data8[1] = 6;
-			if (AtapiDataOut(cdb, 12, dev, 0x200, data8, &done, 8, 1, &ctx))
+			modeData[1] = 6;
+			if (AtapiDataOut(cdb, 12, dev, 0x200, modeData, &done, 8, 1, &ctx))
 			{
 				logTextBox->AppendText(String::Concat(S"Execute Disable Failed", S"\r\n"));
 				Cursor = Cursors::Arrow;
@@ -1203,36 +1203,36 @@ namespace JungleFlasher
 		return 0;
 	}
 
-	inline int Form1::FlashHitachiSector(unsigned char* pByte_0, unsigned int uint_0, unsigned int uint_1)
+	inline int Form1::FlashHitachiSector(unsigned char* image, unsigned int addr, unsigned int len)
 	{
 		if (hitachiTransferMethod == 1 && hitachiAccessMethod == 0)
 		{
-			if (FlashHitachiSectorRamUploadWinApi(pByte_0, uint_0, uint_1))
+			if (FlashHitachiSectorRamUploadWinApi(image, addr, len))
 				return 1;
 		}
 		else if (hitachiTransferMethod == 2 && hitachiAccessMethod == 0)
 		{
-			if (FlashHitachiSectorRamPokeWinApi(pByte_0, uint_0, uint_1))
+			if (FlashHitachiSectorRamPokeWinApi(image, addr, len))
 				return 1;
 		}
 		else if (hitachiTransferMethod == 3 && hitachiAccessMethod == 0)
 		{
-			if (FlashHitachiSectorModeSelectWinApi(pByte_0, uint_0, uint_1))
+			if (FlashHitachiSectorModeSelectWinApi(image, addr, len))
 				return 1;
 		}
 		else if (hitachiTransferMethod == 1 && hitachiAccessMethod == 1)
 		{
-			if (FlashHitachiSectorRamUploadPortIo(pByte_0, uint_0, uint_1))
+			if (FlashHitachiSectorRamUploadPortIo(image, addr, len))
 				return 1;
 		}
 		else if (hitachiTransferMethod == 2 && hitachiAccessMethod == 1)
 		{
-			if (FlashHitachiSectorRamPokePortIo(pByte_0, uint_0, uint_1))
+			if (FlashHitachiSectorRamPokePortIo(image, addr, len))
 				return 1;
 		}
 		else if (hitachiTransferMethod == 3 && hitachiAccessMethod == 1)
 		{
-			if (FlashHitachiSectorModeSelectPortIo(pByte_0, uint_0, uint_1))
+			if (FlashHitachiSectorModeSelectPortIo(image, addr, len))
 				return 1;
 		}
 		else
@@ -1515,7 +1515,7 @@ namespace JungleFlasher
 		String* drive;
 		unsigned int dot;
 		unsigned char* src;
-		unsigned char data8[8];
+		unsigned char modeData[8];
 		DWORD returned;
 		unsigned char addrBytes[4];
 		char path[7];
@@ -1643,15 +1643,15 @@ namespace JungleFlasher
 		spt->Cdb[0] = 0x55;             // MODE SELECT(10): execute mode on
 		spt->Cdb[1] = 0x10;
 		spt->Cdb[8] = 8;
-		memset(data8, 0, 8);
-		data8[1] = 6;
+		memset(modeData, 0, 8);
+		modeData[1] = 6;
 		spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
 		spt->CdbLength = 12;
 		spt->SenseInfoLength = 18;
 		spt->DataIn = SCSI_IOCTL_DATA_OUT;
 		spt->DataTransferLength = 8;
 		spt->TimeOutValue = 15;
-		spt->DataBuffer = data8;
+		spt->DataBuffer = modeData;
 		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
 		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
 		{
@@ -1702,7 +1702,7 @@ namespace JungleFlasher
 		unsigned char* src;
 		unsigned short port;
 		unsigned int done;
-		unsigned char data8[8];
+		unsigned char modeData[8];
 		unsigned char cdb[12];
 		AtaContext ctx;
 		unsigned char addrBytes[4];
@@ -1807,12 +1807,12 @@ namespace JungleFlasher
 			}
 		}
 		memset(cdb, 0, 12);
-		memset(data8, 0, 8);
+		memset(modeData, 0, 8);
 		cdb[0] = 0x55;                  // MODE SELECT(10): execute mode on
 		cdb[1] = 0x10;
 		cdb[8] = 8;
-		data8[1] = 6;
-		if (AtapiDataOut(cdb, 12, dev, 0x200, data8, &done, 8, 1, &ctx))
+		modeData[1] = 6;
+		if (AtapiDataOut(cdb, 12, dev, 0x200, modeData, &done, 8, 1, &ctx))
 		{
 			logTextBox->AppendText(String::Concat(S"Execute Enable Failed", S"\r\n"));
 			Cursor = Cursors::Arrow;
@@ -2228,7 +2228,7 @@ namespace JungleFlasher
 				if (dev->descriptor.idVendor == 0x11D4 && dev->descriptor.idProduct == 0x8333)
 				{
 					isUsbProAttached = true;
-					usbState.flag12 = 1;
+					usbState.proFound = 1;
 					keyX360UsbFoundPictureBox->Visible = true;
 					mtkX360UsbFoundPictureBox->Visible = true;
 					keyX360UsbMissingPictureBox->Visible = false;
@@ -2238,8 +2238,8 @@ namespace JungleFlasher
 			}
 		}
 		isUsbProAttached = false;
-		usbState.flag12 = 0;
-		usbState.handle2 = 0;
+		usbState.proFound = 0;
+		usbState.proHandle = 0;
 		keyX360UsbFoundPictureBox->Visible = false;
 		mtkX360UsbFoundPictureBox->Visible = false;
 		keyX360UsbMissingPictureBox->Visible = true;
@@ -2265,8 +2265,8 @@ namespace JungleFlasher
 				if (dev->descriptor.idVendor == 0x11D4 && dev->descriptor.idProduct == 0x8337)
 				{
 					isUsbBadAssAttached = true;
-					usbState.flag13 = 1;
-					if (!usbState.flag12)
+					usbState.badAssFound = 1;
+					if (!usbState.proFound)
 					{
 						keyX360UsbFoundPictureBox->Visible = true;
 						mtkX360UsbFoundPictureBox->Visible = true;
@@ -2278,9 +2278,9 @@ namespace JungleFlasher
 			}
 		}
 		isUsbBadAssAttached = false;
-		usbState.flag13 = 0;
-		usbState.handle3 = 0;
-		if (!usbState.flag12)
+		usbState.badAssFound = 0;
+		usbState.badAssHandle = 0;
+		if (!usbState.proFound)
 		{
 			keyX360UsbFoundPictureBox->Visible = false;
 			mtkX360UsbFoundPictureBox->Visible = false;
@@ -2346,16 +2346,16 @@ namespace JungleFlasher
 	{
 		if (!usbState.altProduct)
 		{
-			if (!usbState.handle2)
+			if (!usbState.proHandle)
 			{
 				OpenX360UsbPro();
-				usbState.handle = usbState.handle2;
+				usbState.handle = usbState.proHandle;
 			}
 		}
 		else if (!usbState.handle)
 		{
 			OpenX360UsbBadAss();
-			usbState.handle = usbState.handle3;
+			usbState.handle = usbState.badAssHandle;
 		}
 		if (usb_bulk_write(usbState.handle, 1, out, outLen, 10000) == outLen)
 		{
@@ -2372,13 +2372,13 @@ namespace JungleFlasher
 
 	inline int Form1::TransferX360UsbBadAssPacket(char* out, int outLen, char* in, int inLen)
 	{
-		if (!usbState.handle3)
+		if (!usbState.badAssHandle)
 			OpenX360UsbBadAss();
-		if (usb_bulk_write(usbState.handle3, 1, out, outLen, 10000) == outLen)
+		if (usb_bulk_write(usbState.badAssHandle, 1, out, outLen, 10000) == outLen)
 		{
 			if (inLen)
 			{
-				if (usb_bulk_read(usbState.handle3, 0x81, in, inLen, 5000) == inLen)
+				if (usb_bulk_read(usbState.badAssHandle, 0x81, in, inLen, 5000) == inLen)
 					return 1;
 				return 0;
 			}
@@ -2387,18 +2387,18 @@ namespace JungleFlasher
 		return 0;
 	}
 
-	inline int Form1::WriteX360UsbReg16(char sbyte_0, unsigned short ushort_0)
+	inline int Form1::WriteX360UsbReg16(char reg, unsigned short value)
 	{
 		char cmd[64] = {0};
 		char reply[64] = {0};
 		int cmdLen = 3;
 		int replyLen = 1;
-		cmd[0] = sbyte_0 + 16;
-		cmd[2] = (ushort_0 & 0xFF00) >> 8;
-		cmd[1] = ushort_0 & 0xFF;
+		cmd[0] = reg + 16;
+		cmd[2] = (value & 0xFF00) >> 8;
+		cmd[1] = value & 0xFF;
 		if (TransferX360UsbPacket(cmd, cmdLen, reply, replyLen) == 1)
 		{
-			if (replyLen == 1 && reply[0] == sbyte_0 + 16)
+			if (replyLen == 1 && reply[0] == reg + 16)
 				return 1;
 			printf("write Partial\r\n");
 			return 0;
@@ -2407,19 +2407,19 @@ namespace JungleFlasher
 		return 0;
 	}
 
-	inline void Form1::ReadX360UsbReg16(char sbyte_0, unsigned char* pByte_0)
+	inline void Form1::ReadX360UsbReg16(char reg, unsigned char* value)
 	{
 		char cmd[64] = {0};
 		char reply[64] = {0};
 		int cmdLen = 1;
 		int replyLen = 3;
-		cmd[0] = sbyte_0 + 32;
+		cmd[0] = reg + 32;
 		if (TransferX360UsbPacket(cmd, cmdLen, reply, replyLen) == 1)
 		{
-			if (replyLen == 3 && reply[0] == sbyte_0 + 32)
+			if (replyLen == 3 && reply[0] == reg + 32)
 			{
-				pByte_0[0] = reply[1];
-				pByte_0[1] = reply[2];
+				value[0] = reply[1];
+				value[1] = reply[2];
 				return;
 			}
 			printf("read Partial\r\n");
@@ -2434,7 +2434,7 @@ namespace JungleFlasher
 		struct usb_bus* bus;
 		struct usb_bus* busses;
 
-		if (!usbState.flag12)
+		if (!usbState.proFound)
 			return 0;
 		usb_init();
 		usb_find_busses();
@@ -2447,12 +2447,12 @@ namespace JungleFlasher
 			{
 				if (dev->descriptor.idVendor == 0x11D4 && dev->descriptor.idProduct == 0x8333)
 				{
-					usbState.handle2 = usb_open(dev);
-					usbState.handle = usbState.handle2;
+					usbState.proHandle = usb_open(dev);
+					usbState.handle = usbState.proHandle;
 				}
 			}
 		}
-		if (!usbState.handle2)
+		if (!usbState.proHandle)
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
@@ -2460,25 +2460,25 @@ namespace JungleFlasher
 			UnhookWindowsHookEx(hForm1Hook_cv);
 			return 0;
 		}
-		if (usb_set_configuration(usbState.handle2, 1) < 0)
+		if (usb_set_configuration(usbState.proHandle, 1) < 0)
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
 			MessageBox::Show(S"error: setting config failed", S"LibUSB", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
 			UnhookWindowsHookEx(hForm1Hook_cv);
 			usb_close(usbState.handle);
-			usbState.handle2 = 0;
+			usbState.proHandle = 0;
 			return 0;
 		}
-		if (usb_claim_interface(usbState.handle2, 0) < 0)
+		if (usb_claim_interface(usbState.proHandle, 0) < 0)
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
 			MessageBox::Show(S"error: claiming interface failed", S"LibUSB", MessageBoxButtons::OK,
 				MessageBoxIcon::Exclamation);
 			UnhookWindowsHookEx(hForm1Hook_cv);
-			usb_close(usbState.handle2);
-			usbState.handle2 = 0;
+			usb_close(usbState.proHandle);
+			usbState.proHandle = 0;
 			return 0;
 		}
 		ReadX360UsbProVersion();
@@ -2493,7 +2493,7 @@ namespace JungleFlasher
 		struct usb_bus* bus;
 		struct usb_bus* busses;
 
-		if (!usbState.flag13)
+		if (!usbState.badAssFound)
 			return 0;
 		usb_init();
 		usb_find_busses();
@@ -2506,12 +2506,12 @@ namespace JungleFlasher
 			{
 				if (dev->descriptor.idVendor == 0x11D4 && dev->descriptor.idProduct == 0x8337)
 				{
-					usbState.handle3 = usb_open(dev);
-					usbState.handle = usbState.handle3;
+					usbState.badAssHandle = usb_open(dev);
+					usbState.handle = usbState.badAssHandle;
 				}
 			}
 		}
-		if (!usbState.handle3)
+		if (!usbState.badAssHandle)
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
@@ -2519,25 +2519,25 @@ namespace JungleFlasher
 			UnhookWindowsHookEx(hForm1Hook_cv);
 			return 0;
 		}
-		if (usb_set_configuration(usbState.handle3, 1) < 0)
+		if (usb_set_configuration(usbState.badAssHandle, 1) < 0)
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
 			MessageBox::Show(S"error: setting config failed", S"LibUSB", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
 			UnhookWindowsHookEx(hForm1Hook_cv);
-			usb_close(usbState.handle3);
-			usbState.handle3 = 0;
+			usb_close(usbState.badAssHandle);
+			usbState.badAssHandle = 0;
 			return 0;
 		}
-		if (usb_claim_interface(usbState.handle3, 0) < 0)
+		if (usb_claim_interface(usbState.badAssHandle, 0) < 0)
 		{
 			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
 			MessageBox::Show(S"error: claiming interface failed", S"LibUSB", MessageBoxButtons::OK,
 				MessageBoxIcon::Exclamation);
 			UnhookWindowsHookEx(hForm1Hook_cv);
-			usb_close(usbState.handle3);
-			usbState.handle3 = 0;
+			usb_close(usbState.badAssHandle);
+			usbState.badAssHandle = 0;
 			return 0;
 		}
 		ReadX360UsbBadAssVersion();
@@ -2546,75 +2546,75 @@ namespace JungleFlasher
 
 	inline int Form1::CloseX360UsbPro()
 	{
-		if (!usbState.flag12)
+		if (!usbState.proFound)
 			return 1;
-		if (!usbState.handle2)
+		if (!usbState.proHandle)
 		{
 			usbState.handle = 0;
 			return 1;
 		}
-		if (!usbState.handle2)
+		if (!usbState.proHandle)
 		{
 			usbState.handle = 0;
 			return 1;
 		}
-		if (usb_release_interface(usbState.handle2, 0) < 0)
+		if (usb_release_interface(usbState.proHandle, 0) < 0)
 			return 0;
-		if (usb_close(usbState.handle2) < 0)
+		if (usb_close(usbState.proHandle) < 0)
 			return 0;
-		usbState.handle2 = 0;
+		usbState.proHandle = 0;
 		usbState.handle = 0;
 		return 1;
 	}
 
 	inline int Form1::CloseX360UsbBadAss()
 	{
-		if (!usbState.flag13)
+		if (!usbState.badAssFound)
 			return 1;
-		if (!usbState.handle3)
+		if (!usbState.badAssHandle)
 		{
 			usbState.handle = 0;
 			return 1;
 		}
-		if (!usbState.handle3)
+		if (!usbState.badAssHandle)
 		{
 			usbState.handle = 0;
 			return 1;
 		}
-		if (usb_release_interface(usbState.handle3, 0) < 0)
+		if (usb_release_interface(usbState.badAssHandle, 0) < 0)
 			return 0;
-		if (usb_close(usbState.handle3) < 0)
+		if (usb_close(usbState.badAssHandle) < 0)
 			return 0;
-		usbState.handle3 = 0;
+		usbState.badAssHandle = 0;
 		usbState.handle = 0;
 		return 1;
 	}
 
-	inline int Form1::SendX360UsbCommand(unsigned char byte_0)
+	inline int Form1::SendX360UsbCommand(unsigned char command)
 	{
 		char cmd[64] = {0};
 		char reply[64] = {0};
 		int cmdLen = 1;
 		int replyLen = 1;
-		if (byte_0 == 1)
+		if (command == 1)
 			cmd[0] = 1;
-		else if (byte_0 == 2)
+		else if (command == 2)
 			cmd[0] = 2;
-		else if (byte_0 == 5)
+		else if (command == 5)
 			cmd[0] = 5;
-		else if (byte_0 == 6)
+		else if (command == 6)
 			cmd[0] = 6;
-		else if (byte_0 == 7)
+		else if (command == 7)
 			cmd[0] = 7;
-		else if (byte_0 == 8)
+		else if (command == 8)
 			cmd[0] = 8;
-		else if (byte_0 == 88)
+		else if (command == 88)
 			cmd[0] = 9;
-		else if (byte_0 == 9)
+		else if (command == 9)
 			cmd[0] = 0xA8;
-		else if (byte_0 == 10)
+		else if (command == 10)
 			cmd[0] = 0xFD;
-		else if (byte_0 == 11)
+		else if (command == 11)
 			cmd[0] = 0xFE;
 		else
 			return 0;

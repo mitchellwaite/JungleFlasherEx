@@ -757,9 +757,9 @@ namespace JungleFlasher
 			keyDatabaseDataSet->Tables->Item[S"Table1"]->DefaultView->RowFilter = S"";
 		}
 	}
-	private: void FilterByRecordId(int int_1)
+	private: void FilterByRecordId(int recordId)
 	{
-		keyDatabaseDataSet->Tables->Item[S"Table1"]->DefaultView->RowFilter = String::Format(S"ID = {0}", Convert::ToString(int_1));
+		keyDatabaseDataSet->Tables->Item[S"Table1"]->DefaultView->RowFilter = String::Format(S"ID = {0}", Convert::ToString(recordId));
 		if (keyDatabaseDataSet->Tables->Item[S"Table1"]->DefaultView->Count == 0)
 		{
 			MessageBox::Show(S"No matching Jobs Found", S"Filter", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);

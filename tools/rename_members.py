@@ -7,7 +7,7 @@ usage: rename_members.py <map.tsv> [--dry-run | --preview=<dir>]
 
 <map.tsv> has one line per name, tab-separated: kind, class, old, new (and anything after, ignored).
 kind is method, field, control (a designer component) or type (class "-"). Lines starting with # are
-comments.
+comments. Lines of kind param, local and member are rename_scoped.py's and skipped here.
 
 What it changes:
 
@@ -55,6 +55,8 @@ def load(path):
         if len(f) < 4:
             sys.exit('%s:%d: expected kind, class, old, new' % (path, ln))
         kind, cls, old, new = f[:4]
+        if kind in ('param', 'local', 'member'):
+            continue
         if not IDENT.fullmatch(new) or not IDENT.fullmatch(old):
             sys.exit('%s:%d: not an identifier: %r -> %r' % (path, ln, old, new))
         if kind == 'type':

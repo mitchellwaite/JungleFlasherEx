@@ -292,18 +292,18 @@ namespace JungleFlasher
 
 		}
 
-	public: System::String* ConvertBytesToText(unsigned char* pByte_2, unsigned int uint_3)
+	public: System::String* ConvertBytesToText(unsigned char* data, unsigned int length)
 	{
 		String* hex;
 		String* text;
 		char buf[1];
-		for (unsigned int i = 0; i < uint_3; i++)
+		for (unsigned int i = 0; i < length; i++)
 		{
-			if (pByte_2[i] >= 32 && pByte_2[i] <= 126)
+			if (data[i] >= 32 && data[i] <= 126)
 			{
-				if (pByte_2[i] >= 97 && pByte_2[i] <= 122)
-					pByte_2[i] = pByte_2[i] - 32;
-				sprintf(buf, "%c", pByte_2[i]);
+				if (data[i] >= 97 && data[i] <= 122)
+					data[i] = data[i] - 32;
+				sprintf(buf, "%c", data[i]);
 				hex = "";
 				hex = String::Concat(hex, new String(buf));
 				text = String::Concat(text, hex);
@@ -313,17 +313,17 @@ namespace JungleFlasher
 		}
 		return text;
 	}
-	public: int HasInvalidChars(unsigned char* pByte_2, unsigned int uint_3)
+	public: int HasInvalidChars(unsigned char* data, unsigned int length)
 	{
-		for (unsigned int i = 0; i < uint_3; i++)
+		for (unsigned int i = 0; i < length; i++)
 		{
-			if (pByte_2[i] == 32)
+			if (data[i] == 32)
 				continue;
-			if (pByte_2[i] >= 48 && pByte_2[i] <= 57)
+			if (data[i] >= 48 && data[i] <= 57)
 				continue;
-			if (pByte_2[i] >= 97 && pByte_2[i] <= 122)
+			if (data[i] >= 97 && data[i] <= 122)
 				continue;
-			if (pByte_2[i] >= 65 && pByte_2[i] <= 90)
+			if (data[i] >= 65 && data[i] <= 90)
 				continue;
 			return 1;
 		}
@@ -362,10 +362,10 @@ namespace JungleFlasher
 	private: void ApplyCoverBarcode()
 	{
 		unsigned char* p;
-		String* text;
+		String* input;
 		unsigned char barcode[20];
 		isCoverBarcodeValid = false;
-		text = Convert::ToString(coverBarcodeTextBox->Text);
+		input = Convert::ToString(coverBarcodeTextBox->Text);
 		if (coverBarcodeTextBox->TextLength != 20)
 		{
 			hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
@@ -374,7 +374,7 @@ namespace JungleFlasher
 			UnhookWindowsHookEx(hMsgHook_ga);
 			return;
 		}
-		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(text);
+		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(input);
 		memset(barcode, 0, 20);
 		if (HasInvalidChars(p, 20))
 		{
@@ -400,9 +400,9 @@ namespace JungleFlasher
 	private: void ApplyHardwareRevision()
 	{
 		unsigned char* p;
-		String* text;
+		String* input;
 		isHwRevisionValid = false;
-		text = Convert::ToString(hwRevisionTextBox->Text);
+		input = Convert::ToString(hwRevisionTextBox->Text);
 		if (hwRevisionTextBox->TextLength != 4)
 		{
 			hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
@@ -411,7 +411,7 @@ namespace JungleFlasher
 			UnhookWindowsHookEx(hMsgHook_ga);
 			return;
 		}
-		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(text);
+		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(input);
 		if (HasInvalidChars(p, 4))
 		{
 			hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
@@ -438,9 +438,9 @@ namespace JungleFlasher
 	private: void ApplyLaserBarcode()
 	{
 		unsigned char* p;
-		String* text;
+		String* input;
 		isLaserBarcodeValid = false;
-		text = Convert::ToString(laserBarcodeTextBox->Text);
+		input = Convert::ToString(laserBarcodeTextBox->Text);
 		if (laserBarcodeTextBox->TextLength != 16)
 		{
 			hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
@@ -449,7 +449,7 @@ namespace JungleFlasher
 			UnhookWindowsHookEx(hMsgHook_ga);
 			return;
 		}
-		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(text);
+		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(input);
 		if (HasInvalidChars(p, 16))
 		{
 			hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
@@ -469,9 +469,9 @@ namespace JungleFlasher
 	private: void ApplyPcbBarcodeLine1()
 	{
 		unsigned char* p;
-		String* text;
+		String* input;
 		isPcbLine1Valid = false;
-		text = Convert::ToString(pcbLine1TextBox->Text);
+		input = Convert::ToString(pcbLine1TextBox->Text);
 		if (pcbLine1TextBox->TextLength != 10)
 		{
 			hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
@@ -480,7 +480,7 @@ namespace JungleFlasher
 			UnhookWindowsHookEx(hMsgHook_ga);
 			return;
 		}
-		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(text);
+		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(input);
 		if (HasInvalidChars(p, 10))
 		{
 			hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
@@ -500,9 +500,9 @@ namespace JungleFlasher
 	private: void ApplyPcbBarcodeLine2()
 	{
 		unsigned char* p;
-		String* text;
+		String* input;
 		isPcbLine2Valid = false;
-		text = Convert::ToString(pcbLine2TextBox->Text);
+		input = Convert::ToString(pcbLine2TextBox->Text);
 		if (pcbLine2TextBox->TextLength != 8)
 		{
 			hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
@@ -511,7 +511,7 @@ namespace JungleFlasher
 			UnhookWindowsHookEx(hMsgHook_ga);
 			return;
 		}
-		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(text);
+		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(input);
 		if (HasInvalidChars(p, 8))
 		{
 			hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());

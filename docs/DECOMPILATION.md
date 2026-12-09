@@ -16,8 +16,8 @@ apart from what the obfuscator, the signing key, the build paths and times and t
 every metadata table row by row, all 870 IL bodies byte for byte *with* their token numbers, the
 initialized data, the method and data addresses, vtfixups, imports, base relocations, resources and the
 assembly. Two known differences remain open (phase C below): the order of the zero-filled storage in
-`.bss` (28 globals' addresses since phase E, which 644 of the CRT's `.bss` addresses follow; `.bss` is the
-release's size), and two C++ objects the release links that add nothing else (one fits the template's
+`.bss` (28 globals' addresses since phase E, which 1,064 of the CRT's `.bss` addresses follow; `.bss` is 0x20
+bytes smaller than the release's since the readable names of parameters and locals), and two C++ objects the release links that add nothing else (one fits the template's
 `stdafx.cpp`).
 
 Since phase E, `src/` is a self-contained VS .NET 2003 solution, laid out as the author's was, and
@@ -25,8 +25,8 @@ Since phase E, `src/` is a self-contained VS .NET 2003 solution, laid out as the
 the program above. Every form opens and saves in its designer, and the forms in `src/` are as the
 designer writes them, with the same program.
 
-Since 2026-12-09 the class members, designer components and types have readable names ("Readable names",
-after phase E). The table below is the matched program before them; with them, 858 bodies are identical
+Since 2026-12-09 the class members, designer components, types, parameters, locals and native struct
+members have readable names ("Readable names", after phase E). The table below is the matched program before them; with them, 858 bodies are identical
 and the forms' 12 `InitializeComponent` differ only in their components' names (their `Name` and
 resource-name strings), and the whole program is the release's apart from the two known differences and
 those names in the forms' resources.
@@ -248,7 +248,8 @@ first is still the user's to decide). `match_program.py` reports them as known:
      0x40 bytes smaller than the release's: 28 globals, 1064 CRT addresses. Both were needed for the
      designer (phase E, step 4). The self-contained layout (the sources in `src\JungleFlasher\`, the data
      includes beside them) moved it once more, back to the release's size: 28 globals, 644 CRT
-     addresses. `match_program.py` reports up to 28 globals and a `.bss` up to 0x40
+     addresses. The readable names of parameters, locals and struct members made it 0x20 bytes
+     smaller again: 28 globals, 1064 CRT addresses. `match_program.py` reports up to 28 globals and a `.bss` up to 0x40
      bytes off as the known difference, and more as an issue. The CRT's addresses only follow where
      `.bss` ends, so their count isn't checked.
 2. **Two more C++ objects.** The rich header counts 43 objects compiled by `cl` 13.10.3077 in the release
@@ -463,10 +464,26 @@ uses it:
   handle). None is a Windows API macro name (`windows.h` would
   turn `CreateFile` into `CreateFileA`, a different name in the metadata) or a `Form` or `Control` member.
   After the build, every new name is in the metadata.
-- Not renamed yet: parameters (177 declarations with de4dot's names, `int_0`, `pByte_0`...), locals
-  (ILSpy's `num`, `flag2`...), and the members of the native structs. Parameters and struct members
-  aren't in the metadata. Locals are, in effect: a function's locals are numbered in the order of a hash of
-  their names (the playbook, "Names in hash order"), so a local's new name has to keep its bucket.
+- Parameters, locals and the native structs' members followed (the user's request, the same day): 177
+  parameters with de4dot's names (`int_0`, `pByte_0`...), 94 locals with ILSpy's (`num`, `text`,
+  `result`...) and 9 placeholder struct members (`flag2`, `handle3`, `field92C`...), 280 more lines of
+  `tools\renames.tsv`, of kind `param`, `local` or `member`, whose class is the function
+  (`Class::Function`, or `::Function` for a global one) or the struct. `tools\rename_scoped.py` applies
+  them: a parameter or local in its function's definition, in code and comments but not in strings, a
+  parameter also in the function's separate declarations, and a member in its struct and every
+  `.member` and `->member`. It refuses a name the function already uses. Agents proposed the names,
+  three parts at once (`work\names2`, not committed). Twins share names (`data`, `length` and `offset`
+  in the hex and text formatters, `slot` for a firmware slot), and a local that holds a
+  `MessageBox::Show` answer is `answer`. 41 locals keep a name that already fits: `result` where it is
+  the return value or a call's status, `text` where it is the string the function builds, and the
+  Rijndael and MD5 code's own names.
+- None of these names is compared. The release has no parameter names (the obfuscator removed the
+  Param rows that only named them, and `match_program.py` compares the rest by sequence and flags),
+  a native struct is an opaque sized value type in the metadata, and locals have names only in the
+  PDB. A local's name decides only when its type gets its TypeDef, if the type is new to the unit (the
+  playbook, "Names in hash order"); the locals' slot numbers in the IL don't follow the hash (the
+  build's PDB shows them). None of the 94 moved a TypeDef. The names do move the `.bss` known
+  difference, below.
 - Numbers that are codes rather than quantities are now written in hex (the user's request, the same
   day). That is 719 literals, chosen by rules and then read over (`work\hex`, not committed):
   - the drives' vendor-mode status bytes (0x70, 0x72, 0x73, 0x52), in comparisons and as the
@@ -502,12 +519,16 @@ What it cost, measured on a clean build (`reports\`):
   0x5368 bytes), which moves `.data`, `.rsrc` and `.reloc` up by 0xB000. `match_program.py` now compares
   sections that moved whole where they are, with the addresses and RVAs that point into them: 1,091 in the
   code, 183 in `.rdata`, 22 in `.data` and `.rsrc`, 134 globals' FieldRVAs, all 159 vtfixup slots and the
-  relocations, every one moved by exactly 0xB000.
+  relocations, every one moved by exactly 0xB000. With the parameters' names the metadata is 0x5388
+  bytes larger and `.rdata` 0xA6B0, and 673 and 20 of those addresses move with the sections (the
+  others are the CRT's `.bss` addresses, the known difference).
   The author's names were shorter: the release's `.data` is at 0x260000, where `.rdata` had 0xEAA bytes
   to spare before the renames.
-- **The `.bss` known difference is as before**: 28 globals elsewhere, 644 addresses of the CRT's `.bss`,
-  `.bss` the release's size. Names move it: a build before the last eight names had 1064 CRT addresses
-  and a `.bss` 0x20 bytes smaller.
+- **The `.bss` known difference**: 28 globals elsewhere, as before, and since the parameters', locals'
+  and struct members' names 1,064 addresses of the CRT's `.bss` and a `.bss` 0x20 bytes smaller than the
+  release's (with the class members' names alone: 644, the release's size). An experiment with six
+  functions' parameters and three members gave the same, as did a build before the class members' last
+  eight names. `match_program.py` accepts up to 28 globals and 0x40 bytes as the known difference.
 
 The `.resx` entries now carry the same names as the fields, so the designer's saves no longer rename
 entries (step 4). It still re-encodes `FixSerial`'s bitmap and reorders the entries, so restore the `.resx`
@@ -743,7 +764,8 @@ with both the IDE's spelling and the References' `/FU` only 26 globals were out 
 forms (`icontainer_0` to `components`) put two more globals and 644 CRT addresses out of place, with no
 other change. So does the source's form where the IL is the same: delegates written `(this, handler)`
 instead of `(this, &Form::handler)` made `.bss` 0x40 bytes smaller, and moving the sources to
-`src\JungleFlasher\` (with the data includes beside them) moved it again, back to the release's size. So
+`src\JungleFlasher\` (with the data includes beside them) moved it again, back to the release's size.
+The readable names of parameters, locals and struct members made it 0x20 bytes smaller again. So
 the names that aren't the author's may be what is left: de4dot's names for members
 the release had obfuscated (`Form1`'s `string_22`, `menuItem_5` and so on; the `.resx` keeps the
 author's names for the forms' components, e.g. `menuItem5.Modifiers`), and our names for units (the

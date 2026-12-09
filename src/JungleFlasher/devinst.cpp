@@ -828,73 +828,73 @@ int EnumerateUsbDevices()                                                       
 int PortioWrite50(HANDLE h, int value)                          // smethod_132: IOCTL 0x222050, 1 byte
 {
 	int ok;
-	DWORD bytes;
-	ok = DeviceIoControl(h, 0x222050, &value, 1, NULL, 0, &bytes, NULL);
+	DWORD returned;
+	ok = DeviceIoControl(h, 0x222050, &value, 1, NULL, 0, &returned, NULL);
 	return ok;
 }
 
 int PortioReadByte(HANDLE h, unsigned char* data)               // smethod_133
 {
 	int ok;
-	DWORD bytes;
-	ok = DeviceIoControl(h, 0x222060, NULL, 0, data, 1, &bytes, NULL);
+	DWORD returned;
+	ok = DeviceIoControl(h, 0x222060, NULL, 0, data, 1, &returned, NULL);
 	return ok;
 }
 
 int PortioWrite58(HANDLE h, unsigned char value)                // smethod_134: IOCTL 0x222058
 {
 	int ok;
-	DWORD bytes;
-	ok = DeviceIoControl(h, 0x222058, &value, 1, NULL, 0, &bytes, NULL);
+	DWORD returned;
+	ok = DeviceIoControl(h, 0x222058, &value, 1, NULL, 0, &returned, NULL);
 	return ok;
 }
 
 int PortioWrite54(HANDLE h, int value)                          // smethod_135: IOCTL 0x222054, 1 byte
 {
 	int ok;
-	DWORD bytes;
-	ok = DeviceIoControl(h, 0x222054, &value, 1, NULL, 0, &bytes, NULL);
+	DWORD returned;
+	ok = DeviceIoControl(h, 0x222054, &value, 1, NULL, 0, &returned, NULL);
 	return ok;
 }
 
 int PortioRead64(HANDLE h, unsigned char* data)                 // smethod_136: IOCTL 0x222064
 {
 	int ok;
-	DWORD bytes;
-	ok = DeviceIoControl(h, 0x222064, NULL, 0, data, 1, &bytes, NULL);
+	DWORD returned;
+	ok = DeviceIoControl(h, 0x222064, NULL, 0, data, 1, &returned, NULL);
 	return ok;
 }
 
 int PortioWrite5C(HANDLE h, unsigned char value)                // smethod_137: IOCTL 0x22205C
 {
 	int ok;
-	DWORD bytes;
-	ok = DeviceIoControl(h, 0x22205C, &value, 1, NULL, 0, &bytes, NULL);
+	DWORD returned;
+	ok = DeviceIoControl(h, 0x22205C, &value, 1, NULL, 0, &returned, NULL);
 	return ok;
 }
 
 int PortioWrite0C(HANDLE h, unsigned char value)                // smethod_138: IOCTL 0x22200C, {13, value}
 {
 	int ok;
-	DWORD bytes;
+	DWORD returned;
 	unsigned short buffer[2];
 	buffer[0] = 0;
 	buffer[1] = 0;
 	buffer[0] = 13;
 	buffer[1] = value;
-	ok = DeviceIoControl(h, 0x22200C, buffer, 4, NULL, 0, &bytes, NULL);
+	ok = DeviceIoControl(h, 0x22200C, buffer, 4, NULL, 0, &returned, NULL);
 	return ok;
 }
 
 int PortioQuery98(HANDLE h, unsigned char* data)                // smethod_139: IOCTL 0x222098, {0x8D} in and out
 {
 	int ok;
-	DWORD bytes;
+	DWORD returned;
 	unsigned short buffer[2];
 	buffer[0] = 0;
 	buffer[1] = 0;
 	buffer[0] = 0x8D;
-	ok = DeviceIoControl(h, 0x222098, buffer, 4, buffer, 4, &bytes, NULL);
+	ok = DeviceIoControl(h, 0x222098, buffer, 4, buffer, 4, &returned, NULL);
 	if (ok)
 		*data = buffer[0];
 	return ok;
@@ -904,8 +904,8 @@ int PortioReadWord90(HANDLE h, unsigned short* data)            // smethod_140: 
 {
 	int ok;
 	unsigned short value;
-	DWORD bytes;
-	ok = DeviceIoControl(h, 0x222090, NULL, 0, &value, 2, &bytes, NULL);
+	DWORD returned;
+	ok = DeviceIoControl(h, 0x222090, NULL, 0, &value, 2, &returned, NULL);
 	if (ok)
 		*data = value;
 	return ok;
@@ -914,8 +914,8 @@ int PortioReadWord90(HANDLE h, unsigned short* data)            // smethod_140: 
 int PortioWriteWord8C(HANDLE h, unsigned short data)            // smethod_141: IOCTL 0x22208C
 {
 	int ok;
-	DWORD bytes;
+	DWORD returned;
 	unsigned short value = data;
-	ok = DeviceIoControl(h, 0x22208C, &value, 2, NULL, 0, &bytes, NULL);
+	ok = DeviceIoControl(h, 0x22208C, &value, 2, NULL, 0, &returned, NULL);
 	return ok;
 }

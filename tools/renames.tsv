@@ -1254,3 +1254,286 @@ method	Form1	axWebBrowser_0_NavigateComplete2	bannerWebBrowser_NavigateComplete2
 method	Form1	axWebBrowser_0_NewWindow3	bannerWebBrowser_NewWindow3	handler of bannerWebBrowser.NewWindow3 (named after de4dot's field name)
 method	Form1	axWebBrowser_1_NavigateError	ircWebBrowser_NavigateError	handler of ircWebBrowser.NavigateError (named after de4dot's field name)
 method	Form1	axWebBrowser_1_NewWindow3	ircWebBrowser_NewWindow3	handler of ircWebBrowser.NewWindow3 (named after de4dot's field name)
+# Parameters, locals and native struct members (tools\rename_scoped.py applies them). class is the function,
+# Class::Function or ::Function for a global one, or the struct. A local's name can only move the TypeDef of
+# a type new to its unit (DECOMPILATION.md, "Names in hash order"); match_program.py checks it.
+member	AtaChannelInfo	flag2	portType	the port type: 0 IDE, 1 SATA, 2 USB
+member	AtaChannelInfo	flag3	secondary	1 for the secondary channel (of the USB adapters: the Bad Ass)
+member	CommPortInfo	flag	available	1 once the port opened
+member	FirmwareSlot	field92C	firmwareVersion	the firmware's version label ("Stock", "iXtreme LT", "LT-Plus 3.0"...)
+member	UsbState	handle2	proHandle	the X360USB PRO's handle
+member	UsbState	handle3	badAssHandle	the X360USB Bad Ass's handle
+member	UsbState	flag12	proFound	an X360USB PRO (11D4:8333) was found
+member	UsbState	flag13	badAssFound	an X360USB Bad Ass (11D4:8337) was found
+member	PortioDriver	field0	reserved	not used
+param	Common_Barcode::ConvertBytesToText	pByte_1	data	bytes to show as text
+param	Common_Barcode::ConvertBytesToText	uint_0	length	byte count
+param	Common_Barcode::HasInvalidChars	pByte_1	data	bytes to check
+param	Common_Barcode::HasInvalidChars	uint_0	length	byte count
+param	DataBaseView::FilterByRecordId	int_1	recordId	key database record ID to filter on
+param	FixSerial::ConvertBytesToText	pByte_2	data	bytes to show as text
+param	FixSerial::ConvertBytesToText	uint_3	length	byte count
+param	FixSerial::HasInvalidChars	pByte_2	data	bytes to check
+param	FixSerial::HasInvalidChars	uint_3	length	byte count
+param	Form1::AutoLoadLtPlusFirmware	uint_0	revChecksum	CalculateRevisionChecksum of the dump (identifies the rev)
+param	Form1::AutoLoadLtPlusFirmware	uint_1	checksum	the dump's stored firmware checksum (0x3E7FC)
+param	Form1::AutoLoadStockFirmware	uint_0	revChecksum	CalculateRevisionChecksum of the dump (identifies the rev)
+param	Form1::BytesToAsciiString	pByte_0	data	bytes to convert
+param	Form1::BytesToAsciiString	uint_0	length	number of bytes
+param	Form1::BytesToHexString	pByte_0	data	bytes to format
+param	Form1::BytesToHexString	uint_0	length	number of bytes
+param	Form1::BytesToHexString	uint_1	unused	never read (callers pass 0)
+param	Form1::CalculateFirmwareChecksum	pByte_0	image	the 256 KB firmware image summed
+param	Form1::CalculateRevisionChecksum	pByte_0	image	the 256 KB firmware image summed
+param	Form1::ComputeSlimAuthMac	pByte_0	message	16-byte block the MAC is computed over
+param	Form1::ComputeSlimAuthMac	pByte_1	keys	the two 16-byte AES keys, back to back
+param	Form1::ComputeSlimAuthMac	pByte_2	mac	receives the 16-byte MAC
+param	Form1::ComputeSlimUnlockPassword	pByte_0	password	receives the 16-byte unlock password
+param	Form1::ComputeSlimUnlockPasswordD5S	pByte_0	password	receives the 16-byte unlock password
+param	Form1::DecodeLtuKey	pByte_0	src	encoded key in the image
+param	Form1::DecodeLtuKey	pByte_1	dest	receives the decoded key
+param	Form1::DecryptHitachiFirmware	int_16	length	byte count (multiple of 4)
+param	Form1::DecryptHitachiFirmware	pByte_0	src	encrypted firmware image
+param	Form1::DecryptHitachiFirmware	pByte_1	dest	decrypted output buffer
+param	Form1::DecryptKeySector0225	int_16	slot	slot whose key sector is decrypted
+param	Form1::DecryptKeySector0401	int_16	slot	slot whose key sector is decrypted
+param	Form1::DecryptKeySector1071	int_16	slot	slot whose key sector is decrypted
+param	Form1::DeriveAndLogNewDriveKey	pByte_0	baseKey	16-byte key the derivation starts from
+param	Form1::DeriveAndLogNewDriveKey	pByte_1	seed	16-byte block whose bits feed the counter (shifted in place)
+param	Form1::DeriveSlimSessionKey	pByte_0	baseKey	16-byte key the derivation starts from
+param	Form1::DeriveSlimSessionKey	pByte_1	seed	16-byte block whose bits feed the counter (shifted in place)
+param	Form1::DeriveSlimSessionKey	pByte_2	derived	receives the derived 16-byte key
+param	Form1::DisableWindowsDriveLetter	string_25	driveRoot	the drive's root, e.g. "E:\", its letter first
+param	Form1::DumpHitachiFlash	uint_0	start	first block to dump (as in the variants it calls)
+param	Form1::DumpHitachiFlash	uint_1	count	number of blocks
+param	Form1::DumpHitachiFlash	uint_2	size	bytes per block
+param	Form1::DumpHitachiFlash	uint_3	dotEvery	log a progress dot every N blocks
+param	Form1::DumpSlimFlashBanks	pByte_0	sector	the stock 0x3E000 sector copied into the dump
+param	Form1::EncodeLtuKey	pByte_0	src	plain key
+param	Form1::EncodeLtuKey	pByte_1	dest	receives the encoded key
+param	Form1::EncryptHitachiFirmware	int_16	length	byte count (multiple of 4)
+param	Form1::EncryptHitachiFirmware	pByte_0	src	plain firmware image
+param	Form1::EncryptHitachiFirmware	pByte_1	dest	encrypted output buffer
+param	Form1::EraseParallelFlashBank	int_16	bank	flash bank to erase (address bits 16+)
+param	Form1::FindAllSectorDiffs	pByte_0	dump	the drive's dump (slot 2)
+param	Form1::FindAllSectorDiffs	pByte_1	target	the firmware to flash (slot 1)
+param	Form1::FindAllSectorDiffs	pInt_0	sectors	gets the differing sectors' 0x9000xxxx addresses
+param	Form1::FindFreeFlashSectorDiffs	pByte_0	dump	the drive's dump (slot 2)
+param	Form1::FindFreeFlashSectorDiffs	pByte_1	target	the firmware to flash (slot 1)
+param	Form1::FindFreeFlashSectorDiffs	pInt_0	sectors	gets the differing sectors' 0x9000xxxx addresses
+param	Form1::FindLtPlusSectorDiffs	pByte_0	dump	the drive's dump (slot 2)
+param	Form1::FindLtPlusSectorDiffs	pByte_1	target	the firmware to flash (slot 1)
+param	Form1::FindLtPlusSectorDiffs	pInt_0	sectors	gets the differing sectors' 0x9000xxxx addresses
+param	Form1::FindRestoreSectorDiffs	pByte_0	dump	the drive's dump (slot 2)
+param	Form1::FindRestoreSectorDiffs	pByte_1	target	the firmware to flash (slot 1)
+param	Form1::FindRestoreSectorDiffs	pInt_0	sectors	gets the differing sectors' 0x9000xxxx addresses
+param	Form1::FlashHitachiSector	pByte_0	image	encrypted firmware image (as in the variants it calls)
+param	Form1::FlashHitachiSector	uint_0	addr	flash address of the sector
+param	Form1::FlashHitachiSector	uint_1	len	sector length in bytes
+param	Form1::FormatAsciiText	pByte_0	data	bytes to show as text
+param	Form1::FormatAsciiText	uint_0	length	byte count
+param	Form1::FormatAsciiText28	pByte_0	data	28 bytes to show as text
+param	Form1::FormatAsciiText32	pByte_0	data	32 bytes to show as text
+param	Form1::FormatHexDump	pByte_0	data	bytes to dump
+param	Form1::FormatHexDump	uint_0	length	byte count (reused for the last line's padding)
+param	Form1::FormatHexDump	uint_1	offset	offset shown for the first byte in the address column
+param	Form1::FormatHexString	pByte_0	data	bytes to format
+param	Form1::FormatHexString	uint_0	length	byte count
+param	Form1::FormatHexString	uint_1	offset	unused, as FormatHexDump's offset
+param	Form1::GetOrAddKeyDatabaseIndex	string_25	keyText	the DVD key as hex text (the key list's value name)
+param	Form1::HandleCk3cpMenuButton	uint_0	button	the CK3-CP button pressed (1 to 4, from ReadCk3cpButtons)
+param	Form1::IdentifyFlashChip	uint_0	flashId	flash ID: manufacturer in bits 8-15, device in bits 0-7
+param	Form1::IdentifyHitachiFirmware	int_16	slot	firmware slot
+param	Form1::LoadFirmwareBuffer	int_16	slot	firmware slot (5: slot 0 without auto-load)
+param	Form1::LoadFirmwareBuffer	pByte_0	data	the 0x40000-byte firmware image to load
+param	Form1::LoadFirmwareBuffer	string_25	firmwarePath	path to record for the image (may be empty)
+param	Form1::LoadFirmwareFile	int_16	slot	firmware slot (5: slot 0 without auto-load)
+param	Form1::LoadFirmwareFile	string_25	firmwarePath	path of the firmware file to load
+param	Form1::MatchSlimDriveHashes	pByte_0	driveHashes	the 256 bytes of hash pages read from the drive
+param	Form1::OpenSourceFirmwareFile	int_16	slot	slot to load into, passed to LoadFirmwareFile (5: source, without the target load)
+param	Form1::ParseFirmwareImage	int_16	slot	firmware slot
+param	Form1::ParseHexValue	int_16	length	size of the value in bytes
+param	Form1::ParseHexValue	pSbyte_0	hex	hex digit string to parse
+param	Form1::ParseHexValue	pVoid_3	dest	receives the parsed value
+param	Form1::PermuteByteBits	byte_0	value	byte whose bits are permuted
+param	Form1::PermuteByteBits	pInt_0	perm	bit permutation table (8 entries)
+param	Form1::PermuteWordBits	pInt_0	perm	bit permutation table (32 entries)
+param	Form1::PermuteWordBits	uint_0	value	word whose bits are permuted
+param	Form1::ReadFirmwareImageFile	int_16	slot	slot whose image receives the file
+param	Form1::ReadFirmwareImageFile	pSbyte_0	path	path of the firmware file to read
+param	Form1::ReadX360UsbReg16	pByte_0	value	receives the register's 2 bytes
+param	Form1::ReadX360UsbReg16	sbyte_0	reg	register number
+param	Form1::ReportGenuineFirmware	string_25	hash	MD5 hash of the loaded firmware file
+param	Form1::ReportHitachiRevision	uint_0	revChecksum	CalculateRevisionChecksum of the dump (identifies the rev)
+param	Form1::SaveAndLoadHitachiDump	int_16	slot	firmware slot the dump is loaded into (0 source, 1 target)
+param	Form1::SaveKeyDatabaseEntry	int_16	job	key database record number
+param	Form1::SectorDiffers	pByte_0	dump	first image compared (the dump)
+param	Form1::SectorDiffers	pByte_1	target	second image compared (the target)
+param	Form1::SectorDiffers	uint_0	offset	the sector's offset in both images
+param	Form1::SelectHitachiRevisionRadio	uint_0	revChecksum	CalculateRevisionChecksum of the dump (identifies the rev)
+param	Form1::SendX360UsbCommand	byte_0	command	command code, mapped to the packet's first byte
+param	Form1::ShiftBlockLeftOneBit	pByte_0	block	the 16-byte block shifted in place
+param	Form1::UsbExecPhatSpiCommand	byte_0	ready	ready status (0x72/0x73), echoed in the reply
+param	Form1::UsbExecPhatSpiCommand	byte_1	features	features register (as ExecPhatSpiCommand)
+param	Form1::UsbExecPhatSpiCommand	byte_2	count	sector count register (as ExecPhatSpiCommand)
+param	Form1::UsbExecPhatSpiCommand	byte_3	mid	LBA mid register (as ExecPhatSpiCommand)
+param	Form1::UsbExecPhatSpiCommand	byte_4	high	LBA high register (as ExecPhatSpiCommand)
+param	Form1::UsbExecSlim2SpiCommand	byte_0	ready	ready status (0x72), echoed in the reply
+param	Form1::UsbExecSlim2SpiCommand	byte_1	features	features register (as ExecSlim2SpiCommand)
+param	Form1::UsbExecSlim2SpiCommand	byte_2	count	sector count register (as ExecSlim2SpiCommand)
+param	Form1::UsbExecSlim2SpiCommand	byte_3	mid	LBA mid register (as ExecSlim2SpiCommand)
+param	Form1::UsbExecSlim2SpiCommand	byte_4	high	LBA high register (as ExecSlim2SpiCommand)
+param	Form1::UsbExecSlimSpiCommand	byte_0	ready	ready status (0x72), echoed in the reply
+param	Form1::UsbExecSlimSpiCommand	byte_1	features	features register (as ExecSlimSpiCommand)
+param	Form1::UsbExecSlimSpiCommand	byte_2	count	sector count register (as ExecSlimSpiCommand)
+param	Form1::UsbExecSlimSpiCommand	byte_3	mid	LBA mid register (as ExecSlimSpiCommand)
+param	Form1::UsbExecSlimSpiCommand	byte_4	high	LBA high register (as ExecSlimSpiCommand)
+param	Form1::UsbReadParallelFlashBytes	byte_0	bank	flash bank (64 KB)
+param	Form1::UsbReadParallelFlashBytes	byte_1	page	256-byte page in the bank
+param	Form1::UsbReadParallelFlashBytes	byte_2	offset	offset in the page
+param	Form1::UsbReadParallelFlashBytes	byte_3	length	byte count to read (56 or 32)
+param	Form1::UsbReadParallelFlashBytes	pByte_0	data	buffer the bytes are read into
+param	Form1::UsbReadPhatVendorBytes	byte_0	ready	ready status (0x72/0x73), echoed in the reply
+param	Form1::UsbReadPhatVendorBytes	byte_1	length	byte count to read
+param	Form1::UsbReadPhatVendorBytes	pByte_0	data	buffer the bytes are read into
+param	Form1::UsbReadPhatVendorBytes	ushort_0	addr	vendor register address
+param	Form1::UsbReadSlim2VendorBytes	byte_0	ready	ready status (0x72), echoed in the reply
+param	Form1::UsbReadSlim2VendorBytes	byte_1	length	byte count to read
+param	Form1::UsbReadSlim2VendorBytes	pByte_0	data	buffer the bytes are read into
+param	Form1::UsbReadSlim2VendorBytes	ushort_0	addr	vendor register address
+param	Form1::UsbReadSlimVendorBytes	byte_0	ready	ready status (0x72), echoed in the reply
+param	Form1::UsbReadSlimVendorBytes	byte_1	length	byte count to read
+param	Form1::UsbReadSlimVendorBytes	pByte_0	data	buffer the bytes are read into
+param	Form1::UsbReadSlimVendorBytes	ushort_0	addr	vendor register address
+param	Form1::UsbWriteParallelFlashBytes	byte_0	bank	flash bank (64 KB)
+param	Form1::UsbWriteParallelFlashBytes	byte_1	page	256-byte page in the bank
+param	Form1::UsbWriteParallelFlashBytes	byte_2	offset	offset in the page
+param	Form1::UsbWriteParallelFlashBytes	byte_3	length	byte count to write (56 or 32)
+param	Form1::UsbWriteParallelFlashBytes	pByte_0	data	bytes to write
+param	Form1::UsbWritePhatVendorBytes	byte_0	ready	ready status (0x72/0x73), echoed in the reply
+param	Form1::UsbWritePhatVendorBytes	byte_1	length	byte count to write
+param	Form1::UsbWritePhatVendorBytes	pByte_0	data	bytes to write
+param	Form1::UsbWritePhatVendorBytes	ushort_0	addr	vendor register address
+param	Form1::UsbWriteSlim2VendorBytes	byte_0	ready	ready status (0x72), echoed in the reply
+param	Form1::UsbWriteSlim2VendorBytes	byte_1	length	byte count to write
+param	Form1::UsbWriteSlim2VendorBytes	pByte_0	data	bytes to write
+param	Form1::UsbWriteSlim2VendorBytes	ushort_0	addr	vendor register address
+param	Form1::UsbWriteSlimVendorBytes	byte_0	ready	ready status (0x72), echoed in the reply
+param	Form1::UsbWriteSlimVendorBytes	byte_1	length	byte count to write
+param	Form1::UsbWriteSlimVendorBytes	pByte_0	data	bytes to write
+param	Form1::UsbWriteSlimVendorBytes	ushort_0	addr	vendor register address
+param	Form1::VerifyDriveKey	pByte_0	key	the 16-byte DVD key to verify (as in VerifyPhatDriveKey/VerifySlimDriveKey)
+param	Form1::VerifyDriveKeyWithNforceOption	pByte_0	driveKey	the 16-byte DVD key to verify (key is taken by the RegistryKey local)
+param	Form1::WriteParallelFlashBank	int_16	bank	flash bank to write (address bits 16+)
+param	Form1::WriteSlimSpiSector3E000	pByte_0	sector	the 0x1000-byte sector written at 0x3E000
+param	Form1::WriteX360UsbReg16	sbyte_0	reg	register number
+param	Form1::WriteX360UsbReg16	ushort_0	value	16-bit value to write
+param	Form1::bannerWebBrowser_NavigateComplete2	object_0	sender	event sender
+param	Form1::bannerWebBrowser_NavigateError	object_0	sender	event sender
+param	Form1::bannerWebBrowser_NewWindow3	object_0	sender	event sender
+param	Form1::ircWebBrowser_NavigateError	object_0	sender	event sender
+param	Form1::ircWebBrowser_NewWindow3	object_0	sender	event sender
+param	FreeKey::FormatAsciiText	pByte_6	data	bytes shown as text (upper-cased in place)
+param	FreeKey::FormatAsciiText	uint_0	length	byte count
+param	FreeKey::FormatHexText	pByte_6	data	bytes shown as hex
+param	FreeKey::FormatHexText	uint_0	length	byte count
+param	FreeKey::FormatHexText	uint_1	offset	unused (FormatHexDump's start address)
+param	FreeKey::HasInvalidChars	pByte_6	data	the characters checked
+param	FreeKey::HasInvalidChars	uint_0	length	byte count
+param	FreeKey::ParseHexString	int_0	length	size of data in bytes
+param	FreeKey::ParseHexString	pSbyte_0	hex	the hex digits to parse
+param	FreeKey::ParseHexString	pVoid_0	dest	buffer the parsed bytes go into
+local	::GetWinfordIoProblem	result	found	SetupDiEnumDeviceInfo's result: a device was found
+local	::InPciData	bytes	returned	DeviceIoControl's bytes returned (returned elsewhere)
+local	::InPortByte	bytes	returned	DeviceIoControl's bytes returned (returned elsewhere)
+local	::InPortWord	bytes	returned	DeviceIoControl's bytes returned (returned elsewhere)
+local	::OutPciAddress	bytes	returned	DeviceIoControl's bytes returned (returned elsewhere)
+local	::OutPortByte	bytes	returned	DeviceIoControl's bytes returned (returned elsewhere)
+local	::OutPortWord	bytes	returned	DeviceIoControl's bytes returned (returned elsewhere)
+local	::PortioQuery98	bytes	returned	DeviceIoControl's bytes returned (returned elsewhere)
+local	::PortioRead64	bytes	returned	DeviceIoControl's bytes returned (returned elsewhere)
+local	::PortioReadByte	bytes	returned	DeviceIoControl's bytes returned (returned elsewhere)
+local	::PortioReadWord90	bytes	returned	DeviceIoControl's bytes returned (returned elsewhere)
+local	::PortioWrite0C	bytes	returned	DeviceIoControl's bytes returned (returned elsewhere)
+local	::PortioWrite50	bytes	returned	DeviceIoControl's bytes returned (returned elsewhere)
+local	::PortioWrite54	bytes	returned	DeviceIoControl's bytes returned (returned elsewhere)
+local	::PortioWrite58	bytes	returned	DeviceIoControl's bytes returned (returned elsewhere)
+local	::PortioWrite5C	bytes	returned	DeviceIoControl's bytes returned (returned elsewhere)
+local	::PortioWriteWord8C	bytes	returned	DeviceIoControl's bytes returned (returned elsewhere)
+local	Common_Barcode::ApplyCoverBarcode	text	input	the barcode as typed in the text box
+local	DumpFile::DumpFile_Load	result	answer	the Yes/No answer to the warning box
+local	FixSerial::ApplyCoverBarcode	text	input	the cover barcode as typed in the text box
+local	FixSerial::ApplyHardwareRevision	text	input	the revision as typed in the text box
+local	FixSerial::ApplyLaserBarcode	text	input	the laser barcode as typed in the text box
+local	FixSerial::ApplyPcbBarcodeLine1	text	input	the PCB line as typed in the text box
+local	FixSerial::ApplyPcbBarcodeLine2	text	input	the PCB line as typed in the text box
+local	Form1::ApplyTargetInfoToImage	ptr	img	the target slot's (1) firmware image
+local	Form1::AutoFlashBenq	result	answer	the user's answer to the erase-and-flash message box
+local	Form1::AutoFlashLiteOnPhat	result	answer	the user's answer to the erase-and-flash message box
+local	Form1::AutoFlashSamsung	result	answer	the user's answer to the erase-and-flash message box
+local	Form1::AutoLoadLtPlusTarget	result	answer	the user's answer to the auto-load message box
+local	Form1::CheckDriveLetterConflict	result	answer	the user's answer to the disable-letter message box
+local	Form1::CheckSourceSerialInfo	result	answer	the user's answer to the message box
+local	Form1::ClearComDeviceStatusLater	text	status	the kit status text before the wait, compared after it
+local	Form1::CreateDummyFromKeyDb	result	answer	the user's answer to the try-all-keys message box
+local	Form1::DeriveAndLogNewDriveKey	b	bit	seed's top bit ORed into the counter's last byte
+local	Form1::DeriveSlimSessionKey	b	bit	seed's top bit ORed into the counter's last byte
+local	Form1::DumpHitachiFlashRamPokePortIo	data8	modeData	8-byte MODE SELECT(10) parameter list (execute mode on/off); data is taken
+local	Form1::DumpHitachiFlashRamPokeWinApi	data8	modeData	8-byte MODE SELECT(10) parameter list (execute mode on); data is taken
+local	Form1::EraseFlashByStatus	result	answer	the Yes/No answer to the erase prompt
+local	Form1::EraseFlashByStatus	text	hex	the port status as "0x.." text (hex in its siblings)
+local	Form1::EraseFlashSlim	result	answer	the Yes/No answer to the erase prompt
+local	Form1::EraseFlashSlim2	result	answer	the Yes/No answer to the erase prompt
+local	Form1::ExtractSlimKey	result	answer	the user's answer to the message boxes
+local	Form1::FindFreeFlashSectorDiffs	result	answer	the Yes/No answer to the key-sector prompt
+local	Form1::FlashHitachiSectorRamPokePortIo	data8	modeData	8-byte MODE SELECT(10) parameter list (execute mode on)
+local	Form1::FlashHitachiSectorRamPokeWinApi	data8	modeData	8-byte MODE SELECT(10) parameter list (execute mode on)
+local	Form1::FormatHexDump	text	dump	the hex dump it builds
+local	Form1::GetOrAddKeyDatabaseIndex	result	answer	the Yes/No answer to the barcode question (job is returned)
+local	Form1::HandleCk3cpMenuButton	num	level	backlight or contrast level being stepped (0 to 100)
+local	Form1::IdentifyDriveForKeyDbDummy	result	answer	the user's answer to the common-barcode message box
+local	Form1::IdentifyFlashChip	tmp	hex	hex text of one ID byte
+local	Form1::ImportKeyDatabaseCsv	num	countText	the key count token from the CSV's first line
+local	Form1::ListCdDvdDrives	text	failMsg	"Inquiry failed to drive N" message (never shown)
+local	Form1::ListCdDvdDrives	text2	error	the caught exception's message (unused)
+local	Form1::PromptUnlockSlimSpi	result	answer	the Yes/No answer to the resend-clear prompt
+local	Form1::ReadAndSaveSerialBlock	b	rev2	second 2 bytes of the H/W revision (serial+76; a is the first, serial+40)
+local	Form1::ReadParallelFlashChip	v1	value	the flash byte read (kept if the re-read agrees)
+local	Form1::ReadParallelFlashChip	v2	check	the same byte read again to verify
+local	Form1::RefreshCdDvdDriveList	text	failMsg	"Inquiry failed to drive N" message (never shown)
+local	Form1::RefreshCdDvdDriveList	text2	error	the caught exception's message (unused)
+local	Form1::RepairSamsungKeySector	result	answer	the user's answer to the revert-key message box
+local	Form1::ResolveEmbeddedAssembly	buffer2	data	Interop.SHDocVw.dll's bytes (buffer holds AxInterop's)
+local	Form1::RunHitachiOperation	result	answer	the answer to the Yes/No prompts
+local	Form1::SaveTargetFirmware	result	answer	the user's answer to the save-encrypted-copy message box
+local	Form1::ScanForHitachiDrive	text	failMsg	"Inquiry failed to drive N" message (never shown)
+local	Form1::ScanForHitachiDrive	text2	error	the caught exception's message (unused)
+local	Form1::ScanVendorIntroCodes	result	answer	the user's answer (or 6, Yes, when the COM device power-cycles)
+local	Form1::SendBasicVendorIntro	result	answer	the user's answer to the resend message box
+local	Form1::SendHitachiModeBAndInquiry	result	answer	the OK/Cancel answer to the mode-B prompt
+local	Form1::SendIntroDeviceIdSlim	result	answer	the user's answer (or 6, Yes, when the COM device power-cycles)
+local	Form1::SendIntroDeviceIdSlim2	result	answer	the user's answer (or 6, Yes, when the COM device power-cycles)
+local	Form1::SendLiteOnErase	result	answer	the user's answer to the warning message boxes
+local	Form1::SendPhatKeyVendorIntro	result	answer	the user's answer to the resend message box
+local	Form1::SendVendorIntroAndDeviceId	result	answer	the user's answer (or 6, Yes, when the COM device power-cycles)
+local	Form1::ShowKreonTargetInfo	s1	osigText	empty prefix for the osig label
+local	Form1::ShowKreonTargetInfo	s2	pathText	empty prefix for the path box
+local	Form1::ShowKreonTargetInfo	s3	modelText	empty prefix for the model label
+local	Form1::ShowKreonTargetInfo	s4	revText	empty prefix for the revision label
+local	Form1::ShowSourceFirmwareInfo	text	offsetText	empty prefix for the key offset (and path) labels, as keyText, osigText
+local	Form1::ShowSourceKreonInfo	s1	osigText	empty prefix for the osig label
+local	Form1::ShowSourceKreonInfo	s2	pathText	empty prefix for the path box
+local	Form1::ShowSourceKreonInfo	s3	modelText	empty prefix for the model label
+local	Form1::ShowSourceKreonInfo	s4	revText	empty prefix for the revision label
+local	Form1::ShowTargetFirmwareInfo	text	offsetText	empty prefix for the key offset (and path) labels, as keyText, osigText
+local	Form1::ToggleSpiLock	result	answer	the answer to the lock / resend prompts
+local	Form1::ToggleSpiLockSlim	result	answer	the answer to the lock / resend prompts
+local	Form1::UnlockSamsungDrive	result	answer	the user's answer to the proceed message box
+local	Form1::UnlockSlim2Drive	text	unused	set to empty and never read (leftover of ExtractSlimKey's keyText)
+local	Form1::UnlockSlimDrive	text	unused	set to empty and never read (leftover of ExtractSlimKey's keyText)
+local	Form1::WriteFlashByStatus	result	answer	the Yes/No answer to the not-spoofed prompt
+local	Form1::WriteSlim2Firmware	result	answer	the Yes/No answer to the not-spoofed prompt
+local	Form1::WriteSlim2Firmware	text	status	the port status as "0x.." text (status in its siblings)
+local	Form1::WriteSlimFirmware	result	answer	the Yes/No answer to the not-spoofed prompt
+local	Form1::usModeBButton_Click	result	answer	the OK/Cancel answer to the USmodeB prompt
+local	Job_history::Job_history_Load	num	record	the key's record number as text (JF_KeyDB subkey)
