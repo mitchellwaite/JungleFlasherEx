@@ -1,7 +1,7 @@
 #pragma once
 // JungleFlasher's FreeKey (reference: ns0.FreeKey), laid out as the VS .NET 2003 designer writes a form: the whole
 // class in this header, its methods defined in the class body in the reference's method order. Generated
-// by tools/gen_class.py --all; a stub (calls PilotStub()) is replaced by the method when it is written.
+// by tools/gen_class.py --all.
 
 #using <mscorlib.dll>
 #using <System.dll>
@@ -10,7 +10,10 @@
 #using <System.Windows.Forms.dll>
 #using <System.Xml.dll>
 
-void PilotStub();
+// The CBT hook procedure of its message boxes (hook_spoof.cpp) and their HHOOK. The HHOOK is static: each unit
+// that includes this header has its own, pGstruct14_12 (Form1.cpp's copy) and pGstruct14_13 (FreeKey.cpp's, unused).
+LRESULT CALLBACK CBTProcSpoof(int nCode, WPARAM wParam, LPARAM lParam);
+static HHOOK hFreeKeyHook;
 
 namespace JungleFlasher
 {

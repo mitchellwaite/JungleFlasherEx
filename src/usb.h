@@ -58,8 +58,9 @@ struct usb_bus {
 	struct usb_device *root_dev;
 };
 
-struct usb_dev_handle;
-typedef struct usb_dev_handle usb_dev_handle;
+// An opaque handle. The release's signatures have void** where usb_dev_handle* is used, so JungleFlasher's
+// usb.h made it a void*, not an incomplete struct as libusb-win32's own header does.
+typedef void* usb_dev_handle;
 
 #include <poppack.h>
 

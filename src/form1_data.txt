@@ -1,47 +1,57 @@
 # Form1's initialized data globals: <reference field>=<our name>, for tools/gen_globals.py, which writes their
 # definitions with the reference's bytes to work/src_gen/form1_data.inc (JungleFlasher's data, git-ignored):
 #   work\venv\Scripts\python.exe tools\gen_globals.py work\ref\JungleFlasher.exe work\il\jf.il work\src_gen\form1_data.inc @src\form1_data.txt
-# Each needs an extern in src/Form1.h.
+# Each used one needs an extern in src/Form1.h.
+#
+# A name's _<tag> suffix (inq0272_x, hitachiUnlock47_q) has no meaning: the compiler emits a unit's defined
+# globals (their Field rows and .bss addresses) in the order of a hash of their names, so each name is the
+# readable one plus, where needed, the shortest tag that puts it in the release's place (docs/DECOMPILATION.md,
+# "Globals in hash order").
 
 # The GDR3120L (Hitachi) code JungleFlasher uploads to drive RAM, and the RAM pokes
-struct45_3=hitachiRead32 struct45_1=hitachiRead36 struct45_4=hitachiRead47 struct45_2=hitachiRead59 struct45_0=hitachiRead79
-struct52_2=hitachiUnlockUnused struct52_1=hitachiUnlock59 struct52_0=hitachiUnlock47
-struct54_0=hitachiFlashHeader struct44_0=hitachiFlashCode1 struct57_0=hitachiFlashCode2
+struct45_3=hitachiRead32_n struct45_1=hitachiRead36_i struct45_4=hitachiRead47_p struct45_2=hitachiRead59_w struct45_0=hitachiRead79
+struct52_2=hitachiUnlockUnused_s struct52_1=hitachiUnlock59_a struct52_0=hitachiUnlock47_q
+struct54_0=hitachiFlashHeader_v struct44_0=hitachiFlashCode1_y struct57_0=hitachiFlashCode2_ei
 # The portio drivers (method_2) and the BenQ unlock blocks (method_186)
-struct50_0=portio32Sys struct53_0=portio64Sys struct51_0=benqMagicKeys
+struct50_0=portio32Sys_al struct53_0=portio64Sys_bk struct51_0=benqMagicKeys_tr
 # Lite-On flash sector 0x3E000: the blocks written at its +0x800 (method_212, method_213), the XOR pads for its
 # bytes 0x600-0xC1F and 0x810-0x85F (method_212), and the flash test pattern written at image+0x3F030 (method_364)
-struct59_0=sector3EBlock0 struct59_1=sector3EBlock1 struct61_0=xorPad600 struct31_0=xorPad810
-struct34_1=flashTestPattern
+struct59_0=sector3EBlock0 struct59_1=sector3EBlock1_y struct61_0=xorPad600_fw struct31_0=xorPad810_ou
+struct34_1=flashTestPattern_iw
 # The XOR masks that turn the DG-16D5S blocks at image+0xF400, +0x1F200 and +0x2F200 into the LTU2 layout at
 # +0x2D900, +0x2E4F3 and +0x2F2E7, and back (method_46, menuItem_37_Click)
-struct58_0=ltu2Xor1 struct56_0=ltu2Xor2 struct49_0=ltu2Xor3
+struct58_0=ltu2Xor1 struct56_0=ltu2Xor2_b struct49_0=ltu2Xor3_j
 # INQUIRY templates (96 bytes) (method_31 and others)
-struct29_0=inq0272 struct29_1=inqGdr0046 struct29_2=inqGdr0040 struct29_3=inqGdr0078 struct29_4=liteonInq1071
-struct29_5=inq9345 struct29_6=inq1532 struct29_7=inq0401 struct29_8=inqMs25 struct29_9=inqDl10n0500
-struct29_10=inqGdr0059 struct29_11=inqMs28 struct29_12=liteonInq1175 struct29_13=liteonInq0251
-struct29_14=liteonInq1532 struct29_15=inqGdr0036 struct29_16=inqDl10n0502 struct29_17=liteonInq9302
-struct29_18=liteonInq0225 struct29_19=inq1071 struct29_20=liteonInq9504 struct29_21=inqGdr0079
-struct29_22=liteonInq0401 struct29_23=liteonInq0272 struct29_24=inq0251 struct29_25=inqVad6038
-struct29_26=liteonInq8505 struct29_27=inqGdr0058 struct29_28=inq1175 struct29_29=inqGdr0047
-struct29_30=inq8385 struct29_31=inq9504 struct29_32=liteonInq7491 struct29_33=inq0225 struct29_34=inqSata6243
-struct29_35=inq7485 struct29_36=inqGdr0032
+struct29_0=inq0272_x struct29_1=inqGdr0046_j struct29_2=inqGdr0040_b struct29_3=inqGdr0078_m struct29_4=liteonInq1071_dz
+struct29_5=inq9345 struct29_6=inq1532_c struct29_7=inq0401_f struct29_8=inqMs25_dp struct29_9=inqDl10n0500_as
+struct29_10=inqGdr0059 struct29_11=inqMs28_de struct29_12=liteonInq1175_f struct29_13=liteonInq0251_n
+struct29_14=liteonInq1532_d struct29_15=inqGdr0036_ay struct29_16=inqDl10n0502 struct29_17=liteonInq9302
+struct29_18=liteonInq0225_d struct29_19=inq1071 struct29_20=liteonInq9504_d struct29_21=inqGdr0079_ah
+struct29_22=liteonInq0401 struct29_23=liteonInq0272_ag struct29_24=inq0251_cf struct29_25=inqVad6038_an
+struct29_26=liteonInq8505_r struct29_27=inqGdr0058_bm struct29_28=inq1175_am struct29_29=inqGdr0047_t
+struct29_30=inq8385_cd struct29_31=inq9504_w struct29_32=liteonInq7491_u struct29_33=inq0225_m struct29_34=inqSata6243_l
+struct29_35=inq7485_l struct29_36=inqGdr0032_ev
 # IDENTIFY templates (180 bytes) (method_31 and others)
-struct46_0=idMs25 struct46_1=idMs28 struct46_2=id0225 struct46_3=id8385 struct46_4=idDl10n0500
-struct46_5=id7485 struct46_6=id0401 struct46_7=idGdr0058 struct46_8=idDl10n0502 struct46_9=idVad6038
-struct46_10=idGdr0047 struct46_11=idGdr0079 struct46_12=idGdr0078 struct46_13=id0272 struct46_14=id0251
-struct46_15=id9504 struct46_16=id1071 struct46_17=idGdr0036 struct46_18=id1175 struct46_19=idGdr0059
-struct46_20=idGdr0040 struct46_21=id1532 struct46_22=idSata6243 struct46_23=idGdr0032 struct46_24=id9345
-struct46_25=idGdr0046
+struct46_0=idMs25_ks struct46_1=idMs28_r struct46_2=id0225_fy struct46_3=id8385_o struct46_4=idDl10n0500_h
+struct46_5=id7485_aa struct46_6=id0401 struct46_7=idGdr0058_aj struct46_8=idDl10n0502_b struct46_9=idVad6038_n
+struct46_10=idGdr0047_k struct46_11=idGdr0079_m struct46_12=idGdr0078_i struct46_13=id0272 struct46_14=id0251_ql
+struct46_15=id9504_gy struct46_16=id1071_aw struct46_17=idGdr0036_w struct46_18=id1175_bq struct46_19=idGdr0059_r
+struct46_20=idGdr0040_is struct46_21=id1532_bg struct46_22=idSata6243_by struct46_23=idGdr0032_j struct46_24=id9345_hw
+struct46_25=idGdr0046_fl
 # Lite-On firmware fingerprints at image+0x14000/0x14100 (256 bytes) (method_31 and others)
-struct43_0=ltu2Sig1071 struct43_1=fwSig0272 struct43_2=ltu2Sig1175 struct43_3=ltuSig1071
-struct43_4=ltu2Sig0401 struct43_5=ltuSig0401 struct43_6=ltu2Sig0272 struct43_7=fwSig8385b
-struct43_8=fwSig9504 struct43_9=fwSig0401 struct43_10=ltu2Sig1532 struct43_11=ltuSig1175
-struct43_12=ltuSigDl10n struct43_13=fwSig9302 struct43_14=fwSig9302b struct43_15=fwSig0251
-struct43_16=fwSig7485 struct43_17=ltu2Sig0225 struct43_18=fwSig1071 struct43_19=ltuSig0225
-struct43_20=fwSig0225 struct43_22=fwSig9345 struct43_23=ltuSig1532 struct43_24=fwSig8385
+struct43_0=ltu2Sig1071_q struct43_1=fwSig0272_dg struct43_2=ltu2Sig1175_d struct43_3=ltuSig1071_bl
+struct43_4=ltu2Sig0401_et struct43_5=ltuSig0401_z struct43_6=ltu2Sig0272_dn struct43_7=fwSig8385b_sm
+struct43_8=fwSig9504_c struct43_9=fwSig0401_v struct43_10=ltu2Sig1532_o struct43_11=ltuSig1175_kb
+struct43_12=ltuSigDl10n struct43_13=fwSig9302 struct43_14=fwSig9302b_am struct43_15=fwSig0251_bd
+struct43_16=fwSig7485_fb struct43_17=ltu2Sig0225_bk struct43_18=fwSig1071_je struct43_19=ltuSig0225_bn
+struct43_20=fwSig0225 struct43_22=fwSig9345_a struct43_23=ltuSig1532_dh struct43_24=fwSig8385_ms
 # the spoof blocks written at image+0x13E00 (276 bytes) (method_31 and others)
-struct47_0=spoofGdr0036 struct47_1=spoofSata6243 struct47_2=spoofGdr0032 struct47_3=spoofGdr0047
-struct47_4=spoofGdr0046 struct47_5=spoofVad6038 struct47_6=spoofMs28 struct47_7=spoofBlockLt
-struct47_8=spoofMs25 struct47_9=spoofGdr0078 struct47_10=spoofGdr0040 struct47_11=spoofGdr0059
-struct47_12=spoofGdr0058 struct47_13=spoofGdr0079
+struct47_0=spoofGdr0036_x struct47_1=spoofSata6243_fp struct47_2=spoofGdr0032_f struct47_3=spoofGdr0047_u
+struct47_4=spoofGdr0046_rt struct47_5=spoofVad6038_qw struct47_6=spoofMs28 struct47_7=spoofBlockLt_q
+struct47_8=spoofMs25_bz struct47_9=spoofGdr0078_k struct47_10=spoofGdr0040_w struct47_11=spoofGdr0059_f
+struct47_12=spoofGdr0058_bs struct47_13=spoofGdr0079_y
+# Never used, but defined in the release's Form1 unit (its Field rows and .data): a 14- and a 32-byte block among
+# the GDR3120L data, a 64-, 20-, 16- and 2-byte block, 48 't's (like flashTestPattern), "iXtreme v1.50-12x"
+# (17 bytes, no terminator), and a Lite-On fingerprint like the ltuSig ones
+struct48_0=unused14_b struct55_0=unused32_i struct4_0=unused64_g struct42_0=unused20 struct28_0=unused16_h
+struct60_0=unused2_ad struct34_0=flashFillPattern_bs struct17_0=ixtremeVersion_e struct43_21=ltuSigUnused_aj

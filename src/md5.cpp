@@ -2,6 +2,8 @@
 // Derived from the RSA Data Security, Inc. MD5 Message-Digest Algorithm (RFC 1321), written as members
 // of class MD5. Rebuilt here from JungleFlasher's IL for the VS .NET 2003 pilot (docs/PLAN.md phase 3).
 
+#include <string>              // unused, but the release's unit has the __unep global (std::_Lockit's destructor)
+                               // that including it gives, after PADDING
 #include "md5.h"
 
 /* Constants for MD5Transform routine.

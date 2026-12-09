@@ -1,7 +1,7 @@
 #pragma once
 // JungleFlasher's DumpFile (reference: ns0.DumpFile), laid out as the VS .NET 2003 designer writes a form: the whole
 // class in this header, its methods defined in the class body in the reference's method order. Generated
-// by tools/gen_class.py --all; a stub (calls PilotStub()) is replaced by the method when it is written.
+// by tools/gen_class.py --all.
 
 #using <mscorlib.dll>
 #using <System.dll>
@@ -9,8 +9,6 @@
 #using <System.Drawing.dll>
 #using <System.Windows.Forms.dll>
 #using <System.Xml.dll>
-
-void PilotStub();
 
 namespace JungleFlasher
 {
@@ -543,7 +541,7 @@ namespace JungleFlasher
 				0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFA};
 			unsigned char tag[16] = {'D', 'V', 'D', 'K', 'e', 'y', '3', '2', ' ', 'e', 'x', 't', 'r', 'a', 'c', 't'};
 			unsigned char identify[512];
-			unsigned char image[0x40000];
+			unsigned char image_a[0x40000];
 			unsigned char ff[0x1000];
 			memcpy(identify, pByte_0, 512);
 			for (i = 46; i < 93; i += 2)
@@ -551,51 +549,51 @@ namespace JungleFlasher
 				identify[i] = pByte_0[i + 1];
 				identify[i + 1] = pByte_0[i];
 			}
-			memset(image, 0, 0x40000);
+			memset(image_a, 0, 0x40000);
 			memset(ff, 0xFF, 0x1000);
-			dst = image + 0x2C00;
+			dst = image_a + 0x2C00;
 			memcpy(dst, identify, 512);
-			dst = image + 0x2E00;
+			dst = image_a + 0x2E00;
 			memcpy(dst, pByte_1, 96);
-			dst = image + 0x5FC0;
+			dst = image_a + 0x5FC0;
 			memcpy(dst, tag, 16);
-			dst = image + 0xA000;
+			dst = image_a + 0xA000;
 			memcpy(dst, ff, 0x1000);
-			dst = image + 0xA000;
+			dst = image_a + 0xA000;
 			memcpy(dst, header, 48);
-			dst = image + 0xA030;
+			dst = image_a + 0xA030;
 			memcpy(dst, pByte_2, 16);
-			dst = image + 0x1FF00;
+			dst = image_a + 0x1FF00;
 			memset(dst, 0xFF, 80);
-			dst = image + 0x1FF00;
+			dst = image_a + 0x1FF00;
 			src = pByte_1 + 42;
 			memcpy(dst, src, 20);
-			dst = image + 0x1FF28;
+			dst = image_a + 0x1FF28;
 			src = pByte_1 + 38;
 			memcpy(dst, src, 2);
-			dst = image + 0x1FF4C;
+			dst = image_a + 0x1FF4C;
 			src = pByte_1 + 40;
 			memcpy(dst, src, 2);
 			if (bool_3)
 			{
-				dst = image + 0x1FF00;
+				dst = image_a + 0x1FF00;
 				src = pByte_3;
 				memcpy(dst, src, 80);
-				dst = image + 0x2C14;
+				dst = image_a + 0x2C14;
 				memcpy(dst, src, 20);
-				dst = image + 0x2E2A;
+				dst = image_a + 0x2E2A;
 				memcpy(dst, src, 20);
-				dst = image + 0x2E26;
+				dst = image_a + 0x2E26;
 				src = pByte_3 + 40;
 				memcpy(dst, src, 2);
-				dst = image + 0x2E28;
+				dst = image_a + 0x2E28;
 				src = pByte_3 + 76;
 				memcpy(dst, src, 2);
 			}
 			if (pByte_4)
 				free(pByte_4);
 			pByte_4 = (unsigned char*)malloc(0x40000);
-			memcpy(pByte_4, image, 0x40000);
+			memcpy(pByte_4, image_a, 0x40000);
 		}
 	}
 	private: void DumpFile_Closed(System::Object* sender, System::EventArgs* e)

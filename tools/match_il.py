@@ -386,26 +386,25 @@ def names(img):
     return out
 
 
-def main():
-    if len(sys.argv) != 5:
-        sys.exit(__doc__)
-    r, c = Image(sys.argv[1], 'r'), Image(sys.argv[2], 'c')
+def pair(r, c, pairs_path):
+    """Pair the candidate's definitions with the reference's from the anchors in pairs_path, compare every
+    pair (which grows the pairing), and return the Matcher."""
     m = Matcher(r, c)
     nr, nc = names(r), names(c)
     errors = []
     m.bind('TypeDef', 1, 1, '<Module>')
-    for ln, line in enumerate(open(sys.argv[3], encoding='utf-8-sig'), 1):
+    for ln, line in enumerate(open(pairs_path, encoding='utf-8-sig'), 1):
         line = line.strip()
         if not line or line.startswith('#'):
             continue
         line = line.split(' #', 1)[0].strip()  # a trailing comment; overloads are name#2, without a space
         cn, rn = [s.strip() for s in line.split('=', 1)]
         if cn not in nc or rn not in nr:
-            errors.append('%s:%d: unknown name %s' % (sys.argv[3], ln, cn if cn not in nc else rn))
+            errors.append('%s:%d: unknown name %s' % (pairs_path, ln, cn if cn not in nc else rn))
             continue
         (tc, ic), (tr, ir) = nc[cn], nr[rn]
         if tc != tr:
-            errors.append('%s:%d: %s is a %s, %s a %s' % (sys.argv[3], ln, cn, tc, rn, tr))
+            errors.append('%s:%d: %s is a %s, %s a %s' % (pairs_path, ln, cn, tc, rn, tr))
             continue
         m.bind(tr, ir, ic, 'pairs.txt line %d' % ln)
         if tr == 'TypeDef':
@@ -425,6 +424,14 @@ def main():
         sys.exit('\n'.join(errors))
     m.drain()
     m.custom_attributes()
+    return m
+
+
+def main():
+    if len(sys.argv) != 5:
+        sys.exit(__doc__)
+    r, c = Image(sys.argv[1], 'r'), Image(sys.argv[2], 'c')
+    m = pair(r, c, sys.argv[3])
 
     out = ['Candidate %s' % sys.argv[2], 'checked against %s' % sys.argv[1], '']
     managed = [x for x in m.results if x[2] != 'STUB']

@@ -4,13 +4,20 @@ How to get from the pilot, via `src/`, to MC++ source for all of JungleFlasher 0
 reference's, function by function and then as a whole program. Written for picking the work up session
 after session: start here, run the build and the matcher to see where things stand, take the next batch.
 
-## Where it stands (2026-12-08, phase B done)
+## Where it stands (2026-12-08, phase C done with two known differences)
 
 `src/` is the whole program with every method written, and it builds in the XP VM. `tools/match_il.py`
 finds **all 870 of the reference's method bodies identical to the reference** apart from token numbers:
-all 1,392,191 bytes of IL, no stubs, no issues outside the bodies. What still differs is in the match
-report's "Other differences" and in phase C below: the seven libusb functions' signatures and one native
-method's name, both there since the pilot.
+all 1,392,191 bytes of IL, no stubs, no issues outside the bodies (the one "other difference" left,
+`smethod_159` against `new[]`, is the obfuscator's name for the CRT's `operator new[]`).
+
+Phase C's comparator, `tools/match_program.py`, finds the build **the release's as a whole program**
+apart from what the obfuscator, the signing key, the build paths and times and the build machine did:
+every metadata table row by row, all 870 IL bodies byte for byte *with* their token numbers, the
+initialized data, the method and data addresses, vtfixups, imports, base relocations, resources and the
+assembly. Two known differences remain open (phase C below): the order of the zero-filled storage in
+`.bss` (27 globals' addresses, which the CRT's `.bss` addresses follow), and two C++ objects the release
+links that add nothing else (one fits the template's `stdafx.cpp`).
 
 | Type | Bodies | IL bytes | MATCH | IL matched |
 | --- | ---: | ---: | ---: | ---: |
@@ -37,7 +44,7 @@ native structs (libusb, SetupAPI), native callbacks (`__unep`), byte-store block
 `switch`, native string literals and data tables, GUID globals, a 2-D managed array, a `__gc` class with a
 destructor, a static constructor, and the fields of every class with their exact types and access.
 
-Next is phase C, the whole program, then phase E.
+Next: the user decides whether to research the `.bss` difference; then phase E.
 
 ## Definition of done
 
@@ -157,33 +164,76 @@ translator to ordinary method bodies (string concatenation to `String::Concat`, 
 native globals to their literal text, pointer arithmetic). Its output is only a draft for a person to fix;
 the matcher decides.
 
-### Phase C: the whole program
+### Phase C: the whole program (done 2026-12-08, with two known differences)
 
-Make the build identical as a whole: TU order on the link line and definition order within each TU (they
-fix the method, field and type table order), the native globals' layout in `.data`/`.rdata` (each TU's
-globals are contiguous, which also confirms the TU boundaries), `__unep` pointer globals and vtfixup
-order, string literal pooling, resources (the forms' `.resources`, the embedded interop assemblies and
-portio drivers), assembly attributes and references. The comparator for this still has to be written; it
-can grow out of `verify_reference.py`'s positional pairing: pair every table's rows by position and report
-the first divergence in each table.
+The build is the release as a whole program, by `tools/match_program.py` (README: the command, and
+`MATCH_PROGRAM_DUMP=<dir>` for both sides' rows, the pairings, differing bodies and unexplained bytes). It
+compares the release itself, not the reference, wherever the reference's writer may have changed bytes:
+- the definition tables (TypeDef, MethodDef, Field): reference row k against ours, all in place;
+- every other table by position against the release's rows, less the obfuscator's (found by
+  reachability): TypeRef, MemberRef, StandAloneSig, TypeSpec, AssemblyRef, CustomAttribute, FieldMarshal,
+  DeclSecurity, ClassLayout, FieldRva, NestedClass, Param: all equal;
+- the IL bodies' raw bytes with their token numbers: all 870 equal;
+- the native layout: method addresses, global addresses, vtfixup slots, base relocations, every byte of
+  every section;
+- the headers (the PE header, the linker's rich header) and the assembly: version, key, references,
+  attributes, manifest resources.
 
-Known differences to settle, from `match_il.py`'s "Other differences" (none is counted as an issue, and all
-were already in the pilot's report):
-- The seven libusb functions (`usb_open`, `usb_close`, `usb_bulk_read`, `usb_bulk_write`,
-  `usb_set_configuration`, `usb_claim_interface`, `usb_release_interface`): the release's signatures have
-  `void**` where ours have `valuetype [*]usb_dev_handle*`, a TypeRef with no resolution scope to libusb's
-  incomplete `struct usb_dev_handle`. The original declared the handle differently; `void**` suggests
-  `usb_dev_handle` was a `void*` there. Try it in `usb.h` (and `UsbState` in `structs.h`) and rebuild.
-- The native `operator new[]` that the debug STL calls is `smethod_159` in the reference: the obfuscator
-  renamed it, so the matcher reports the name. Nothing to change on our side.
-- Function order: our MethodDef order is not the reference's yet. For example, the reference has a block
-  of STL instantiations ending in `IsEqualGUID` and `==` (`smethod_36`–`80`) right after the CBT hook
-  procedures and before `FindHdcChannels`, where our build has only `IsEqualGUID` and `==` and puts the STL
-  after the MD5 code; and the reference has `WinMain` at `smethod_89`, after the SetupAPI code.
+Explained, and not counted:
+- The obfuscator's work:
+  - its rows, its `.odata` section and the checksum;
+  - its re-sort of the CustomAttribute table, which reordered rows within an owner;
+  - its string decryptors, and the ResourceManager subclass it constructs in `InitializeComponent`;
+  - the 14 bodies it moved;
+  - the metadata, which it rewrote in place, 0x98c bytes larger. Everything after the metadata in
+    `.rdata` therefore moved: the CodeView record, the vtfixup directory, RTTI, EH tables and import
+    tables. It is compared where it went, and every address and RVA of it elsewhere moves with it.
+- The signing key: the strong-name signature (the author delay-signed with `jf.snk`).
+- Build paths and times:
+  - the PDB path in the CodeView record (the author's was `C:\Documents and Settings\Administrator\My
+    Documents\Visual Studio Projects\Podges\JungleFlasher\Debug\JungleFlasher.pdb`);
+  - the PE time stamp;
+  - `AssemblyVersion("1.0.*")`, whose build and revision the linker takes from the time of the build
+    (the release's: 2013-09-13 22:28).
+- The build machine:
+  - the AssemblyRef hashes of mscorlib and System, which hash the framework files the linker saw. The
+    VM's .NET 1.1 is 1.1.4322.2407; the author had another update;
+  - the libusb-win32 `libusb0.lib`, made by VC6's lib (rich header entry 0x4/8447), where ours is made
+    from `src\libusb0.def`.
 
-Open question for this phase: which DDK the author had. VS .NET 2003's Platform SDK lacks `cfg.h` (needed by
-`cfgmgr32.h`, and JungleFlasher calls `CM_*` functions) and `ntddscsi.h` (`SCSI_PASS_THROUGH_DIRECT`). The
-pilot declares what it needs by hand; IL doesn't care, but the order of native type definitions may.
+What it took (each in the playbook below):
+- **Translation units and link order.** 25 units, in the release's link order (`build.cmd`): the runs of
+  methods and data by unit show the boundaries. The hook procedures are five units, `devinst.cpp` holds
+  the device walk, the USB hub walk and the portio IOCTL wrappers, and `AssemblyInfo.cpp` comes first.
+- **Names in hash order.** The definition order of a unit's globals, and of the types its locals and
+  referenced externals introduce, comes from a hash of names. Names carry `_<tag>` suffixes where needed.
+- **Includes and definitions.** `Form1.h` includes the forms in the release's order, and `WndProc` is
+  declared before the fields. Out-of-class members are `inline`. Each unit includes what gives the
+  release's STL and exception metadata, and the libusb handle is a `void*`.
+- **Fault clauses.** Their class token is the unit's own TypeRef index. That showed `WIN32_LEAN_AND_MEAN`
+  in `Common_Barcode`, `Form1` and `md5wrapper`.
+- **Libraries.** They go on the link line, in a VS .NET 2003 project's order, which gives the import
+  order. `libusb0.def` lists all 43 exports, which gives the hints.
+
+Known differences, open (phase C was committed with them, the user's call; whether to research the
+first is still the user's to decide). `match_program.py` reports them as known:
+1. **The `.bss` layout.** The compiler gives every local of a managed function dead storage in its
+   unit's `.bss`. Its order follows the compiler's internal counters, not the names (playbook, ".bss").
+   Every unit's order differs from the release's, so 27 zero-filled globals are at other addresses, and
+   so are 644 addresses of the CRT's own `.bss` in its code and data. Nothing reads the dead storage and
+   the globals start zeroed wherever they are, so this changes no behavior. Matching it would need each
+   unit's exact original declarations.
+2. **Two more C++ objects.** The rich header counts 43 objects compiled by `cl` 13.10.3077 in the release
+   and 41 in ours: two units that add nothing else to the image.
+   - One fits the VS .NET 2003 Windows Forms template's `stdafx.cpp`. The template (`Vc7\VCWizards\mc++winapp`)
+     makes `assemblyinfo.cpp`, the form and `stdafx.cpp`. Compiled from the template as one more unit and
+     linked with the build's objects (an experiment in `work/sx`), it brings the count to 42 and changes
+     nothing else in the image.
+   - The other is unidentified: some unit the author added that compiles to nothing.
+   - `src/` doesn't have `stdafx.cpp` yet; it can come with phase E's project, which has it anyway.
+
+DDKs: VS .NET 2003's Platform SDK lacks `cfg.h` and `ntddscsi.h`; `src/` declares what it needs by hand
+(`cfgmgr.h`, `scsi.h`), and nothing in the image shows a difference from that.
 
 ### Phase D: C++/CLI and the proof of behavior
 
@@ -227,7 +277,9 @@ project, proven by the differential tests). The same steps apply to it: tag, bui
 Everything here was found while matching the pilot (details in ANALYSIS §8).
 
 **Build.** `cl` 13.10.3077, `/clr /Od /MTd /Zi /EHsc /D WIN32 /D _DEBUG /D _WINDOWS /D _MBCS`; link
-`/DEBUG /ASSEMBLYDEBUG /SUBSYSTEM:WINDOWS /FIXED:NO`. Source files in the ANSI code page (Windows-1252):
+`/DEBUG /ASSEMBLYDEBUG /SUBSYSTEM:WINDOWS /FIXED:NO`, the libraries on the link line (see "Libraries"),
+the release's resources (`gen_resources.py`), delay-signed with its public key (`work/jf.snk`), and
+`AssemblyVersion("1.0.*")`. Source files in the ANSI code page (Windows-1252):
 the compiler converts `S"..."` literals to UTF-16 from it, so UTF-8 source turns "Pógó" into "PÃ³gÃ³".
 `src\build.cmd` sets the include path as the IDE has it (`$(VCInstallDir)include`, so `...\Vc7\include`),
 not as vsvars32.bat spells it (`...\VC7\INCLUDE`): the debug STL's `__FILE__` string for `xdebug` is a
@@ -305,11 +357,23 @@ signed: `cmd[0] = 0x94` is `ldc.i4.s -108`, so a negative constant in such a sto
 
 **Exceptions.** `try`/`catch (Exception* e)` gives a catch clause; C++ `catch (...)` gives a filter clause
 with `__CxxExceptionFilter`; C++ destructors give fault clauses with `__CxxCallUnwindDtor`. VS2003 leaves
-a stale class token in finally/fault clauses, which the matcher ignores and counts.
+a stale class token in finally/fault clauses, which `match_il.py` ignores and counts (see "Fault
+clauses").
+
+**Fault clauses.** A fault clause's class token is the unit's own TypeRef for `System.ClassReferenceNull`
+(a `.obj`'s token, which the linker leaves as it is), created near the end of the unit. So its index is
+about the unit's count of TypeRefs, and the release's values show which headers a unit saw.
+`<windows.h>` without `WIN32_LEAN_AND_MEAN` adds `_GUID`, `tagPROPVARIANT` and `tagVARIANT`. The
+release's `Common_Barcode`, `Form1` and `md5wrapper` have the lean count (`md5wrapper` includes
+`<windows.h>` for nothing but its `_GUID`), while `ata.cpp` has the full one: the release's first
+TypeDefs are those three. With the lean header, `Form1.h` needs `<winioctl.h>` for `CTL_CODE`. Only the
+units whose fault clauses the linker kept show this. Compare a `.obj`'s TypeRefs with
+`tools/objmeta.py`.
 
 **Native types.** Byte-packed structs (libusb's, SetupAPI's on x86) show as `unaligned. 1` on every access.
-A pointer to an incomplete type (`usb_dev_handle*`) is a TypeRef with no resolution scope in signatures
-(`valuetype [*]usb_dev_handle*`); the release has `void**` there (phase C). A native struct's field names,
+A pointer to an incomplete type is a TypeRef with no resolution scope in signatures (`valuetype
+[*]usb_dev_handle*`); the release has `void**` in libusb's, so JungleFlasher's `usb.h` made
+`usb_dev_handle` a `void*` (`src/usb.h`). A native struct's field names,
 unions and array sizes don't reach the IL, only the offsets do: `GStruct90`'s serial block at +0x7EC is
 0x100 bytes, declared as a union with `serialInquiry` at +0x86C. A native array local is its
 own value type (`$ArrayType$...`, the reference's `StructN`); a partial initializer `= {0}` gives one store
@@ -327,16 +391,16 @@ declaration order, a mid-function declaration's where it stands; arrays nobody r
 without an `add`).
 
 **The program's data.** `struct38_0` is `channels` (`GStruct86[20]`, the ATA channels found; the selected
-one is `channels[comboBox1->SelectedIndex]`), `struct123_0` is `slotInfo` (`GStruct90*[3]`, malloc'd
+one is `channels[comboBox1->SelectedIndex]`), `struct123_0` is `slotPointers` (`GStruct90*[3]`, malloc'd
 2,392-byte firmware slot records: type at +0, key at +0x118, image pointer at +0x954; `struct121_0` is an
-array of them), `struct122_0` is `usbDevices`, `gstruct10_0` is `usbState` (the X360USB PRO's libusb
+array of them), `struct122_0` is `usbDeviceList`, `gstruct10_0` is `usbState` (the X360USB PRO's libusb
 handles). `src/drive.h` declares the global functions the forms call; `structs.h` the shared structs.
 Library code is worth recognizing before writing it: the AES is `rijndael-alg-fst.c` verbatim (its
 tables are the standard ones; the matcher compares their data with the reference's).
 
-**Form1's recurring patterns.** A message box is shown inside a CBT hook: `hForm1Hook =
+**Form1's recurring patterns.** A message box is shown inside a CBT hook: `hForm1Hook_cv =
 SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
-GetCurrentThreadId()); MessageBox::Show(...); UnhookWindowsHookEx(hForm1Hook);` (`hForm1Hook` is
+GetCurrentThreadId()); MessageBox::Show(...); UnhookWindowsHookEx(hForm1Hook_cv);` (`hForm1Hook_cv` is
 `pGstruct14_10`; `&CBTProcMain` is the `ppInt_12$PST0400024F` load, 273 of them). The selected drive letter
 is `letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);`
 written as one expression: the compiler makes both `native int` temporaries the reference has. The check
@@ -355,9 +419,9 @@ them) after `#undef`ing windows.h's `MessageBox`, `GetObject`, `CreateDirectory`
 and `<time.h>` for `method_93`'s `clock()` timing and `Form1_KeyDown`'s session stamp.
 The serial-port methods (`method_62` DVDKey32) declare `DCB`, `OVERLAPPED` and `COMMTIMEOUTS` as
 `GStruct96`, `GStruct95` and `GStruct94`; `Form1_Closing`'s `SetCommMask(pVoid_0, 64)` is `EV_BREAK`.
-A second `HHOOK`, `pGstruct14_9` (`hKeyHook`), is set with hInstance 0 by the key warnings
-(`textBox11_TextChanged`, `method_26`, `method_119`). `method_11`'s `CreateDC`/`GetDeviceCaps` need
-`gdi32.lib` (`Form1.cpp`'s `#pragma comment`). A `String*[]` from `IDataObject::GetData` is
+A second `HHOOK`, `pGstruct14_9` (`hKeyHook_g`), is set with hInstance 0 by the key warnings
+(`textBox11_TextChanged`, `method_26`, `method_119`). `method_11`'s `CreateDC`/`GetDeviceCaps` are in
+`gdi32.lib` (see "Libraries"). A `String*[]` from `IDataObject::GetData` is
 `__try_cast<String*[]>(...)` into `String* files[]`, and `files->Length` is `ldlen`.
 
 **WinMain** (`smethod_89`) is in `Form1.cpp` with `Class0`, as the VS .NET 2003 Windows Forms template puts
@@ -368,11 +432,62 @@ it (its `new Form1()` needs the class): a second instance sends its command line
 **Functions and globals.** Methods are in definition order within a TU. A global function whose address
 is taken (a callback) gets a vtfixup and an `__unep` pointer global, public when the function is defined in
 the same TU or inline, privatescope when it is defined in another TU. Field and type access is as
-declared: the designer declares controls private, and the author made a few public. The forms' TUs link in
-alphabetical order, as a VS .NET 2003 project lists its files. A form's methods are compiled both in its
-own TU and in `Form1`'s (`Form1.h` includes the form headers), and the linker keeps the copy from the first
-`.obj` on the link line. The reference's `__unep` pointer globals show which copy it kept: `Common_Barcode`,
-`DumpFile` and `FixSerial` their own, `FreeKey` and `KeyCR` `Form1`'s.
+declared: the designer declares controls private, and the author made a few public. A form's methods are
+compiled both in its own TU and in `Form1`'s (`Form1.h` includes the form headers), and the linker keeps
+the copy from the first `.obj` on the link line: `Form1`'s for `FreeKey`, `KeyCR`, `ProjectName`,
+`Welcome` and `WorkingFolder`.
+
+**Translation units and link order.** The linker merges every table first-seen, `.obj` by `.obj` in link
+order. So the release's methods and data fall into runs, one per unit, and the runs give the units and
+their order: 25 units, `build.cmd`'s `UNITS`. A run of IL bodies followed by the same number of native
+thunks is one unit: `devinst.cpp` is the device walk, the USB hub walk and the portio IOCTL wrappers
+together (24 and 24). The forms are in alphabetical order, with the native units between them.
+
+**Names in hash order.** The compiler emits a unit's defined globals (their Field rows, and their
+addresses in `.data`) in the order of a 1,024-bucket hash table of their names: ascending bucket, the
+last declared first within a bucket. At the end of the unit it walks the referenced external globals and
+functions the same way, each giving the types of its signature their TypeDefs (an array type before its
+element type). A function's locals are in a 16-bucket table (the same hash's bucket & 15, ascending, last
+declared first within a bucket), and each local's type gets its TypeDef when the walk first meets it.
+- The hash function isn't known, but a name's bucket can be measured. Compile a pool: one anchor name of
+  known bucket per bucket, then the new names as `int` globals that one function uses. A new name's
+  Field row then lands just before the next anchor's (the pool scripts in `work/exp`).
+- A name that has to move gets a `_<tag>` suffix that puts it in the right bucket. The tags mean nothing
+  else.
+- Examples: `src/form1_data.txt` names `Form1`'s data globals this way. `src/freekey_locals.txt` renames
+  12 of `FreeKey_Load`'s 132 arrays through `gen_arrays.py --rename`. Locals such as `DumpFile`'s
+  `image_a`, `method_62`'s `data_b` and `serial_a`, and the globals `slotPointers`, `usbDeviceList` and
+  `FindCommPorts` were renamed the same way.
+- A `static` global's Field is named with the unit's `?A0x...` prefix, but its bucket is that of its
+  plain name.
+
+**Includes and definitions.**
+- Include order matters where it decides which unit or point first meets a type or a string literal.
+  `Form1.h` includes the forms in the release's order (`Job_history` first), and its `WndProc` is
+  declared before the fields, since the release imports `Message` before the fields' types.
+- `DataBaseView.cpp` and the forms that need it include `<string>` though they don't use it: it gives the
+  release's STL globals and methods in that unit. `md5.cpp` includes it for the `__unep` global of
+  `std::_Lockit`'s destructor after `PADDING`.
+- A member function defined outside its class (`Form1`'s `method_32`, `method_391` to `424`) has to be
+  `inline` to share the class body's pooled `??_C@` literals. A non-inline one gets its own per-function
+  `unnamed-global` copies.
+
+**Libraries.** They go on the link line, not in `#pragma comment(lib)`: the project's own (winmm,
+setupapi, advapi32, libusb0), then the default libraries the IDE adds. That gives the release's import
+order, with all of them before the CRT's functions. An import's hint is its index among the DLL's sorted
+export names, so `libusb0.def` lists all 43 exports of the `libusb0.dll` that ships with JungleFlasher.
+
+**.bss.** A unit's `.bss` holds its zero-filled globals, its `$T` temporaries, and also dead storage for
+every local of its managed functions. That storage has no symbol and no Field row, and nothing refers to
+it. The order isn't the names' hash order. The experiments (`work/exp/e1.cpp` to `e7.cpp`) showed:
+- swapping two functions' local names changes nothing, so the order isn't by name;
+- reversing the functions moves the storage with them;
+- adding an empty function before them, or more functions after them, reorders everything, and the `$T`
+  numbers move with it.
+
+So the order comes from the compiler's internal counters. Neither `$T<n>` nor `$S<n>` names hashed like
+the globals fit, so the key is still unknown, and every unit's layout differs from the release's.
+Matching it would need each unit's exact original declarations, headers included (phase C, open 1).
 
 **Designer code.** Write it as the VS .NET 2003 designer did: `this->x->Size = System::Drawing::Size(...)`,
 `__mcTemp__N` arrays filled element by element for `AddRange`, `__try_cast<T*>` for resources and
@@ -397,8 +512,8 @@ belongs in the later C++/CLI port, after the matched source exists.
 
 ## Working across sessions
 
-- Start each session by building and running `match_il.py`; the progress table at the top of the report
-  is the state. `docs/DECOMPILATION.md` (this file) and ANALYSIS §8 are the knowledge; add new playbook
+- Start each session by building and running `match_il.py` and `match_program.py`; the progress table
+  at the top of the match report and the comparator's summary are the state. `docs/DECOMPILATION.md` (this file) and ANALYSIS §8 are the knowledge; add new playbook
   rules here when a function teaches one.
 - Commit only at the end of a major phase or when the user says to (CLAUDE.md), with the progress line
   in the message. Keep the repository private: `src/` is a reconstruction of JungleFlasher's source.

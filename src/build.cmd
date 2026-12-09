@@ -2,7 +2,7 @@
 rem Builds JungleFlasher from src\ with VS .NET 2003. Runs in the XP VM from the workbench root, e.g. from
 rem the host:
 rem   .\vm\vm.ps1 'src\build.cmd' -TimeoutSec 900
-rem Output: work\src\jf.exe (+ .obj, .pdb, .map). The flags are the ones recovered from the release
+rem Output: work\src\JungleFlasher.exe (+ .obj, .pdb, .map). The flags are the ones recovered from the release
 rem (docs/PLAN.md phase 3): /clr (old syntax), /Od, static multithreaded debug CRT (/MTd), /Zi, /EHsc.
 rem Generated from the reference on the host first (README, "The XP VM"), as they are JungleFlasher's data:
 rem work\src_gen\freekey_arrays.inc, setupdi_arrays.inc and form1_data.inc. /AI work\il finds the SHDocVw interop
@@ -13,9 +13,9 @@ setlocal
 set OUT=work\src
 if not exist work mkdir work
 if not exist %OUT% mkdir %OUT%
-for %%f in (freekey_arrays.inc setupdi_arrays.inc form1_data.inc) do (
-  if not exist work\src_gen\%%f (
-    echo work\src_gen\%%f is missing: generate it on the host ^(README, "The XP VM"^).
+for %%f in (src_gen\freekey_arrays.inc src_gen\setupdi_arrays.inc src_gen\form1_data.inc jf.snk res\resources.txt res\JungleFlasher.res) do (
+  if not exist work\%%f (
+    echo work\%%f is missing: generate it on the host ^(README, "The XP VM"^).
     exit /b 1
   )
 )
@@ -25,15 +25,14 @@ rem ...\Vc7\), not as vsvars32.bat spells it (...\VC7\INCLUDE): the debug STL's 
 rem native global, carries it.
 set VC7=%VCINSTALLDIR%\Vc7
 set INCLUDE=%VC7%\include;%VC7%\atlmfc\include;%VC7%\PlatformSDK\include\prerelease;%VC7%\PlatformSDK\include;%VCINSTALLDIR%\SDK\v1.1\include
-rem The import library for libusb0.dll, which JungleFlasher links (src\usbdev.cpp).
+rem The import library for libusb0.dll, which JungleFlasher links (src\ata.cpp).
 lib /nologo /def:src\libusb0.def /machine:x86 /out:%OUT%\libusb0.lib
 if errorlevel 1 exit /b 1
-rem The translation units, in the order of their functions in the reference (phase C confirms the order). The
-rem forms are in alphabetical order, as a VS .NET 2003 project lists its files: a form's methods are compiled in
-rem its own unit and in Form1's (Form1.h includes the headers), the linker keeps the first unit's copy, and the
-rem reference's __unep pointer globals show that Common_Barcode, DumpFile and FixSerial kept their own while
-rem FreeKey and KeyCR use Form1's.
-set UNITS=ata usbdev hooks setupdi main md5 md5wrapper devinst usbhub portio crypto Common_Barcode DataBaseView Donate DumpFile FixSerial Form1 FreeKey Job_history KeyCR ProjectName Welcome WorkingFolder
+rem The translation units in the release's link order, which gives the order of its types, methods and data
+rem (docs/DECOMPILATION.md, phase C). A form's methods are compiled in its own unit and in Form1's (Form1.h
+rem includes the headers), and the linker keeps the first unit's copy: Form1's for FreeKey, KeyCR, ProjectName,
+rem Welcome and WorkingFolder.
+set UNITS=AssemblyInfo ata hook_main hook_dvdkey hook_serial hook_spoof hook_rgh Common_Barcode DataBaseView Donate DumpFile setupdi FixSerial Form1 FreeKey Job_history KeyCR md5 md5wrapper ProjectName devinst crypto portio Welcome WorkingFolder
 set SRC=
 set OBJ=
 for %%u in (%UNITS%) do call :add %%u
@@ -41,12 +40,23 @@ if not "%1"=="" set SRC=src\%1.cpp
 cl %CL_FLAGS% %SRC%
 if errorlevel 1 exit /b 1
 rem /FIXED:NO: JungleFlasher keeps its base relocations (file characteristics 0x10E, a .reloc section).
-link /nologo /DEBUG /ASSEMBLYDEBUG /SUBSYSTEM:WINDOWS /FIXED:NO /MAP:%OUT%\jf.map /PDB:%OUT%\jf.pdb /LIBPATH:%OUT% /OUT:%OUT%\jf.exe %OBJ%
-if errorlevel 1 exit /b 1
-echo built %OUT%\jf.exe
+rem The link runs in work\src: AssemblyKeyFile("..\\jf.snk") is relative to the linker's directory. The managed
+rem resources (work\res\resources.txt lists them in the release's order) and the Win32 resources (the icon, version
+rem information and manifest) are the release's, extracted by tools\gen_resources.py (README, "The XP VM").
+rem The libraries are on the command line, in the order a VS .NET 2003 project gives them: its Additional
+rem Dependencies (winmm, setupapi, advapi32, libusb0), then the default libraries the IDE adds. The release has
+rem their import thunks in that order, all before the CRT's functions, which a library named in the source
+rem (#pragma comment(lib), searched after the CRT) doesn't give.
+set LIBS=winmm.lib setupapi.lib advapi32.lib libusb0.lib kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib
+pushd %OUT%
+link /nologo /DEBUG /ASSEMBLYDEBUG /SUBSYSTEM:WINDOWS /FIXED:NO /MAP:JungleFlasher.map /PDB:JungleFlasher.pdb /OUT:JungleFlasher.exe @..\res\resources.txt %LIBS% %OBJ% ..\res\JungleFlasher.res
+set RC=%errorlevel%
+popd
+if not "%RC%"=="0" exit /b %RC%
+echo built %OUT%\JungleFlasher.exe
 exit /b 0
 
 :add
 set SRC=%SRC% src\%1.cpp
-set OBJ=%OBJ% %OUT%\%1.obj
+set OBJ=%OBJ% %1.obj
 exit /b 0

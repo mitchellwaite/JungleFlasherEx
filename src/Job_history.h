@@ -2,6 +2,13 @@
 // Pilot: JungleFlasher's "Job History" form (reference: ns0.Job_history), written as the VS .NET 2003
 // Windows Forms designer and the author would have, to see whether cl 13.10.3077 gives the same IL.
 
+#using <mscorlib.dll>
+#using <System.dll>
+#using <System.Data.dll>
+#using <System.Drawing.dll>
+#using <System.Windows.Forms.dll>
+#using <System.Xml.dll>
+
 using namespace System;
 using namespace System::ComponentModel;
 using namespace System::Collections;

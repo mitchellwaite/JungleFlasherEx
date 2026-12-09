@@ -36,7 +36,7 @@
 <Module>::PrintAtaResult = <Module>::smethod_19
 <Module>::SetAtaRegs = <Module>::smethod_20
 <Module>::InitAtaContext = <Module>::smethod_21
-# usbdev.cpp: the Xecuter X360USB PRO over libusb-win32
+# ata.cpp, second part: the Xecuter X360USB PRO over libusb-win32
 <Module>::UsbReadReg8 = <Module>::smethod_22
 <Module>::UsbReadReg16 = <Module>::smethod_23
 <Module>::UsbReadBlock = <Module>::smethod_24
@@ -46,7 +46,7 @@
 <Module>::UsbCommand = <Module>::smethod_28
 <Module>::UsbOpenDevice = <Module>::smethod_29
 <Module>::UsbTransfer = <Module>::smethod_30
-# hooks.cpp
+# hook_main.cpp, hook_dvdkey.cpp, hook_serial.cpp, hook_spoof.cpp, hook_rgh.cpp
 <Module>::CBTProc = <Module>::smethod_33
 <Module>::CBTProcMain = <Module>::smethod_31
 <Module>::CBTProcDvdKey = <Module>::smethod_32
@@ -85,7 +85,7 @@
 <Module>::md5wrapper.getHashFromFile#2 = <Module>::smethod_116
 # devinst.cpp
 <Module>::GetDrivesDevInstByDeviceNumber = <Module>::smethod_123
-<Module>::EnumComPorts = <Module>::smethod_118
+<Module>::FindCommPorts = <Module>::smethod_118
 <Module>::ReadUsbLocation = <Module>::smethod_119
 <Module>::ReadUsbDriverKey = <Module>::smethod_120
 <Module>::ReenumerateDevices = <Module>::smethod_121
@@ -93,13 +93,13 @@
 <Module>::DisableDriveByLetter = <Module>::smethod_124
 <Module>::EnableCdromDevices = <Module>::smethod_125
 <Module>::SetCdromDevicesState = <Module>::smethod_126
-# usbhub.cpp
+# devinst.cpp: the USB device walk
 <Module>::GetStringDescriptor = <Module>::smethod_127
 <Module>::GetDeviceStrings = <Module>::smethod_128
 <Module>::EnumerateHubPorts = <Module>::smethod_129
 <Module>::EnumerateHostController = <Module>::smethod_130
 <Module>::EnumerateUsbDevices = <Module>::smethod_131
-# portio.cpp
+# portio.cpp, and devinst.cpp's portio IOCTLs (PortioWrite50 to PortioWriteWord8C)
 <Module>::PortioReadByte = <Module>::smethod_133
 <Module>::GetExeFolder = <Module>::smethod_146
 <Module>::InstallDriver = <Module>::smethod_147

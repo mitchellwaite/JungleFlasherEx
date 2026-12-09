@@ -1,7 +1,7 @@
 #pragma once
 // JungleFlasher's FixSerial (reference: ns0.FixSerial), laid out as the VS .NET 2003 designer writes a form: the whole
 // class in this header, its methods defined in the class body in the reference's method order. Generated
-// by tools/gen_class.py --all; a stub (calls PilotStub()) is replaced by the method when it is written.
+// by tools/gen_class.py --all.
 
 #using <mscorlib.dll>
 #using <System.dll>
@@ -10,7 +10,10 @@
 #using <System.Windows.Forms.dll>
 #using <System.Xml.dll>
 
-void PilotStub();
+// The CBT hook procedure of its message boxes (hook_serial.cpp) and their HHOOK. The HHOOK is static: each unit
+// that includes this header has its own, pGstruct14_7 (FixSerial.cpp's copy) and pGstruct14_8 (Form1.cpp's, unused).
+LRESULT CALLBACK CBTProc(int nCode, WPARAM wParam, LPARAM lParam);
+static HHOOK hMsgHook_ga;
 
 namespace JungleFlasher
 {
@@ -319,20 +322,20 @@ namespace JungleFlasher
 		text = Convert::ToString(textBox3->Text);
 		if (textBox3->TextLength != 20)
 		{
-			hMsgHook = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
+			hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
 			MessageBox::Show(String::Concat(S"Cover Barcode must be 20 chars ( 17 alpha-numeric and 3 spaces)", S"\n",
 				S"e.g. [D608CG833907010F0___]"), S"Case Barcode", MessageBoxButtons::OK, MessageBoxIcon::Hand);
-			UnhookWindowsHookEx(hMsgHook);
+			UnhookWindowsHookEx(hMsgHook_ga);
 			return;
 		}
 		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(text);
 		memset(barcode, 0, 20);
 		if (method_1(p, 20))
 		{
-			hMsgHook = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
+			hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
 			MessageBox::Show(String::Concat(S"Cover Barcode must be 20 chars.. ( 17 alpha-numeric and 3 spaces)", S"\n",
 				S"e.g. [D608CG833907010F0___]"), S"Case Barcode", MessageBoxButtons::OK, MessageBoxIcon::Hand);
-			UnhookWindowsHookEx(hMsgHook);
+			UnhookWindowsHookEx(hMsgHook_ga);
 			return;
 		}
 		memcpy(pByte_0, p, 20);
@@ -356,19 +359,19 @@ namespace JungleFlasher
 		text = Convert::ToString(textBox5->Text);
 		if (textBox5->TextLength != 4)
 		{
-			hMsgHook = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
+			hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
 			MessageBox::Show(String::Concat(S"Rev must be 4 chars", S"\n", S"e.g. [A0A1]"), S"H/W Rev", MessageBoxButtons::OK,
 				MessageBoxIcon::Hand);
-			UnhookWindowsHookEx(hMsgHook);
+			UnhookWindowsHookEx(hMsgHook_ga);
 			return;
 		}
 		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(text);
 		if (method_1(p, 4))
 		{
-			hMsgHook = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
+			hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
 			MessageBox::Show(String::Concat(S"Rev must be 4 chars", S"\n", S"e.g. [A0A1]"), S"H/W Rev", MessageBoxButtons::OK,
 				MessageBoxIcon::Hand);
-			UnhookWindowsHookEx(hMsgHook);
+			UnhookWindowsHookEx(hMsgHook_ga);
 			return;
 		}
 		memcpy(pByte_0 + 40, p, 2);
@@ -394,19 +397,19 @@ namespace JungleFlasher
 		text = Convert::ToString(textBox1->Text);
 		if (textBox1->TextLength != 16)
 		{
-			hMsgHook = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
+			hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
 			MessageBox::Show(String::Concat(S"Laser Barcode must be 16 chars 4 lines of", S"\n", S"e.g. [8G241076170514XX]"),
 				S"Laser Barcode", MessageBoxButtons::OK, MessageBoxIcon::Hand);
-			UnhookWindowsHookEx(hMsgHook);
+			UnhookWindowsHookEx(hMsgHook_ga);
 			return;
 		}
 		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(text);
 		if (method_1(p, 16))
 		{
-			hMsgHook = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
+			hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
 			MessageBox::Show(String::Concat(S"Laser Barcode must be 16 chars 4 lines of", S"\n", S"e.g. [8G241076170514XX]"),
 				S"Laser Barcode", MessageBoxButtons::OK, MessageBoxIcon::Hand);
-			UnhookWindowsHookEx(hMsgHook);
+			UnhookWindowsHookEx(hMsgHook_ga);
 			return;
 		}
 		memcpy(pByte_0 + 24, p, 16);
@@ -425,19 +428,19 @@ namespace JungleFlasher
 		text = Convert::ToString(textBox2->Text);
 		if (textBox2->TextLength != 10)
 		{
-			hMsgHook = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
+			hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
 			MessageBox::Show(String::Concat(S"PCB barcode first line must be 10 chars", S"\n", S"e.g. [S4P8731000]"),
 				S"PCB barcode", MessageBoxButtons::OK, MessageBoxIcon::Hand);
-			UnhookWindowsHookEx(hMsgHook);
+			UnhookWindowsHookEx(hMsgHook_ga);
 			return;
 		}
 		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(text);
 		if (method_1(p, 10))
 		{
-			hMsgHook = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
+			hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
 			MessageBox::Show(String::Concat(S"PCB barcode first line must be 10 chars", S"\n", S"e.g. [S4P8731000]"),
 				S"PCB barcode", MessageBoxButtons::OK, MessageBoxIcon::Hand);
-			UnhookWindowsHookEx(hMsgHook);
+			UnhookWindowsHookEx(hMsgHook_ga);
 			return;
 		}
 		memcpy(pByte_0 + 44, p, 10);
@@ -456,19 +459,19 @@ namespace JungleFlasher
 		text = Convert::ToString(textBox4->Text);
 		if (textBox4->TextLength != 8)
 		{
-			hMsgHook = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
+			hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
 			MessageBox::Show(String::Concat(S"PCB barcode second line must be 8 chars", S"\n", S"e.g. [00240924]"),
 				S"PCB barcode", MessageBoxButtons::OK, MessageBoxIcon::Hand);
-			UnhookWindowsHookEx(hMsgHook);
+			UnhookWindowsHookEx(hMsgHook_ga);
 			return;
 		}
 		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(text);
 		if (method_1(p, 8))
 		{
-			hMsgHook = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
+			hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
 			MessageBox::Show(String::Concat(S"PCB barcode second line must be 8 chars", S"\n", S"e.g. [00240924]"),
 				S"PCB barcode", MessageBoxButtons::OK, MessageBoxIcon::Hand);
-			UnhookWindowsHookEx(hMsgHook);
+			UnhookWindowsHookEx(hMsgHook_ga);
 			return;
 		}
 		memcpy(pByte_0 + 54, p, 8);
@@ -539,9 +542,9 @@ namespace JungleFlasher
 			file = fopen(name, "wb");
 			if (!file)
 			{
-				hMsgHook = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
+				hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
 				MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
-				UnhookWindowsHookEx(hMsgHook);
+				UnhookWindowsHookEx(hMsgHook_ga);
 				return;
 			}
 			fwrite(pByte_1, 0x40000, 1, file);
@@ -578,9 +581,9 @@ namespace JungleFlasher
 				 }
 				 catch (Exception* ex)
 				 {
-					 hMsgHook = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
+					 hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
 					 MessageBox::Show(ex->Message, this->Text, MessageBoxButtons::OK, MessageBoxIcon::Error);
-					 UnhookWindowsHookEx(hMsgHook);
+					 UnhookWindowsHookEx(hMsgHook_ga);
 				 }
 			 }
 	private: System::Void pictureBox1_Click(System::Object *  sender, System::EventArgs *  e)
@@ -591,9 +594,9 @@ namespace JungleFlasher
 				 }
 				 catch (Exception* ex)
 				 {
-					 hMsgHook = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
+					 hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
 					 MessageBox::Show(ex->Message, this->Text, MessageBoxButtons::OK, MessageBoxIcon::Error);
-					 UnhookWindowsHookEx(hMsgHook);
+					 UnhookWindowsHookEx(hMsgHook_ga);
 				 }
 			 }
 	private: void pictureBox2_MouseEnter(System::Object* sender, System::EventArgs* e)

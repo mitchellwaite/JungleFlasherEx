@@ -43,7 +43,7 @@ the 870 bodies and changed 195 headers. Those rewrites are probably harmless, bu
 | Byte-identical to the released exe | No: the obfuscation isn't reproducible and the strong-name signature needs the author's private key. VS .NET 2003 doesn't change that. | Ruled out |
 | **IL-identical rebuild** (every managed method body unchanged; only the native CRT layer replaced) | **Yes**, with ildasm 4.8, ilasm 2.0/4.0 and Python | **Done** against the reference (`build.ps1`: 870/870 bodies have the release's IL; headers differ only where ilasm can't do what VS2003 did). Not yet run-tested. |
 | Readable C# that compiles and behaves the same, proven by differential tests | Yes, with work. The fixes are mechanical but numerous. | Planned: [docs/PLAN.md](docs/PLAN.md) |
-| MC++ source recompiled to the same IL as the release, function by function (decomp-project style) | **Yes**, with VS .NET 2003 (`cl` 13.10.3077) in the user's Windows XP VM | **Phases A and B done**: `src/` is the whole program with every method written, and all 870 method bodies compile to the reference's IL byte for byte (apart from token numbers): 100% of the program's IL, including `std::string` code with destructor unwinding, native callbacks, the two 42,201-store `FreeKey` methods, the PCI scan, the libusb layer, the drive flows, `switch` statements and all 12 forms' designer code (`tools/match_il.py`). Next is the whole program (phase C): [docs/DECOMPILATION.md](docs/DECOMPILATION.md). |
+| MC++ source recompiled to the same IL as the release, function by function (decomp-project style) | **Yes**, with VS .NET 2003 (`cl` 13.10.3077) in the user's Windows XP VM | **Phases A and B done**: `src/` is the whole program with every method written, and all 870 method bodies compile to the reference's IL byte for byte (apart from token numbers): 100% of the program's IL, including `std::string` code with destructor unwinding, native callbacks, the two 42,201-store `FreeKey` methods, the PCI scan, the libusb layer, the drive flows, `switch` statements and all 12 forms' designer code (`tools/match_il.py`). **Phase C** (the whole program, `tools/match_program.py`): every metadata table, every IL body byte for byte with its token numbers, the data, imports, relocations and resources are the release's; open are the order of zero-filled storage in `.bss` and two C++ objects the release links that add nothing else: [docs/DECOMPILATION.md](docs/DECOMPILATION.md). |
 
 The recommended path is in [docs/PLAN.md](docs/PLAN.md): with the reference, its IL-identical rebuild
 (the oracle) and the VS2003 source tree building, smoke-test the rebuild in a VM, recover names, write the program
@@ -62,6 +62,9 @@ boundary.
 | `tools/verify_reference.py` | Pairs every type, method and field of a deobfuscated build (the de4dot build or the reference) with the release's and compares them structurally: code (decrypting the release's strings independently), headers, signatures, layouts, resources, and every image byte outside metadata and method bodies. `--pairs` saves the pairing for jfref. |
 | `tools/header_compare.py` | Compares the method headers and exception sections of the reference and the rebuild, which ildasm doesn't fully show |
 | `tools/match_il.py` | Checks code compiled from our MC++ source against the reference: pairs definitions from a few anchors, then compares IL, headers, raw bytes, types, globals and attributes structurally (names never compared) |
+| `tools/match_program.py` | Checks the build against the release as a whole program (phase C): every metadata table row by row, the IL bodies' raw bytes with token numbers, the native layout and every image byte, the headers, the assembly; it explains what the obfuscator, the signing key, build paths and times and the build machine did, and reports the rest |
+| `tools/objmeta.py` | Reads the CLR metadata of a VS .NET 2003 `.obj` (for experiments on what the compiler emits) |
+| `tools/gen_resources.py` | Writes the build's inputs taken from the release as they are: the public key (`work/jf.snk`), the managed resources and the Win32 resources (`work/res`) |
 | `tools/gen_arrays.py` | Writes the C++ declarations of a method's element-by-element initialized local arrays from the reference's IL (`FreeKey`'s 132 arrays, `smethod_85`'s table; output under `work/src_gen`, as it is JungleFlasher's data) |
 | `tools/gen_class.py` | Writes a class as MC++ from the reference: with `--all`, the whole header (fields in metadata order with their access, every method in order, stubbed unless written by hand, the designer's constructor and `Dispose`, `InitializeComponent` from `designer_to_mcpp.py`); with `--globals`, stubs for global functions with their exact signatures |
 | `tools/designer_to_mcpp.py` | Turns ILSpy's C# of a form's `InitializeComponent` back into the MC++ the VS .NET 2003 designer wrote |
@@ -116,11 +119,13 @@ The runner only runs job files that appear in `vm\jobs\`. Close its window to st
 mapped to a drive letter in XP (for example `Z:\GitHub\JungleFlasherDecomp`), run `runner.cmd` from
 there; it works out the workbench path from its own location.
 
-`src/`, built in the VM and checked here against the reference. First `build.ps1` and `decompile.ps1`,
-then the byte arrays generated from the reference (JungleFlasher's data, so they stay under `work/`):
+`src/`, built in the VM and checked here against the reference and the release. First `build.ps1` and
+`decompile.ps1`, then the build's inputs taken from the reference and the release (JungleFlasher's data,
+so they stay under `work/`): the byte arrays, the data globals, the public key, and the managed and Win32
+resources:
 
 ```powershell
-work\venv\Scripts\python.exe tools\gen_arrays.py work\ref\JungleFlasher.exe ns0.FreeKey::FreeKey_Load work\src_gen\freekey_arrays.inc --prefix blk
+work\venv\Scripts\python.exe tools\gen_arrays.py work\ref\JungleFlasher.exe ns0.FreeKey::FreeKey_Load work\src_gen\freekey_arrays.inc --prefix blk --rename src\freekey_locals.txt
 ```
 
 ```powershell
@@ -131,14 +136,27 @@ work\venv\Scripts\python.exe tools\gen_arrays.py work\ref\JungleFlasher.exe "<Mo
 work\venv\Scripts\python.exe tools\gen_globals.py work\ref\JungleFlasher.exe work\il\jf.il work\src_gen\form1_data.inc '@src\form1_data.txt'
 ```
 
-(`src/form1_data.txt` lists Form1's data globals by name, `structN_k=name`; it holds no data.)
+```powershell
+work\venv\Scripts\python.exe tools\gen_resources.py "Y:\Xbox 360\_Utilities\X360ISO v6 No0b3rT\Jungle Flasher V0.1.96\JungleFlasher.exe" work\ref\JungleFlasher.exe work
+```
+
+(`src/form1_data.txt` lists Form1's data globals by name, `structN_k=name`, and `src/freekey_locals.txt`
+renames some of `FreeKey_Load`'s arrays; neither holds data.)
 
 ```powershell
 .\vm\vm.ps1 'src\build.cmd' -TimeoutSec 900
 ```
 
+The build writes `work\src\JungleFlasher.exe` (with its `.map` and `.pdb`). `match_il.py` checks it
+function by function against the reference; `match_program.py` checks the whole program against the
+release (phase C):
+
 ```powershell
-work\venv\Scripts\python.exe tools\match_il.py work\ref\JungleFlasher.exe work\src\jf.exe src\pairs.txt reports\src_match.txt
+work\venv\Scripts\python.exe tools\match_il.py work\ref\JungleFlasher.exe work\src\JungleFlasher.exe src\pairs.txt reports\src_match.txt
+```
+
+```powershell
+work\venv\Scripts\python.exe tools\match_program.py "Y:\Xbox 360\_Utilities\X360ISO v6 No0b3rT\Jungle Flasher V0.1.96\JungleFlasher.exe" work\ref\JungleFlasher.exe work\src\JungleFlasher.exe src\pairs.txt reports\program_match.txt work\src\JungleFlasher.map
 ```
 
 A full build takes about five minutes; `.\vm\vm.ps1 'src\build.cmd FreeKey'` compiles one translation

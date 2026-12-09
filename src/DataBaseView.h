@@ -1,7 +1,7 @@
 #pragma once
 // JungleFlasher's DataBaseView (reference: ns0.DataBaseView), laid out as the VS .NET 2003 designer writes a form: the whole
 // class in this header, its methods defined in the class body in the reference's method order. Generated
-// by tools/gen_class.py --all; a stub (calls PilotStub()) is replaced by the method when it is written.
+// by tools/gen_class.py --all.
 
 #using <mscorlib.dll>
 #using <System.dll>
@@ -11,8 +11,6 @@
 #using <System.Xml.dll>
 
 #include "Job_history.h"                       // button1_Click and dataGrid1_DoubleClick open it
-
-void PilotStub();
 
 namespace JungleFlasher
 {

@@ -8,4 +8,7 @@
 #undef GetObject
 #undef MessageBox
 
+#include "Job_history.h"
+#include <string>              // unused: the release's unit has the STL's globals and methods after Job_history's
+                               // literals and before DataBaseView's (its STL literal types come between them)
 #include "DataBaseView.h"

@@ -2,6 +2,7 @@
 // arrays (42,201 single-byte stores each), generated from the reference by tools/gen_arrays.py into
 // work/src_gen/freekey_arrays.inc (JungleFlasher's data, git-ignored).
 
+#include <string>              // unused: the release's unit has the STL's globals and methods
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
@@ -15,11 +16,5 @@
 #using <System.Drawing.dll>
 #using <System.Windows.Forms.dll>
 #using <System.Xml.dll>
-
-#pragma comment(lib, "user32.lib")
-
-LRESULT CALLBACK CBTProcSpoof(int nCode, WPARAM wParam, LPARAM lParam);   // hooks.cpp: the "Manual Spoof" window's CBT hook
-
-HHOOK hFreeKeyHook;                                             // pGstruct14_12
 
 #include "FreeKey.h"

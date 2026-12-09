@@ -21,7 +21,7 @@ struct GStruct7                                 // an ATA channel's registers (a
 struct GStruct6                                 // an ATA command's result (ata.cpp's PrintAtaResult)
 {
 	int code;                                   // +0: 0 = the device reported an error, 1 = incomplete packet write,
-	                                            // 2 = timed out (the index into ataErrorText)
+	                                            // 2 = timed out (the index into ataErrorMsg)
 	unsigned char status;                       // +4: the status register
 	unsigned char error;                        // +5: the error register
 };
@@ -58,22 +58,22 @@ struct GStruct86                                // an ATA channel found (setupdi
 	char description[63];                       // +5: the controller's SPDRP_DEVICEDESC (given 1024 bytes)
 	unsigned long problem;                      // +68: its CM problem number
 };
-struct GStruct99                                // a serial port or USB device found (devinst.cpp, usbhub.cpp)
+struct GStruct99                                // a serial port or USB device found (devinst.cpp)
 {
 	char portName[8];                           // +0: the port's PortName ("COMn")
-	int type;                                   // +8: the kind (devinst.cpp's EnumComPorts, ReadUsbLocation)
+	int type;                                   // +8: the kind (devinst.cpp's FindCommPorts, ReadUsbLocation)
 	char description[60];                       // +12: SPDRP_DEVICEDESC
 	unsigned char flag;                         // +72
-	char driverKey[60];                         // +73: SPDRP_DRIVER of the USB device (usbhub.cpp matches it)
+	char driverKey[60];                         // +73: SPDRP_DRIVER of the USB device (devinst.cpp's USB walk matches it)
 	char manufacturer[60];                      // +133: the USB device's string descriptors
 	char product[60];                           // +193
 	char serial[60];                            // +253
 	unsigned long parent;                       // +316: the parent DEVINST
 	unsigned long port;                         // +320: the USB hub port
 };
-extern GStruct99 usbDevices[20];                // devinst.cpp
+extern GStruct99 usbDeviceList[20];                // devinst.cpp
 
-struct GStruct90                                // a firmware slot's information, 2392 bytes (Form1's slotInfo[3] point
+struct GStruct90                                // a firmware slot's information, 2392 bytes (Form1's slotPointers[3] point
 {                                               // to malloc'd ones; struct121_0 is an array of them)
 	unsigned short type;                        // +0
 	unsigned short subtype;                     // +2
@@ -121,17 +121,17 @@ struct GStruct90                                // a firmware slot's information
 	unsigned char* image;                       // +0x954: the firmware image (256 KB, malloc'd)
 };
 
-struct usb_dev_handle;
-struct UsbState                                 // ns0.GStruct10: the X360USB PRO's libusb handles (usbdev.cpp, Form1)
+typedef void* usb_dev_handle;                   // libusb's handle (usb.h)
+struct UsbState                                 // ns0.GStruct10: the X360USB PRO's libusb handles (ata.cpp, Form1)
 {
-	usb_dev_handle *handle;                     // +0: the device in use (usbdev.cpp's smethod_29 opens it)
+	usb_dev_handle *handle;                     // +0: the device in use (ata.cpp's smethod_29 opens it)
 	usb_dev_handle *handle2;                    // +4: Form1's method_420 opens it (product ID 0x8333)
 	usb_dev_handle *handle3;                    // +8: method_421's
 	unsigned char flag12;                       // +12: a device with product ID 0x8333 was found (method_410)
 	unsigned char flag13;                       // +13: the same for handle3
 	unsigned char altProduct;                   // +14: 1 = product ID 0x8337, else 0x8333
 };
-extern UsbState usbState;                       // usbdev.cpp
+extern UsbState usbState;                       // ata.cpp
 
 struct GStruct101                               // the port I/O driver (portio.cpp's portDriver)
 {

@@ -3,22 +3,2630 @@
 
 #include "Form1.h"
 
-#pragma comment(lib, "gdi32.lib")              // CreateDC, GetDeviceCaps (method_11)
-
-GStruct86 channels[20];                         // struct38_0
-GStruct90* slotInfo[3];                         // struct123_0
-GStruct90 slots[3];                             // struct121_0
-HHOOK hForm1Hook;                                // pGstruct14_10
-HHOOK hKeyCRHook;                                // pGstruct14_11: KeyCR's (KeyCR.cpp)
-HHOOK hKeyHook;                                  // pGstruct14_9
-unsigned char uploadBufScsi[392];               // struct119_1
-unsigned char uploadBufAta[392];                // struct119_0
-unsigned char uploadChunk[2048];                // struct120_0
-unsigned char uploadChunkAta[2048];             // struct120_1
+HHOOK hForm1Hook_cv;                             // pGstruct14_10
+HHOOK hKeyHook_g;                                // pGstruct14_9
+unsigned char uploadBufScsi_j[392];             // struct119_1
+unsigned char uploadBufAta_g[392];              // struct119_0
+unsigned char uploadChunk_bc[2048];             // struct120_0
+unsigned char uploadChunkAta_x[2048];           // struct120_1
 
 // Form1's initialized data (the GDR3120L code blobs and RAM pokes), generated from the reference as it is
 // JungleFlasher's data: work/src_gen/form1_data.inc, git-ignored (README, "The XP VM").
 #include "../work/src_gen/form1_data.inc"
+
+// method_32 and method_391 to 424 are defined here, outside the class: the release has their bodies after the
+// class's, method_32's first (between method_390's and method_391's), which is the order the compiler gives
+// member functions defined outside the class body (in-class bodies first, in declaration order, then these in
+// definition order). Their locals' signatures, literals and references follow the same order. They are inline,
+// as the in-class ones are implicitly: a function that isn't has its own copy of each string literal (an
+// unnamed global), where the release's share them (the ??_C@ literals).
+namespace JungleFlasher
+{
+	inline unsigned int Form1::method_32(unsigned int uint_0, int* pInt_0)
+	{
+		unsigned int result = 0;
+		for (int i = 0; i < 32; i++)
+		{
+			unsigned int bit = (uint_0 & (1 << pInt_0[i])) >> pInt_0[i];
+			result = (result << 1) | bit;
+		}
+		return result;
+	}
+
+	inline void Form1::method_391(unsigned char* pByte_0, unsigned char* pByte_1, int int_16)
+	{
+		int perm[32] = {22, 27, 3, 10, 14, 16, 1, 28, 26, 7, 15, 21, 5, 19, 29, 12,
+			2, 11, 24, 20, 13, 18, 4, 30, 9, 17, 23, 0, 6, 31, 8, 25};
+		int i;
+		unsigned int word;
+		for (i = 0; i < int_16; i += 4)
+		{
+			word = (pByte_0[i] << 24) | (pByte_0[i + 1] << 16) | (pByte_0[i + 2] << 8) | pByte_0[i + 3];
+			word = word ^ 0x8B8B8B8B;
+			word = method_32(word, perm);
+			pByte_1[i] = word >> 24;
+			pByte_1[i + 1] = word >> 16;
+			pByte_1[i + 2] = word >> 8;
+			pByte_1[i + 3] = word;
+		}
+	}
+
+	inline void Form1::method_392(unsigned char* pByte_0, unsigned char* pByte_1, int int_16)
+	{
+		int perm[32] = {2, 8, 17, 24, 30, 23, 0, 13, 5, 31, 20, 12, 18, 10, 6, 26,
+			21, 27, 11, 16, 14, 28, 7, 1, 22, 3, 19, 9, 29, 15, 25, 4};
+		int i;
+		unsigned int word;
+		for (i = 0; i < int_16; i += 4)
+		{
+			word = (pByte_0[i] << 24) | (pByte_0[i + 1] << 16) | (pByte_0[i + 2] << 8) | pByte_0[i + 3];
+			word = method_32(word, perm);
+			word = word ^ 0x8B8B8B8B;
+			pByte_1[i] = word >> 24;
+			pByte_1[i + 1] = word >> 16;
+			pByte_1[i + 2] = word >> 8;
+			pByte_1[i + 3] = word;
+		}
+	}
+
+	inline int Form1::method_393(unsigned int uint_0, unsigned int uint_1, unsigned int uint_2, unsigned int uint_3)
+	{
+		if (int_13 == 1 && int_15 == 0)
+		{
+			if (method_396(uint_0, uint_1, uint_2, uint_3))
+				return 1;
+		}
+		else if (int_13 == 2 && int_15 == 0)
+		{
+			if (method_401(uint_0, uint_1, uint_2, uint_3))
+				return 1;
+		}
+		else if (int_13 == 3 && int_15 == 0)
+		{
+			if (method_399(uint_0, uint_1, uint_2, uint_3))
+				return 1;
+		}
+		else if (int_13 == 1 && int_15 == 1)
+		{
+			if (method_398(uint_0, uint_1, uint_2, uint_3))
+				return 1;
+		}
+		else if (int_13 == 2 && int_15 == 1)
+		{
+			if (method_402(uint_0, uint_1, uint_2, uint_3))
+				return 1;
+		}
+		else if (int_13 == 3 && int_15 == 1)
+		{
+			if (method_400(uint_0, uint_1, uint_2, uint_3))
+				return 1;
+		}
+		else
+			return 1;
+		return 0;
+	}
+
+	inline int Form1::method_394(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
+	{
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		unsigned int i;
+		HANDLE hDrive;
+		char* letter;
+		unsigned int n;
+		unsigned int dot;
+		unsigned char* dest;
+		unsigned char image[0x40000];
+		DWORD returned;
+		unsigned char data[0x8000];
+		char path[7];
+		unsigned char* sense;
+		unsigned char buffer[62];
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook_cv);
+			return 1;
+		}
+		n = 0;
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return 1;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+			return 1;
+		Cursor = Cursors::WaitCursor;
+		for (i = start; i < start + count; i++)
+		{
+			memset(data, '0', 0x8000);
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0xE7;         // E7 'HIT' 01: read drive memory
+			spt->Cdb[1] = 'H';
+			spt->Cdb[2] = 'I';
+			spt->Cdb[3] = 'T';
+			spt->Cdb[4] = 1;
+			spt->Cdb[6] = ((i * size) & 0xFF000000) >> 24;
+			spt->Cdb[7] = ((i * size) & 0xFF0000) >> 16;
+			spt->Cdb[8] = ((i * size) & 0xFF00) >> 8;
+			spt->Cdb[9] = (i * size) & 0xFF;
+			spt->Cdb[10] = (size & 0xFF00) >> 8;
+			spt->Cdb[11] = size & 0xFF;
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_IN;
+			spt->DataTransferLength = size;
+			spt->TimeOutValue = 15;
+			spt->DataBuffer = data;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+			{
+				textBox6->AppendText(String::Concat(S"Classic Dump Failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				CloseHandle(hDrive);
+				return 1;
+			}
+			dest = image + n * size;
+			memcpy(dest, data, size);
+			n++;
+			dot = i % dotEvery;
+			if (!dot)
+			{
+				textBox6->AppendText(S".");
+				Application::DoEvents();
+			}
+		}
+		Cursor = Cursors::Arrow;
+		memcpy(slotData[2].image, image, 0x40000);
+		CloseHandle(hDrive);
+		return 0;
+	}
+
+	inline int Form1::method_395(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
+	{
+		unsigned int i;
+		unsigned int n;
+		unsigned int dev;
+		unsigned int index;
+		unsigned int dot;
+		unsigned char* dest;
+		unsigned short port;
+		unsigned char image[0x40000];
+		unsigned int done;
+		unsigned char cdb[12];
+		unsigned char data[0x8000];
+		GStruct3 ctx;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channelList[index].port;
+		if (channelList[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		n = 0;
+		Cursor = Cursors::WaitCursor;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		for (i = start; i < start + count; i++)
+		{
+			memset(data, 0, 0x8000);
+			memset(cdb, 0, 12);
+			cdb[0] = 0xE7;              // E7 'HIT' 01: read drive memory
+			cdb[1] = 'H';
+			cdb[2] = 'I';
+			cdb[3] = 'T';
+			cdb[4] = 1;
+			cdb[6] = ((i * size) & 0xFF000000) >> 24;
+			cdb[7] = ((i * size) & 0xFF0000) >> 16;
+			cdb[8] = ((i * size) & 0xFF00) >> 8;
+			cdb[9] = (i * size) & 0xFF;
+			cdb[10] = (size & 0xFF00) >> 8;
+			cdb[11] = size & 0xFF;
+			if (AtapiDataIn(cdb, 12, dev, 0x200, data, &done, size, 1, &ctx))
+			{
+				textBox6->AppendText(String::Concat(S"Classic Dump Failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				return 1;
+			}
+			dest = image + n * size;
+			memcpy(dest, data, size);
+			n++;
+			dot = i % dotEvery;
+			if (!dot)
+			{
+				textBox6->AppendText(S".");
+				Application::DoEvents();
+			}
+		}
+		Cursor = Cursors::Arrow;
+		memcpy(slotData[2].image, image, 0x40000);
+		return 0;
+	}
+
+	inline int Form1::method_396(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
+	{
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		unsigned int len;
+		unsigned int sum;
+		HANDLE hDrive;
+		unsigned int i;
+		unsigned int k;
+		char* letter;
+		unsigned int n;
+		String* drive;
+		unsigned int dot;
+		unsigned char* dest;
+		unsigned char image[0x40000];
+		unsigned char data[0x8000];
+		DWORD returned;
+		char path[7];
+		unsigned char* sense;
+		unsigned char buffer[62];
+		unsigned char code[0x180];
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook_cv);
+			return 1;
+		}
+		if (int_12 == 79)
+			memcpy(code, hitachiRead79, 0x180);
+		else if (int_12 == 59)
+			memcpy(code, hitachiRead59_w, 0x180);
+		else if (int_12 == 47)
+			memcpy(code, hitachiRead47_p, 0x180);
+		else if (int_12 == 36)
+			memcpy(code, hitachiRead36_i, 0x180);
+		else if (int_12 == 32)
+			memcpy(code, hitachiRead32_n, 0x180);
+		n = 0;
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		drive = comboBox16->Text->Substring(0, 1);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return 1;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+		{
+			textBox6->AppendText(String::Concat(S"Failed to open drive ", drive, S"\r\n"));
+			return 1;
+		}
+		Cursor = Cursors::WaitCursor;
+		len = 0x180;                    // the whole routine first, then only its first 20 bytes
+		for (i = start; i < start + count; i++)
+		{
+			*(unsigned int*)(code + 2) = size;
+			*(unsigned int*)(code + 11) = i * size;
+			sum = 0;
+			for (k = 0; k < len - 2; k++)
+				sum += code[k];
+			sum = 0x10000 - (sum & 0xFFFF);
+			code[len - 2] = sum & 0xFF;
+			code[len - 1] = (sum & 0xFF00) >> 8;
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0xE7;         // E7 'HIT' 3B 06: upload to RAM
+			spt->Cdb[1] = 'H';
+			spt->Cdb[2] = 'I';
+			spt->Cdb[3] = 'T';
+			spt->Cdb[4] = 0x3B;
+			spt->Cdb[5] = 6;
+			spt->Cdb[10] = (len & 0xFF00) >> 8;
+			spt->Cdb[11] = len & 0xFF;
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_OUT;
+			spt->DataTransferLength = len;
+			spt->TimeOutValue = 15;
+			spt->DataBuffer = code;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+			{
+				textBox6->AppendText(String::Concat(S"Ram Upload - Upload Failed", S"\r\n"));
+				CloseHandle(hDrive);
+				return 1;
+			}
+			memset(data, '0', 0x8000);
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0xE7;         // E7 'HIT' 3B 07: execute it
+			spt->Cdb[1] = 'H';
+			spt->Cdb[2] = 'I';
+			spt->Cdb[3] = 'T';
+			spt->Cdb[4] = 0x3B;
+			spt->Cdb[5] = 7;
+			spt->Cdb[11] = 1;
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_IN;
+			spt->DataTransferLength = size;
+			spt->TimeOutValue = 15;
+			spt->DataBuffer = data;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+			{
+				textBox6->AppendText(String::Concat(S"Ram Upload - Execute Failed", S"\r\n"));
+				CloseHandle(hDrive);
+				return 1;
+			}
+			len = 20;
+			dest = image + n * size;
+			memcpy(dest, data, size);
+			n++;
+			dot = i % dotEvery;
+			if (!dot)
+			{
+				textBox6->AppendText(S".");
+				Application::DoEvents();
+			}
+		}
+		Cursor = Cursors::Arrow;
+		memcpy(slotData[2].image, image, 0x40000);
+		CloseHandle(hDrive);
+		return 0;
+	}
+
+	inline int Form1::method_397(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
+	{
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		unsigned int len;
+		unsigned int sum;
+		HANDLE hDrive;
+		unsigned int i;
+		unsigned int k;
+		char* letter;
+		unsigned int n;
+		FILE* file;
+		String* drive;
+		unsigned int dot;
+		unsigned char* dest;
+		unsigned char image[0x40000];
+		unsigned char data[0x8000];
+		DWORD returned;
+		char path[7];
+		unsigned char* sense;
+		unsigned char buffer[62];
+		unsigned char code[0x180];
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook_cv);
+			return 1;
+		}
+		if (int_12 == 79)
+			memcpy(code, hitachiRead79, 0x180);
+		else if (int_12 == 59)
+			memcpy(code, hitachiRead59_w, 0x180);
+		else if (int_12 == 47)
+			memcpy(code, hitachiRead47_p, 0x180);
+		else if (int_12 == 36)
+			memcpy(code, hitachiRead36_i, 0x180);
+		else if (int_12 == 32)
+			memcpy(code, hitachiRead32_n, 0x180);
+		n = 0;
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		drive = comboBox16->Text->Substring(0, 1);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return 1;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+		{
+			textBox6->AppendText(String::Concat(S"Failed to open drive ", drive, S"\r\n"));
+			return 1;
+		}
+		Cursor = Cursors::WaitCursor;
+		len = 0x180;                    // the whole routine first, then only its first 20 bytes
+		for (i = start; i < start + count; i++)
+		{
+			*(unsigned int*)(code + 2) = size;
+			*(unsigned int*)(code + 11) = start * size;
+			sum = 0;
+			for (k = 0; k < len - 2; k++)
+				sum += code[k];
+			sum = 0x10000 - (sum & 0xFFFF);
+			code[len - 2] = sum & 0xFF;
+			code[len - 1] = (sum & 0xFF00) >> 8;
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0xE7;         // E7 'HIT' 3B 06: upload to RAM
+			spt->Cdb[1] = 'H';
+			spt->Cdb[2] = 'I';
+			spt->Cdb[3] = 'T';
+			spt->Cdb[4] = 0x3B;
+			spt->Cdb[5] = 6;
+			spt->Cdb[10] = (len & 0xFF00) >> 8;
+			spt->Cdb[11] = len & 0xFF;
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_OUT;
+			spt->DataTransferLength = len;
+			spt->TimeOutValue = 15;
+			spt->DataBuffer = code;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+			{
+				textBox6->AppendText(String::Concat(S"Ram Upload - Upload Failed", S"\r\n"));
+				CloseHandle(hDrive);
+				return 1;
+			}
+			memset(data, '0', 0x8000);
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0xE7;         // E7 'HIT' 3B 07: execute it
+			spt->Cdb[1] = 'H';
+			spt->Cdb[2] = 'I';
+			spt->Cdb[3] = 'T';
+			spt->Cdb[4] = 0x3B;
+			spt->Cdb[5] = 7;
+			spt->Cdb[11] = 1;
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_IN;
+			spt->DataTransferLength = size;
+			spt->TimeOutValue = 15;
+			spt->DataBuffer = data;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+			{
+				textBox6->AppendText(String::Concat(S"Ram Upload - Execute Failed", S"\r\n"));
+				CloseHandle(hDrive);
+				return 1;
+			}
+			len = 20;
+			dest = image + n * size;
+			memcpy(dest, data, size);
+			n++;
+			dot = i % dotEvery;
+			if (!dot)
+			{
+				textBox6->AppendText(S".");
+				Application::DoEvents();
+			}
+		}
+		Cursor = Cursors::Arrow;
+		file = fopen("c:\\ram.bin", "wb");
+		fwrite(image, size * count, 1, file);
+		fclose(file);
+		CloseHandle(hDrive);
+		return 0;
+	}
+
+	inline int Form1::method_398(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
+	{
+		unsigned int len;
+		unsigned int sum;
+		unsigned int i;
+		unsigned int k;
+		unsigned int n;
+		unsigned int dev;
+		unsigned int index;
+		unsigned int dot;
+		unsigned char* dest;
+		unsigned short port;
+		unsigned char image[0x40000];
+		unsigned char data[0x8000];
+		unsigned int done;
+		unsigned char cdb[12];
+		GStruct3 ctx;
+		unsigned char code[0x180];
+		unsigned int cdbLen = 12;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channelList[index].port;
+		if (channelList[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		if (int_12 == 79)
+			memcpy(code, hitachiRead79, 0x180);
+		else if (int_12 == 59)
+			memcpy(code, hitachiRead59_w, 0x180);
+		else if (int_12 == 47)
+			memcpy(code, hitachiRead47_p, 0x180);
+		else if (int_12 == 36)
+			memcpy(code, hitachiRead36_i, 0x180);
+		else if (int_12 == 32)
+			memcpy(code, hitachiRead32_n, 0x180);
+		n = 0;
+		Cursor = Cursors::WaitCursor;
+		len = 0x180;                    // the whole routine first, then only its first 20 bytes
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		for (i = start; i < start + count; i++)
+		{
+			*(unsigned int*)(code + 2) = size;
+			*(unsigned int*)(code + 11) = i * size;
+			sum = 0;
+			for (k = 0; k < len - 2; k++)
+				sum += code[k];
+			sum = 0x10000 - (sum & 0xFFFF);
+			code[len - 2] = sum & 0xFF;
+			code[len - 1] = (sum & 0xFF00) >> 8;
+			memset(cdb, 0, 12);
+			cdb[0] = 0xE7;              // E7 'HIT' 3B 06: upload to RAM
+			cdb[1] = 'H';
+			cdb[2] = 'I';
+			cdb[3] = 'T';
+			cdb[4] = 0x3B;
+			cdb[5] = 6;
+			cdb[10] = (len & 0xFF00) >> 8;
+			cdb[11] = len & 0xFF;
+			if (AtapiDataOut(cdb, 12, dev, 0x200, code, &done, len, 1, &ctx))
+			{
+				textBox6->AppendText(String::Concat(S"Ram Upload - Upload Failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				return 1;
+			}
+			memset(cdb, 0, 12);
+			memset(data, 0, 0x8000);
+			cdb[0] = 0xE7;              // E7 'HIT' 3B 07: execute it
+			cdb[1] = 'H';
+			cdb[2] = 'I';
+			cdb[3] = 'T';
+			cdb[4] = 0x3B;
+			cdb[5] = 7;
+			cdb[11] = 1;
+			if (AtapiDataIn(cdb, 12, dev, 0x200, data, &done, size, 1, &ctx))
+			{
+				textBox6->AppendText(String::Concat(S"Ram Upload - Execute Failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				return 1;
+			}
+			len = 20;
+			dest = image + n * size;
+			memcpy(dest, data, size);
+			n++;
+			dot = i % dotEvery;
+			if (!dot)
+			{
+				textBox6->AppendText(S".");
+				Application::DoEvents();
+			}
+		}
+		Cursor = Cursors::Arrow;
+		memcpy(slotData[2].image, image, 0x40000);
+		return 0;
+	}
+
+	inline int Form1::method_399(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
+	{
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		HANDLE hDrive;
+		unsigned int j;
+		unsigned int sum;
+		unsigned int i;
+		unsigned int k;
+		char* letter;
+		unsigned int n;
+		unsigned int pokeLen;
+		unsigned int dot;
+		unsigned char* dest;
+		unsigned char image[0x40000];
+		unsigned char data[0x8000];
+		unsigned char data8[8];
+		DWORD returned;
+		char path[7];
+		unsigned char* sense;
+		unsigned char buffer[62];
+		unsigned char code[0x180];
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook_cv);
+			return 1;
+		}
+		if (int_12 == 79)
+			memcpy(code, hitachiRead79, 0x180);
+		else if (int_12 == 59)
+			memcpy(code, hitachiRead59_w, 0x180);
+		else if (int_12 == 47)
+			memcpy(code, hitachiRead47_p, 0x180);
+		else if (int_12 == 36)
+			memcpy(code, hitachiRead36_i, 0x180);
+		else if (int_12 == 32)
+			memcpy(code, hitachiRead32_n, 0x180);
+		n = 0;
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return 1;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+			return 1;
+		Cursor = Cursors::WaitCursor;
+		pokeLen = 0x180;
+		for (i = start; i < start + count; i++)
+		{
+			*(unsigned int*)(code + 2) = size;
+			*(unsigned int*)(code + 11) = i * size;
+			sum = 0;
+			for (k = 0; k < 0x17E; k++)
+				sum += code[k];
+			sum = 0x10000 - (sum & 0xFFFF);
+			code[0x17E] = sum & 0xFF;
+			code[0x17F] = (sum & 0xFF00) >> 8;
+			for (j = 0; j < pokeLen; j++)
+			{
+				memset(spt, 0, 62);
+				spt->Cdb[0] = 0xE7;     // E7 'HIT' CC: poke a byte to 0x80000000 + j
+				spt->Cdb[1] = 'H';
+				spt->Cdb[2] = 'I';
+				spt->Cdb[3] = 'T';
+				spt->Cdb[4] = 0xCC;
+				spt->Cdb[5] = code[j];
+				spt->Cdb[8] = ((j + 0x80000000) & 0xFF000000) >> 24;
+				spt->Cdb[9] = ((j + 0x80000000) & 0xFF0000) >> 16;
+				spt->Cdb[10] = ((j + 0x80000000) & 0xFF00) >> 8;
+				spt->Cdb[11] = (j + 0x80000000) & 0xFF;
+				spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+				spt->CdbLength = 12;
+				spt->SenseInfoLength = 18;
+				spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+				spt->TimeOutValue = 15;
+				spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+				if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+				{
+					textBox6->AppendText(String::Concat(S"Ram Poke Failed", S"\r\n"));
+					CloseHandle(hDrive);
+					return 1;
+				}
+			}
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0x55;         // MODE SELECT(10): execute mode on
+			spt->Cdb[1] = 0x10;
+			spt->Cdb[8] = 8;
+			memset(data8, 0, 8);
+			data8[1] = 6;
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_OUT;
+			spt->DataTransferLength = 8;
+			spt->TimeOutValue = 15;
+			spt->DataBuffer = data8;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) &&
+				!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) &&
+				!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+			{
+				textBox6->AppendText(String::Concat(S"Set (59E) bit 3 via Mode Select(10) failed", S"\r\n"));
+				CloseHandle(hDrive);
+				return 1;
+			}
+			memset(data, '0', size);
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0x55;         // MODE SELECT(10) 'HL': run the code, read its output
+			spt->Cdb[1] = 0x10;
+			spt->Cdb[3] = 'H';
+			spt->Cdb[4] = 'L';
+			spt->Cdb[6] = 1;
+			spt->Cdb[11] = 1;
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_IN;
+			spt->DataTransferLength = size;
+			spt->TimeOutValue = 15;
+			spt->DataBuffer = data;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+			{
+				textBox6->AppendText(String::Concat(S"Ram Poke Dump Failed", S"\r\n"));
+				CloseHandle(hDrive);
+				return 1;
+			}
+			dest = image + n * size;
+			memcpy(dest, data, size);
+			n++;
+			dot = i % dotEvery;
+			if (!dot)
+			{
+				textBox6->AppendText(S".");
+				Application::DoEvents();
+			}
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0x55;         // bare MODE SELECT(10): execute mode off
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+			spt->TimeOutValue = 15;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) &&
+				!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+			{
+				textBox6->AppendText(String::Concat(S"Disable Execute Failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				CloseHandle(hDrive);
+				return 1;
+			}
+			pokeLen = 16;
+		}
+		Cursor = Cursors::Arrow;
+		memcpy(slotData[2].image, image, 0x40000);
+		CloseHandle(hDrive);
+		return 0;
+	}
+
+	inline int Form1::method_400(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
+	{
+		unsigned int j;
+		unsigned int dev;
+		unsigned int sum;
+		unsigned int i;
+		unsigned int k;
+		unsigned int n;
+		unsigned int pokeLen;
+		unsigned int index;
+		unsigned int dot;
+		unsigned char* dest;
+		unsigned short port;
+		unsigned char image[0x40000];
+		unsigned char data[0x8000];
+		unsigned int done;
+		unsigned char data8[8];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+		unsigned char code[0x180];
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channelList[index].port;
+		if (channelList[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		if (int_12 == 79)
+			memcpy(code, hitachiRead79, 0x180);
+		else if (int_12 == 59)
+			memcpy(code, hitachiRead59_w, 0x180);
+		else if (int_12 == 47)
+			memcpy(code, hitachiRead47_p, 0x180);
+		else if (int_12 == 36)
+			memcpy(code, hitachiRead36_i, 0x180);
+		else if (int_12 == 32)
+			memcpy(code, hitachiRead32_n, 0x180);
+		n = 0;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		Cursor = Cursors::WaitCursor;
+		pokeLen = 0x180;
+		memset(cdb, 0, 12);
+		cdb[0] = 0x55;                  // bare MODE SELECT(10): execute mode off
+		if (AtapiNonData(cdb, 12, dev, 1, &ctx) && AtapiNonData(cdb, 12, dev, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"Disable Execute Failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			return 1;
+		}
+		for (i = start; i < start + count; i++)
+		{
+			*(unsigned int*)(code + 2) = size;
+			*(unsigned int*)(code + 11) = i * size;
+			sum = 0;
+			for (k = 0; k < 0x17E; k++)
+				sum += code[k];
+			sum = 0x10000 - (sum & 0xFFFF);
+			code[0x17E] = sum & 0xFF;
+			code[0x17F] = (sum & 0xFF00) >> 8;
+			for (j = 0; j < pokeLen; j++)
+			{
+				memset(cdb, 0, 12);
+				cdb[0] = 0xE7;          // E7 'HIT' CC: poke a byte to 0x80000000 + j
+				cdb[1] = 'H';
+				cdb[2] = 'I';
+				cdb[3] = 'T';
+				cdb[4] = 0xCC;
+				cdb[5] = code[j];
+				cdb[8] = ((j + 0x80000000) & 0xFF000000) >> 24;
+				cdb[9] = ((j + 0x80000000) & 0xFF0000) >> 16;
+				cdb[10] = ((j + 0x80000000) & 0xFF00) >> 8;
+				cdb[11] = (j + 0x80000000) & 0xFF;
+				if (AtapiNonData(cdb, 12, dev, 1, &ctx))
+				{
+					textBox6->AppendText(String::Concat(S"Ram Poke Failed", S"\r\n"));
+					Cursor = Cursors::Arrow;
+					return 1;
+				}
+			}
+			memset(cdb, 0, 12);
+			memset(data8, 0, 8);
+			cdb[0] = 0x55;              // MODE SELECT(10): execute mode on
+			cdb[1] = 0x10;
+			cdb[8] = 8;
+			data8[1] = 6;
+			if (AtapiDataOut(cdb, 12, dev, 0x200, data8, &done, 8, 1, &ctx))
+			{
+				textBox6->AppendText(String::Concat(S"Execute Enable Failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				return 1;
+			}
+			memset(cdb, 0, 12);
+			cdb[0] = 0x55;              // MODE SELECT(10) 'HL': run the code, read its output
+			cdb[1] = 0x10;
+			cdb[3] = 'H';
+			cdb[4] = 'L';
+			cdb[6] = 1;
+			cdb[11] = 1;
+			if (AtapiDataIn(cdb, 12, dev, 0x200, data, &done, size, 1, &ctx))
+			{
+				textBox6->AppendText(String::Concat(S"Execute Failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				return 1;
+			}
+			dest = image + n * size;
+			memcpy(dest, data, size);
+			n++;
+			dot = i % dotEvery;
+			if (!dot)
+			{
+				textBox6->AppendText(S".");
+				Application::DoEvents();
+			}
+			memset(cdb, 0, 12);
+			memset(data8, 0, 8);
+			cdb[0] = 0x55;              // the same MODE SELECT(10) again
+			cdb[1] = 0x10;
+			cdb[8] = 8;
+			data8[1] = 6;
+			if (AtapiDataOut(cdb, 12, dev, 0x200, data8, &done, 8, 1, &ctx))
+			{
+				textBox6->AppendText(String::Concat(S"Execute Disable Failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				return 1;
+			}
+			pokeLen = 16;
+		}
+		Cursor = Cursors::Arrow;
+		memcpy(slotData[2].image, image, 0x40000);
+		return 0;
+	}
+
+	inline int Form1::method_401(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
+	{
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		HANDLE hDrive;
+		unsigned int sum;
+		unsigned int i;
+		unsigned int k;
+		char* letter;
+		unsigned int n;
+		unsigned char* sense;
+		unsigned int dot;
+		unsigned char* dest;
+		unsigned char image[0x40000];
+		unsigned char data[0x8000];
+		unsigned char param[16];
+		DWORD returned;
+		char path[7];
+		unsigned char buffer[62];
+		unsigned char code[0x180];
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook_cv);
+			return 1;
+		}
+		if (int_12 == 79)
+			memcpy(code, hitachiRead79, 0x180);
+		else if (int_12 == 59)
+			memcpy(code, hitachiRead59_w, 0x180);
+		else if (int_12 == 47)
+			memcpy(code, hitachiRead47_p, 0x180);
+		else if (int_12 == 36)
+			memcpy(code, hitachiRead36_i, 0x180);
+		else if (int_12 == 32)
+			memcpy(code, hitachiRead32_n, 0x180);
+		n = 0;
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return 1;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+			return 1;
+		Cursor = Cursors::WaitCursor;
+		for (i = start; i < start + count; i++)
+		{
+			*(unsigned int*)(code + 2) = size;
+			*(unsigned int*)(code + 11) = i * size;
+			sum = 0;
+			for (k = 0; k < 0x17E; k++)
+				sum += code[k];
+			sum = 0x10000 - (sum & 0xFFFF);
+			code[0x17E] = sum & 0xFF;
+			code[0x17F] = (sum & 0xFF00) >> 8;
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0x55;         // bare MODE SELECT(10): execute mode off
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+			spt->TimeOutValue = 15;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) &&
+				!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+			{
+				textBox6->AppendText(String::Concat(S"Disable Execute Failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				CloseHandle(hDrive);
+				return 1;
+			}
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0x55;         // MODE SELECT(10): configure the upload
+			spt->Cdb[1] = 0x10;
+			spt->Cdb[8] = 16;
+			spt->Cdb[11] = 1;
+			memset(param, 0, 16);
+			param[9] = 6;
+			param[10] = 'H';
+			param[11] = 'L';
+			param[12] = 0;
+			param[13] = 0;
+			param[14] = 1;
+			param[15] = 0x80;
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_OUT;
+			spt->DataTransferLength = 16;
+			spt->TimeOutValue = 15;
+			spt->DataBuffer = param;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) ||
+				(sense[2] & 0x0F))
+			{
+				textBox6->AppendText(String::Concat(S"Configure Upload Failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				CloseHandle(hDrive);
+				return 1;
+			}
+			memset(spt, 0, 62);
+			memset(uploadBufScsi_j, 0, 0x188);
+			spt->Cdb[0] = 0x55;         // MODE SELECT(10) 'HL' + the routine: upload it
+			spt->Cdb[1] = 0x10;
+			spt->Cdb[7] = 1;
+			spt->Cdb[8] = 0x88;
+			spt->Cdb[11] = 1;
+			memset(uploadBufScsi_j, 0, 0x188);
+			uploadBufScsi_j[4] = 'H';
+			uploadBufScsi_j[5] = 'L';
+			memcpy(uploadBufScsi_j + 8, code, 0x180);
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_OUT;
+			spt->DataTransferLength = 0x188;
+			spt->TimeOutValue = 15;
+			spt->DataBuffer = uploadBufScsi_j;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) ||
+				(sense[2] & 0x0F))
+			{
+				textBox6->AppendText(String::Concat(S"Upload buffer failed", S"\r\n"));
+				CloseHandle(hDrive);
+				Cursor = Cursors::Arrow;
+				return 1;
+			}
+			memset(data, 0, 0x8000);
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0x55;         // MODE SELECT(10) 'HL': run the code, read its output
+			spt->Cdb[1] = 0x10;
+			spt->Cdb[3] = 'H';
+			spt->Cdb[4] = 'L';
+			spt->Cdb[6] = 1;
+			spt->Cdb[11] = 1;
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_IN;
+			spt->DataTransferLength = size;
+			spt->TimeOutValue = 15;
+			spt->DataBuffer = data;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+			{
+				textBox6->AppendText(String::Concat(S"Ram Execute Failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				CloseHandle(hDrive);
+				return 1;
+			}
+			dest = image + n * size;
+			memcpy(dest, data, size);
+			n++;
+			dot = i % dotEvery;
+			if (!dot)
+			{
+				textBox6->AppendText(S".");
+				Application::DoEvents();
+			}
+		}
+		Cursor = Cursors::Arrow;
+		memcpy(slotData[2].image, image, 0x40000);
+		CloseHandle(hDrive);
+		return 0;
+	}
+
+	inline int Form1::method_402(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
+	{
+		unsigned int sum;
+		unsigned int dev;
+		unsigned int i;
+		unsigned int k;
+		unsigned int n;
+		unsigned int index;
+		unsigned int dot;
+		unsigned char* dest;
+		unsigned short port;
+		unsigned int total = size * count;
+		unsigned char image[0x40000];
+		unsigned char data[0x8000];
+		unsigned int done;
+		unsigned char param[22];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+		unsigned char code[0x180];
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channelList[index].port;
+		if (channelList[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		if (int_12 == 79)
+			memcpy(code, hitachiRead79, 0x180);
+		else if (int_12 == 59)
+			memcpy(code, hitachiRead59_w, 0x180);
+		else if (int_12 == 47)
+			memcpy(code, hitachiRead47_p, 0x180);
+		else if (int_12 == 36)
+			memcpy(code, hitachiRead36_i, 0x180);
+		else if (int_12 == 32)
+			memcpy(code, hitachiRead32_n, 0x180);
+		n = 0;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		Cursor = Cursors::WaitCursor;
+		for (i = start; i < start + count; i++)
+		{
+			*(unsigned int*)(code + 2) = size;
+			*(unsigned int*)(code + 11) = i * size;
+			sum = 0;
+			for (k = 0; k < 0x17E; k++)
+				sum += code[k];
+			sum = 0x10000 - (sum & 0xFFFF);
+			code[0x17E] = sum & 0xFF;
+			code[0x17F] = (sum & 0xFF00) >> 8;
+			memset(cdb, 0, 12);
+			cdb[0] = 0x55;              // bare MODE SELECT(10): execute mode off
+			if (AtapiNonData(cdb, 12, dev, 1, &ctx) && AtapiNonData(cdb, 12, dev, 1, &ctx))
+			{
+				textBox6->AppendText(String::Concat(S"Disable Execute Failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				return 1;
+			}
+			memset(cdb, 0, 12);
+			cdb[0] = 0x55;              // MODE SELECT(10): configure the upload
+			cdb[1] = 0x10;
+			cdb[8] = 16;
+			cdb[11] = 1;
+			memset(param, 0, 22);
+			param[9] = 6;
+			param[10] = 'H';
+			param[11] = 'L';
+			param[12] = 0;
+			param[13] = 0;
+			param[14] = 1;
+			param[15] = 0x80;
+			if (AtapiDataOut(cdb, 12, dev, 0x200, param, &done, 16, 1, &ctx))
+			{
+				textBox6->AppendText(String::Concat(S"Configure Upload Failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				return 1;
+			}
+			memset(cdb, 0, 12);
+			cdb[0] = 0x55;              // MODE SELECT(10) 'HL' + the routine: upload it
+			cdb[1] = 0x10;
+			cdb[7] = 1;
+			cdb[8] = 0x88;
+			cdb[11] = 1;
+			memset(uploadBufAta_g, 0, 0x188);
+			uploadBufAta_g[4] = 'H';
+			uploadBufAta_g[5] = 'L';
+			memcpy(uploadBufAta_g + 8, code, 0x180);
+			if (AtapiDataOut(cdb, 12, dev, 0x200, uploadBufAta_g, &done, 0x188, 1, &ctx))
+			{
+				textBox6->AppendText(String::Concat(S"Upload buffer failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				return 1;
+			}
+			memset(cdb, 0, 12);
+			cdb[0] = 0x55;              // MODE SELECT(10) 'HL': run the code, read its output
+			cdb[1] = 0x10;
+			cdb[3] = 'H';
+			cdb[4] = 'L';
+			cdb[6] = 1;
+			cdb[11] = 1;
+			if (AtapiDataIn(cdb, 12, dev, 0x200, data, &done, size, 1, &ctx))
+			{
+				textBox6->AppendText(String::Concat(S"Execute Failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				return 1;
+			}
+			dest = image + n * size;
+			memcpy(dest, data, size);
+			n++;
+			dot = i % dotEvery;
+			if (!dot)
+			{
+				textBox6->AppendText(S".");
+				Application::DoEvents();
+			}
+		}
+		Cursor = Cursors::Arrow;
+		memcpy(slotData[2].image, image, total);
+		return 0;
+	}
+
+	inline int Form1::method_403(unsigned char* pByte_0, unsigned int uint_0, unsigned int uint_1)
+	{
+		if (int_13 == 1 && int_15 == 0)
+		{
+			if (method_404(pByte_0, uint_0, uint_1))
+				return 1;
+		}
+		else if (int_13 == 2 && int_15 == 0)
+		{
+			if (method_406(pByte_0, uint_0, uint_1))
+				return 1;
+		}
+		else if (int_13 == 3 && int_15 == 0)
+		{
+			if (method_408(pByte_0, uint_0, uint_1))
+				return 1;
+		}
+		else if (int_13 == 1 && int_15 == 1)
+		{
+			if (method_405(pByte_0, uint_0, uint_1))
+				return 1;
+		}
+		else if (int_13 == 2 && int_15 == 1)
+		{
+			if (method_407(pByte_0, uint_0, uint_1))
+				return 1;
+		}
+		else if (int_13 == 3 && int_15 == 1)
+		{
+			if (method_409(pByte_0, uint_0, uint_1))
+				return 1;
+		}
+		else
+			return 1;
+		return 0;
+	}
+
+	inline int Form1::method_404(unsigned char* image, unsigned int addr, unsigned int len)
+	{
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		unsigned int total;
+		unsigned char* buf;
+		unsigned int i;
+		HANDLE hDrive;
+		unsigned int sum;
+		unsigned char* p;
+		char* letter;
+		String* drive;
+		unsigned char* src;
+		unsigned char* sense;
+		DWORD returned;
+		unsigned char addrBytes[4];
+		char path[7];
+		unsigned char buffer[62];
+		unsigned short test = 0xFF;
+
+		if (comboBox16->Items->Count == 0)
+		{
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook_cv);     // JungleFlasher never set the hook here
+			return 1;
+		}
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		drive = comboBox16->Text->Substring(0, 1);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return 1;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+		{
+			textBox6->AppendText(String::Concat(S"Failed to open drive ", drive, S"\r\n"));
+			return 1;
+		}
+		addrBytes[3] = addr & 0xFF;
+		addrBytes[2] = (addr & 0xFF00) >> 8;
+		addrBytes[1] = (addr & 0xFF0000) >> 16;
+		addrBytes[0] = (addr & 0xFF000000) >> 24;
+		method_6(addrBytes, 4, 0);
+		textBox6->AppendText(String::Concat(S"Flashing Sector", S" ", string_0, S"\r\n"));
+		total = len + 0x888;            // header, two code blocks, the sector and a checksum, rounded up to 4
+		if (total & 3)
+			total = total + (4 - (total & 3));
+		buf = (unsigned char*)malloc(total);
+		if (!buf)
+		{
+			CloseHandle(hDrive);
+			return 1;
+		}
+		memset(buf, 0, total);
+		if (*(unsigned char*)&test == 0)    // a big-endian host: swap addr and len (never true on x86)
+		{
+			i = addr;
+			((unsigned char*)&addr)[0] = ((unsigned char*)&i)[3];
+			((unsigned char*)&addr)[1] = ((unsigned char*)&i)[2];
+			((unsigned char*)&addr)[2] = ((unsigned char*)&i)[1];
+			((unsigned char*)&addr)[3] = ((unsigned char*)&i)[0];
+			((unsigned char*)&i)[0] = ((unsigned char*)&len)[3];
+			((unsigned char*)&i)[1] = ((unsigned char*)&len)[2];
+			((unsigned char*)&i)[2] = ((unsigned char*)&len)[1];
+			((unsigned char*)&i)[3] = ((unsigned char*)&len)[0];
+		}
+		else
+			i = len;
+		*(unsigned int*)(hitachiFlashHeader_v + 8) = addr;
+		*(unsigned int*)(hitachiFlashHeader_v + 30) = addr;
+		*(unsigned int*)(hitachiFlashHeader_v + 48) = i;
+		if (int_12 == 79)
+			hitachiFlashHeader_v[64] = 0xF1;
+		else if (int_12 == 59)
+			hitachiFlashHeader_v[64] = 0xDD;
+		else if (int_12 == 47)
+			hitachiFlashHeader_v[64] = 0xD9;
+		else if (int_12 == 36)
+			hitachiFlashHeader_v[64] = 0xD1;
+		else if (int_12 == 32)
+			hitachiFlashHeader_v[64] = 0xD5;
+		memcpy(buf, hitachiFlashHeader_v, 74);
+		p = buf + 74;
+		memcpy(p, hitachiFlashCode1_y, 0x470);
+		p = buf + 0x4BA;
+		memcpy(p, hitachiFlashCode2_ei, 0x3CC);
+		p = buf + 0x886;
+		src = image + (addr - 0x90000000);
+		memcpy(p, src, len);
+		sum = 0;
+		for (i = 0; i < total - 2; i++)
+			sum += buf[i];
+		sum = 0x10000 - (sum & 0xFFFF);
+		buf[total - 2] = sum & 0xFF;
+		buf[total - 1] = (sum & 0xFF00) >> 8;
+		memset(spt, 0, 62);
+		spt->Cdb[0] = 0xE7;             // E7 'HIT' 3B 06: upload to RAM
+		spt->Cdb[1] = 'H';
+		spt->Cdb[2] = 'I';
+		spt->Cdb[3] = 'T';
+		spt->Cdb[4] = 0x3B;
+		spt->Cdb[5] = 6;
+		spt->Cdb[10] = (total & 0xFF00) >> 8;
+		spt->Cdb[11] = total & 0xFF;
+		spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		spt->CdbLength = 12;
+		spt->SenseInfoLength = 18;
+		spt->DataIn = SCSI_IOCTL_DATA_OUT;
+		spt->DataTransferLength = total;
+		spt->TimeOutValue = 15;
+		spt->DataBuffer = buf;
+		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+		{
+			textBox6->AppendText(String::Concat(S"\r\n", S"Sector Upload Failed", S"\r\n"));
+			CloseHandle(hDrive);
+			return 1;
+		}
+		memset(spt, 0, 62);
+		spt->Cdb[0] = 0xE7;             // E7 'HIT' 3B 07: execute it
+		spt->Cdb[1] = 'H';
+		spt->Cdb[2] = 'I';
+		spt->Cdb[3] = 'T';
+		spt->Cdb[4] = 0x3B;
+		spt->Cdb[5] = 7;
+		spt->Cdb[11] = 1;
+		spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		spt->CdbLength = 12;
+		spt->SenseInfoLength = 18;
+		spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+		spt->TimeOutValue = 15;
+		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH, spt, 62, spt, 62, &returned, NULL) ||
+			(sense[2] & 0x0F))
+		{
+			textBox6->AppendText(String::Concat(S"Flash Code Execute Failed!", S"\r\n"));
+			CloseHandle(hDrive);
+			return 1;
+		}
+		CloseHandle(hDrive);
+		free(buf);
+		return 0;
+	}
+
+	inline int Form1::method_405(unsigned char* image, unsigned int addr, unsigned int len)
+	{
+		unsigned char* buf;
+		unsigned int total;
+		unsigned int i;
+		unsigned int sum;
+		unsigned char* p;
+		unsigned int dev;
+		unsigned int index;
+		unsigned char* src;
+		unsigned short port;
+		unsigned int done;
+		unsigned char cdb[12];
+		GStruct3 ctx;
+		unsigned char addrBytes[4];
+		unsigned short test = 0xFF;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channelList[index].port;
+		if (channelList[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		addrBytes[3] = addr & 0xFF;
+		addrBytes[2] = (addr & 0xFF00) >> 8;
+		addrBytes[1] = (addr & 0xFF0000) >> 16;
+		addrBytes[0] = (addr & 0xFF000000) >> 24;
+		method_6(addrBytes, 4, 0);
+		textBox6->AppendText(String::Concat(S"Flashing Sector", S" ", string_0, S"\r\n"));
+		total = len + 0x888;            // header, two code blocks, the sector and a checksum, rounded up to 4
+		if (total & 3)
+			total = total + (4 - (total & 3));
+		buf = (unsigned char*)malloc(total);
+		if (!buf)
+			return 1;
+		memset(buf, 0, total);
+		if (*(unsigned char*)&test == 0)    // a big-endian host: swap addr and len (never true on x86)
+		{
+			i = addr;
+			((unsigned char*)&addr)[0] = ((unsigned char*)&i)[3];
+			((unsigned char*)&addr)[1] = ((unsigned char*)&i)[2];
+			((unsigned char*)&addr)[2] = ((unsigned char*)&i)[1];
+			((unsigned char*)&addr)[3] = ((unsigned char*)&i)[0];
+			((unsigned char*)&i)[0] = ((unsigned char*)&len)[3];
+			((unsigned char*)&i)[1] = ((unsigned char*)&len)[2];
+			((unsigned char*)&i)[2] = ((unsigned char*)&len)[1];
+			((unsigned char*)&i)[3] = ((unsigned char*)&len)[0];
+		}
+		else
+			i = len;
+		*(unsigned int*)(hitachiFlashHeader_v + 8) = addr;
+		*(unsigned int*)(hitachiFlashHeader_v + 30) = addr;
+		*(unsigned int*)(hitachiFlashHeader_v + 48) = i;
+		if (int_12 == 79)
+			hitachiFlashHeader_v[64] = 0xF1;
+		else if (int_12 == 59)
+			hitachiFlashHeader_v[64] = 0xDD;
+		else if (int_12 == 47)
+			hitachiFlashHeader_v[64] = 0xD9;
+		else if (int_12 == 36)
+			hitachiFlashHeader_v[64] = 0xD1;
+		else if (int_12 == 32)
+			hitachiFlashHeader_v[64] = 0xD5;
+		memcpy(buf, hitachiFlashHeader_v, 74);
+		p = buf + 74;
+		memcpy(p, hitachiFlashCode1_y, 0x470);
+		p = buf + 0x4BA;
+		memcpy(p, hitachiFlashCode2_ei, 0x3CC);
+		p = buf + 0x886;
+		src = image + (addr - 0x90000000);
+		memcpy(p, src, len);
+		sum = 0;
+		for (i = 0; i < total - 2; i++)
+			sum += buf[i];
+		sum = 0x10000 - (sum & 0xFFFF);
+		buf[total - 2] = sum & 0xFF;
+		buf[total - 1] = (sum & 0xFF00) >> 8;
+		Cursor = Cursors::WaitCursor;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		memset(cdb, 0, 12);
+		cdb[0] = 0xE7;                  // E7 'HIT' 3B 06: upload to RAM
+		cdb[1] = 'H';
+		cdb[2] = 'I';
+		cdb[3] = 'T';
+		cdb[4] = 0x3B;
+		cdb[5] = 6;
+		cdb[10] = (total & 0xFF00) >> 8;
+		cdb[11] = total & 0xFF;
+		if (AtapiDataOut(cdb, 12, dev, 0x200, buf, &done, total, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"Ram Upload Dump Failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			return 1;
+		}
+		memset(cdb, 0, 12);
+		cdb[0] = 0xE7;                  // E7 'HIT' 3B 07: execute it
+		cdb[1] = 'H';
+		cdb[2] = 'I';
+		cdb[3] = 'T';
+		cdb[4] = 0x3B;
+		cdb[5] = 7;
+		cdb[11] = 1;
+		if (AtapiNonData(cdb, 12, dev, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"Flash Code Execute Failed!", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			free(buf);
+			return 1;
+		}
+		Cursor = Cursors::Arrow;
+		free(buf);
+		return 0;
+	}
+
+	inline int Form1::method_406(unsigned char* image, unsigned int addr, unsigned int len)
+	{
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		unsigned char* buf;
+		unsigned int total;
+		unsigned int j;
+		HANDLE hDrive;
+		unsigned int i;
+		unsigned int sum;
+		unsigned char* p;
+		char* letter;
+		String* drive;
+		unsigned int dot;
+		unsigned char* src;
+		unsigned char data8[8];
+		DWORD returned;
+		unsigned char addrBytes[4];
+		char path[7];
+		unsigned char* sense;
+		unsigned char buffer[62];
+		unsigned short test = 0xFF;
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook_cv);
+			return 1;
+		}
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		drive = comboBox16->Text->Substring(0, 1);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return 1;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+		{
+			textBox6->AppendText(String::Concat(S"Failed to open drive ", drive, S"\r\n"));
+			return 1;
+		}
+		Cursor = Cursors::WaitCursor;
+		addrBytes[3] = addr & 0xFF;
+		addrBytes[2] = (addr & 0xFF00) >> 8;
+		addrBytes[1] = (addr & 0xFF0000) >> 16;
+		addrBytes[0] = (addr & 0xFF000000) >> 24;
+		method_6(addrBytes, 4, 0);
+		textBox6->AppendText(String::Concat(S"Flashing Sector", S" ", string_0, S"\r\n"));
+		total = len + 0x888;            // header, two code blocks, the sector and a checksum, rounded up to 4
+		if (total & 3)
+			total = total + (4 - (total & 3));
+		buf = (unsigned char*)malloc(total);
+		if (!buf)
+		{
+			textBox6->AppendText(String::Concat(S"Malloc failed!", S"\r\n"));
+			CloseHandle(hDrive);
+			Cursor = Cursors::Arrow;
+			return 1;
+		}
+		memset(buf, 0, total);
+		if (*(unsigned char*)&test == 0)    // a big-endian host: swap addr and len (never true on x86)
+		{
+			i = addr;
+			((unsigned char*)&addr)[0] = ((unsigned char*)&i)[3];
+			((unsigned char*)&addr)[1] = ((unsigned char*)&i)[2];
+			((unsigned char*)&addr)[2] = ((unsigned char*)&i)[1];
+			((unsigned char*)&addr)[3] = ((unsigned char*)&i)[0];
+			((unsigned char*)&i)[0] = ((unsigned char*)&len)[3];
+			((unsigned char*)&i)[1] = ((unsigned char*)&len)[2];
+			((unsigned char*)&i)[2] = ((unsigned char*)&len)[1];
+			((unsigned char*)&i)[3] = ((unsigned char*)&len)[0];
+		}
+		else
+			i = len;
+		*(unsigned int*)(hitachiFlashHeader_v + 8) = addr;
+		*(unsigned int*)(hitachiFlashHeader_v + 30) = addr;
+		*(unsigned int*)(hitachiFlashHeader_v + 48) = i;
+		if (int_12 == 79)
+			hitachiFlashHeader_v[64] = 0xF1;
+		else if (int_12 == 59)
+			hitachiFlashHeader_v[64] = 0xDD;
+		else if (int_12 == 47)
+			hitachiFlashHeader_v[64] = 0xD9;
+		else if (int_12 == 36)
+			hitachiFlashHeader_v[64] = 0xD1;
+		else if (int_12 == 32)
+			hitachiFlashHeader_v[64] = 0xD5;
+		memcpy(buf, hitachiFlashHeader_v, 74);
+		p = buf + 74;
+		memcpy(p, hitachiFlashCode1_y, 0x470);
+		p = buf + 0x4BA;
+		memcpy(p, hitachiFlashCode2_ei, 0x3CC);
+		p = buf + 0x886;
+		src = image + (addr - 0x90000000);
+		memcpy(p, src, len);
+		sum = 0;
+		for (i = 0; i < total - 2; i++)
+			sum += buf[i];
+		sum = 0x10000 - (sum & 0xFFFF);
+		buf[total - 2] = sum & 0xFF;
+		buf[total - 1] = (sum & 0xFF00) >> 8;
+		for (j = 0; j < total; j++)
+		{
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0xE7;         // E7 'HIT' CC: poke a byte to 0x80000000 + j
+			spt->Cdb[1] = 'H';
+			spt->Cdb[2] = 'I';
+			spt->Cdb[3] = 'T';
+			spt->Cdb[4] = 0xCC;
+			spt->Cdb[5] = buf[j];
+			spt->Cdb[8] = ((j + 0x80000000) & 0xFF000000) >> 24;
+			spt->Cdb[9] = ((j + 0x80000000) & 0xFF0000) >> 16;
+			spt->Cdb[10] = ((j + 0x80000000) & 0xFF00) >> 8;
+			spt->Cdb[11] = (j + 0x80000000) & 0xFF;
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+			spt->TimeOutValue = 15;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+			{
+				textBox6->AppendText(String::Concat(S"Ram Poke Upload Failed", S"\r\n"));
+				CloseHandle(hDrive);
+				Cursor = Cursors::Arrow;
+				free(buf);
+				return 1;
+			}
+			dot = j % 0x100;
+			if (!dot)
+			{
+				textBox6->AppendText(S".");
+				Application::DoEvents();
+			}
+		}
+		memset(spt, 0, 62);
+		spt->Cdb[0] = 0x55;             // MODE SELECT(10): execute mode on
+		spt->Cdb[1] = 0x10;
+		spt->Cdb[8] = 8;
+		memset(data8, 0, 8);
+		data8[1] = 6;
+		spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		spt->CdbLength = 12;
+		spt->SenseInfoLength = 18;
+		spt->DataIn = SCSI_IOCTL_DATA_OUT;
+		spt->DataTransferLength = 8;
+		spt->TimeOutValue = 15;
+		spt->DataBuffer = data8;
+		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+		{
+			textBox6->AppendText(String::Concat(S"Set (59E) bit 3 via Mode Select(10) failed", S"\r\n"));
+			CloseHandle(hDrive);
+			Cursor = Cursors::Arrow;
+			free(buf);
+			return 1;
+		}
+		memset(spt, 0, 62);
+		spt->Cdb[0] = 0x55;             // MODE SELECT(10) 'HL': run the code
+		spt->Cdb[1] = 0x10;
+		spt->Cdb[3] = 'H';
+		spt->Cdb[4] = 'L';
+		spt->Cdb[6] = 1;
+		spt->Cdb[11] = 1;
+		spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		spt->CdbLength = 12;
+		spt->SenseInfoLength = 18;
+		spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+		spt->TimeOutValue = 15;
+		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+		{
+			textBox6->AppendText(String::Concat(S"Flash Code Execute Failed!", S"\r\n"));
+			CloseHandle(hDrive);
+			Cursor = Cursors::Arrow;
+			free(buf);
+			return 1;
+		}
+		CloseHandle(hDrive);
+		Cursor = Cursors::Arrow;
+		free(buf);
+		return 0;
+	}
+
+	inline int Form1::method_407(unsigned char* image, unsigned int addr, unsigned int len)
+	{
+		unsigned char* buf;
+		unsigned int total;
+		unsigned int j;
+		unsigned int i;
+		unsigned int sum;
+		unsigned int dev;
+		unsigned char* p;
+		unsigned int index;
+		unsigned int dot;
+		unsigned char* src;
+		unsigned short port;
+		unsigned int done;
+		unsigned char data8[8];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+		unsigned char addrBytes[4];
+		unsigned short test = 0xFF;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channelList[index].port;
+		if (channelList[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		addrBytes[3] = addr & 0xFF;
+		addrBytes[2] = (addr & 0xFF00) >> 8;
+		addrBytes[1] = (addr & 0xFF0000) >> 16;
+		addrBytes[0] = (addr & 0xFF000000) >> 24;
+		method_6(addrBytes, 4, 0);
+		textBox6->AppendText(String::Concat(S"Flashing Sector", S" ", string_0, S"\r\n"));
+		total = len + 0x888;            // header, two code blocks, the sector and a checksum, rounded up to 4
+		if (total & 3)
+			total = total + (4 - (total & 3));
+		buf = (unsigned char*)malloc(total);
+		if (!buf)
+			return 1;
+		memset(buf, 0, total);
+		if (*(unsigned char*)&test == 0)    // a big-endian host: swap addr and len (never true on x86)
+		{
+			i = addr;
+			((unsigned char*)&addr)[0] = ((unsigned char*)&i)[3];
+			((unsigned char*)&addr)[1] = ((unsigned char*)&i)[2];
+			((unsigned char*)&addr)[2] = ((unsigned char*)&i)[1];
+			((unsigned char*)&addr)[3] = ((unsigned char*)&i)[0];
+			((unsigned char*)&i)[0] = ((unsigned char*)&len)[3];
+			((unsigned char*)&i)[1] = ((unsigned char*)&len)[2];
+			((unsigned char*)&i)[2] = ((unsigned char*)&len)[1];
+			((unsigned char*)&i)[3] = ((unsigned char*)&len)[0];
+		}
+		else
+			i = len;
+		*(unsigned int*)(hitachiFlashHeader_v + 8) = addr;
+		*(unsigned int*)(hitachiFlashHeader_v + 30) = addr;
+		*(unsigned int*)(hitachiFlashHeader_v + 48) = i;
+		if (int_12 == 79)
+			hitachiFlashHeader_v[64] = 0xF1;
+		else if (int_12 == 59)
+			hitachiFlashHeader_v[64] = 0xDD;
+		else if (int_12 == 47)
+			hitachiFlashHeader_v[64] = 0xD9;
+		else if (int_12 == 36)
+			hitachiFlashHeader_v[64] = 0xD1;
+		else if (int_12 == 32)
+			hitachiFlashHeader_v[64] = 0xD5;
+		memcpy(buf, hitachiFlashHeader_v, 74);
+		p = buf + 74;
+		memcpy(p, hitachiFlashCode1_y, 0x470);
+		p = buf + 0x4BA;
+		memcpy(p, hitachiFlashCode2_ei, 0x3CC);
+		p = buf + 0x886;
+		src = image + (addr - 0x90000000);
+		memcpy(p, src, len);
+		sum = 0;
+		for (i = 0; i < total - 2; i++)
+			sum += buf[i];
+		sum = 0x10000 - (sum & 0xFFFF);
+		buf[total - 2] = sum & 0xFF;
+		buf[total - 1] = (sum & 0xFF00) >> 8;
+		Cursor = Cursors::WaitCursor;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		memset(cdb, 0, 12);
+		cdb[0] = 0x55;                  // bare MODE SELECT(10): execute mode off
+		if (AtapiNonData(cdb, 12, dev, 1, &ctx) && AtapiNonData(cdb, 12, dev, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"Disable Execute Failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			return 1;
+		}
+		for (j = 0; j < total; j++)
+		{
+			memset(cdb, 0, 12);
+			cdb[0] = 0xE7;              // E7 'HIT' CC: poke a byte to 0x80000000 + j
+			cdb[1] = 'H';
+			cdb[2] = 'I';
+			cdb[3] = 'T';
+			cdb[4] = 0xCC;
+			cdb[5] = buf[j];
+			cdb[8] = ((j + 0x80000000) & 0xFF000000) >> 24;
+			cdb[9] = ((j + 0x80000000) & 0xFF0000) >> 16;
+			cdb[10] = ((j + 0x80000000) & 0xFF00) >> 8;
+			cdb[11] = (j + 0x80000000) & 0xFF;
+			if (AtapiNonData(cdb, 12, dev, 1, &ctx))
+			{
+				textBox6->AppendText(String::Concat(S"Ram Poke Failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				return 1;
+			}
+			dot = j % 0x100;
+			if (!dot)
+			{
+				textBox6->AppendText(S".");
+				Application::DoEvents();
+			}
+		}
+		memset(cdb, 0, 12);
+		memset(data8, 0, 8);
+		cdb[0] = 0x55;                  // MODE SELECT(10): execute mode on
+		cdb[1] = 0x10;
+		cdb[8] = 8;
+		data8[1] = 6;
+		if (AtapiDataOut(cdb, 12, dev, 0x200, data8, &done, 8, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"Execute Enable Failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			return 1;
+		}
+		memset(cdb, 0, 12);
+		cdb[0] = 0x55;                  // MODE SELECT(10) 'HL': run the code
+		cdb[1] = 0x10;
+		cdb[3] = 'H';
+		cdb[4] = 'L';
+		cdb[6] = 1;
+		cdb[11] = 1;
+		if (AtapiNonData(cdb, 12, dev, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"Execute Failed..", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			return 1;
+		}
+		free(buf);
+		Cursor = Cursors::Arrow;
+		return 0;
+	}
+
+	inline int Form1::method_408(unsigned char* image, unsigned int addr, unsigned int len)
+	{
+		SCSI_PASS_THROUGH_DIRECT* spt;
+		unsigned int total;
+		unsigned char* buf;
+		unsigned int i;
+		HANDLE hDrive;
+		unsigned int sum;
+		unsigned int chunk;
+		unsigned char* p;
+		unsigned int chunks;
+		char* letter;
+		unsigned char* sense;
+		String* drive;
+		unsigned char* src;
+		unsigned char param[16];
+		DWORD returned;
+		unsigned char addrBytes[4];
+		char path[7];
+		unsigned char buffer[62];
+		unsigned short test = 0xFF;
+
+		if (comboBox16->Items->Count == 0)
+		{
+			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
+			UnhookWindowsHookEx(hForm1Hook_cv);
+			return 1;
+		}
+		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
+		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
+		drive = comboBox16->Text->Substring(0, 1);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		if ((*letter < 'A') | (*letter > 'z'))
+			return 1;
+		sprintf(path, "\\\\.\\%c:", *letter);
+		hDrive = CreateFile(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+			FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hDrive == INVALID_HANDLE_VALUE)
+		{
+			textBox6->AppendText(String::Concat(S"Failed to open drive ", drive, S"\r\n"));
+			return 1;
+		}
+		Cursor = Cursors::WaitCursor;
+		addrBytes[3] = addr & 0xFF;
+		addrBytes[2] = (addr & 0xFF00) >> 8;
+		addrBytes[1] = (addr & 0xFF0000) >> 16;
+		addrBytes[0] = (addr & 0xFF000000) >> 24;
+		method_6(addrBytes, 4, 0);
+		textBox6->AppendText(String::Concat(S"Flashing Sector", S" ", string_0, S"\r\n"));
+		total = len + 0x888;            // header, two code blocks, the sector and a checksum, rounded up to 4
+		if (total & 3)
+			total = total + (4 - (total & 3));
+		buf = (unsigned char*)malloc(total);
+		if (!buf)
+		{
+			CloseHandle(hDrive);
+			return 1;
+		}
+		memset(buf, 0, total);
+		if (*(unsigned char*)&test == 0)    // a big-endian host: swap addr and len (never true on x86)
+		{
+			i = addr;
+			((unsigned char*)&addr)[0] = ((unsigned char*)&i)[3];
+			((unsigned char*)&addr)[1] = ((unsigned char*)&i)[2];
+			((unsigned char*)&addr)[2] = ((unsigned char*)&i)[1];
+			((unsigned char*)&addr)[3] = ((unsigned char*)&i)[0];
+			((unsigned char*)&i)[0] = ((unsigned char*)&len)[3];
+			((unsigned char*)&i)[1] = ((unsigned char*)&len)[2];
+			((unsigned char*)&i)[2] = ((unsigned char*)&len)[1];
+			((unsigned char*)&i)[3] = ((unsigned char*)&len)[0];
+		}
+		else
+			i = len;
+		*(unsigned int*)(hitachiFlashHeader_v + 8) = addr;
+		*(unsigned int*)(hitachiFlashHeader_v + 30) = addr;
+		*(unsigned int*)(hitachiFlashHeader_v + 48) = i;
+		if (int_12 == 79)
+			hitachiFlashHeader_v[64] = 0xF1;
+		else if (int_12 == 59)
+			hitachiFlashHeader_v[64] = 0xDD;
+		else if (int_12 == 47)
+			hitachiFlashHeader_v[64] = 0xD9;
+		else if (int_12 == 36)
+			hitachiFlashHeader_v[64] = 0xD1;
+		else if (int_12 == 32)
+			hitachiFlashHeader_v[64] = 0xD5;
+		memcpy(buf, hitachiFlashHeader_v, 74);
+		p = buf + 74;
+		memcpy(p, hitachiFlashCode1_y, 0x470);
+		p = buf + 0x4BA;
+		memcpy(p, hitachiFlashCode2_ei, 0x3CC);
+		p = buf + 0x886;
+		src = image + (addr - 0x90000000);
+		memcpy(p, src, len);
+		sum = 0;
+		for (i = 0; i < total - 2; i++)
+			sum += buf[i];
+		sum = 0x10000 - (sum & 0xFFFF);
+		buf[total - 2] = sum & 0xFF;
+		buf[total - 1] = (sum & 0xFF00) >> 8;
+		memset(spt, 0, 62);
+		spt->Cdb[0] = 0x55;             // bare MODE SELECT(10): execute mode off
+		spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		spt->CdbLength = 12;
+		spt->SenseInfoLength = 18;
+		spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+		spt->TimeOutValue = 15;
+		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) &&
+			!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+		{
+			textBox6->AppendText(String::Concat(S"Disable Execute Failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			CloseHandle(hDrive);
+			free(buf);
+			return 1;
+		}
+		memset(spt, 0, 62);
+		spt->Cdb[0] = 0x55;             // MODE SELECT(10): configure the upload
+		spt->Cdb[1] = 0x10;
+		spt->Cdb[8] = 16;
+		spt->Cdb[11] = 1;
+		memset(param, 0, 16);
+		param[9] = 6;
+		param[10] = 'H';
+		param[11] = 'L';
+		param[12] = (total & 0xFF000000) >> 24;
+		param[13] = (total & 0xFF0000) >> 16;
+		param[14] = (total & 0xFF00) >> 8;
+		param[15] = total & 0xFF;
+		spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		spt->CdbLength = 12;
+		spt->SenseInfoLength = 18;
+		spt->DataIn = SCSI_IOCTL_DATA_OUT;
+		spt->DataTransferLength = 16;
+		spt->TimeOutValue = 15;
+		spt->DataBuffer = param;
+		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) ||
+			(sense[2] & 0x0F))
+		{
+			textBox6->AppendText(String::Concat(S"Configure Upload Failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			CloseHandle(hDrive);
+			free(buf);
+			return 1;
+		}
+		chunks = total / 0x7F8;
+		if (total % 0x7F8)
+			chunks++;
+		sum = 0;
+		for (i = 0; i < chunks; i++)
+		{
+			if (i != chunks - 1)
+				chunk = 0x800;
+			else
+				chunk = total % 0x7F8 + 8;
+			memset(spt, 0, 62);
+			spt->Cdb[0] = 0x55;         // MODE SELECT(10) 'HL' + a chunk: upload it
+			spt->Cdb[1] = 0x10;
+			spt->Cdb[7] = (chunk & 0xFF00) >> 8;
+			spt->Cdb[8] = chunk & 0xFF;
+			spt->Cdb[11] = 1;
+			memset(uploadChunk_bc, 0, 0x800);
+			uploadChunk_bc[4] = 'H';
+			uploadChunk_bc[5] = 'L';
+			memcpy(uploadChunk_bc + 8, buf + i * 0x7F8, chunk - 8);
+			spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			spt->CdbLength = 12;
+			spt->SenseInfoLength = 18;
+			spt->DataIn = SCSI_IOCTL_DATA_OUT;
+			spt->DataTransferLength = chunk;
+			spt->TimeOutValue = 15;
+			spt->DataBuffer = uploadChunk_bc;
+			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) ||
+				(sense[2] & 0x0F))
+			{
+				textBox6->AppendText(String::Concat(S"Upload buffer failed", S"\r\n"));
+				CloseHandle(hDrive);
+				Cursor = Cursors::Arrow;
+				free(buf);
+				return 1;
+			}
+		}
+		memset(spt, 0, 62);
+		spt->Cdb[0] = 0x55;             // MODE SELECT(10) 'HL': run the code
+		spt->Cdb[1] = 0x10;
+		spt->Cdb[3] = 'H';
+		spt->Cdb[4] = 'L';
+		spt->Cdb[6] = 1;
+		spt->Cdb[11] = 1;
+		spt->Length = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		spt->CdbLength = 12;
+		spt->SenseInfoLength = 18;
+		spt->DataIn = SCSI_IOCTL_DATA_UNSPECIFIED;
+		spt->TimeOutValue = 15;
+		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
+		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
+		{
+			textBox6->AppendText(String::Concat(S"Ram Execute Failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			CloseHandle(hDrive);
+			free(buf);
+			return 1;
+		}
+		Cursor = Cursors::Arrow;
+		CloseHandle(hDrive);
+		free(buf);
+		return 0;
+	}
+
+	inline int Form1::method_409(unsigned char* image, unsigned int addr, unsigned int len)
+	{
+		unsigned int total;
+		unsigned char* buf;
+		unsigned int i;
+		unsigned int sum;
+		unsigned int dev;
+		unsigned int chunk;
+		unsigned char* p;
+		unsigned int chunks;
+		unsigned int index;
+		unsigned char* src;
+		unsigned short port;
+		unsigned int done;
+		unsigned char param[16];
+		unsigned char cdb[12];
+		GStruct3 ctx;
+		unsigned char addrBytes[4];
+		unsigned short test = 0xFF;
+
+		if (comboBox1->Items->Count == 0)
+			return 0;
+		index = comboBox1->SelectedIndex;
+		port = channelList[index].port;
+		if (channelList[index].drive == 0xA0)
+			dev = 0;
+		else
+			dev = 16;
+		addrBytes[3] = addr & 0xFF;
+		addrBytes[2] = (addr & 0xFF00) >> 8;
+		addrBytes[1] = (addr & 0xFF0000) >> 16;
+		addrBytes[0] = (addr & 0xFF000000) >> 24;
+		method_6(addrBytes, 4, 0);
+		textBox6->AppendText(String::Concat(S"Flashing Sector", S" ", string_0, S"\r\n"));
+		total = len + 0x888;            // header, two code blocks, the sector and a checksum, rounded up to 4
+		if (total & 3)
+			total = total + (4 - (total & 3));
+		buf = (unsigned char*)malloc(total);
+		if (!buf)
+			return 1;
+		memset(buf, 0, total);
+		if (*(unsigned char*)&test == 0)    // a big-endian host: swap addr and len (never true on x86)
+		{
+			i = addr;
+			((unsigned char*)&addr)[0] = ((unsigned char*)&i)[3];
+			((unsigned char*)&addr)[1] = ((unsigned char*)&i)[2];
+			((unsigned char*)&addr)[2] = ((unsigned char*)&i)[1];
+			((unsigned char*)&addr)[3] = ((unsigned char*)&i)[0];
+			((unsigned char*)&i)[0] = ((unsigned char*)&len)[3];
+			((unsigned char*)&i)[1] = ((unsigned char*)&len)[2];
+			((unsigned char*)&i)[2] = ((unsigned char*)&len)[1];
+			((unsigned char*)&i)[3] = ((unsigned char*)&len)[0];
+		}
+		else
+			i = len;
+		*(unsigned int*)(hitachiFlashHeader_v + 8) = addr;
+		*(unsigned int*)(hitachiFlashHeader_v + 30) = addr;
+		*(unsigned int*)(hitachiFlashHeader_v + 48) = i;
+		if (int_12 == 79)
+			hitachiFlashHeader_v[64] = 0xF1;
+		else if (int_12 == 59)
+			hitachiFlashHeader_v[64] = 0xDD;
+		else if (int_12 == 47)
+			hitachiFlashHeader_v[64] = 0xD9;
+		else if (int_12 == 36)
+			hitachiFlashHeader_v[64] = 0xD1;
+		else if (int_12 == 32)
+			hitachiFlashHeader_v[64] = 0xD5;
+		memcpy(buf, hitachiFlashHeader_v, 74);
+		p = buf + 74;
+		memcpy(p, hitachiFlashCode1_y, 0x470);
+		p = buf + 0x4BA;
+		memcpy(p, hitachiFlashCode2_ei, 0x3CC);
+		p = buf + 0x886;
+		src = image + (addr - 0x90000000);
+		memcpy(p, src, len);
+		sum = 0;
+		for (i = 0; i < total - 2; i++)
+			sum += buf[i];
+		sum = 0x10000 - (sum & 0xFFFF);
+		buf[total - 2] = sum & 0xFF;
+		buf[total - 1] = (sum & 0xFF00) >> 8;
+		Cursor = Cursors::WaitCursor;
+		InitAtaContext(&ctx, port, 0, 1, 10000);
+		memset(cdb, 0, 12);
+		cdb[0] = 0x55;                  // bare MODE SELECT(10): execute mode off
+		if (AtapiNonData(cdb, 12, dev, 1, &ctx) && AtapiNonData(cdb, 12, dev, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"Disable Execute Failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			return 1;
+		}
+		memset(cdb, 0, 12);
+		cdb[0] = 0x55;                  // MODE SELECT(10): configure the upload
+		cdb[1] = 0x10;
+		cdb[8] = 16;
+		cdb[11] = 1;
+		memset(param, 0, 16);
+		param[9] = 6;
+		param[10] = 'H';
+		param[11] = 'L';
+		param[12] = (total & 0xFF000000) >> 24;
+		param[13] = (total & 0xFF0000) >> 16;
+		param[14] = (total & 0xFF00) >> 8;
+		param[15] = total & 0xFF;
+		if (AtapiDataOut(cdb, 12, dev, 0x200, param, &done, 16, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"Configure Upload Failed", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			free(buf);
+			return 1;
+		}
+		chunks = total / 0x7F8;
+		if (total % 0x7F8)
+			chunks++;
+		sum = 0;
+		for (i = 0; i < chunks; i++)
+		{
+			if (i != chunks - 1)
+				chunk = 0x800;
+			else
+				chunk = total % 0x7F8 + 8;
+			memset(cdb, 0, 12);
+			cdb[0] = 0x55;              // MODE SELECT(10) 'HL' + a chunk: upload it
+			cdb[1] = 0x10;
+			cdb[7] = (chunk & 0xFF00) >> 8;
+			cdb[8] = chunk & 0xFF;
+			cdb[11] = 1;
+			memset(uploadChunkAta_x, 0, 0x800);
+			uploadChunkAta_x[4] = 'H';
+			uploadChunkAta_x[5] = 'L';
+			memcpy(uploadChunkAta_x + 8, buf + i * 0x7F8, chunk - 8);
+			if (AtapiDataOut(cdb, 12, dev, 0x200, uploadChunkAta_x, &done, chunk, 1, &ctx))
+			{
+				textBox6->AppendText(String::Concat(S"Upload buffer failed", S"\r\n"));
+				Cursor = Cursors::Arrow;
+				free(buf);
+				return 1;
+			}
+		}
+		memset(cdb, 0, 12);
+		memset(param, 0, 16);
+		cdb[0] = 0x55;                  // MODE SELECT(10) 'HL': run the code
+		cdb[1] = 0x10;
+		cdb[3] = 'H';
+		cdb[4] = 'L';
+		cdb[6] = 1;
+		cdb[11] = 1;
+		if (AtapiNonData(cdb, 12, dev, 1, &ctx))
+		{
+			textBox6->AppendText(String::Concat(S"Mode Select Execute Failed!", S"\r\n"));
+			Cursor = Cursors::Arrow;
+			free(buf);
+			return 1;
+		}
+		Cursor = Cursors::Arrow;
+		free(buf);
+		return 0;
+	}
+
+	inline int Form1::method_410()
+	{
+		struct usb_device* dev;
+		struct usb_bus* bus;
+		struct usb_bus* busses;
+
+		usb_init();
+		usb_find_busses();
+		usb_find_devices();
+		busses = usb_get_busses();
+		usb_set_debug(4);
+		for (bus = busses; bus; bus = bus->next)
+		{
+			for (dev = bus->devices; dev; dev = dev->next)
+			{
+				if (dev->descriptor.idVendor == 0x11D4 && dev->descriptor.idProduct == 0x8333)
+				{
+					bool_5 = true;
+					usbState.flag12 = 1;
+					pictureBox8->Visible = true;
+					pictureBox9->Visible = true;
+					pictureBox10->Visible = false;
+					pictureBox11->Visible = false;
+					return 1;
+				}
+			}
+		}
+		bool_5 = false;
+		usbState.flag12 = 0;
+		usbState.handle2 = 0;
+		pictureBox8->Visible = false;
+		pictureBox9->Visible = false;
+		pictureBox10->Visible = true;
+		pictureBox11->Visible = true;
+		return 0;
+	}
+
+	inline int Form1::method_411()
+	{
+		struct usb_device* dev;
+		struct usb_bus* bus;
+		struct usb_bus* busses;
+
+		usb_init();
+		usb_find_busses();
+		usb_find_devices();
+		busses = usb_get_busses();
+		usb_set_debug(4);
+		for (bus = busses; bus; bus = bus->next)
+		{
+			for (dev = bus->devices; dev; dev = dev->next)
+			{
+				if (dev->descriptor.idVendor == 0x11D4 && dev->descriptor.idProduct == 0x8337)
+				{
+					bool_7 = true;
+					usbState.flag13 = 1;
+					if (!usbState.flag12)
+					{
+						pictureBox8->Visible = true;
+						pictureBox9->Visible = true;
+						pictureBox10->Visible = false;
+						pictureBox11->Visible = false;
+					}
+					return 1;
+				}
+			}
+		}
+		bool_7 = false;
+		usbState.flag13 = 0;
+		usbState.handle3 = 0;
+		if (!usbState.flag12)
+		{
+			pictureBox8->Visible = false;
+			pictureBox9->Visible = false;
+			pictureBox10->Visible = true;
+			pictureBox11->Visible = true;
+		}
+		return 0;
+	}
+
+	inline void Form1::method_412()
+	{
+		char cmd[64] = {0};
+		char reply[64] = {0};
+		int cmdLen = 1;
+		int replyLen = 4;
+		cmd[0] = 0;
+		if (method_416(cmd, cmdLen, reply, replyLen) == 1)
+		{
+			textBox6->AppendText(String::Concat(S"Version ", Convert::ToString(reply[2]), S"."));
+			textBox6->AppendText(String::Concat(Convert::ToString(reply[3]), S"\r\n"));
+			string_23 = String::Concat(Convert::ToString(reply[2]), S".", Convert::ToString(reply[3]));
+		}
+	}
+
+	inline void Form1::method_413()
+	{
+		char cmd[64] = {0};
+		char reply[64] = {0};
+		int cmdLen = 1;
+		int replyLen = 4;
+		cmd[0] = 0;
+		if (method_417(cmd, cmdLen, reply, replyLen) == 1)
+		{
+			textBox6->AppendText(String::Concat(S"Version ", Convert::ToString(reply[2]), S"."));
+			textBox6->AppendText(String::Concat(Convert::ToString(reply[3]), S"\r\n"));
+			string_24 = String::Concat(Convert::ToString(reply[2]), S".", Convert::ToString(reply[3]));
+		}
+	}
+
+	inline void Form1::method_414()
+	{
+		char cmd[64] = {0};
+		char reply[64] = {0};
+		int cmdLen = 1;
+		int replyLen = 4;
+		cmd[0] = 0;
+		if (method_416(cmd, cmdLen, reply, replyLen) == 1)
+			string_23 = String::Concat(Convert::ToString(reply[2]), S".", Convert::ToString(reply[3]));
+	}
+
+	inline void Form1::method_415()
+	{
+		char cmd[64] = {0};
+		char reply[64] = {0};
+		int cmdLen = 1;
+		int replyLen = 4;
+		cmd[0] = 0;
+		if (method_417(cmd, cmdLen, reply, replyLen) == 1)
+			string_24 = String::Concat(Convert::ToString(reply[2]), S".", Convert::ToString(reply[3]));
+	}
+
+	inline int Form1::method_416(char* out, int outLen, char* in, int inLen)
+	{
+		if (!usbState.altProduct)
+		{
+			if (!usbState.handle2)
+			{
+				method_420();
+				usbState.handle = usbState.handle2;
+			}
+		}
+		else if (!usbState.handle)
+		{
+			method_421();
+			usbState.handle = usbState.handle3;
+		}
+		if (usb_bulk_write(usbState.handle, 1, out, outLen, 10000) == outLen)
+		{
+			if (inLen)
+			{
+				if (usb_bulk_read(usbState.handle, 0x81, in, inLen, 5000) == inLen)
+					return 1;
+				return 0;
+			}
+			return 1;
+		}
+		return 0;
+	}
+
+	inline int Form1::method_417(char* out, int outLen, char* in, int inLen)
+	{
+		if (!usbState.handle3)
+			method_421();
+		if (usb_bulk_write(usbState.handle3, 1, out, outLen, 10000) == outLen)
+		{
+			if (inLen)
+			{
+				if (usb_bulk_read(usbState.handle3, 0x81, in, inLen, 5000) == inLen)
+					return 1;
+				return 0;
+			}
+			return 1;
+		}
+		return 0;
+	}
+
+	inline int Form1::method_418(char sbyte_0, unsigned short ushort_0)
+	{
+		char cmd[64] = {0};
+		char reply[64] = {0};
+		int cmdLen = 3;
+		int replyLen = 1;
+		cmd[0] = sbyte_0 + 16;
+		cmd[2] = (ushort_0 & 0xFF00) >> 8;
+		cmd[1] = ushort_0 & 0xFF;
+		if (method_416(cmd, cmdLen, reply, replyLen) == 1)
+		{
+			if (replyLen == 1 && reply[0] == sbyte_0 + 16)
+				return 1;
+			printf("write Partial\r\n");
+			return 0;
+		}
+		printf("write Failed\r\n");
+		return 0;
+	}
+
+	inline void Form1::method_419(char sbyte_0, unsigned char* pByte_0)
+	{
+		char cmd[64] = {0};
+		char reply[64] = {0};
+		int cmdLen = 1;
+		int replyLen = 3;
+		cmd[0] = sbyte_0 + 32;
+		if (method_416(cmd, cmdLen, reply, replyLen) == 1)
+		{
+			if (replyLen == 3 && reply[0] == sbyte_0 + 32)
+			{
+				pByte_0[0] = reply[1];
+				pByte_0[1] = reply[2];
+				return;
+			}
+			printf("read Partial\r\n");
+		}
+		else
+			printf("read Failed\r\n");
+	}
+
+	inline int Form1::method_420()
+	{
+		struct usb_device* dev;
+		struct usb_bus* bus;
+		struct usb_bus* busses;
+
+		if (!usbState.flag12)
+			return 0;
+		usb_init();
+		usb_find_busses();
+		usb_find_devices();
+		busses = usb_get_busses();
+		usb_set_debug(4);
+		for (bus = busses; bus; bus = bus->next)
+		{
+			for (dev = bus->devices; dev; dev = dev->next)
+			{
+				if (dev->descriptor.idVendor == 0x11D4 && dev->descriptor.idProduct == 0x8333)
+				{
+					usbState.handle2 = usb_open(dev);
+					usbState.handle = usbState.handle2;
+				}
+			}
+		}
+		if (!usbState.handle2)
+		{
+			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"error: device not found!", S"LibUSB", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+			UnhookWindowsHookEx(hForm1Hook_cv);
+			return 0;
+		}
+		if (usb_set_configuration(usbState.handle2, 1) < 0)
+		{
+			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"error: setting config failed", S"LibUSB", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+			UnhookWindowsHookEx(hForm1Hook_cv);
+			usb_close(usbState.handle);
+			usbState.handle2 = 0;
+			return 0;
+		}
+		if (usb_claim_interface(usbState.handle2, 0) < 0)
+		{
+			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"error: claiming interface failed", S"LibUSB", MessageBoxButtons::OK,
+				MessageBoxIcon::Exclamation);
+			UnhookWindowsHookEx(hForm1Hook_cv);
+			usb_close(usbState.handle2);
+			usbState.handle2 = 0;
+			return 0;
+		}
+		method_414();
+		method_424(2);
+		bool_9 = false;
+		return 1;
+	}
+
+	inline int Form1::method_421()
+	{
+		struct usb_device* dev;
+		struct usb_bus* bus;
+		struct usb_bus* busses;
+
+		if (!usbState.flag13)
+			return 0;
+		usb_init();
+		usb_find_busses();
+		usb_find_devices();
+		busses = usb_get_busses();
+		usb_set_debug(4);
+		for (bus = busses; bus; bus = bus->next)
+		{
+			for (dev = bus->devices; dev; dev = dev->next)
+			{
+				if (dev->descriptor.idVendor == 0x11D4 && dev->descriptor.idProduct == 0x8337)
+				{
+					usbState.handle3 = usb_open(dev);
+					usbState.handle = usbState.handle3;
+				}
+			}
+		}
+		if (!usbState.handle3)
+		{
+			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"error: device not found!", S"LibUSB", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+			UnhookWindowsHookEx(hForm1Hook_cv);
+			return 0;
+		}
+		if (usb_set_configuration(usbState.handle3, 1) < 0)
+		{
+			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"error: setting config failed", S"LibUSB", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
+			UnhookWindowsHookEx(hForm1Hook_cv);
+			usb_close(usbState.handle3);
+			usbState.handle3 = 0;
+			return 0;
+		}
+		if (usb_claim_interface(usbState.handle3, 0) < 0)
+		{
+			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+				GetCurrentThreadId());
+			MessageBox::Show(S"error: claiming interface failed", S"LibUSB", MessageBoxButtons::OK,
+				MessageBoxIcon::Exclamation);
+			UnhookWindowsHookEx(hForm1Hook_cv);
+			usb_close(usbState.handle3);
+			usbState.handle3 = 0;
+			return 0;
+		}
+		method_415();
+		return 1;
+	}
+
+	inline int Form1::method_422()
+	{
+		if (!usbState.flag12)
+			return 1;
+		if (!usbState.handle2)
+		{
+			usbState.handle = 0;
+			return 1;
+		}
+		if (!usbState.handle2)
+		{
+			usbState.handle = 0;
+			return 1;
+		}
+		if (usb_release_interface(usbState.handle2, 0) < 0)
+			return 0;
+		if (usb_close(usbState.handle2) < 0)
+			return 0;
+		usbState.handle2 = 0;
+		usbState.handle = 0;
+		return 1;
+	}
+
+	inline int Form1::method_423()
+	{
+		if (!usbState.flag13)
+			return 1;
+		if (!usbState.handle3)
+		{
+			usbState.handle = 0;
+			return 1;
+		}
+		if (!usbState.handle3)
+		{
+			usbState.handle = 0;
+			return 1;
+		}
+		if (usb_release_interface(usbState.handle3, 0) < 0)
+			return 0;
+		if (usb_close(usbState.handle3) < 0)
+			return 0;
+		usbState.handle3 = 0;
+		usbState.handle = 0;
+		return 1;
+	}
+
+	inline int Form1::method_424(unsigned char byte_0)
+	{
+		char cmd[64] = {0};
+		char reply[64] = {0};
+		int cmdLen = 1;
+		int replyLen = 1;
+		if (byte_0 == 1)
+			cmd[0] = 1;
+		else if (byte_0 == 2)
+			cmd[0] = 2;
+		else if (byte_0 == 5)
+			cmd[0] = 5;
+		else if (byte_0 == 6)
+			cmd[0] = 6;
+		else if (byte_0 == 7)
+			cmd[0] = 7;
+		else if (byte_0 == 8)
+			cmd[0] = 8;
+		else if (byte_0 == 88)
+			cmd[0] = 9;
+		else if (byte_0 == 9)
+			cmd[0] = 0xA8;
+		else if (byte_0 == 10)
+			cmd[0] = 0xFD;
+		else if (byte_0 == 11)
+			cmd[0] = 0xFE;
+		else
+			return 0;
+		if (method_416(cmd, cmdLen, reply, replyLen) == 1)
+		{
+			if (replyLen == 1 && reply[0] == cmd[0])
+				return 1;
+			return 0;
+		}
+		return 0;
+	}
+}
+
 
 namespace JungleFlasher
 {

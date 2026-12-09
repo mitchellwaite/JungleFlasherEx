@@ -1,14 +1,48 @@
+; The exports of the libusb0.dll that JungleFlasher 0.1.96 ships with (libusb-win32, 43 functions). An
+; import library's hint for a function is its index among the DLL's sorted export names, so the release's
+; hints (usb_bulk_read 0, usb_bulk_write 2, ... usb_set_debug 36) need all of them, not only the 12 it calls.
 LIBRARY libusb0.dll
 EXPORTS
-	usb_init
-	usb_set_debug
+	usb_bulk_read
+	usb_bulk_setup_async
+	usb_bulk_write
+	usb_cancel_async
+	usb_claim_interface
+	usb_clear_halt
+	usb_close
+	usb_control_msg
+	usb_device
 	usb_find_busses
 	usb_find_devices
+	usb_free_async
 	usb_get_busses
+	usb_get_descriptor
+	usb_get_descriptor_by_endpoint
+	usb_get_string
+	usb_get_string_simple
+	usb_get_version
+	usb_init
+	usb_install_driver_np
+	usb_install_driver_np_rundll
+	usb_install_needs_restart_np
+	usb_install_service_np
+	usb_install_service_np_rundll
+	usb_interrupt_read
+	usb_interrupt_setup_async
+	usb_interrupt_write
+	usb_isochronous_setup_async
 	usb_open
-	usb_close
-	usb_set_configuration
-	usb_claim_interface
+	usb_reap_async
+	usb_reap_async_nocancel
 	usb_release_interface
-	usb_bulk_write
-	usb_bulk_read
+	usb_reset
+	usb_resetep
+	usb_set_altinterface
+	usb_set_configuration
+	usb_set_debug
+	usb_strerror
+	usb_submit_async
+	usb_touch_inf_file_np
+	usb_touch_inf_file_np_rundll
+	usb_uninstall_service_np
+	usb_uninstall_service_np_rundll

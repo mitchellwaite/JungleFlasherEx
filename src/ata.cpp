@@ -1,18 +1,26 @@
-// JungleFlasher's ATA layer (reference: <Module>::smethod_0 to 21): drive register access through the
-// X360USB PRO or the port I/O driver, ATA and ATAPI PIO commands with timeouts, and their error report.
-// smethod_4 and 5 are a second copy of usbdev.cpp's block read and the block write that does copy its data.
+// JungleFlasher's drive access (reference: <Module>::smethod_0 to 30), one unit in the release: its 31 IL
+// bodies come first, then their 31 native entry thunks, and its globals (usbState, the error texts) follow
+// both parts' literals in the field table.
+//
+// The ATA layer (smethod_0 to 21): drive register access through the X360USB PRO or the port I/O driver, ATA
+// and ATAPI PIO commands with timeouts, and their error report. smethod_4 and 5 are a second copy of the block
+// read below and of the block write that does copy its data.
+//
+// The libusb-win32 device layer (smethod_22 to 30, in that order), for the Xecuter X360USB PRO (Form1's
+// WndProc logs "XECUTER X360USB PRO attached."): vendor ID 0x11D4, product ID 0x8333 or 0x8337, driven with
+// 64-byte bulk packets on endpoints 0x01/0x81. The first byte of each packet is the command, and the reply
+// echoes it.
 
 #include <windows.h>
 #include <mmsystem.h>
 #include <stdio.h>
 #include <string.h>
+#include "usb.h"
 #include "structs.h"
 
 #using <mscorlib.dll>
 
-#pragma comment(lib, "winmm.lib")
-
-// usbdev.cpp: the X360USB PRO's registers
+// The X360USB PRO's registers (below)
 unsigned char UsbReadReg8(unsigned short reg);
 unsigned short UsbReadReg16(unsigned short reg);
 void UsbWriteReg8(unsigned short reg, unsigned char value);
@@ -23,6 +31,11 @@ unsigned char InPortByte(unsigned short port);
 unsigned short InPortWord(unsigned short port);
 void OutPortByte(unsigned short port, unsigned char value);
 void OutPortWord(unsigned short port, unsigned short value);
+
+// The texts of GStruct6's codes (PrintAtaErrorCode), defined first: the release's first types are its
+// literals'. The compiler orders a unit's globals (their fields, and their addresses in .bss) by a hash of
+// their names: with this name the table follows usbState, as in the release.
+char *ataErrorMsg[3] = {"ATA command error", "incomplete packet write", "timed out while polling device state"};
 
 // A drive register: below 10 an X360USB PRO register number, else an I/O port of a PC's ATA controller.
 unsigned char ReadReg8(unsigned short reg)                      // smethod_0
@@ -547,12 +560,9 @@ int AtapiDataOut(unsigned char *cdb, unsigned int cdbLen, unsigned char dev, uns
 	return result;
 }
 
-// The texts of GStruct6's codes.
-char *ataErrorText[3] = {"ATA command error", "incomplete packet write", "timed out while polling device state"};
-
 void PrintAtaErrorCode(FILE *file, int code)                    // smethod_18
 {
-	fprintf(file, ataErrorText[code]);
+	fprintf(file, ataErrorMsg[code]);
 }
 
 // Describes a command's result: its code, or the status and error registers.
@@ -611,4 +621,208 @@ void InitAtaContext(GStruct3 *ctx, unsigned short base, unsigned short control, 
 	memset(&ctx->result, 0, sizeof(GStruct6));
 	memset(&ctx->count, 0, 5);
 	ctx->timeout = timeout;
+}
+
+UsbState usbState;                      // gstruct10_0
+
+int UsbCommand(unsigned char command);
+int UsbOpenDevice();
+int UsbTransfer(char *out, int outLen, char *in, int inLen);
+
+unsigned char UsbReadReg8(unsigned short reg)               // smethod_22
+{
+	unsigned char value = 0;
+	char out[64] = {0};
+	char in[64] = {0};
+	int outLen = 1;
+	int inLen = 3;
+
+	out[0] = reg + 32;
+	if (UsbTransfer(out, outLen, in, inLen) == 1)
+	{
+		if (inLen == 3 && in[0] == reg + 32)
+			value = in[1];
+		else
+			value = 0;
+	}
+	return value;
+}
+
+unsigned short UsbReadReg16(unsigned short reg)             // smethod_23
+{
+	unsigned short value = 0;
+	char out[64] = {0};
+	char in[64] = {0};
+	int outLen = 1;
+	int inLen = 3;
+	unsigned short lo, hi;
+
+	out[0] = reg + 32;
+	if (UsbTransfer(out, outLen, in, inLen) == 1)
+	{
+		if (inLen == 3 && in[0] == reg + 32)
+		{
+			lo = in[1];
+			hi = in[2] << 8;
+			value = lo + hi;
+		}
+		else
+			value = 0;
+	}
+	return value;
+}
+
+void UsbReadBlock(unsigned char *data, unsigned char length)    // smethod_24
+{
+	char out[64] = {0};
+	char in[64] = {0};
+	int outLen = 2;
+	int inLen = length;
+
+	out[0] = 0x40;
+	out[1] = length;
+	if (UsbTransfer(out, outLen, in, inLen) == 1)
+		memcpy(data, in, length);
+}
+
+// Sends the write-block command without copying the data into the packet (smethod_5 does copy it).
+void UsbWriteBlockEmpty(unsigned char *data, unsigned char length)  // smethod_25
+{
+	char out[64] = {0};
+	char in[64] = {0};
+	int outLen = length + 2;
+	int inLen = 2;
+
+	out[0] = 0x41;
+	out[1] = length;
+	UsbTransfer(out, outLen, in, inLen);
+}
+
+void UsbWriteReg8(unsigned short reg, unsigned char value)     // smethod_26
+{
+	char out[64] = {0};
+	char in[64] = {0};
+	int outLen = 3;
+	int inLen = 1;
+
+	out[0] = reg + 16;
+	out[2] = 0;
+	out[1] = value;
+	UsbTransfer(out, outLen, in, inLen);
+}
+
+void UsbWriteReg16(unsigned short reg, unsigned short value)   // smethod_27
+{
+	char out[64] = {0};
+	char in[64] = {0};
+	int outLen = 3;
+	int inLen = 1;
+
+	out[0] = reg + 16;
+	out[1] = value & 0xFF;
+	out[2] = (value & 0xFF00) >> 8;
+	UsbTransfer(out, outLen, in, inLen);
+}
+
+int UsbCommand(unsigned char command)                           // smethod_28
+{
+	char out[64] = {0};
+	char in[64] = {0};
+	int outLen = 1;
+	int inLen = 1;
+
+	if (command == 1)
+		out[0] = 1;
+	else if (command == 2)
+		out[0] = 2;
+	else if (command == 5)
+		out[0] = 5;
+	else if (command == 6)
+		out[0] = 6;
+	else if (command == 7)
+		out[0] = 7;
+	else if (command == 8)
+		out[0] = 8;
+	else if (command == 9)
+		out[0] = 0xA8;
+	else if (command == 10)
+		out[0] = 0xFD;
+	else
+		return 0;
+	if (UsbTransfer(out, outLen, in, inLen) == 1)
+	{
+		if (inLen == 1 && in[0] == out[0])
+			return 1;
+		else
+			return 0;
+	}
+	return 0;
+}
+
+int UsbOpenDevice()                                             // smethod_29
+{
+	struct usb_bus *busses;
+	struct usb_bus *bus;
+	struct usb_device *dev;
+	unsigned short product;
+
+	if (usbState.altProduct == 1)
+		product = 0x8337;
+	else
+		product = 0x8333;
+
+	usb_init();
+	usb_find_busses();
+	usb_find_devices();
+	busses = usb_get_busses();
+	usb_set_debug(4);
+	usbState.handle = 0;
+	for (bus = busses; bus; bus = bus->next)
+	{
+		for (dev = bus->devices; dev; dev = dev->next)
+		{
+			if (dev->descriptor.idVendor == 0x11D4 && dev->descriptor.idProduct == product)
+				usbState.handle = usb_open(dev);
+		}
+	}
+	if (!usbState.handle)
+		return 0;
+	if (usb_set_configuration(usbState.handle, 1) < 0)
+	{
+		usb_close(usbState.handle);
+		return 0;
+	}
+	if (usb_claim_interface(usbState.handle, 0) < 0)
+	{
+		usb_close(usbState.handle);
+		return 0;
+	}
+	UsbCommand(2);
+	return 1;
+}
+
+int UsbTransfer(char *out, int outLen, char *in, int inLen)    // smethod_30
+{
+	char reply[64];
+
+	if (!usbState.handle)
+		UsbOpenDevice();
+	if (usb_bulk_write(usbState.handle, 1, out, outLen, 15000) == outLen)
+	{
+		if (inLen)
+		{
+			if (usb_bulk_read(usbState.handle, 0x81, in, inLen, 15000) == inLen)
+			{
+				if (inLen > 4)
+					memcpy(reply, in, 64);
+				return 1;
+			}
+			else
+				return 0;
+		}
+		else
+			return 1;
+	}
+	else
+		return 0;
 }

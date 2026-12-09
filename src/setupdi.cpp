@@ -14,12 +14,17 @@
 
 #using <mscorlib.dll>
 
-#pragma comment(lib, "setupapi.lib")
-#pragma comment(lib, "uuid.lib")
-
 unsigned int InPciData();                   // portio.cpp: read the PCI configuration data port (0xCFC)
 void OutPciAddress(unsigned int address);   // portio.cpp: write the PCI configuration address port (0xCF8)
 unsigned int LastPciBus();                  // portio.cpp: the last PCI bus number
+
+// Form1's ATA channels (struct38_0) and firmware slots (struct39_0 and struct40_0) are defined in this unit, with
+// four slots. Form1.h declares three; the release has those declarations' fields too (struct121_0 and
+// struct123_0, at the same addresses), as their types differ from these. The compiler orders a unit's globals
+// (their fields, and their addresses in .bss) by a hash of their names: these names give the release's order.
+GStruct86 channelList[20];
+GStruct90 slotData[4];
+GStruct90* slotPointers[4];
 
 // The IDE controllers' channels (the HDC class): an 8-port I/O range at 0x1F0 or 0x170 is a legacy channel,
 // any other one a native channel (the secondary flag alternates). The hardware ID tells whether the
@@ -29,7 +34,7 @@ int FindHdcChannels(GStruct86 *channels, int count, unsigned short max)         
 {
 	HDEVINFO hDevInfo;
 	DWORD kind;
-	PIO_RESOURCE io;
+	PIO_RESOURCE io_c;
 	unsigned char secondary;
 	RES_DES prevResDes;
 	bool found;
@@ -41,29 +46,29 @@ int FindHdcChannels(GStruct86 *channels, int count, unsigned short max)         
 	ULONG status, problem;
 	char hardwareID[1024];
 	SP_DEVINFO_LIST_DETAIL_DATA listDetail;
-	SP_DEVINFO_DATA devInfo;
+	SP_DEVINFO_DATA devInfo_a;
 
 	hDevInfo = SetupDiGetClassDevs(&GUID_DEVCLASS_HDC, NULL, NULL, DIGCF_PRESENT);
 	if (hDevInfo == INVALID_HANDLE_VALUE)
 		return 1;
-	devInfo.cbSize = sizeof(SP_DEVINFO_DATA);
+	devInfo_a.cbSize = sizeof(SP_DEVINFO_DATA);
 	secondary = 1;
-	for (i = 0; SetupDiEnumDeviceInfo(hDevInfo, i, &devInfo); i++)
+	for (i = 0; SetupDiEnumDeviceInfo(hDevInfo, i, &devInfo_a); i++)
 	{
 		listDetail.cbSize = sizeof(SP_DEVINFO_LIST_DETAIL_DATA);
 		status = 0;
 		problem = 0;
 		if (!SetupDiGetDeviceInfoListDetail(hDevInfo, &listDetail) &&
-			CM_Get_DevNode_Status_Ex(&status, &problem, devInfo.DevInst, 0, NULL) != CR_SUCCESS)
+			CM_Get_DevNode_Status_Ex(&status, &problem, devInfo_a.DevInst, 0, NULL) != CR_SUCCESS)
 			return 2;
 		logConf = 0;
 		found = false;
-		if (!(status & DN_HAS_PROBLEM) && CM_Get_First_Log_Conf_Ex(&logConf, devInfo.DevInst, ALLOC_LOG_CONF, NULL) == CR_SUCCESS)
+		if (!(status & DN_HAS_PROBLEM) && CM_Get_First_Log_Conf_Ex(&logConf, devInfo_a.DevInst, ALLOC_LOG_CONF, NULL) == CR_SUCCESS)
 			found = true;
-		if (!found && CM_Get_First_Log_Conf_Ex(&logConf, devInfo.DevInst, FORCED_LOG_CONF, NULL) == CR_SUCCESS)
+		if (!found && CM_Get_First_Log_Conf_Ex(&logConf, devInfo_a.DevInst, FORCED_LOG_CONF, NULL) == CR_SUCCESS)
 			found = true;
 		if (!found && (!(status & DN_HAS_PROBLEM) || problem != CM_PROB_HARDWARE_DISABLED) &&
-			CM_Get_First_Log_Conf_Ex(&logConf, devInfo.DevInst, BOOT_LOG_CONF, NULL) == CR_SUCCESS)
+			CM_Get_First_Log_Conf_Ex(&logConf, devInfo_a.DevInst, BOOT_LOG_CONF, NULL) == CR_SUCCESS)
 			found = true;
 		if (!found)
 			continue;
@@ -85,12 +90,12 @@ int FindHdcChannels(GStruct86 *channels, int count, unsigned short max)         
 				delete [] data;
 				continue;
 			}
-			io = (PIO_RESOURCE)data;
-			if (io->IO_Header.IOD_Alloc_End - io->IO_Header.IOD_Alloc_Base + 1 &&
-				io->IO_Header.IOD_Alloc_Base + 7 == io->IO_Header.IOD_Alloc_End && count < max)
+			io_c = (PIO_RESOURCE)data;
+			if (io_c->IO_Header.IOD_Alloc_End - io_c->IO_Header.IOD_Alloc_Base + 1 &&
+				io_c->IO_Header.IOD_Alloc_Base + 7 == io_c->IO_Header.IOD_Alloc_End && count < max)
 			{
 				memset(hardwareID, 0, 1024);
-				SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo, SPDRP_HARDWAREID, NULL, (PBYTE)hardwareID, 1024, NULL);
+				SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo_a, SPDRP_HARDWAREID, NULL, (PBYTE)hardwareID, 1024, NULL);
 				_strlwr(hardwareID);
 				if (((strstr(hardwareID, "nvidia") || strstr(hardwareID, "10de")) && strstr(hardwareID, "0065")) ||
 						((strstr(hardwareID, "nvidia") || strstr(hardwareID, "10de")) && strstr(hardwareID, "0053")) ||
@@ -150,7 +155,7 @@ int FindHdcChannels(GStruct86 *channels, int count, unsigned short max)         
 					kind = 1;
 				else
 					kind = 2;
-				if (io->IO_Header.IOD_Alloc_Base == 0x1F0)
+				if (io_c->IO_Header.IOD_Alloc_Base == 0x1F0)
 				{
 					if (kind == 0 || kind == 2)
 					{
@@ -159,14 +164,14 @@ int FindHdcChannels(GStruct86 *channels, int count, unsigned short max)         
 						channels[count].flag3 = 0;
 						channels[count].drive = 0xA0;
 						memset(hardwareID, 0, 1024);
-						SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo, SPDRP_DEVICEDESC, NULL, (PBYTE)channels[count].description, 1024, NULL);
+						SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo_a, SPDRP_DEVICEDESC, NULL, (PBYTE)channels[count].description, 1024, NULL);
 						count++;
 						channels[count].port = 0x1F0;
 						channels[count].flag2 = 0;
 						channels[count].flag3 = 0;
 						channels[count].drive = 0xB0;
 						memset(hardwareID, 0, 1024);
-						SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo, SPDRP_DEVICEDESC, NULL, (PBYTE)channels[count].description, 1024, NULL);
+						SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo_a, SPDRP_DEVICEDESC, NULL, (PBYTE)channels[count].description, 1024, NULL);
 						count++;
 					}
 					else if (kind == 1)
@@ -176,11 +181,11 @@ int FindHdcChannels(GStruct86 *channels, int count, unsigned short max)         
 						channels[count].flag3 = 0;
 						channels[count].drive = 0xA0;
 						memset(hardwareID, 0, 1024);
-						SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo, SPDRP_DEVICEDESC, NULL, (PBYTE)channels[count].description, 1024, NULL);
+						SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo_a, SPDRP_DEVICEDESC, NULL, (PBYTE)channels[count].description, 1024, NULL);
 						count++;
 					}
 				}
-				else if (io->IO_Header.IOD_Alloc_Base == 0x170)
+				else if (io_c->IO_Header.IOD_Alloc_Base == 0x170)
 				{
 					if (kind == 0 || kind == 2)
 					{
@@ -189,14 +194,14 @@ int FindHdcChannels(GStruct86 *channels, int count, unsigned short max)         
 						channels[count].flag3 = 1;
 						channels[count].drive = 0xA0;
 						memset(hardwareID, 0, 1024);
-						SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo, SPDRP_DEVICEDESC, NULL, (PBYTE)channels[count].description, 1024, NULL);
+						SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo_a, SPDRP_DEVICEDESC, NULL, (PBYTE)channels[count].description, 1024, NULL);
 						count++;
 						channels[count].port = 0x170;
 						channels[count].flag2 = 0;
 						channels[count].flag3 = 1;
 						channels[count].drive = 0xB0;
 						memset(hardwareID, 0, 1024);
-						SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo, SPDRP_DEVICEDESC, NULL, (PBYTE)channels[count].description, 1024, NULL);
+						SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo_a, SPDRP_DEVICEDESC, NULL, (PBYTE)channels[count].description, 1024, NULL);
 						count++;
 					}
 					else if (kind == 1)
@@ -206,13 +211,13 @@ int FindHdcChannels(GStruct86 *channels, int count, unsigned short max)         
 						channels[count].flag3 = 1;
 						channels[count].drive = 0xA0;
 						memset(hardwareID, 0, 1024);
-						SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo, SPDRP_DEVICEDESC, NULL, (PBYTE)channels[count].description, 1024, NULL);
+						SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo_a, SPDRP_DEVICEDESC, NULL, (PBYTE)channels[count].description, 1024, NULL);
 						count++;
 					}
 				}
 				else if (kind == 1 || kind == 2)
 				{
-					channels[count].port = io->IO_Header.IOD_Alloc_Base;
+					channels[count].port = io_c->IO_Header.IOD_Alloc_Base;
 					channels[count].flag2 = 1;
 					if (secondary == 1)
 					{
@@ -226,12 +231,12 @@ int FindHdcChannels(GStruct86 *channels, int count, unsigned short max)         
 					}
 					channels[count].drive = 0xA0;
 					memset(hardwareID, 0, 1024);
-					SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo, SPDRP_DEVICEDESC, NULL, (PBYTE)channels[count].description, 1024, NULL);
+					SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo_a, SPDRP_DEVICEDESC, NULL, (PBYTE)channels[count].description, 1024, NULL);
 					count++;
 				}
 				else if (kind == 0)
 				{
-					channels[count].port = io->IO_Header.IOD_Alloc_Base;
+					channels[count].port = io_c->IO_Header.IOD_Alloc_Base;
 					channels[count].flag2 = 0;
 					if (secondary == 1)
 						channels[count].flag3 = 0;
@@ -239,9 +244,9 @@ int FindHdcChannels(GStruct86 *channels, int count, unsigned short max)         
 						channels[count].flag3 = 1;
 					channels[count].drive = 0xA0;
 					memset(hardwareID, 0, 1024);
-					SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo, SPDRP_DEVICEDESC, NULL, (PBYTE)channels[count].description, 1024, NULL);
+					SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo_a, SPDRP_DEVICEDESC, NULL, (PBYTE)channels[count].description, 1024, NULL);
 					count++;
-					channels[count].port = io->IO_Header.IOD_Alloc_Base;
+					channels[count].port = io_c->IO_Header.IOD_Alloc_Base;
 					channels[count].flag2 = 0;
 					if (secondary == 1)
 					{
@@ -255,7 +260,7 @@ int FindHdcChannels(GStruct86 *channels, int count, unsigned short max)         
 					}
 					channels[count].drive = 0xB0;
 					memset(hardwareID, 0, 1024);
-					SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo, SPDRP_DEVICEDESC, NULL, (PBYTE)channels[count].description, 1024, NULL);
+					SetupDiGetDeviceRegistryProperty(hDevInfo, &devInfo_a, SPDRP_DEVICEDESC, NULL, (PBYTE)channels[count].description, 1024, NULL);
 					count++;
 				}
 			}

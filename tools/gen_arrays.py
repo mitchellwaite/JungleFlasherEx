@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write C++ declarations for the local byte arrays a method initializes element by element.
 
-usage: gen_arrays.py <reference.exe> <Type::method> <out.inc> [--prefix NAME]
+usage: gen_arrays.py <reference.exe> <Type::method> <out.inc> [--prefix NAME] [--rename <list.txt>]
 
 A local array with an initializer, `unsigned char a[N] = { ... };`, compiles under /Od to one store per
 element: `ldloca a; ldc.i4 k; add; ldc.i4 value; stind.i1` (no `add` for element 0). FreeKey_Load is
@@ -12,6 +12,10 @@ Every byte of each array must be stored, i.e. the initializer lists every elemen
 compiles to stores plus an `initblk` for the rest, which this doesn't handle. Values above 127 make the
 element type `unsigned char`, negative values `char`; arrays with neither are written as `unsigned char`.
 The output is JungleFlasher's data: write it under work/ (git-ignored), not into the repository.
+
+The arrays are named <prefix><local slot>; --rename reads <name>=<new name> entries (whitespace-separated, `#`
+comments) that rename some of them: src/freekey_locals.txt gives FreeKey_Load's the names whose hash order
+gives the release's order of their types.
 """
 import os
 import sys
@@ -37,6 +41,14 @@ def main():
     if '--prefix' in args:
         k = args.index('--prefix')
         prefix = args[k + 1]
+        del args[k:k + 2]
+    rename = {}
+    if '--rename' in args:
+        k = args.index('--rename')
+        for line in open(args[k + 1], encoding='utf-8'):
+            for kv in line.split('#')[0].split():
+                a, b = kv.split('=')
+                rename[a] = b
         del args[k:k + 2]
     if len(args) != 3:
         sys.exit(__doc__)
@@ -83,12 +95,15 @@ def main():
         if signed and any(x > 127 for x in vals):
             sys.exit('local %d: both negative values and values above 127' % v)
         ctype = 'char' if signed else 'unsigned char'
-        out.append('%s %s%d[%d] = {' % (ctype, prefix, v, n))
+        name = '%s%d' % (prefix, v)
+        out.append('%s %s[%d] = {' % (ctype, rename.pop(name, name), n))
         for k in range(0, n, 16):
             row = vals[k:k + 16]
             out.append('\t' + ', '.join(('%d' % x) if signed else ('0x%02X' % x) for x in row) + (',' if k + 16 < n else ''))
         out.append('};')
         total += n
+    if rename:
+        sys.exit('no arrays named %s' % ', '.join(sorted(rename)))
     with open(args[2], 'w', encoding='ascii', newline='\r\n') as f:
         f.write('\n'.join(out) + '\n')
     print('%d arrays, %d bytes, %d of %d locals' % (len(order), total, len(order), len(locs)))

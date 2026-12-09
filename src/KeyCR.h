@@ -1,7 +1,7 @@
 #pragma once
 // JungleFlasher's KeyCR (reference: ns0.KeyCR), laid out as the VS .NET 2003 designer writes a form: the whole
 // class in this header, its methods defined in the class body in the reference's method order. Generated
-// by tools/gen_class.py --all; a stub (calls PilotStub()) is replaced by the method when it is written.
+// by tools/gen_class.py --all.
 
 #using <mscorlib.dll>
 #using <System.dll>
@@ -10,7 +10,10 @@
 #using <System.Windows.Forms.dll>
 #using <System.Xml.dll>
 
-void PilotStub();
+// The CBT hook procedure of its message boxes (hook_rgh.cpp) and their HHOOK. The HHOOK is static: each unit
+// that includes this header has its own, pGstruct14_11 (Form1.cpp's copy) and pGstruct14_14 (KeyCR.cpp's, unused).
+LRESULT CALLBACK CBTProcRgh(int nCode, WPARAM wParam, LPARAM lParam);
+static HHOOK hKeyCRHook_e;
 
 namespace JungleFlasher
 {
@@ -178,9 +181,9 @@ namespace JungleFlasher
 			file = fopen(name, "rb");
 			if (!file)
 			{
-				hKeyCRHook = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
+				hKeyCRHook_e = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
 				MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
-				UnhookWindowsHookEx(hKeyCRHook);
+				UnhookWindowsHookEx(hKeyCRHook_e);
 				textBox8->Text = "";
 				bool_0 = false;
 				return;
@@ -190,9 +193,9 @@ namespace JungleFlasher
 			rewind(file);
 			if (size != 16)
 			{
-				hKeyCRHook = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
+				hKeyCRHook_e = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
 				MessageBox::Show(S"Key file should be 16 bytes", S"Loading File", MessageBoxButtons::OK);
-				UnhookWindowsHookEx(hKeyCRHook);
+				UnhookWindowsHookEx(hKeyCRHook_e);
 				fclose(file);
 				textBox8->Text = "";
 				bool_0 = false;
@@ -200,9 +203,9 @@ namespace JungleFlasher
 			}
 			if (fread(key, 16, 1, file) != 1)
 			{
-				hKeyCRHook = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
+				hKeyCRHook_e = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
 				MessageBox::Show(S"Key file should be 16 bytes", S"Loading File", MessageBoxButtons::OK);
-				UnhookWindowsHookEx(hKeyCRHook);
+				UnhookWindowsHookEx(hKeyCRHook_e);
 				fclose(file);
 				textBox8->Text = "";
 				bool_0 = false;
@@ -239,9 +242,9 @@ namespace JungleFlasher
 			file = fopen(name, "rb");
 			if (!file)
 			{
-				hKeyCRHook = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
+				hKeyCRHook_e = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
 				MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
-				UnhookWindowsHookEx(hKeyCRHook);
+				UnhookWindowsHookEx(hKeyCRHook_e);
 				textBox5->Text = "";
 				bool_1 = false;
 				return;
@@ -251,9 +254,9 @@ namespace JungleFlasher
 			rewind(file);
 			if (size != 9538)
 			{
-				hKeyCRHook = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
+				hKeyCRHook_e = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
 				MessageBox::Show(S"CR file should be 9538 bytes", S"Loading File", MessageBoxButtons::OK);
-				UnhookWindowsHookEx(hKeyCRHook);
+				UnhookWindowsHookEx(hKeyCRHook_e);
 				fclose(file);
 				textBox5->Text = "";
 				bool_1 = false;
@@ -261,9 +264,9 @@ namespace JungleFlasher
 			}
 			if (fread(cr, 9538, 1, file) != 1)
 			{
-				hKeyCRHook = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
+				hKeyCRHook_e = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
 				MessageBox::Show(S"CR file should be 9538 bytes", S"Loading File", MessageBoxButtons::OK);
-				UnhookWindowsHookEx(hKeyCRHook);
+				UnhookWindowsHookEx(hKeyCRHook_e);
 				fclose(file);
 				textBox5->Text = "";
 				bool_1 = false;
@@ -334,9 +337,9 @@ namespace JungleFlasher
 		file = fopen(name, "rb");
 		if (!file)
 		{
-			hKeyCRHook = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
+			hKeyCRHook_e = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
 			MessageBox::Show(files[0], S"Can't open file", MessageBoxButtons::OK);
-			UnhookWindowsHookEx(hKeyCRHook);
+			UnhookWindowsHookEx(hKeyCRHook_e);
 			textBox8->Text = "";
 			bool_0 = false;
 			return;
@@ -346,9 +349,9 @@ namespace JungleFlasher
 		rewind(file);
 		if (size != 16)
 		{
-			hKeyCRHook = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
+			hKeyCRHook_e = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
 			MessageBox::Show(S"Key file should be 16 bytes", S"Loading File", MessageBoxButtons::OK);
-			UnhookWindowsHookEx(hKeyCRHook);
+			UnhookWindowsHookEx(hKeyCRHook_e);
 			fclose(file);
 			textBox8->Text = "";
 			bool_0 = false;
@@ -356,9 +359,9 @@ namespace JungleFlasher
 		}
 		if (fread(key, 16, 1, file) != 1)
 		{
-			hKeyCRHook = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
+			hKeyCRHook_e = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
 			MessageBox::Show(S"Key file should be 16 bytes", S"Loading File", MessageBoxButtons::OK);
-			UnhookWindowsHookEx(hKeyCRHook);
+			UnhookWindowsHookEx(hKeyCRHook_e);
 			fclose(file);
 			textBox8->Text = "";
 			bool_0 = false;
@@ -386,9 +389,9 @@ namespace JungleFlasher
 		file = fopen(name, "rb");
 		if (!file)
 		{
-			hKeyCRHook = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
+			hKeyCRHook_e = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
 			MessageBox::Show(files[0], S"Can't open file", MessageBoxButtons::OK);
-			UnhookWindowsHookEx(hKeyCRHook);
+			UnhookWindowsHookEx(hKeyCRHook_e);
 			textBox5->Text = "";
 			bool_1 = false;
 			return;
@@ -398,9 +401,9 @@ namespace JungleFlasher
 		rewind(file);
 		if (size != 9538)
 		{
-			hKeyCRHook = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
+			hKeyCRHook_e = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
 			MessageBox::Show(S"CR file should be 9538 bytes", S"Loading File", MessageBoxButtons::OK);
-			UnhookWindowsHookEx(hKeyCRHook);
+			UnhookWindowsHookEx(hKeyCRHook_e);
 			fclose(file);
 			textBox5->Text = "";
 			bool_1 = false;
@@ -408,9 +411,9 @@ namespace JungleFlasher
 		}
 		if (fread(cr, 9538, 1, file) != 1)
 		{
-			hKeyCRHook = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
+			hKeyCRHook_e = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
 			MessageBox::Show(S"CR file should be 9538 bytes", S"Loading File", MessageBoxButtons::OK);
-			UnhookWindowsHookEx(hKeyCRHook);
+			UnhookWindowsHookEx(hKeyCRHook_e);
 			fclose(file);
 			textBox5->Text = "";
 			bool_1 = false;

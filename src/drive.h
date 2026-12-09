@@ -1,5 +1,5 @@
 // The global functions the forms call: the ATA layer (ata.cpp), port I/O (portio.cpp), device enumeration
-// (devinst.cpp, setupdi.cpp, usbhub.cpp) and the AES (crypto.cpp). Their definitions are the declarations;
+// (devinst.cpp, setupdi.cpp) and the AES (crypto.cpp). Their definitions are the declarations;
 // a mismatch here is a link error.
 
 #pragma once
@@ -31,16 +31,16 @@ int FindPciAtaChannels(GStruct86* channels, int count, unsigned short max);   //
 int FindPciSataChannels(GStruct86* channels, int count, unsigned short max);  // smethod_86
 
 // devinst.cpp
-int EnumComPorts(GStruct99 *ports, int count, unsigned short max);            // smethod_118
+int FindCommPorts(GStruct99 *ports, int count, unsigned short max);            // smethod_118
 int ReenumerateDevices();                                                      // smethod_121
 int RemoveDriveByLetter(unsigned char *letter);                                // smethod_122
 int DisableDriveByLetter(unsigned char *letter);                               // smethod_124
 int EnableCdromDevices();                                                      // smethod_125
 
-// usbhub.cpp
+// devinst.cpp: the USB device walk
 int EnumerateUsbDevices();                                                     // smethod_131
 
-// portio.cpp
+// portio.cpp, and devinst.cpp's portio IOCTLs (PortioWrite54 to PortioQuery98)
 extern GStruct101 portDriver;                                                  // gstruct101_0
 int PortioWrite54(HANDLE h, int value);                                        // smethod_135
 int PortioWrite5C(HANDLE h, unsigned char value);                              // smethod_137

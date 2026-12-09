@@ -1,21 +1,17 @@
-// JungleFlasher's two kernel drivers (reference: <Module>::smethod_132 to 141 and 146 to 158; 142 to 145 are
-// crypto.cpp's, between them in method order):
+// JungleFlasher's two kernel drivers (reference: <Module>::smethod_146 to 158; the portio IOCTLs, 132 to 141, are
+// devinst.cpp's, linked before crypto.cpp, which is linked before this unit):
 //
 // * portio (\\.\portio), which JungleFlasher installs as a service from its embedded portio32/64.sys and
-//   talks to through IOCTLs 0x222000 to 0x2220FF on a handle the caller keeps (smethod_132 to 150);
+//   opens and closes here (smethod_146 to 150);
 // * a generic port I/O driver like the DDK's genport sample (device type 40000, IOCTLs 0x9C40xxxx), whose
 //   handle is in a global (smethod_151 to 156): the ATA registers of a drive on a PC's own controller,
 //   and PCI configuration space through ports 0xCF8/0xCFC (smethod_157 and setupdi.cpp's PCI scan).
-//
-// The portio IOCTLs' meanings aren't known yet; those functions are named after their IOCTL code.
 
 #include <windows.h>
 #include <string.h>
 #include "structs.h"
 
 #using <mscorlib.dll>
-
-#pragma comment(lib, "advapi32.lib")
 
 // The input of the port I/O driver's write IOCTLs (ns0.GStruct120), as in the DDK's genport sample.
 struct PORT_WRITE_INPUT
@@ -30,101 +26,6 @@ struct PORT_WRITE_INPUT
 };
 
 GStruct101 portDriver;                                          // gstruct101_0: +4 its handle
-
-int PortioWrite50(HANDLE h, int value)                          // smethod_132: IOCTL 0x222050, 1 byte
-{
-	int ok;
-	DWORD bytes;
-	ok = DeviceIoControl(h, 0x222050, &value, 1, NULL, 0, &bytes, NULL);
-	return ok;
-}
-
-int PortioReadByte(HANDLE h, unsigned char* data)               // smethod_133
-{
-	int ok;
-	DWORD bytes;
-	ok = DeviceIoControl(h, 0x222060, NULL, 0, data, 1, &bytes, NULL);
-	return ok;
-}
-
-int PortioWrite58(HANDLE h, unsigned char value)                // smethod_134: IOCTL 0x222058
-{
-	int ok;
-	DWORD bytes;
-	ok = DeviceIoControl(h, 0x222058, &value, 1, NULL, 0, &bytes, NULL);
-	return ok;
-}
-
-int PortioWrite54(HANDLE h, int value)                          // smethod_135: IOCTL 0x222054, 1 byte
-{
-	int ok;
-	DWORD bytes;
-	ok = DeviceIoControl(h, 0x222054, &value, 1, NULL, 0, &bytes, NULL);
-	return ok;
-}
-
-int PortioRead64(HANDLE h, unsigned char* data)                 // smethod_136: IOCTL 0x222064
-{
-	int ok;
-	DWORD bytes;
-	ok = DeviceIoControl(h, 0x222064, NULL, 0, data, 1, &bytes, NULL);
-	return ok;
-}
-
-int PortioWrite5C(HANDLE h, unsigned char value)                // smethod_137: IOCTL 0x22205C
-{
-	int ok;
-	DWORD bytes;
-	ok = DeviceIoControl(h, 0x22205C, &value, 1, NULL, 0, &bytes, NULL);
-	return ok;
-}
-
-int PortioWrite0C(HANDLE h, unsigned char value)                // smethod_138: IOCTL 0x22200C, {13, value}
-{
-	int ok;
-	DWORD bytes;
-	unsigned short buffer[2];
-	buffer[0] = 0;
-	buffer[1] = 0;
-	buffer[0] = 13;
-	buffer[1] = value;
-	ok = DeviceIoControl(h, 0x22200C, buffer, 4, NULL, 0, &bytes, NULL);
-	return ok;
-}
-
-int PortioQuery98(HANDLE h, unsigned char* data)                // smethod_139: IOCTL 0x222098, {0x8D} in and out
-{
-	int ok;
-	DWORD bytes;
-	unsigned short buffer[2];
-	buffer[0] = 0;
-	buffer[1] = 0;
-	buffer[0] = 0x8D;
-	ok = DeviceIoControl(h, 0x222098, buffer, 4, buffer, 4, &bytes, NULL);
-	if (ok)
-		*data = buffer[0];
-	return ok;
-}
-
-int PortioReadWord90(HANDLE h, unsigned short* data)            // smethod_140: IOCTL 0x222090
-{
-	int ok;
-	unsigned short value;
-	DWORD bytes;
-	ok = DeviceIoControl(h, 0x222090, NULL, 0, &value, 2, &bytes, NULL);
-	if (ok)
-		*data = value;
-	return ok;
-}
-
-int PortioWriteWord8C(HANDLE h, unsigned short data)            // smethod_141: IOCTL 0x22208C
-{
-	int ok;
-	DWORD bytes;
-	unsigned short value = data;
-	ok = DeviceIoControl(h, 0x22208C, &value, 2, NULL, 0, &bytes, NULL);
-	return ok;
-}
 
 int GetExeFolder(char* path)                                    // smethod_146
 {

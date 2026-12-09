@@ -1,0 +1,8 @@
+# FreeKey_Load's local arrays (work/src_gen/freekey_arrays.inc, tools/gen_arrays.py --rename): blk<slot>
+# unless renamed here. The compiler keeps a function's locals in a 16-bucket hash table of their names
+# (the same hash as the globals', LIFO within a bucket) and gives each local's type its TypeDef the first
+# time it walks that table: these _<tag> suffixes, which mean nothing else, give the release's order of
+# the array types this method is the first to use (Struct43 to Struct61), docs/DECOMPILATION.md,
+# "Names in hash order".
+blk54=blk54_n blk61=blk61_e blk0=blk0_h blk4=blk4_f blk47=blk47_b blk3=blk3_ad
+blk55=blk55_cd blk56=blk56_j blk1=blk1_cq blk53=blk53_k blk2=blk2_k blk49=blk49_b
