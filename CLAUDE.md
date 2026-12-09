@@ -87,6 +87,20 @@ compiled IL is identical to the release's, function by function.
   `InitializeComponent`, `Form1_Load`, `Form1_KeyDown`, `AddSourceKeyToDatabase` and the three link
   handlers, and `FixSerial`'s `InitializeComponent`: only removals, the new sizes and the new URL), 24
   methods, 10 fields and the `Donate` class removed. Not run yet.
+- **SPI flash writes on fast PCs** (2026-12-09, the user's request, after a Lite-On write through the
+  X360USB Pro stopped at "Writing Bank 0: ."). `Wait{Phat,Slim,Slim2}SpiStatus` counted their checks
+  (0x200 over USB), which on a modern PC ran out before a chip erase ended. Every caller ignored the
+  erase's result, and a failed page write returned silently. Now: each wait keeps checking for at least
+  `JF_SPI_WAIT_MS` (30 s) as well as its count; a failed erase logs "Erase did not complete!" and the 11
+  write paths stop (the Slim patch write puts its sector back); a failed page logs "Write failed at bank
+  N, page N". These are new log lines, which the user approved. The VS 2003 build: 0 errors, the same
+  38 warnings. Against a build of the commit before it: 20 bodies changed, all ones this edit touches (the
+  3 waits, 4 erases, 4 writes, and the 9 methods holding the 11 write paths and 2 Erase buttons);
+  `GetTickCount` and the 2 report helpers added; the other 967 identical. Compare `?A0x` names masked:
+  they hash the build path. Not yet run on a drive.
+- **Branch `vs2010`** (2026-12-09, the user's request): a VS 2010 build (converted solution and project,
+  the source changes VS 2010's compiler needs). Kept off `master` until the user takes it up; its
+  CLAUDE.md has the details.
 - **Next, the user's call:** check the renamed forms in the designer; more modifications (phase E step
   5, on `master`), phase D, or fitting `.bss` (build path length, per-unit `typedef`s, global names by bucket).
 - Keep this section current when a phase ends.

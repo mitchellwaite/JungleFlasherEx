@@ -49,6 +49,9 @@ extern HHOOK hDumpFileHook;                     // pGstruct14_6 (DumpFile.cpp)
 // JungleFlasher's two asserts (WaitForUsbXtractorSwitch, WatchCk3cpButtons) carry its own Form1.h path and line numbers.
 #define JF_FORM1_H "c:\\documents and settings\\administrator\\my documents\\visual studio projects\\podges\\jungleflasher\\jungleflasher\\Form1.h"
 #define JF_ASSERT(e, line) (void)((e) || (_assert(#e, JF_FORM1_H, line), 0))
+// The least time a flash chip's status wait (Wait*SpiStatus) lasts. The waits count their checks, and on a fast
+// PC, over the X360USB PRO above all, the count ran out before a chip erase had finished.
+#define JF_SPI_WAIT_MS 30000
 
 #using <mscorlib.dll>
 #using <System.dll>
@@ -19434,7 +19437,11 @@ rescan:
 			return;
 		}
 		Cursor = Cursors::WaitCursor;
-		EraseSpi73FlashChip();
+		if (EraseSpi73FlashChip() == 0)
+		{
+			Cursor = Cursors::Arrow;
+			return;
+		}
 		logTextBox->AppendText(String::Concat(S"Writing target buffer to flash", S"\r\n"));
 		if (WriteSpi73FlashChip() == 1)
 		{
@@ -19504,7 +19511,11 @@ rescan:
 			return;
 		}
 		Cursor = Cursors::WaitCursor;
-		ErasePhatSpiFlashChip();
+		if (ErasePhatSpiFlashChip() == 0)
+		{
+			Cursor = Cursors::Arrow;
+			return;
+		}
 		logTextBox->AppendText(String::Concat(S"Writing target buffer to flash", S"\r\n"));
 		if (WritePhatSpiFlashChip() == 1)
 		{
@@ -21201,7 +21212,11 @@ rescan:
 			return;
 		}
 		Cursor = Cursors::WaitCursor;
-		ErasePhatSpiFlashChip();
+		if (ErasePhatSpiFlashChip() == 0)
+		{
+			Cursor = Cursors::Arrow;
+			return;
+		}
 		logTextBox->AppendText(String::Concat(S"Writing target buffer to flash", S"\r\n"));
 		if (WritePhatSpiFlashChip() == 1)
 		{
@@ -21926,8 +21941,8 @@ rescan:
 		{
 			logTextBox->AppendText(String::Concat(S"SPi flash found with Status 0x72", S"\r\n"));
 			Cursor = Cursors::WaitCursor;
-			EraseSlimSpiFlashChip();
-			logTextBox->AppendText(String::Concat(S"Done !", S"\r\n"));
+			if (EraseSlimSpiFlashChip())
+				logTextBox->AppendText(String::Concat(S"Done !", S"\r\n"));
 			Cursor = Cursors::Arrow;
 		}
 		else
@@ -21966,8 +21981,8 @@ rescan:
 		{
 			logTextBox->AppendText(String::Concat(S"SPi flash found with Status 0x72", S"\r\n"));
 			Cursor = Cursors::WaitCursor;
-			EraseSlim2SpiFlashChip();
-			logTextBox->AppendText(String::Concat(S"Done !", S"\r\n"));
+			if (EraseSlim2SpiFlashChip())
+				logTextBox->AppendText(String::Concat(S"Done !", S"\r\n"));
 			Cursor = Cursors::Arrow;
 		}
 		else
@@ -22236,7 +22251,11 @@ rescan:
 				return;
 			}
 			Cursor = Cursors::WaitCursor;
-			EraseSpi73FlashChip();
+			if (EraseSpi73FlashChip() == 0)
+			{
+				Cursor = Cursors::Arrow;
+				return;
+			}
 			logTextBox->AppendText(String::Concat(S"Writing target buffer to flash", S"\r\n"));
 			if (WriteSpi73FlashChip() == 1)
 			{
@@ -22286,7 +22305,11 @@ rescan:
 				return;
 			}
 			Cursor = Cursors::WaitCursor;
-			ErasePhatSpiFlashChip();
+			if (ErasePhatSpiFlashChip() == 0)
+			{
+				Cursor = Cursors::Arrow;
+				return;
+			}
 			logTextBox->AppendText(String::Concat(S"Writing target buffer to flash", S"\r\n"));
 			if (WritePhatSpiFlashChip() == 1)
 			{
@@ -22448,7 +22471,12 @@ rescan:
 			return;
 		memcpy(slotData[1].image + 0x3E000, patched, 0x1000);
 		Cursor = Cursors::WaitCursor;
-		EraseSlimSpiFlashChip();
+		if (EraseSlimSpiFlashChip() == 0)
+		{
+			Cursor = Cursors::Arrow;
+			memcpy(slotData[1].image + 0x3E000, orig, 0x1000);
+			return;
+		}
 		logTextBox->AppendText(String::Concat(S"Writing target buffer to flash", S"\r\n"));
 		if (WriteSlimSpiFlashChip() == 1)
 		{
@@ -22595,7 +22623,11 @@ rescan:
 				return;
 			}
 			Cursor = Cursors::WaitCursor;
-			EraseSlim2SpiFlashChip();
+			if (EraseSlim2SpiFlashChip() == 0)
+			{
+				Cursor = Cursors::Arrow;
+				return;
+			}
 			logTextBox->AppendText(String::Concat(S"Writing target buffer to flash", S"\r\n"));
 			if (WriteSlim2SpiFlashChip() == 1)
 			{
@@ -22683,7 +22715,11 @@ rescan:
 		{
 			logTextBox->AppendText(String::Concat(S"SPi flash found with Status 0x73", S"\r\n"));
 			Cursor = Cursors::WaitCursor;
-			EraseSpi73FlashChip();
+			if (EraseSpi73FlashChip() == 0)
+			{
+				Cursor = Cursors::Arrow;
+				return;
+			}
 			logTextBox->AppendText(String::Concat(S"Writing target buffer to flash", S"\r\n"));
 			if (WriteSpi73FlashChip() == 1)
 			{
@@ -22714,7 +22750,11 @@ rescan:
 			Cursor = Cursors::WaitCursor;
 			if (phatCommandsRadioButton->Checked == true)
 			{
-				ErasePhatSpiFlashChip();
+				if (ErasePhatSpiFlashChip() == 0)
+				{
+					Cursor = Cursors::Arrow;
+					return;
+				}
 				logTextBox->AppendText(String::Concat(S"Writing target buffer to flash", S"\r\n"));
 				if (WritePhatSpiFlashChip() == 1)
 				{
@@ -22741,7 +22781,11 @@ rescan:
 			}
 			else if (slimCommandsRadioButton->Checked == true)
 			{
-				EraseSlimSpiFlashChip();
+				if (EraseSlimSpiFlashChip() == 0)
+				{
+					Cursor = Cursors::Arrow;
+					return;
+				}
 				logTextBox->AppendText(String::Concat(S"Writing target buffer to flash", S"\r\n"));
 				if (WriteSlimSpiFlashChip() == 1)
 				{
@@ -22752,7 +22796,11 @@ rescan:
 			}
 			else
 			{
-				EraseSlim2SpiFlashChip();
+				if (EraseSlim2SpiFlashChip() == 0)
+				{
+					Cursor = Cursors::Arrow;
+					return;
+				}
 				logTextBox->AppendText(String::Concat(S"Writing target buffer to flash", S"\r\n"));
 				if (WriteSlim2SpiFlashChip() == 1)
 				{
@@ -22916,14 +22964,16 @@ rescan:
 		unsigned int j;
 		unsigned int timeout;
 		unsigned char status;
+		DWORD start;
 
 		if (port == 0)
 			timeout = 0x200;
 		else
 			timeout = 0x50000;
+		start = GetTickCount();
 		if (ready == 0x73)
 		{
-			for (i = 0; i <= timeout; i++)
+			for (i = 0; i <= timeout || GetTickCount() - start < JF_SPI_WAIT_MS; i++)
 			{
 				if (GetAsyncKeyState(VK_ESCAPE))
 				{
@@ -22940,7 +22990,7 @@ rescan:
 		}
 		if (ready == 0x72)
 		{
-			for (j = 0; j <= timeout; j++)
+			for (j = 0; j <= timeout || GetTickCount() - start < JF_SPI_WAIT_MS; j++)
 			{
 				if (GetAsyncKeyState(VK_ESCAPE))
 				{
@@ -23056,12 +23106,14 @@ rescan:
 		unsigned int i;
 		unsigned int timeout;
 		unsigned char status;
+		DWORD start;
 
 		if (port == 0)
 			timeout = 0x200;
 		else
 			timeout = 0x50000;
-		for (i = 0; i < timeout; i++)
+		start = GetTickCount();
+		for (i = 0; i < timeout || GetTickCount() - start < JF_SPI_WAIT_MS; i++)
 		{
 			if (GetAsyncKeyState(VK_ESCAPE))
 			{
@@ -23305,12 +23357,14 @@ rescan:
 		unsigned int i;
 		unsigned int timeout;
 		unsigned char status;
+		DWORD start;
 
 		if (port == 0)
 			timeout = 0x200;
 		else
 			timeout = 0x50000;
-		for (i = 0; i < timeout; i++)
+		start = GetTickCount();
+		for (i = 0; i < timeout || GetTickCount() - start < JF_SPI_WAIT_MS; i++)
 		{
 			if (GetAsyncKeyState(VK_ESCAPE))
 			{
@@ -25642,7 +25696,7 @@ rescan:
 		WritePhatVendorByte(port, drv, 0x73, 0, 6);
 		ExecPhatSpiCommand(port, drv, 0x73, 0, 1, 0, 0);
 		if (WaitPhatSpiStatus(port, drv, 0x73, 2) == 1)
-			return 0;
+			return ReportEraseFailure();
 		if (flashVendorIdLabel->Text == "0xBF")
 			WritePhatVendorByte(port, drv, 0x73, 0, 0x60);
 		else if (flashVendorIdLabel->Text == "0x1F")
@@ -25654,7 +25708,7 @@ rescan:
 		ck3cpLine1 = String::Concat(S"Erasing Chip: ");
 		ck3cpLine2 = S"";
 		if (WaitPhatSpiStatus(port, drv, 0x73, 0) == 1)
-			return 0;
+			return ReportEraseFailure();
 		logTextBox->AppendText(S"\r\n");
 		return 1;
 	}
@@ -25731,14 +25785,14 @@ rescan:
 					data[2] = page;
 					memcpy(data + 4, &image[page * 0x100 + bank * 0x10000], 0x100);
 					if (UsbWritePhatSpiPage(0x73, data) == 0)
-						return 1;
+						return ReportWriteFailure(bank, page);
 				}
 				else
 				{
 					WritePhatVendorByte(port, drv, 0x73, 0, 6);
 					ExecPhatSpiCommand(port, drv, 0x73, 0, 1, 0, 0);
 					if (WaitPhatSpiStatus(port, drv, 0x73, 2) == 1)
-						return 1;
+						return ReportWriteFailure(bank, page);
 					WritePhatVendorByte(port, drv, 0x73, 0, 2);
 					WritePhatVendorByte(port, drv, 0x73, 1, bank);
 					WritePhatVendorByte(port, drv, 0x73, 2, page);
@@ -25747,7 +25801,7 @@ rescan:
 						WritePhatVendorByte(port, drv, 0x73, j + 4, image[j + page * 0x100 + bank * 0x10000]);
 					ExecPhatSpiCommand(port, drv, 0x73, 1, 4, 0, 0);
 					if (WaitPhatSpiStatus(port, drv, 0x73, 0) == 1)
-						return 1;
+						return ReportWriteFailure(bank, page);
 				}
 			}
 			logTextBox->AppendText(S"\r\n");
@@ -26068,6 +26122,19 @@ rescan:
 		memcpy(slotData[2].image, image, 0x40000);
 		return 0;
 	}
+	// An erase didn't finish, or was aborted: say so. The callers then stop before writing.
+	private: int ReportEraseFailure()
+	{
+		logTextBox->AppendText(String::Concat(S"\r\n", S"Erase did not complete!", S"\r\n"));
+		return 0;
+	}
+	// A page didn't write: say which. The write stops there.
+	private: int ReportWriteFailure(unsigned int bank, unsigned int page)
+	{
+		logTextBox->AppendText(String::Concat(String::Concat(S"\r\n", S"Write failed at bank ", Convert::ToString(bank)),
+			S", page ", Convert::ToString(page), S"\r\n"));
+		return 1;
+	}
 	private: int ErasePhatSpiFlashChip()
 	{
 		unsigned int index = ioPortComboBox->SelectedIndex;
@@ -26077,7 +26144,7 @@ rescan:
 		WritePhatVendorByte(port, drv, 0x72, 0x8800, 6);
 		ExecPhatSpiCommand(port, drv, 0x72, 1, 0, 0, 0);
 		if (WaitPhatSpiStatus(port, drv, 0x72, 2) == 1)
-			return 0;
+			return ReportEraseFailure();
 		if (String::Compare(flashVendorIdLabel->Text, S"0xBF") == 0)
 			WritePhatVendorByte(port, drv, 0x72, 0x8800, 0x60);
 		else if (String::Compare(flashVendorIdLabel->Text, S"0x1F") == 0)
@@ -26089,7 +26156,7 @@ rescan:
 		ck3cpLine1 = String::Concat(S"Erasing Chip: ");
 		ck3cpLine2 = S"";
 		if (WaitPhatSpiStatus(port, drv, 0x72, 0) == 1)
-			return 0;
+			return ReportEraseFailure();
 		logTextBox->AppendText(S"\r\n");
 		return 1;
 	}
@@ -26102,7 +26169,7 @@ rescan:
 		WriteSlimVendorByte(port, drv, 0x72, 0x8800, 6);
 		ExecSlimSpiCommand(port, drv, 0x72, 1, 0, 0, 0);
 		if (WaitSlimSpiStatus(port, drv, 0x72, 2) == 1)
-			return 0;
+			return ReportEraseFailure();
 		if (flashVendorIdLabel->Text == "0xBF")
 			WriteSlimVendorByte(port, drv, 0x72, 0x8800, 0x60);
 		else if (flashVendorIdLabel->Text == "0x1F")
@@ -26114,7 +26181,7 @@ rescan:
 		ck3cpLine1 = String::Concat(S"Erasing Chip: ");
 		ck3cpLine2 = S"";
 		if (WaitSlimSpiStatus(port, drv, 0x72, 0) == 1)
-			return 0;
+			return ReportEraseFailure();
 		logTextBox->AppendText(S"\r\n");
 		return 1;
 	}
@@ -26127,7 +26194,7 @@ rescan:
 		WriteSlim2VendorByte(port, drv, 0x72, 0x8800, 6);
 		ExecSlim2SpiCommand(port, drv, 0x72, 1, 0, 0, 0);
 		if (WaitSlim2SpiStatus(port, drv, 0x72, 2) == 1)
-			return 0;
+			return ReportEraseFailure();
 		if (flashVendorIdLabel->Text == "0xBF")
 			WriteSlim2VendorByte(port, drv, 0x72, 0x8800, 0x60);
 		else if (flashVendorIdLabel->Text == "0x1F")
@@ -26139,7 +26206,7 @@ rescan:
 		ck3cpLine1 = String::Concat(S"Erasing Chip: ");
 		ck3cpLine2 = S"";
 		if (WaitSlim2SpiStatus(port, drv, 0x72, 0) == 1)
-			return 0;
+			return ReportEraseFailure();
 		logTextBox->AppendText(S"\r\n");
 		return 1;
 	}
@@ -26480,14 +26547,14 @@ rescan:
 					data[2] = page;
 					memcpy(data + 4, &image[page * 0x100 + bank * 0x10000], 0x100);
 					if (UsbWritePhatSpiPage(0x72, data) == 0)
-						return 1;
+						return ReportWriteFailure(bank, page);
 				}
 				else
 				{
 					WritePhatVendorByte(port, drv, 0x72, 0x8800, 6);
 					ExecPhatSpiCommand(port, drv, 0x72, 1, 0, 0, 0);
 					if (WaitPhatSpiStatus(port, drv, 0x72, 2) == 1)
-						return 1;
+						return ReportWriteFailure(bank, page);
 					WritePhatVendorByte(port, drv, 0x72, 0x8800, 2);
 					WritePhatVendorByte(port, drv, 0x72, 0x8801, bank);
 					WritePhatVendorByte(port, drv, 0x72, 0x8802, page);
@@ -26496,7 +26563,7 @@ rescan:
 						WritePhatVendorByte(port, drv, 0x72, j + 0x8804, image[j + page * 0x100 + bank * 0x10000]);
 					ExecPhatSpiCommand(port, drv, 0x72, 4, 1, 0, 0);
 					if (WaitPhatSpiStatus(port, drv, 0x72, 0) == 1)
-						return 1;
+						return ReportWriteFailure(bank, page);
 				}
 			}
 			logTextBox->AppendText(S"\r\n");
@@ -26550,14 +26617,14 @@ rescan:
 					data[2] = page;
 					memcpy(data + 4, &image[page * 0x100 + bank * 0x10000], 0x100);
 					if (UsbWriteSlimSpiPage(0x72, data) == 0)
-						return 1;
+						return ReportWriteFailure(bank, page);
 				}
 				else
 				{
 					WriteSlimVendorByte(port, drv, 0x72, 0x8800, 6);
 					ExecSlimSpiCommand(port, drv, 0x72, 1, 0, 0, 0);
 					if (WaitSlimSpiStatus(port, drv, 0x72, 2) == 1)
-						return 1;
+						return ReportWriteFailure(bank, page);
 					WriteSlimVendorByte(port, drv, 0x72, 0x8800, 2);
 					WriteSlimVendorByte(port, drv, 0x72, 0x8801, bank);
 					WriteSlimVendorByte(port, drv, 0x72, 0x8802, page);
@@ -26566,7 +26633,7 @@ rescan:
 						WriteSlimVendorByte(port, drv, 0x72, j + 0x8804, image[j + page * 0x100 + bank * 0x10000]);
 					ExecSlimSpiCommand(port, drv, 0x72, 4, 1, 0, 0);
 					if (WaitSlimSpiStatus(port, drv, 0x72, 0) == 1)
-						return 1;
+						return ReportWriteFailure(bank, page);
 				}
 			}
 			logTextBox->AppendText(S"\r\n");
@@ -26620,14 +26687,14 @@ rescan:
 					data[2] = page;
 					memcpy(data + 4, &image[page * 0x100 + bank * 0x10000], 0x100);
 					if (UsbWriteSlim2SpiPage(0x72, data) == 0)
-						return 1;
+						return ReportWriteFailure(bank, page);
 				}
 				else
 				{
 					WriteSlim2VendorByte(port, drv, 0x72, 0x8800, 6);
 					ExecSlim2SpiCommand(port, drv, 0x72, 1, 0, 0, 0);
 					if (WaitSlim2SpiStatus(port, drv, 0x72, 2) == 1)
-						return 1;
+						return ReportWriteFailure(bank, page);
 					WriteSlim2VendorByte(port, drv, 0x72, 0x8800, 2);
 					WriteSlim2VendorByte(port, drv, 0x72, 0x8801, bank);
 					WriteSlim2VendorByte(port, drv, 0x72, 0x8802, page);
@@ -26636,7 +26703,7 @@ rescan:
 						WriteSlim2VendorByte(port, drv, 0x72, j + 0x8804, image[j + page * 0x100 + bank * 0x10000]);
 					ExecSlim2SpiCommand(port, drv, 0x72, 4, 1, 0, 0);
 					if (WaitSlim2SpiStatus(port, drv, 0x72, 0) == 1)
-						return 1;
+						return ReportWriteFailure(bank, page);
 				}
 			}
 			logTextBox->AppendText(S"\r\n");
