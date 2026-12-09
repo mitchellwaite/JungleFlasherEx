@@ -4922,6 +4922,8 @@ namespace JungleFlasher
 				logTextBox->AppendText(String::Concat(S"Found ", Convert::ToString(ioPortComboBox->Items->Count), S" I/O Ports.", S"\r\n"));
 				if (Convert::ToInt16(ioPort) > ioPortComboBox->Items->Count - 1)
 					ioPortComboBox->SelectedIndex = ioPortComboBox->Items->Count - 1;
+				else if (Convert::ToInt16(ioPort) < 0)     // saved as -1 when no port was selected at the last close
+					ioPortComboBox->SelectedIndex = 0;
 				else
 				{
 					ioPortComboBox->SelectedIndex = 0;
