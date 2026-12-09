@@ -164,10 +164,10 @@ namespace JungleFlasher
 			this->recordsDataGrid->ReadOnly = true;
 			this->recordsDataGrid->Size = System::Drawing::Size(520, 278);
 			this->recordsDataGrid->TabIndex = 0;
-			this->recordsDataGrid->MouseDown += new System::Windows::Forms::MouseEventHandler(this, recordsDataGrid_MouseDown);
-			this->recordsDataGrid->DoubleClick += new System::EventHandler(this, recordsDataGrid_DoubleClick);
-			this->recordsDataGrid->MouseUp += new System::Windows::Forms::MouseEventHandler(this, recordsDataGrid_MouseUp);
-			this->recordsDataGrid->CurrentCellChanged += new System::EventHandler(this, recordsDataGrid_CurrentCellChanged);
+			this->recordsDataGrid->MouseDown += new System::Windows::Forms::MouseEventHandler(this, &DataBaseView::recordsDataGrid_MouseDown);
+			this->recordsDataGrid->DoubleClick += new System::EventHandler(this, &DataBaseView::recordsDataGrid_DoubleClick);
+			this->recordsDataGrid->MouseUp += new System::Windows::Forms::MouseEventHandler(this, &DataBaseView::recordsDataGrid_MouseUp);
+			this->recordsDataGrid->CurrentCellChanged += new System::EventHandler(this, &DataBaseView::recordsDataGrid_CurrentCellChanged);
 			// 
 			// gridContextMenu
 			// 
@@ -179,7 +179,7 @@ namespace JungleFlasher
 			// 
 			this->deleteRecordMenuItem->Index = 0;
 			this->deleteRecordMenuItem->Text = S"Delete";
-			this->deleteRecordMenuItem->Click += new System::EventHandler(this, deleteRecordMenuItem_Click);
+			this->deleteRecordMenuItem->Click += new System::EventHandler(this, &DataBaseView::deleteRecordMenuItem_Click);
 			// 
 			// recordsDataTable
 			// 
@@ -441,7 +441,7 @@ namespace JungleFlasher
 			this->jobHistoryButton->TabIndex = 58;
 			this->jobHistoryButton->Text = S"...";
 			this->toolTip->SetToolTip(this->jobHistoryButton, S"Click to view all date info");
-			this->jobHistoryButton->Click += new System::EventHandler(this, jobHistoryButton_Click);
+			this->jobHistoryButton->Click += new System::EventHandler(this, &DataBaseView::jobHistoryButton_Click);
 			// 
 			// propertiesGroupBox
 			// 
@@ -487,7 +487,7 @@ namespace JungleFlasher
 			this->importCsvButton->TabIndex = 62;
 			this->importCsvButton->Text = S"Import";
 			this->toolTip->SetToolTip(this->importCsvButton, S"Import KeyDB from CSV File");
-			this->importCsvButton->Click += new System::EventHandler(this, importCsvButton_Click);
+			this->importCsvButton->Click += new System::EventHandler(this, &DataBaseView::importCsvButton_Click);
 			// 
 			// exportCsvButton
 			// 
@@ -498,7 +498,7 @@ namespace JungleFlasher
 			this->exportCsvButton->TabIndex = 61;
 			this->exportCsvButton->Text = S"Export";
 			this->toolTip->SetToolTip(this->exportCsvButton, S"Export KeyDB to CSV file");
-			this->exportCsvButton->Click += new System::EventHandler(this, exportCsvButton_Click);
+			this->exportCsvButton->Click += new System::EventHandler(this, &DataBaseView::exportCsvButton_Click);
 			// 
 			// openJobFileButton
 			// 
@@ -509,7 +509,7 @@ namespace JungleFlasher
 			this->openJobFileButton->TabIndex = 60;
 			this->openJobFileButton->Text = S"...";
 			this->toolTip->SetToolTip(this->openJobFileButton, S"Open Job File");
-			this->openJobFileButton->Click += new System::EventHandler(this, openJobFileButton_Click);
+			this->openJobFileButton->Click += new System::EventHandler(this, &DataBaseView::openJobFileButton_Click);
 			// 
 			// recordIdLabel
 			// 
@@ -538,8 +538,8 @@ namespace JungleFlasher
 			this->jobSearchTextBox->TabIndex = 61;
 			this->jobSearchTextBox->Text = S"";
 			this->toolTip->SetToolTip(this->jobSearchTextBox, S"Type Job Name search string and press enter");
-			this->jobSearchTextBox->KeyDown += new System::Windows::Forms::KeyEventHandler(this, jobSearchTextBox_KeyDown);
-			this->jobSearchTextBox->TextChanged += new System::EventHandler(this, jobSearchTextBox_TextChanged);
+			this->jobSearchTextBox->KeyDown += new System::Windows::Forms::KeyEventHandler(this, &DataBaseView::jobSearchTextBox_KeyDown);
+			this->jobSearchTextBox->TextChanged += new System::EventHandler(this, &DataBaseView::jobSearchTextBox_TextChanged);
 			// 
 			// DataBaseView
 			// 
@@ -556,7 +556,7 @@ namespace JungleFlasher
 			this->Name = S"DataBaseView";
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterParent;
 			this->Text = S"Key DataBase Viewer";
-			this->Load += new System::EventHandler(this, DataBaseView_Load);
+			this->Load += new System::EventHandler(this, &DataBaseView::DataBaseView_Load);
 			(__try_cast<System::ComponentModel::ISupportInitialize *  >(this->recordsDataGrid))->EndInit();
 			(__try_cast<System::ComponentModel::ISupportInitialize *  >(this->recordsDataTable))->EndInit();
 			(__try_cast<System::ComponentModel::ISupportInitialize *  >(this->keyDatabaseDataSet))->EndInit();

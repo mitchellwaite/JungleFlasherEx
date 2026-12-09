@@ -80,7 +80,7 @@ namespace JungleFlasher
 			this->crFileCaptionLabel->Size = System::Drawing::Size(88, 16);
 			this->crFileCaptionLabel->TabIndex = 48;
 			this->crFileCaptionLabel->Text = S"C-R.bin";
-			this->crFileCaptionLabel->Click += new System::EventHandler(this, crFileCaptionLabel_Click);
+			this->crFileCaptionLabel->Click += new System::EventHandler(this, &KeyCR::crFileCaptionLabel_Click);
 			// 
 			// keyFileCaptionLabel
 			// 
@@ -120,9 +120,9 @@ namespace JungleFlasher
 			this->keyFileTextBox->Size = System::Drawing::Size(424, 20);
 			this->keyFileTextBox->TabIndex = 42;
 			this->keyFileTextBox->Text = S"";
-			this->keyFileTextBox->DragDrop += new System::Windows::Forms::DragEventHandler(this, keyFileTextBox_DragDrop);
-			this->keyFileTextBox->TextChanged += new System::EventHandler(this, keyFileTextBox_TextChanged);
-			this->keyFileTextBox->DragEnter += new System::Windows::Forms::DragEventHandler(this, keyFileTextBox_DragEnter);
+			this->keyFileTextBox->DragDrop += new System::Windows::Forms::DragEventHandler(this, &KeyCR::keyFileTextBox_DragDrop);
+			this->keyFileTextBox->TextChanged += new System::EventHandler(this, &KeyCR::keyFileTextBox_TextChanged);
+			this->keyFileTextBox->DragEnter += new System::Windows::Forms::DragEventHandler(this, &KeyCR::keyFileTextBox_DragEnter);
 			// 
 			// crFileTextBox
 			// 
@@ -133,9 +133,9 @@ namespace JungleFlasher
 			this->crFileTextBox->Size = System::Drawing::Size(424, 20);
 			this->crFileTextBox->TabIndex = 39;
 			this->crFileTextBox->Text = S"";
-			this->crFileTextBox->DragDrop += new System::Windows::Forms::DragEventHandler(this, crFileTextBox_DragDrop);
-			this->crFileTextBox->TextChanged += new System::EventHandler(this, crFileTextBox_TextChanged);
-			this->crFileTextBox->DragEnter += new System::Windows::Forms::DragEventHandler(this, crFileTextBox_DragEnter);
+			this->crFileTextBox->DragDrop += new System::Windows::Forms::DragEventHandler(this, &KeyCR::crFileTextBox_DragDrop);
+			this->crFileTextBox->TextChanged += new System::EventHandler(this, &KeyCR::crFileTextBox_TextChanged);
+			this->crFileTextBox->DragEnter += new System::Windows::Forms::DragEventHandler(this, &KeyCR::crFileTextBox_DragEnter);
 			// 
 			// browseKeyButton
 			// 
@@ -145,7 +145,7 @@ namespace JungleFlasher
 			this->browseKeyButton->Size = System::Drawing::Size(36, 20);
 			this->browseKeyButton->TabIndex = 41;
 			this->browseKeyButton->Text = S"...";
-			this->browseKeyButton->Click += new System::EventHandler(this, browseKeyButton_Click);
+			this->browseKeyButton->Click += new System::EventHandler(this, &KeyCR::browseKeyButton_Click);
 			// 
 			// browseCrButton
 			// 
@@ -155,7 +155,7 @@ namespace JungleFlasher
 			this->browseCrButton->Size = System::Drawing::Size(36, 20);
 			this->browseCrButton->TabIndex = 40;
 			this->browseCrButton->Text = S"...";
-			this->browseCrButton->Click += new System::EventHandler(this, browseCrButton_Click);
+			this->browseCrButton->Click += new System::EventHandler(this, &KeyCR::browseCrButton_Click);
 			// 
 			// KeyCR
 			// 
@@ -176,7 +176,7 @@ namespace JungleFlasher
 			this->ShowInTaskbar = false;
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterParent;
 			this->Text = S"Load RGH Exports";
-			this->Load += new System::EventHandler(this, KeyCR_Load);
+			this->Load += new System::EventHandler(this, &KeyCR::KeyCR_Load);
 			this->ResumeLayout(false);
 
 		}

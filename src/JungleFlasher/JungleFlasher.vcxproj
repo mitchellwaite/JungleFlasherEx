@@ -1,0 +1,224 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{5E134691-CF30-4671-A66D-A1D6EA701AF4}</ProjectGuid>
+    <RootNamespace>JungleFlasher</RootNamespace>
+    <Keyword>ManagedCProj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+    <CLRSupport>OldSyntax</CLRSupport>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <_ProjectFileVersion>10.0.30319.1</_ProjectFileVersion>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(SolutionDir)vs2010\$(Configuration)\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">vs2010\$(Configuration)\</IntDir>
+    <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</LinkIncremental>
+    <GenerateManifest Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</GenerateManifest>
+    <EmbedManifest Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</EmbedManifest>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" />
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>false</MinimalRebuild>
+      <ExceptionHandling>Async</ExceptionHandling>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+      <PrecompiledHeader>
+      </PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>winmm.lib;setupapi.lib;advapi32.lib;libusb0.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile>$(OutDir)JungleFlasher.exe</OutputFile>
+      <AdditionalLibraryDirectories>$(IntDir);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <ProgramDatabaseFile>$(OutDir)JungleFlasher.pdb</ProgramDatabaseFile>
+      <GenerateMapFile>true</GenerateMapFile>
+      <MapFileName>$(OutDir)JungleFlasher.map</MapFileName>
+      <SubSystem>Windows</SubSystem>
+      <FixedBaseAddress>false</FixedBaseAddress>
+      <AssemblyDebug>true</AssemblyDebug>
+      <CLRThreadAttribute>STAThreadingAttribute</CLRThreadAttribute>
+    </Link>
+    <PreBuildEvent>
+      <Message>Making libusb0.lib</Message>
+      <Command>lib /nologo /def:libusb0.def /machine:x86 /out:"$(IntDir)libusb0.lib"</Command>
+    </PreBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <Reference Include="mscorlib">
+      <CopyLocalSatelliteAssemblies>true</CopyLocalSatelliteAssemblies>
+      <ReferenceOutputAssembly>true</ReferenceOutputAssembly>
+    </Reference>
+    <Reference Include="System">
+      <CopyLocalSatelliteAssemblies>true</CopyLocalSatelliteAssemblies>
+      <ReferenceOutputAssembly>true</ReferenceOutputAssembly>
+    </Reference>
+    <Reference Include="System.Data">
+      <CopyLocalSatelliteAssemblies>true</CopyLocalSatelliteAssemblies>
+      <ReferenceOutputAssembly>true</ReferenceOutputAssembly>
+    </Reference>
+    <Reference Include="System.Drawing">
+      <CopyLocalSatelliteAssemblies>true</CopyLocalSatelliteAssemblies>
+      <ReferenceOutputAssembly>true</ReferenceOutputAssembly>
+    </Reference>
+    <Reference Include="System.Windows.Forms">
+      <CopyLocalSatelliteAssemblies>true</CopyLocalSatelliteAssemblies>
+      <ReferenceOutputAssembly>true</ReferenceOutputAssembly>
+    </Reference>
+    <Reference Include="System.Xml">
+      <CopyLocalSatelliteAssemblies>true</CopyLocalSatelliteAssemblies>
+      <ReferenceOutputAssembly>true</ReferenceOutputAssembly>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="AssemblyInfo.cpp" />
+    <ClCompile Include="ata.cpp" />
+    <ClCompile Include="hook_main.cpp" />
+    <ClCompile Include="hook_dvdkey.cpp" />
+    <ClCompile Include="hook_serial.cpp" />
+    <ClCompile Include="hook_spoof.cpp" />
+    <ClCompile Include="hook_rgh.cpp" />
+    <ClCompile Include="Common_Barcode.cpp" />
+    <ClCompile Include="DataBaseView.cpp" />
+    <ClCompile Include="DumpFile.cpp" />
+    <ClCompile Include="setupdi.cpp" />
+    <ClCompile Include="FixSerial.cpp" />
+    <ClCompile Include="Form1.cpp" />
+    <ClCompile Include="FreeKey.cpp" />
+    <ClCompile Include="Job_history.cpp" />
+    <ClCompile Include="KeyCR.cpp" />
+    <ClCompile Include="md5.cpp" />
+    <ClCompile Include="md5wrapper.cpp" />
+    <ClCompile Include="ProjectName.cpp" />
+    <ClCompile Include="devinst.cpp" />
+    <ClCompile Include="crypto.cpp" />
+    <ClCompile Include="portio.cpp" />
+    <ClCompile Include="Welcome.cpp" />
+    <ClCompile Include="WorkingFolder.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuildStep Include="libusb0.def">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+    </CustomBuildStep>
+    <None Include="form1_data.inc" />
+    <None Include="freekey_arrays.inc" />
+    <None Include="setupdi_arrays.inc" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="cfgmgr.h" />
+    <ClInclude Include="Common_Barcode.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
+    <ClInclude Include="DataBaseView.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
+    <ClInclude Include="drive.h" />
+    <ClInclude Include="DumpFile.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
+    <ClInclude Include="FixSerial.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
+    <ClInclude Include="Form1.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
+    <ClInclude Include="FreeKey.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
+    <ClInclude Include="Job_history.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
+    <ClInclude Include="KeyCR.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
+    <ClInclude Include="md5.h" />
+    <ClInclude Include="md5wrapper.h" />
+    <ClInclude Include="ProjectName.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
+    <ClInclude Include="scsi.h" />
+    <ClInclude Include="structs.h" />
+    <ClInclude Include="usb.h" />
+    <ClInclude Include="Welcome.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
+    <ClInclude Include="WorkingFolder.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="JungleFlasher.res" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Common_Barcode.resx">
+      <DependentUpon>Common_Barcode.h</DependentUpon>
+      <LogicalName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">JungleFlasher.Common_Barcode.resources</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="DataBaseView.resx">
+      <DependentUpon>DataBaseView.h</DependentUpon>
+      <LogicalName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">JungleFlasher.DataBaseView.resources</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="DumpFile.resx">
+      <DependentUpon>DumpFile.h</DependentUpon>
+      <LogicalName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">JungleFlasher.DumpFile.resources</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FixSerial.resx">
+      <DependentUpon>FixSerial.h</DependentUpon>
+      <LogicalName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">JungleFlasher.FixSerial.resources</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Form1.resx">
+      <DependentUpon>Form1.h</DependentUpon>
+      <LogicalName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">JungleFlasher.Form1.resources</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FreeKey.resx">
+      <DependentUpon>FreeKey.h</DependentUpon>
+      <LogicalName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">JungleFlasher.FreeKey.resources</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Job_history.resx">
+      <DependentUpon>Job_history.h</DependentUpon>
+      <LogicalName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">JungleFlasher.Job_history.resources</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="KeyCR.resx">
+      <DependentUpon>KeyCR.h</DependentUpon>
+      <LogicalName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">JungleFlasher.KeyCR.resources</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ProjectName.resx">
+      <DependentUpon>ProjectName.h</DependentUpon>
+      <LogicalName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">JungleFlasher.ProjectName.resources</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Welcome.resx">
+      <DependentUpon>Welcome.h</DependentUpon>
+      <LogicalName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">JungleFlasher.Welcome.resources</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="WorkingFolder.resx">
+      <DependentUpon>WorkingFolder.h</DependentUpon>
+      <LogicalName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">JungleFlasher.WorkingFolder.resources</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

@@ -2705,6 +2705,9 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
 		return 0;
 	}
 	System::Threading::Thread::CurrentThread->ApartmentState = System::Threading::ApartmentState::STA;
+#if _MSC_VER >= 1400   // VS 2005 and later (.NET 2.0+): worker threads set control text, which .NET 1.1 never checked
+	Control::CheckForIllegalCrossThreadCalls = false;
+#endif
 	Application::Run(new Form1());
 	return 0;
 }

@@ -116,8 +116,8 @@ namespace JungleFlasher
 			this->laserBarcodeTextBox->TabIndex = 4;
 			this->laserBarcodeTextBox->Text = S"8G241076170514XX";
 			this->toolTip->SetToolTip(this->laserBarcodeTextBox, S"Enter 16 digit barcode from drive laser, 4 x 4 ends in XX");
-			this->laserBarcodeTextBox->TextChanged += new System::EventHandler(this, laserBarcodeTextBox_TextChanged);
-			this->laserBarcodeTextBox->Leave += new System::EventHandler(this, laserBarcodeTextBox_Leave);
+			this->laserBarcodeTextBox->TextChanged += new System::EventHandler(this, &FixSerial::laserBarcodeTextBox_TextChanged);
+			this->laserBarcodeTextBox->Leave += new System::EventHandler(this, &FixSerial::laserBarcodeTextBox_Leave);
 			// 
 			// laserGroupBox
 			// 
@@ -163,8 +163,8 @@ namespace JungleFlasher
 			this->pcbLine2TextBox->TabIndex = 6;
 			this->pcbLine2TextBox->Text = S"00240924";
 			this->toolTip->SetToolTip(this->pcbLine2TextBox, S"Enter 8 digit third row of PCB label");
-			this->pcbLine2TextBox->TextChanged += new System::EventHandler(this, pcbLine2TextBox_TextChanged);
-			this->pcbLine2TextBox->Leave += new System::EventHandler(this, pcbLine2TextBox_Leave);
+			this->pcbLine2TextBox->TextChanged += new System::EventHandler(this, &FixSerial::pcbLine2TextBox_TextChanged);
+			this->pcbLine2TextBox->Leave += new System::EventHandler(this, &FixSerial::pcbLine2TextBox_Leave);
 			// 
 			// pcbLine1TextBox
 			// 
@@ -176,8 +176,8 @@ namespace JungleFlasher
 			this->pcbLine1TextBox->TabIndex = 5;
 			this->pcbLine1TextBox->Text = S"S4P8731000";
 			this->toolTip->SetToolTip(this->pcbLine1TextBox, S"Enter 10 digit second row of PCB label");
-			this->pcbLine1TextBox->TextChanged += new System::EventHandler(this, pcbLine1TextBox_TextChanged);
-			this->pcbLine1TextBox->Leave += new System::EventHandler(this, pcbLine1TextBox_Leave);
+			this->pcbLine1TextBox->TextChanged += new System::EventHandler(this, &FixSerial::pcbLine1TextBox_TextChanged);
+			this->pcbLine1TextBox->Leave += new System::EventHandler(this, &FixSerial::pcbLine1TextBox_Leave);
 			// 
 			// coverGroupBox
 			// 
@@ -201,7 +201,7 @@ namespace JungleFlasher
 			this->coverBarcodeTextBox->TabIndex = 3;
 			this->coverBarcodeTextBox->Text = S"D608CG83290200BCZ   ";
 			this->toolTip->SetToolTip(this->coverBarcodeTextBox, S"Enter 17 digit barcode from drive lid");
-			this->coverBarcodeTextBox->TextChanged += new System::EventHandler(this, coverBarcodeTextBox_TextChanged);
+			this->coverBarcodeTextBox->TextChanged += new System::EventHandler(this, &FixSerial::coverBarcodeTextBox_TextChanged);
 			// 
 			// coverBarcodePictureBox
 			// 
@@ -233,8 +233,8 @@ namespace JungleFlasher
 			this->hwRevisionTextBox->TabIndex = 7;
 			this->hwRevisionTextBox->Text = S"A0A1";
 			this->toolTip->SetToolTip(this->hwRevisionTextBox, S"Enter H/W rev from Lid label");
-			this->hwRevisionTextBox->TextChanged += new System::EventHandler(this, hwRevisionTextBox_TextChanged);
-			this->hwRevisionTextBox->Leave += new System::EventHandler(this, hwRevisionTextBox_Leave);
+			this->hwRevisionTextBox->TextChanged += new System::EventHandler(this, &FixSerial::hwRevisionTextBox_TextChanged);
+			this->hwRevisionTextBox->Leave += new System::EventHandler(this, &FixSerial::hwRevisionTextBox_Leave);
 			// 
 			// okButton
 			// 
@@ -245,7 +245,7 @@ namespace JungleFlasher
 			this->okButton->Size = System::Drawing::Size(80, 32);
 			this->okButton->TabIndex = 1;
 			this->okButton->Text = S"OK";
-			this->okButton->Click += new System::EventHandler(this, okButton_Click);
+			this->okButton->Click += new System::EventHandler(this, &FixSerial::okButton_Click);
 			// 
 			// cancelDialogButton
 			// 
@@ -275,7 +275,7 @@ namespace JungleFlasher
 			this->Name = S"FixSerial";
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterParent;
 			this->Text = S"Update Serial Info";
-			this->Load += new System::EventHandler(this, FixSerial_Load);
+			this->Load += new System::EventHandler(this, &FixSerial::FixSerial_Load);
 			this->laserGroupBox->ResumeLayout(false);
 			this->pcbGroupBox->ResumeLayout(false);
 			this->coverGroupBox->ResumeLayout(false);

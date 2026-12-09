@@ -129,7 +129,7 @@ namespace JungleFlasher
 			this->loadKeyButton->Size = System::Drawing::Size(80, 24);
 			this->loadKeyButton->TabIndex = 34;
 			this->loadKeyButton->Text = S"Load key.bin";
-			this->loadKeyButton->Click += new System::EventHandler(this, loadKeyButton_Click);
+			this->loadKeyButton->Click += new System::EventHandler(this, &FreeKey::loadKeyButton_Click);
 			// 
 			// cancelDialogButton
 			// 
@@ -150,7 +150,7 @@ namespace JungleFlasher
 			this->okButton->Size = System::Drawing::Size(104, 40);
 			this->okButton->TabIndex = 37;
 			this->okButton->Text = S"OK";
-			this->okButton->Click += new System::EventHandler(this, okButton_Click);
+			this->okButton->Click += new System::EventHandler(this, &FreeKey::okButton_Click);
 			// 
 			// driveKeyTextBox
 			// 
@@ -161,9 +161,9 @@ namespace JungleFlasher
 			this->driveKeyTextBox->Size = System::Drawing::Size(264, 22);
 			this->driveKeyTextBox->TabIndex = 39;
 			this->driveKeyTextBox->Text = S"55AA55AA55AA55AA55AA55AA55AA55AA";
-			this->driveKeyTextBox->KeyPress += new System::Windows::Forms::KeyPressEventHandler(this, driveKeyTextBox_KeyPress);
-			this->driveKeyTextBox->TextChanged += new System::EventHandler(this, driveKeyTextBox_TextChanged);
-			this->driveKeyTextBox->Leave += new System::EventHandler(this, driveKeyTextBox_Leave);
+			this->driveKeyTextBox->KeyPress += new System::Windows::Forms::KeyPressEventHandler(this, &FreeKey::driveKeyTextBox_KeyPress);
+			this->driveKeyTextBox->TextChanged += new System::EventHandler(this, &FreeKey::driveKeyTextBox_TextChanged);
+			this->driveKeyTextBox->Leave += new System::EventHandler(this, &FreeKey::driveKeyTextBox_Leave);
 			// 
 			// checkKeyButton
 			// 
@@ -174,7 +174,7 @@ namespace JungleFlasher
 			this->checkKeyButton->Size = System::Drawing::Size(56, 22);
 			this->checkKeyButton->TabIndex = 41;
 			this->checkKeyButton->Text = S"Check";
-			this->checkKeyButton->Click += new System::EventHandler(this, checkKeyButton_Click);
+			this->checkKeyButton->Click += new System::EventHandler(this, &FreeKey::checkKeyButton_Click);
 			// 
 			// spoofDriveComboBox
 			// 
@@ -183,7 +183,7 @@ namespace JungleFlasher
 			this->spoofDriveComboBox->Name = S"spoofDriveComboBox";
 			this->spoofDriveComboBox->Size = System::Drawing::Size(248, 24);
 			this->spoofDriveComboBox->TabIndex = 42;
-			this->spoofDriveComboBox->SelectedIndexChanged += new System::EventHandler(this, spoofDriveComboBox_SelectedIndexChanged);
+			this->spoofDriveComboBox->SelectedIndexChanged += new System::EventHandler(this, &FreeKey::spoofDriveComboBox_SelectedIndexChanged);
 			// 
 			// spoofedAsLabel
 			// 
@@ -274,8 +274,8 @@ namespace JungleFlasher
 			this->hwRevisionTextBox->Size = System::Drawing::Size(44, 22);
 			this->hwRevisionTextBox->TabIndex = 42;
 			this->hwRevisionTextBox->Text = S"A0A1";
-			this->hwRevisionTextBox->KeyPress += new System::Windows::Forms::KeyPressEventHandler(this, hwRevisionTextBox_KeyPress);
-			this->hwRevisionTextBox->Leave += new System::EventHandler(this, hwRevisionTextBox_Leave);
+			this->hwRevisionTextBox->KeyPress += new System::Windows::Forms::KeyPressEventHandler(this, &FreeKey::hwRevisionTextBox_KeyPress);
+			this->hwRevisionTextBox->Leave += new System::EventHandler(this, &FreeKey::hwRevisionTextBox_Leave);
 			// 
 			// liteonBarcodeTextBox
 			// 
@@ -287,8 +287,8 @@ namespace JungleFlasher
 			this->liteonBarcodeTextBox->TabIndex = 39;
 			this->liteonBarcodeTextBox->Text = S"D608CG833907010F0   ";
 			this->toolTip->SetToolTip(this->liteonBarcodeTextBox, S"Lite-On Barcode");
-			this->liteonBarcodeTextBox->KeyPress += new System::Windows::Forms::KeyPressEventHandler(this, liteonBarcodeTextBox_KeyPress);
-			this->liteonBarcodeTextBox->Leave += new System::EventHandler(this, liteonBarcodeTextBox_Leave);
+			this->liteonBarcodeTextBox->KeyPress += new System::Windows::Forms::KeyPressEventHandler(this, &FreeKey::liteonBarcodeTextBox_KeyPress);
+			this->liteonBarcodeTextBox->Leave += new System::EventHandler(this, &FreeKey::liteonBarcodeTextBox_Leave);
 			// 
 			// checkBarcodeButton
 			// 
@@ -299,7 +299,7 @@ namespace JungleFlasher
 			this->checkBarcodeButton->Size = System::Drawing::Size(56, 22);
 			this->checkBarcodeButton->TabIndex = 41;
 			this->checkBarcodeButton->Text = S"Check";
-			this->checkBarcodeButton->Click += new System::EventHandler(this, checkBarcodeButton_Click);
+			this->checkBarcodeButton->Click += new System::EventHandler(this, &FreeKey::checkBarcodeButton_Click);
 			// 
 			// inquiryFileTextBox
 			// 
@@ -318,7 +318,7 @@ namespace JungleFlasher
 			this->loadInquiryButton->Size = System::Drawing::Size(104, 24);
 			this->loadInquiryButton->TabIndex = 34;
 			this->loadInquiryButton->Text = S"Load bin file";
-			this->loadInquiryButton->Click += new System::EventHandler(this, loadInquiryButton_Click);
+			this->loadInquiryButton->Click += new System::EventHandler(this, &FreeKey::loadInquiryButton_Click);
 			// 
 			// FreeKey
 			// 
@@ -338,7 +338,7 @@ namespace JungleFlasher
 			this->Name = S"FreeKey";
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterParent;
 			this->Text = S"Manual Spoof";
-			this->Load += new System::EventHandler(this, FreeKey_Load);
+			this->Load += new System::EventHandler(this, &FreeKey::FreeKey_Load);
 			this->osigGroupBox->ResumeLayout(false);
 			this->driveKeyGroupBox->ResumeLayout(false);
 			this->liteonBarcodeGroupBox->ResumeLayout(false);

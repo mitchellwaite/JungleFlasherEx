@@ -93,7 +93,7 @@ namespace JungleFlasher
 			this->inquiryFileTextBox->Size = System::Drawing::Size(424, 20);
 			this->inquiryFileTextBox->TabIndex = 23;
 			this->inquiryFileTextBox->Text = S"";
-			this->inquiryFileTextBox->TextChanged += new System::EventHandler(this, inquiryFileTextBox_TextChanged);
+			this->inquiryFileTextBox->TextChanged += new System::EventHandler(this, &DumpFile::inquiryFileTextBox_TextChanged);
 			// 
 			// browseInquiryButton
 			// 
@@ -103,7 +103,7 @@ namespace JungleFlasher
 			this->browseInquiryButton->Size = System::Drawing::Size(36, 20);
 			this->browseInquiryButton->TabIndex = 24;
 			this->browseInquiryButton->Text = S"...";
-			this->browseInquiryButton->Click += new System::EventHandler(this, browseInquiryButton_Click);
+			this->browseInquiryButton->Click += new System::EventHandler(this, &DumpFile::browseInquiryButton_Click);
 			// 
 			// browseKeyButton
 			// 
@@ -113,7 +113,7 @@ namespace JungleFlasher
 			this->browseKeyButton->Size = System::Drawing::Size(36, 20);
 			this->browseKeyButton->TabIndex = 25;
 			this->browseKeyButton->Text = S"...";
-			this->browseKeyButton->Click += new System::EventHandler(this, browseKeyButton_Click);
+			this->browseKeyButton->Click += new System::EventHandler(this, &DumpFile::browseKeyButton_Click);
 			// 
 			// keyFileTextBox
 			// 
@@ -123,7 +123,7 @@ namespace JungleFlasher
 			this->keyFileTextBox->Size = System::Drawing::Size(424, 20);
 			this->keyFileTextBox->TabIndex = 26;
 			this->keyFileTextBox->Text = S"";
-			this->keyFileTextBox->TextChanged += new System::EventHandler(this, keyFileTextBox_TextChanged);
+			this->keyFileTextBox->TextChanged += new System::EventHandler(this, &DumpFile::keyFileTextBox_TextChanged);
 			// 
 			// browseIdentifyButton
 			// 
@@ -133,7 +133,7 @@ namespace JungleFlasher
 			this->browseIdentifyButton->Size = System::Drawing::Size(36, 20);
 			this->browseIdentifyButton->TabIndex = 27;
 			this->browseIdentifyButton->Text = S"...";
-			this->browseIdentifyButton->Click += new System::EventHandler(this, browseIdentifyButton_Click);
+			this->browseIdentifyButton->Click += new System::EventHandler(this, &DumpFile::browseIdentifyButton_Click);
 			// 
 			// identifyFileTextBox
 			// 
@@ -143,7 +143,7 @@ namespace JungleFlasher
 			this->identifyFileTextBox->Size = System::Drawing::Size(424, 20);
 			this->identifyFileTextBox->TabIndex = 28;
 			this->identifyFileTextBox->Text = S"";
-			this->identifyFileTextBox->TextChanged += new System::EventHandler(this, identifyFileTextBox_TextChanged);
+			this->identifyFileTextBox->TextChanged += new System::EventHandler(this, &DumpFile::identifyFileTextBox_TextChanged);
 			// 
 			// okButton
 			// 
@@ -155,7 +155,7 @@ namespace JungleFlasher
 			this->okButton->Size = System::Drawing::Size(80, 24);
 			this->okButton->TabIndex = 30;
 			this->okButton->Text = S"OK";
-			this->okButton->Click += new System::EventHandler(this, okButton_Click);
+			this->okButton->Click += new System::EventHandler(this, &DumpFile::okButton_Click);
 			// 
 			// cancelDialogButton
 			// 
@@ -199,7 +199,7 @@ namespace JungleFlasher
 			this->browseSerialButton->Size = System::Drawing::Size(36, 20);
 			this->browseSerialButton->TabIndex = 36;
 			this->browseSerialButton->Text = S"...";
-			this->browseSerialButton->Click += new System::EventHandler(this, browseSerialButton_Click);
+			this->browseSerialButton->Click += new System::EventHandler(this, &DumpFile::browseSerialButton_Click);
 			// 
 			// serialFileTextBox
 			// 
@@ -246,8 +246,8 @@ namespace JungleFlasher
 			this->ShowInTaskbar = false;
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterParent;
 			this->Text = S"Load DVDKey Extracts";
-			this->Load += new System::EventHandler(this, DumpFile_Load);
-			this->Closed += new System::EventHandler(this, DumpFile_Closed);
+			this->Load += new System::EventHandler(this, &DumpFile::DumpFile_Load);
+			this->Closed += new System::EventHandler(this, &DumpFile::DumpFile_Closed);
 			this->ResumeLayout(false);
 
 		}

@@ -89,7 +89,7 @@ namespace JungleFlasher
 			this->browseFolderButton->Size = System::Drawing::Size(36, 20);
 			this->browseFolderButton->TabIndex = 27;
 			this->browseFolderButton->Text = S"...";
-			this->browseFolderButton->Click += new System::EventHandler(this, browseFolderButton_Click);
+			this->browseFolderButton->Click += new System::EventHandler(this, &WorkingFolder::browseFolderButton_Click);
 			// 
 			// WorkingFolder
 			// 
@@ -105,7 +105,7 @@ namespace JungleFlasher
 			this->Name = S"WorkingFolder";
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterParent;
 			this->Text = S"Set Working Folder";
-			this->Load += new System::EventHandler(this, WorkingFolder_Load);
+			this->Load += new System::EventHandler(this, &WorkingFolder::WorkingFolder_Load);
 			this->ResumeLayout(false);
 
 		}

@@ -85,7 +85,7 @@ namespace JungleFlasher
 			this->Name = S"Job_history";
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterParent;
 			this->Text = S"Job History";
-			this->Load += new System::EventHandler(this, Job_history_Load);
+			this->Load += new System::EventHandler(this, &Job_history::Job_history_Load);
 			this->ResumeLayout(false);
 
 		}

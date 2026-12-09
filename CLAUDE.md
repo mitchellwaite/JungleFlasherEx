@@ -87,6 +87,24 @@ compiled IL is identical to the release's, function by function.
   `InitializeComponent`, `Form1_Load`, `Form1_KeyDown`, `AddSourceKeyToDatabase` and the three link
   handlers, and `FixSerial`'s `InitializeComponent`: only removals, the new sizes and the new URL), 24
   methods, 10 fields and the `Donate` class removed. Not run yet.
+- **On branch `vs2010`: a VS 2010 build** (2026-12-09, the user's request; kept off `master` until the
+  user takes it up). VS 2010's converter wrote `src\JungleFlasher\JungleFlasher.vcxproj` and rewrote
+  `src\JungleFlasher.sln` in VS 2010's format. So on this branch VS .NET 2003 and the VM's
+  `devenv src\JungleFlasher.sln` can't open the solution; `master` keeps the 2003 one. Fixed in the `.vcxproj`:
+  `/EHa` (the converter wrote `/EHsc`, which `/clr:oldSyntax` rejects, D8016), the forms' resource names
+  (it had put `$(IntDir)` in front of them), and the output goes to `src\vs2010\Debug` and
+  `src\JungleFlasher\vs2010\Debug`, apart from the VS 2003 build's. Also no generated manifest: VS
+  2010's own `asInvoker` manifest replaced the release's from `JungleFlasher.res`, losing the
+  administrator prompt and the Common Controls 6 styles. And `/CLRTHREADATTRIBUTE:STA`: under .NET 2.0+
+  the main thread is MTA before `WinMain`'s `ApartmentState = STA` runs, so that setting does nothing,
+  and drag and drop's registration failed. In `src/`: the 213 designer hookups
+  are written `(this, &Form::handler)` again (VS 2010 rejects `(this, handler)` with C3867). The user
+  chose this over a build-time rewrite, knowing that the VS 2003 designer reports "Invalid identifier"
+  on that form. `Form1.h` declares `_assert` when `_MSC_VER >= 1400`, and under the same test
+  `WinMain` sets `Control::CheckForIllegalCrossThreadCalls = false`. Worker threads set control text, and
+  .NET 2.0+ throws on that under a debugger, which .NET 1.1 never checked (the user's call). MSBuild 4.0 builds it for
+  .NET 4.0 with 0 errors. Not checked yet: the VS 2003 build of this branch's `src/`. Same IL is
+  expected, as it was before phase E step 4.
 - **Next, the user's call:** check the renamed forms in the designer; more modifications (phase E step
   5, on `master`), phase D, or fitting `.bss` (build path length, per-unit `typedef`s, global names by bucket).
 - Keep this section current when a phase ends.

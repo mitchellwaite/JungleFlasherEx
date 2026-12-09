@@ -49,6 +49,9 @@ extern HHOOK hDumpFileHook;                     // pGstruct14_6 (DumpFile.cpp)
 // JungleFlasher's two asserts (WaitForUsbXtractorSwitch, WatchCk3cpButtons) carry its own Form1.h path and line numbers.
 #define JF_FORM1_H "c:\\documents and settings\\administrator\\my documents\\visual studio projects\\podges\\jungleflasher\\jungleflasher\\Form1.h"
 #define JF_ASSERT(e, line) (void)((e) || (_assert(#e, JF_FORM1_H, line), 0))
+#if _MSC_VER >= 1400   // VS 2005 and later: <assert.h> declares only _wassert, but the CRT still exports _assert
+extern "C" _CRTIMP void __cdecl _assert(const char *, const char *, unsigned);
+#endif
 
 #using <mscorlib.dll>
 #using <System.dll>
@@ -1074,8 +1077,8 @@ namespace JungleFlasher
 			this->sourceTabPage->Size = System::Drawing::Size(544, 118);
 			this->sourceTabPage->TabIndex = 4;
 			this->sourceTabPage->Text = S"Source";
-			this->sourceTabPage->DragEnter += new System::Windows::Forms::DragEventHandler(this, sourceSerialTabPage_DragEnter);
-			this->sourceTabPage->DragDrop += new System::Windows::Forms::DragEventHandler(this, sourceSerialTabPage_DragDrop);
+			this->sourceTabPage->DragEnter += new System::Windows::Forms::DragEventHandler(this, &Form1::sourceSerialTabPage_DragEnter);
+			this->sourceTabPage->DragDrop += new System::Windows::Forms::DragEventHandler(this, &Form1::sourceSerialTabPage_DragDrop);
 			// 
 			// sourceContextMenu
 			// 
@@ -1093,48 +1096,48 @@ namespace JungleFlasher
 			// 
 			this->sourceLoadFirmwareMenuItem->Index = 0;
 			this->sourceLoadFirmwareMenuItem->Text = S"Load f/w";
-			this->sourceLoadFirmwareMenuItem->Click += new System::EventHandler(this, sourceLoadFirmwareMenuItem_Click);
+			this->sourceLoadFirmwareMenuItem->Click += new System::EventHandler(this, &Form1::sourceLoadFirmwareMenuItem_Click);
 			// 
 			// sourceClearMenuItem
 			// 
 			this->sourceClearMenuItem->Enabled = false;
 			this->sourceClearMenuItem->Index = 1;
 			this->sourceClearMenuItem->Text = S"Clear Source";
-			this->sourceClearMenuItem->Click += new System::EventHandler(this, sourceClearMenuItem_Click);
+			this->sourceClearMenuItem->Click += new System::EventHandler(this, &Form1::sourceClearMenuItem_Click);
 			// 
 			// sourceUpdateKeyDbMenuItem
 			// 
 			this->sourceUpdateKeyDbMenuItem->Enabled = false;
 			this->sourceUpdateKeyDbMenuItem->Index = 2;
 			this->sourceUpdateKeyDbMenuItem->Text = S"Update d/b";
-			this->sourceUpdateKeyDbMenuItem->Click += new System::EventHandler(this, sourceUpdateKeyDbMenuItem_Click);
+			this->sourceUpdateKeyDbMenuItem->Click += new System::EventHandler(this, &Form1::sourceUpdateKeyDbMenuItem_Click);
 			// 
 			// sourceOpenKeyDbMenuItem
 			// 
 			this->sourceOpenKeyDbMenuItem->Index = 3;
 			this->sourceOpenKeyDbMenuItem->Text = S"Open Key d/b";
-			this->sourceOpenKeyDbMenuItem->Click += new System::EventHandler(this, sourceOpenKeyDbMenuItem_Click);
+			this->sourceOpenKeyDbMenuItem->Click += new System::EventHandler(this, &Form1::sourceOpenKeyDbMenuItem_Click);
 			// 
 			// sourceHistoryMenuItem
 			// 
 			this->sourceHistoryMenuItem->Enabled = false;
 			this->sourceHistoryMenuItem->Index = 4;
 			this->sourceHistoryMenuItem->Text = S"History";
-			this->sourceHistoryMenuItem->Click += new System::EventHandler(this, sourceHistoryMenuItem_Click);
+			this->sourceHistoryMenuItem->Click += new System::EventHandler(this, &Form1::sourceHistoryMenuItem_Click);
 			// 
 			// sourceVerifyKeyMenuItem
 			// 
 			this->sourceVerifyKeyMenuItem->Enabled = false;
 			this->sourceVerifyKeyMenuItem->Index = 5;
 			this->sourceVerifyKeyMenuItem->Text = S"Verify Key";
-			this->sourceVerifyKeyMenuItem->Click += new System::EventHandler(this, sourceVerifyKeyMenuItem_Click);
+			this->sourceVerifyKeyMenuItem->Click += new System::EventHandler(this, &Form1::sourceVerifyKeyMenuItem_Click);
 			// 
 			// sourceAutoLtPlusMenuItem
 			// 
 			this->sourceAutoLtPlusMenuItem->Enabled = false;
 			this->sourceAutoLtPlusMenuItem->Index = 6;
 			this->sourceAutoLtPlusMenuItem->Text = S"Auto LT-Plus";
-			this->sourceAutoLtPlusMenuItem->Click += new System::EventHandler(this, sourceAutoLtPlusMenuItem_Click);
+			this->sourceAutoLtPlusMenuItem->Click += new System::EventHandler(this, &Form1::sourceAutoLtPlusMenuItem_Click);
 			// 
 			// sourceSpoofOsigLabel
 			// 
@@ -1290,7 +1293,7 @@ namespace JungleFlasher
 			this->sourceCommandTextBox->Size = System::Drawing::Size(112, 20);
 			this->sourceCommandTextBox->TabIndex = 29;
 			this->sourceCommandTextBox->Text = S"EasyToFindSource";
-			this->sourceCommandTextBox->TextChanged += new System::EventHandler(this, sourceCommandTextBox_TextChanged);
+			this->sourceCommandTextBox->TextChanged += new System::EventHandler(this, &Form1::sourceCommandTextBox_TextChanged);
 			// 
 			// targetTabControl
 			// 
@@ -1327,8 +1330,8 @@ namespace JungleFlasher
 			this->targetTabPage->Size = System::Drawing::Size(544, 118);
 			this->targetTabPage->TabIndex = 4;
 			this->targetTabPage->Text = S"Target";
-			this->targetTabPage->DragEnter += new System::Windows::Forms::DragEventHandler(this, targetSerialTabPage_DragEnter);
-			this->targetTabPage->DragDrop += new System::Windows::Forms::DragEventHandler(this, targetSerialTabPage_DragDrop);
+			this->targetTabPage->DragEnter += new System::Windows::Forms::DragEventHandler(this, &Form1::targetSerialTabPage_DragEnter);
+			this->targetTabPage->DragDrop += new System::Windows::Forms::DragEventHandler(this, &Form1::targetSerialTabPage_DragDrop);
 			// 
 			// targetContextMenu
 			// 
@@ -1346,34 +1349,34 @@ namespace JungleFlasher
 			// 
 			this->targetLoadFirmwareMenuItem->Index = 0;
 			this->targetLoadFirmwareMenuItem->Text = S"Load f/w";
-			this->targetLoadFirmwareMenuItem->Click += new System::EventHandler(this, targetLoadFirmwareMenuItem_Click);
+			this->targetLoadFirmwareMenuItem->Click += new System::EventHandler(this, &Form1::targetLoadFirmwareMenuItem_Click);
 			// 
 			// targetLoadIXtremeMenuItem
 			// 
 			this->targetLoadIXtremeMenuItem->Index = 1;
 			this->targetLoadIXtremeMenuItem->Text = S"Load iXtreme";
-			this->targetLoadIXtremeMenuItem->Click += new System::EventHandler(this, targetLoadIXtremeMenuItem_Click);
+			this->targetLoadIXtremeMenuItem->Click += new System::EventHandler(this, &Form1::targetLoadIXtremeMenuItem_Click);
 			// 
 			// targetClearMenuItem
 			// 
 			this->targetClearMenuItem->Enabled = false;
 			this->targetClearMenuItem->Index = 2;
 			this->targetClearMenuItem->Text = S"Clear Target";
-			this->targetClearMenuItem->Click += new System::EventHandler(this, targetClearMenuItem_Click);
+			this->targetClearMenuItem->Click += new System::EventHandler(this, &Form1::targetClearMenuItem_Click);
 			// 
 			// targetSaveDummyMenuItem
 			// 
 			this->targetSaveDummyMenuItem->Enabled = false;
 			this->targetSaveDummyMenuItem->Index = 3;
 			this->targetSaveDummyMenuItem->Text = S"Save Dummy";
-			this->targetSaveDummyMenuItem->Click += new System::EventHandler(this, targetSaveDummyMenuItem_Click);
+			this->targetSaveDummyMenuItem->Click += new System::EventHandler(this, &Form1::targetSaveDummyMenuItem_Click);
 			// 
 			// targetVerifyKeyMenuItem
 			// 
 			this->targetVerifyKeyMenuItem->Enabled = false;
 			this->targetVerifyKeyMenuItem->Index = 4;
 			this->targetVerifyKeyMenuItem->Text = S"Verify Key";
-			this->targetVerifyKeyMenuItem->Click += new System::EventHandler(this, targetVerifyKeyMenuItem_Click);
+			this->targetVerifyKeyMenuItem->Click += new System::EventHandler(this, &Form1::targetVerifyKeyMenuItem_Click);
 			// 
 			// targetWriteKeyMenuItem
 			// 
@@ -1381,7 +1384,7 @@ namespace JungleFlasher
 			this->targetWriteKeyMenuItem->Index = 5;
 			this->targetWriteKeyMenuItem->Text = S"Write Key";
 			this->targetWriteKeyMenuItem->Visible = false;
-			this->targetWriteKeyMenuItem->Click += new System::EventHandler(this, targetWriteKeyMenuItem_Click);
+			this->targetWriteKeyMenuItem->Click += new System::EventHandler(this, &Form1::targetWriteKeyMenuItem_Click);
 			// 
 			// targetKeyCrMenuItem
 			// 
@@ -1389,7 +1392,7 @@ namespace JungleFlasher
 			this->targetKeyCrMenuItem->Index = 6;
 			this->targetKeyCrMenuItem->Text = S"Key C/R";
 			this->targetKeyCrMenuItem->Visible = false;
-			this->targetKeyCrMenuItem->Click += new System::EventHandler(this, targetKeyCrMenuItem_Click);
+			this->targetKeyCrMenuItem->Click += new System::EventHandler(this, &Form1::targetKeyCrMenuItem_Click);
 			// 
 			// targetChecksumLabel
 			// 
@@ -1415,7 +1418,7 @@ namespace JungleFlasher
 			this->targetKeyTextBox->Size = System::Drawing::Size(232, 20);
 			this->targetKeyTextBox->TabIndex = 21;
 			this->targetKeyTextBox->Text = S"";
-			this->targetKeyTextBox->TextChanged += new System::EventHandler(this, targetKeyTextBox_TextChanged);
+			this->targetKeyTextBox->TextChanged += new System::EventHandler(this, &Form1::targetKeyTextBox_TextChanged);
 			// 
 			// targetKeyOffsetLabel
 			// 
@@ -1535,7 +1538,7 @@ namespace JungleFlasher
 			this->targetCommandTextBox->Size = System::Drawing::Size(112, 20);
 			this->targetCommandTextBox->TabIndex = 28;
 			this->targetCommandTextBox->Text = S"EasyToFindTarget";
-			this->targetCommandTextBox->TextChanged += new System::EventHandler(this, targetCommandTextBox_TextChanged);
+			this->targetCommandTextBox->TextChanged += new System::EventHandler(this, &Form1::targetCommandTextBox_TextChanged);
 			// 
 			// OpenSource
 			// 
@@ -1545,7 +1548,7 @@ namespace JungleFlasher
 			this->OpenSource->Size = System::Drawing::Size(80, 40);
 			this->OpenSource->TabIndex = 7;
 			this->OpenSource->Text = S"Open Source Firmware";
-			this->OpenSource->Click += new System::EventHandler(this, OpenSource_Click);
+			this->OpenSource->Click += new System::EventHandler(this, &Form1::OpenSource_Click);
 			// 
 			// DumpDrive
 			// 
@@ -1556,7 +1559,7 @@ namespace JungleFlasher
 			this->DumpDrive->Size = System::Drawing::Size(80, 40);
 			this->DumpDrive->TabIndex = 8;
 			this->DumpDrive->Text = S" Save Drive  Key ";
-			this->DumpDrive->Click += new System::EventHandler(this, DumpDrive_Click);
+			this->DumpDrive->Click += new System::EventHandler(this, &Form1::DumpDrive_Click);
 			// 
 			// SaveTarget
 			// 
@@ -1567,7 +1570,7 @@ namespace JungleFlasher
 			this->SaveTarget->Size = System::Drawing::Size(80, 40);
 			this->SaveTarget->TabIndex = 15;
 			this->SaveTarget->Text = S"Save to File";
-			this->SaveTarget->Click += new System::EventHandler(this, SaveTarget_Click);
+			this->SaveTarget->Click += new System::EventHandler(this, &Form1::SaveTarget_Click);
 			// 
 			// OpeniXtreme
 			// 
@@ -1577,7 +1580,7 @@ namespace JungleFlasher
 			this->OpeniXtreme->Size = System::Drawing::Size(80, 40);
 			this->OpeniXtreme->TabIndex = 19;
 			this->OpeniXtreme->Text = S"Open Target Firmware";
-			this->OpeniXtreme->Click += new System::EventHandler(this, OpeniXtreme_Click);
+			this->OpeniXtreme->Click += new System::EventHandler(this, &Form1::OpeniXtreme_Click);
 			// 
 			// spoofSourceToTargetButton
 			// 
@@ -1589,7 +1592,7 @@ namespace JungleFlasher
 			this->spoofSourceToTargetButton->TabIndex = 20;
 			this->spoofSourceToTargetButton->Text = S"Spoof Source to Target";
 			this->mainToolTip->SetToolTip(this->spoofSourceToTargetButton, S"Copy Key, Inquiry, Identify and serial from Source to Target");
-			this->spoofSourceToTargetButton->Click += new System::EventHandler(this, spoofSourceToTargetButton_Click);
+			this->spoofSourceToTargetButton->Click += new System::EventHandler(this, &Form1::spoofSourceToTargetButton_Click);
 			// 
 			// advSourceTabControl
 			// 
@@ -1631,8 +1634,8 @@ namespace JungleFlasher
 			this->advSourceTabPage->Size = System::Drawing::Size(544, 118);
 			this->advSourceTabPage->TabIndex = 4;
 			this->advSourceTabPage->Text = S"Source";
-			this->advSourceTabPage->DragEnter += new System::Windows::Forms::DragEventHandler(this, sourceSerialTabPage_DragEnter);
-			this->advSourceTabPage->DragDrop += new System::Windows::Forms::DragEventHandler(this, sourceSerialTabPage_DragDrop);
+			this->advSourceTabPage->DragEnter += new System::Windows::Forms::DragEventHandler(this, &Form1::sourceSerialTabPage_DragEnter);
+			this->advSourceTabPage->DragDrop += new System::Windows::Forms::DragEventHandler(this, &Form1::sourceSerialTabPage_DragDrop);
 			// 
 			// advSourceOsigLabel
 			// 
@@ -1790,8 +1793,8 @@ namespace JungleFlasher
 			this->sourceInquiryTabPage->TabIndex = 0;
 			this->sourceInquiryTabPage->Text = S"Inquiry";
 			this->sourceInquiryTabPage->Visible = false;
-			this->sourceInquiryTabPage->DragEnter += new System::Windows::Forms::DragEventHandler(this, sourceSerialTabPage_DragEnter);
-			this->sourceInquiryTabPage->DragDrop += new System::Windows::Forms::DragEventHandler(this, sourceSerialTabPage_DragDrop);
+			this->sourceInquiryTabPage->DragEnter += new System::Windows::Forms::DragEventHandler(this, &Form1::sourceSerialTabPage_DragEnter);
+			this->sourceInquiryTabPage->DragDrop += new System::Windows::Forms::DragEventHandler(this, &Form1::sourceSerialTabPage_DragDrop);
 			// 
 			// sourceInquiryTextBox
 			// 
@@ -1816,8 +1819,8 @@ namespace JungleFlasher
 			this->sourceIdentifyTabPage->TabIndex = 1;
 			this->sourceIdentifyTabPage->Text = S"Identify";
 			this->sourceIdentifyTabPage->Visible = false;
-			this->sourceIdentifyTabPage->DragEnter += new System::Windows::Forms::DragEventHandler(this, sourceSerialTabPage_DragEnter);
-			this->sourceIdentifyTabPage->DragDrop += new System::Windows::Forms::DragEventHandler(this, sourceSerialTabPage_DragDrop);
+			this->sourceIdentifyTabPage->DragEnter += new System::Windows::Forms::DragEventHandler(this, &Form1::sourceSerialTabPage_DragEnter);
+			this->sourceIdentifyTabPage->DragDrop += new System::Windows::Forms::DragEventHandler(this, &Form1::sourceSerialTabPage_DragDrop);
 			// 
 			// sourceIdentifyTextBox
 			// 
@@ -1842,8 +1845,8 @@ namespace JungleFlasher
 			this->sourceSerialTabPage->TabIndex = 3;
 			this->sourceSerialTabPage->Text = S"Drive Serial";
 			this->sourceSerialTabPage->Visible = false;
-			this->sourceSerialTabPage->DragEnter += new System::Windows::Forms::DragEventHandler(this, sourceSerialTabPage_DragEnter);
-			this->sourceSerialTabPage->DragDrop += new System::Windows::Forms::DragEventHandler(this, sourceSerialTabPage_DragDrop);
+			this->sourceSerialTabPage->DragEnter += new System::Windows::Forms::DragEventHandler(this, &Form1::sourceSerialTabPage_DragEnter);
+			this->sourceSerialTabPage->DragDrop += new System::Windows::Forms::DragEventHandler(this, &Form1::sourceSerialTabPage_DragDrop);
 			// 
 			// sourceSerialTextBox
 			// 
@@ -1858,7 +1861,7 @@ namespace JungleFlasher
 			this->sourceSerialTextBox->TabIndex = 4;
 			this->sourceSerialTextBox->Text = S"";
 			this->mainToolTip->SetToolTip(this->sourceSerialTextBox, S"For Dummy.bin double click to edit");
-			this->sourceSerialTextBox->DoubleClick += new System::EventHandler(this, sourceSerialTextBox_DoubleClick);
+			this->sourceSerialTextBox->DoubleClick += new System::EventHandler(this, &Form1::sourceSerialTextBox_DoubleClick);
 			// 
 			// advTargetTabControl
 			// 
@@ -1898,8 +1901,8 @@ namespace JungleFlasher
 			this->advTargetTabPage->Size = System::Drawing::Size(544, 118);
 			this->advTargetTabPage->TabIndex = 4;
 			this->advTargetTabPage->Text = S"Target";
-			this->advTargetTabPage->DragEnter += new System::Windows::Forms::DragEventHandler(this, targetSerialTabPage_DragEnter);
-			this->advTargetTabPage->DragDrop += new System::Windows::Forms::DragEventHandler(this, targetSerialTabPage_DragDrop);
+			this->advTargetTabPage->DragEnter += new System::Windows::Forms::DragEventHandler(this, &Form1::targetSerialTabPage_DragEnter);
+			this->advTargetTabPage->DragDrop += new System::Windows::Forms::DragEventHandler(this, &Form1::targetSerialTabPage_DragDrop);
 			// 
 			// advTargetChecksumLabel
 			// 
@@ -2046,8 +2049,8 @@ namespace JungleFlasher
 			this->targetInquiryTabPage->TabIndex = 0;
 			this->targetInquiryTabPage->Text = S"Inquiry";
 			this->targetInquiryTabPage->Visible = false;
-			this->targetInquiryTabPage->DragEnter += new System::Windows::Forms::DragEventHandler(this, targetSerialTabPage_DragEnter);
-			this->targetInquiryTabPage->DragDrop += new System::Windows::Forms::DragEventHandler(this, targetSerialTabPage_DragDrop);
+			this->targetInquiryTabPage->DragEnter += new System::Windows::Forms::DragEventHandler(this, &Form1::targetSerialTabPage_DragEnter);
+			this->targetInquiryTabPage->DragDrop += new System::Windows::Forms::DragEventHandler(this, &Form1::targetSerialTabPage_DragDrop);
 			// 
 			// targetInquiryTextBox
 			// 
@@ -2072,8 +2075,8 @@ namespace JungleFlasher
 			this->targetIdentifyTabPage->TabIndex = 1;
 			this->targetIdentifyTabPage->Text = S"Identify";
 			this->targetIdentifyTabPage->Visible = false;
-			this->targetIdentifyTabPage->DragEnter += new System::Windows::Forms::DragEventHandler(this, targetSerialTabPage_DragEnter);
-			this->targetIdentifyTabPage->DragDrop += new System::Windows::Forms::DragEventHandler(this, targetSerialTabPage_DragDrop);
+			this->targetIdentifyTabPage->DragEnter += new System::Windows::Forms::DragEventHandler(this, &Form1::targetSerialTabPage_DragEnter);
+			this->targetIdentifyTabPage->DragDrop += new System::Windows::Forms::DragEventHandler(this, &Form1::targetSerialTabPage_DragDrop);
 			// 
 			// targetIdentifyTextBox
 			// 
@@ -2098,8 +2101,8 @@ namespace JungleFlasher
 			this->targetSerialTabPage->TabIndex = 3;
 			this->targetSerialTabPage->Text = S"Drive Serial";
 			this->targetSerialTabPage->Visible = false;
-			this->targetSerialTabPage->DragEnter += new System::Windows::Forms::DragEventHandler(this, targetSerialTabPage_DragEnter);
-			this->targetSerialTabPage->DragDrop += new System::Windows::Forms::DragEventHandler(this, targetSerialTabPage_DragDrop);
+			this->targetSerialTabPage->DragEnter += new System::Windows::Forms::DragEventHandler(this, &Form1::targetSerialTabPage_DragEnter);
+			this->targetSerialTabPage->DragDrop += new System::Windows::Forms::DragEventHandler(this, &Form1::targetSerialTabPage_DragDrop);
 			// 
 			// targetSerialTextBox
 			// 
@@ -2122,7 +2125,7 @@ namespace JungleFlasher
 			this->advancedViewCheckBox->Size = System::Drawing::Size(104, 32);
 			this->advancedViewCheckBox->TabIndex = 24;
 			this->advancedViewCheckBox->Text = S"Advanced View";
-			this->advancedViewCheckBox->CheckedChanged += new System::EventHandler(this, advancedViewCheckBox_CheckedChanged);
+			this->advancedViewCheckBox->CheckedChanged += new System::EventHandler(this, &Form1::advancedViewCheckBox_CheckedChanged);
 			// 
 			// dummyGenButton
 			// 
@@ -2133,7 +2136,7 @@ namespace JungleFlasher
 			this->dummyGenButton->TabIndex = 25;
 			this->dummyGenButton->Text = S"DummyGen";
 			this->mainToolTip->SetToolTip(this->dummyGenButton, S"Build Dummy.bin from Inquiry.bin + Identify.bin + Key.bin");
-			this->dummyGenButton->Click += new System::EventHandler(this, dummyGenButton_Click);
+			this->dummyGenButton->Click += new System::EventHandler(this, &Form1::dummyGenButton_Click);
 			// 
 			// mainTabControl
 			// 
@@ -2147,8 +2150,8 @@ namespace JungleFlasher
 			this->mainTabControl->SelectedIndex = 0;
 			this->mainTabControl->Size = System::Drawing::Size(664, 400);
 			this->mainTabControl->TabIndex = 26;
-			this->mainTabControl->TabIndexChanged += new System::EventHandler(this, mainTabControl_SelectedIndexChanged);
-			this->mainTabControl->SelectedIndexChanged += new System::EventHandler(this, mainTabControl_SelectedIndexChanged);
+			this->mainTabControl->TabIndexChanged += new System::EventHandler(this, &Form1::mainTabControl_SelectedIndexChanged);
+			this->mainTabControl->SelectedIndexChanged += new System::EventHandler(this, &Form1::mainTabControl_SelectedIndexChanged);
 			// 
 			// Firmtools
 			// 
@@ -2179,7 +2182,7 @@ namespace JungleFlasher
 			this->openKeyDbButton->Size = System::Drawing::Size(80, 40);
 			this->openKeyDbButton->TabIndex = 32;
 			this->openKeyDbButton->Text = S"Open  KeyDb";
-			this->openKeyDbButton->Click += new System::EventHandler(this, openKeyDbButton_Click);
+			this->openKeyDbButton->Click += new System::EventHandler(this, &Form1::openKeyDbButton_Click);
 			// 
 			// userGuideLinkLabel
 			// 
@@ -2192,7 +2195,7 @@ namespace JungleFlasher
 			this->userGuideLinkLabel->Text = S"User Guide";
 			this->userGuideLinkLabel->TextAlign = System::Drawing::ContentAlignment::MiddleCenter;
 			this->mainToolTip->SetToolTip(this->userGuideLinkLabel, S"Click to open the ConsoleMods drive flashing guide");
-			this->userGuideLinkLabel->LinkClicked += new System::Windows::Forms::LinkLabelLinkClickedEventHandler(this, userGuideLinkLabel_LinkClicked);
+			this->userGuideLinkLabel->LinkClicked += new System::Windows::Forms::LinkLabelLinkClickedEventHandler(this, &Form1::userGuideLinkLabel_LinkClicked);
 			// 
 			// manualSpoofingButton
 			// 
@@ -2203,7 +2206,7 @@ namespace JungleFlasher
 			this->manualSpoofingButton->Size = System::Drawing::Size(80, 40);
 			this->manualSpoofingButton->TabIndex = 27;
 			this->manualSpoofingButton->Text = S"Manual Spoofing";
-			this->manualSpoofingButton->Click += new System::EventHandler(this, manualSpoofingButton_Click);
+			this->manualSpoofingButton->Click += new System::EventHandler(this, &Form1::manualSpoofingButton_Click);
 			// 
 			// DVDKey32
 			// 
@@ -2245,7 +2248,7 @@ namespace JungleFlasher
 			this->slimKeyButton->TabIndex = 104;
 			this->slimKeyButton->Text = S"SlimKey";
 			this->mainToolTip->SetToolTip(this->slimKeyButton, S"Slim LiteOn -  extract Key, build dummy and open.");
-			this->slimKeyButton->Click += new System::EventHandler(this, slimKeyButton_Click);
+			this->slimKeyButton->Click += new System::EventHandler(this, &Form1::slimKeyButton_Click);
 			// 
 			// phatKeyButton
 			// 
@@ -2256,7 +2259,7 @@ namespace JungleFlasher
 			this->phatKeyButton->TabIndex = 103;
 			this->phatKeyButton->Text = S"PhatKey";
 			this->mainToolTip->SetToolTip(this->phatKeyButton, S"Phat LiteOn - use Pógó mo Thóin to extract Key, build dummy and open.");
-			this->phatKeyButton->Click += new System::EventHandler(this, phatKeyButton_Click);
+			this->phatKeyButton->Click += new System::EventHandler(this, &Form1::phatKeyButton_Click);
 			// 
 			// keyUsbOnlyCheckBox
 			// 
@@ -2268,7 +2271,7 @@ namespace JungleFlasher
 			this->keyUsbOnlyCheckBox->TabIndex = 102;
 			this->keyUsbOnlyCheckBox->Text = S"USB Only";
 			this->mainToolTip->SetToolTip(this->keyUsbOnlyCheckBox, S"List only Via ports, may help if Mobo has unfriendly chipset");
-			this->keyUsbOnlyCheckBox->CheckedChanged += new System::EventHandler(this, keyUsbOnlyCheckBox_CheckedChanged);
+			this->keyUsbOnlyCheckBox->CheckedChanged += new System::EventHandler(this, &Form1::keyUsbOnlyCheckBox_CheckedChanged);
 			// 
 			// dummyFromKeyDbButton
 			// 
@@ -2279,7 +2282,7 @@ namespace JungleFlasher
 			this->dummyFromKeyDbButton->TabIndex = 101;
 			this->dummyFromKeyDbButton->Text = S"Dummy from KeyDB";
 			this->mainToolTip->SetToolTip(this->dummyFromKeyDbButton, S"Rebuild Dummy.bin from Lite-On with Key in KeyDB");
-			this->dummyFromKeyDbButton->Click += new System::EventHandler(this, dummyFromKeyDbButton_Click);
+			this->dummyFromKeyDbButton->Click += new System::EventHandler(this, &Form1::dummyFromKeyDbButton_Click);
 			// 
 			// keyRefreshDriveButton
 			// 
@@ -2290,7 +2293,7 @@ namespace JungleFlasher
 			this->keyRefreshDriveButton->TabIndex = 100;
 			this->keyRefreshDriveButton->Text = S"...";
 			this->mainToolTip->SetToolTip(this->keyRefreshDriveButton, S"Refresh Drive Properties");
-			this->keyRefreshDriveButton->Click += new System::EventHandler(this, keyRefreshDriveButton_Click);
+			this->keyRefreshDriveButton->Click += new System::EventHandler(this, &Form1::keyRefreshDriveButton_Click);
 			// 
 			// refreshComPortsButton
 			// 
@@ -2301,7 +2304,7 @@ namespace JungleFlasher
 			this->refreshComPortsButton->TabIndex = 99;
 			this->refreshComPortsButton->Text = S"...";
 			this->mainToolTip->SetToolTip(this->refreshComPortsButton, S"Refresh Com Ports");
-			this->refreshComPortsButton->Click += new System::EventHandler(this, refreshComPortsButton_Click);
+			this->refreshComPortsButton->Click += new System::EventHandler(this, &Form1::refreshComPortsButton_Click);
 			// 
 			// importKeyFileButton
 			// 
@@ -2312,7 +2315,7 @@ namespace JungleFlasher
 			this->importKeyFileButton->TabIndex = 98;
 			this->importKeyFileButton->Text = S"83 .key file";
 			this->mainToolTip->SetToolTip(this->importKeyFileButton, S"Import [barcode].bin.key , create dummy.bin, save and open.");
-			this->importKeyFileButton->Click += new System::EventHandler(this, importKeyFileButton_Click);
+			this->importKeyFileButton->Click += new System::EventHandler(this, &Form1::importKeyFileButton_Click);
 			// 
 			// lo83InfoButton
 			// 
@@ -2323,7 +2326,7 @@ namespace JungleFlasher
 			this->lo83InfoButton->TabIndex = 97;
 			this->lo83InfoButton->Text = S"LO83info";
 			this->mainToolTip->SetToolTip(this->lo83InfoButton, S"83850c - use LO83info to extract Key, build dummy and open.");
-			this->lo83InfoButton->Click += new System::EventHandler(this, lo83InfoButton_Click);
+			this->lo83InfoButton->Click += new System::EventHandler(this, &Form1::lo83InfoButton_Click);
 			// 
 			// kitFunctionsCheckBox
 			// 
@@ -2337,8 +2340,8 @@ namespace JungleFlasher
 			this->kitFunctionsCheckBox->TabIndex = 96;
 			this->kitFunctionsCheckBox->Text = S"Additional functions";
 			this->mainToolTip->SetToolTip(this->kitFunctionsCheckBox, S"Tick to Enable Addition Kit Functions");
-			this->kitFunctionsCheckBox->EnabledChanged += new System::EventHandler(this, kitFunctionsCheckBox_EnabledChanged);
-			this->kitFunctionsCheckBox->CheckedChanged += new System::EventHandler(this, kitFunctionsCheckBox_CheckedChanged);
+			this->kitFunctionsCheckBox->EnabledChanged += new System::EventHandler(this, &Form1::kitFunctionsCheckBox_EnabledChanged);
+			this->kitFunctionsCheckBox->CheckedChanged += new System::EventHandler(this, &Form1::kitFunctionsCheckBox_CheckedChanged);
 			// 
 			// dummyBinOnlyCheckBox
 			// 
@@ -2360,7 +2363,7 @@ namespace JungleFlasher
 			this->dummyFromIXtremeButton->TabIndex = 94;
 			this->dummyFromIXtremeButton->Text = S"Dummy from iXtreme";
 			this->mainToolTip->SetToolTip(this->dummyFromIXtremeButton, S"Extract Key from ix1.5 flashed Lite-On");
-			this->dummyFromIXtremeButton->Click += new System::EventHandler(this, dummyFromIXtremeButton_Click);
+			this->dummyFromIXtremeButton->Click += new System::EventHandler(this, &Form1::dummyFromIXtremeButton_Click);
 			// 
 			// keyViaPortsOnlyCheckBox
 			// 
@@ -2372,7 +2375,7 @@ namespace JungleFlasher
 			this->keyViaPortsOnlyCheckBox->TabIndex = 93;
 			this->keyViaPortsOnlyCheckBox->Text = S"VIA ports Only";
 			this->mainToolTip->SetToolTip(this->keyViaPortsOnlyCheckBox, S"List only Via ports, may help if Mobo has unfriendly chipset");
-			this->keyViaPortsOnlyCheckBox->CheckedChanged += new System::EventHandler(this, keyViaPortsOnlyCheckBox_CheckedChanged);
+			this->keyViaPortsOnlyCheckBox->CheckedChanged += new System::EventHandler(this, &Form1::keyViaPortsOnlyCheckBox_CheckedChanged);
 			// 
 			// keyNonIdePortsCheckBox
 			// 
@@ -2385,7 +2388,7 @@ namespace JungleFlasher
 			this->keyNonIdePortsCheckBox->Text = S"Include non-IDE Ports";
 			this->mainToolTip->SetToolTip(this->keyNonIdePortsCheckBox, S" IO ports in the SCSIAdapter Device Class");
 			this->keyNonIdePortsCheckBox->Visible = false;
-			this->keyNonIdePortsCheckBox->CheckedChanged += new System::EventHandler(this, keyNonIdePortsCheckBox_CheckedChanged);
+			this->keyNonIdePortsCheckBox->CheckedChanged += new System::EventHandler(this, &Form1::keyNonIdePortsCheckBox_CheckedChanged);
 			// 
 			// dvdKey32Button
 			// 
@@ -2397,7 +2400,7 @@ namespace JungleFlasher
 			this->dvdKey32Button->TabIndex = 91;
 			this->dvdKey32Button->Text = S"DVDKey32";
 			this->mainToolTip->SetToolTip(this->dvdKey32Button, S"74850c - use DVDKey32 to extract Key, build dummy and open.");
-			this->dvdKey32Button->Click += new System::EventHandler(this, dvdKey32Button_Click);
+			this->dvdKey32Button->Click += new System::EventHandler(this, &Form1::dvdKey32Button_Click);
 			// 
 			// dvdKey32DelayContextMenu
 			// 
@@ -2413,31 +2416,31 @@ namespace JungleFlasher
 			// 
 			this->dvdKey32NoDelayMenuItem->Index = 0;
 			this->dvdKey32NoDelayMenuItem->Text = S"No Delay";
-			this->dvdKey32NoDelayMenuItem->Click += new System::EventHandler(this, dvdKey32NoDelayMenuItem_Click);
+			this->dvdKey32NoDelayMenuItem->Click += new System::EventHandler(this, &Form1::dvdKey32NoDelayMenuItem_Click);
 			// 
 			// dvdKey32Delay5MenuItem
 			// 
 			this->dvdKey32Delay5MenuItem->Index = 1;
 			this->dvdKey32Delay5MenuItem->Text = S"5 Secs";
-			this->dvdKey32Delay5MenuItem->Click += new System::EventHandler(this, dvdKey32Delay5MenuItem_Click);
+			this->dvdKey32Delay5MenuItem->Click += new System::EventHandler(this, &Form1::dvdKey32Delay5MenuItem_Click);
 			// 
 			// dvdKey32Delay10MenuItem
 			// 
 			this->dvdKey32Delay10MenuItem->Index = 2;
 			this->dvdKey32Delay10MenuItem->Text = S"10 Secs";
-			this->dvdKey32Delay10MenuItem->Click += new System::EventHandler(this, dvdKey32Delay10MenuItem_Click);
+			this->dvdKey32Delay10MenuItem->Click += new System::EventHandler(this, &Form1::dvdKey32Delay10MenuItem_Click);
 			// 
 			// dvdKey32Delay15MenuItem
 			// 
 			this->dvdKey32Delay15MenuItem->Index = 3;
 			this->dvdKey32Delay15MenuItem->Text = S"15 Secs";
-			this->dvdKey32Delay15MenuItem->Click += new System::EventHandler(this, dvdKey32Delay15MenuItem_Click);
+			this->dvdKey32Delay15MenuItem->Click += new System::EventHandler(this, &Form1::dvdKey32Delay15MenuItem_Click);
 			// 
 			// dvdKey32Delay20MenuItem
 			// 
 			this->dvdKey32Delay20MenuItem->Index = 4;
 			this->dvdKey32Delay20MenuItem->Text = S"20 Secs";
-			this->dvdKey32Delay20MenuItem->Click += new System::EventHandler(this, dvdKey32Delay20MenuItem_Click);
+			this->dvdKey32Delay20MenuItem->Click += new System::EventHandler(this, &Form1::dvdKey32Delay20MenuItem_Click);
 			// 
 			// keyDriveGroupBox
 			// 
@@ -2477,28 +2480,28 @@ namespace JungleFlasher
 			this->loadLastFileMenuItem->Enabled = false;
 			this->loadLastFileMenuItem->Index = 0;
 			this->loadLastFileMenuItem->Text = S"Load Last File";
-			this->loadLastFileMenuItem->Click += new System::EventHandler(this, loadLastFileMenuItem_Click);
+			this->loadLastFileMenuItem->Click += new System::EventHandler(this, &Form1::loadLastFileMenuItem_Click);
 			// 
 			// openJobFolderMenuItem
 			// 
 			this->openJobFolderMenuItem->Enabled = false;
 			this->openJobFolderMenuItem->Index = 1;
 			this->openJobFolderMenuItem->Text = S"Open Job Folder";
-			this->openJobFolderMenuItem->Click += new System::EventHandler(this, openJobFolderMenuItem_Click);
+			this->openJobFolderMenuItem->Click += new System::EventHandler(this, &Form1::openJobFolderMenuItem_Click);
 			// 
 			// jobHistoryMenuItem
 			// 
 			this->jobHistoryMenuItem->Enabled = false;
 			this->jobHistoryMenuItem->Index = 2;
 			this->jobHistoryMenuItem->Text = S"Job History";
-			this->jobHistoryMenuItem->Click += new System::EventHandler(this, jobHistoryMenuItem_Click);
+			this->jobHistoryMenuItem->Click += new System::EventHandler(this, &Form1::jobHistoryMenuItem_Click);
 			// 
 			// openKeyDbRecordMenuItem
 			// 
 			this->openKeyDbRecordMenuItem->Enabled = false;
 			this->openKeyDbRecordMenuItem->Index = 3;
 			this->openKeyDbRecordMenuItem->Text = S"Open KeyDB";
-			this->openKeyDbRecordMenuItem->Click += new System::EventHandler(this, openKeyDbRecordMenuItem_Click);
+			this->openKeyDbRecordMenuItem->Click += new System::EventHandler(this, &Form1::openKeyDbRecordMenuItem_Click);
 			// 
 			// keyVerifiedPictureBox
 			// 
@@ -2603,7 +2606,7 @@ namespace JungleFlasher
 			this->ioPortComboBox->Name = S"ioPortComboBox";
 			this->ioPortComboBox->Size = System::Drawing::Size(80, 21);
 			this->ioPortComboBox->TabIndex = 89;
-			this->ioPortComboBox->SelectedIndexChanged += new System::EventHandler(this, ioPortComboBox_SelectedIndexChanged);
+			this->ioPortComboBox->SelectedIndexChanged += new System::EventHandler(this, &Form1::ioPortComboBox_SelectedIndexChanged);
 			// 
 			// ioPortCaptionLabel
 			// 
@@ -2737,7 +2740,7 @@ namespace JungleFlasher
 			this->comPortComboBox->Name = S"comPortComboBox";
 			this->comPortComboBox->Size = System::Drawing::Size(96, 21);
 			this->comPortComboBox->TabIndex = 27;
-			this->comPortComboBox->SelectedIndexChanged += new System::EventHandler(this, comPortComboBox_SelectedIndexChanged);
+			this->comPortComboBox->SelectedIndexChanged += new System::EventHandler(this, &Form1::comPortComboBox_SelectedIndexChanged);
 			// 
 			// comPortCaptionLabel
 			// 
@@ -2783,19 +2786,19 @@ namespace JungleFlasher
 			// 
 			this->kitOpenTrayMenuItem->Index = 0;
 			this->kitOpenTrayMenuItem->Text = S"Open Tray";
-			this->kitOpenTrayMenuItem->Click += new System::EventHandler(this, kitOpenTrayMenuItem_Click);
+			this->kitOpenTrayMenuItem->Click += new System::EventHandler(this, &Form1::kitOpenTrayMenuItem_Click);
 			// 
 			// kitCloseTrayMenuItem
 			// 
 			this->kitCloseTrayMenuItem->Index = 1;
 			this->kitCloseTrayMenuItem->Text = S"Close Tray";
-			this->kitCloseTrayMenuItem->Click += new System::EventHandler(this, kitCloseTrayMenuItem_Click);
+			this->kitCloseTrayMenuItem->Click += new System::EventHandler(this, &Form1::kitCloseTrayMenuItem_Click);
 			// 
 			// kitHalfTrayMenuItem
 			// 
 			this->kitHalfTrayMenuItem->Index = 2;
 			this->kitHalfTrayMenuItem->Text = S"Half Tray";
-			this->kitHalfTrayMenuItem->Click += new System::EventHandler(this, kitHalfTrayMenuItem_Click);
+			this->kitHalfTrayMenuItem->Click += new System::EventHandler(this, &Form1::kitHalfTrayMenuItem_Click);
 			// 
 			// kitSeparatorMenuItem
 			// 
@@ -2806,19 +2809,19 @@ namespace JungleFlasher
 			// 
 			this->kitPowerOnMenuItem->Index = 4;
 			this->kitPowerOnMenuItem->Text = S"Power On";
-			this->kitPowerOnMenuItem->Click += new System::EventHandler(this, kitPowerOnMenuItem_Click);
+			this->kitPowerOnMenuItem->Click += new System::EventHandler(this, &Form1::kitPowerOnMenuItem_Click);
 			// 
 			// kitPowerOffMenuItem
 			// 
 			this->kitPowerOffMenuItem->Index = 5;
 			this->kitPowerOffMenuItem->Text = S"Power Off";
-			this->kitPowerOffMenuItem->Click += new System::EventHandler(this, kitPowerOffMenuItem_Click);
+			this->kitPowerOffMenuItem->Click += new System::EventHandler(this, &Form1::kitPowerOffMenuItem_Click);
 			// 
 			// kitPowerCycleMenuItem
 			// 
 			this->kitPowerCycleMenuItem->Index = 6;
 			this->kitPowerCycleMenuItem->Text = S"Power Cycle";
-			this->kitPowerCycleMenuItem->Click += new System::EventHandler(this, kitPowerCycleMenuItem_Click);
+			this->kitPowerCycleMenuItem->Click += new System::EventHandler(this, &Form1::kitPowerCycleMenuItem_Click);
 			// 
 			// comPortStatusLabel
 			// 
@@ -2956,7 +2959,7 @@ namespace JungleFlasher
 			this->mtkUsbOnlyCheckBox->TabIndex = 103;
 			this->mtkUsbOnlyCheckBox->Text = S"USB Only";
 			this->mainToolTip->SetToolTip(this->mtkUsbOnlyCheckBox, S"List only Via ports, may help if Mobo has unfriendly chipset");
-			this->mtkUsbOnlyCheckBox->CheckedChanged += new System::EventHandler(this, mtkUsbOnlyCheckBox_CheckedChanged);
+			this->mtkUsbOnlyCheckBox->CheckedChanged += new System::EventHandler(this, &Form1::mtkUsbOnlyCheckBox_CheckedChanged);
 			// 
 			// mtkViaPortsOnlyCheckBox
 			// 
@@ -2968,7 +2971,7 @@ namespace JungleFlasher
 			this->mtkViaPortsOnlyCheckBox->TabIndex = 100;
 			this->mtkViaPortsOnlyCheckBox->Text = S"VIA ports Only";
 			this->mainToolTip->SetToolTip(this->mtkViaPortsOnlyCheckBox, S"List only Via ports, may help if Mobo has unfriendly chipset");
-			this->mtkViaPortsOnlyCheckBox->CheckedChanged += new System::EventHandler(this, mtkViaPortsOnlyCheckBox_CheckedChanged);
+			this->mtkViaPortsOnlyCheckBox->CheckedChanged += new System::EventHandler(this, &Form1::mtkViaPortsOnlyCheckBox_CheckedChanged);
 			// 
 			// mtkNonIdePortsCheckBox
 			// 
@@ -2981,7 +2984,7 @@ namespace JungleFlasher
 			this->mtkNonIdePortsCheckBox->Text = S"Include non-IDE Ports";
 			this->mainToolTip->SetToolTip(this->mtkNonIdePortsCheckBox, S" IO ports in the SCSIAdapter Device Class");
 			this->mtkNonIdePortsCheckBox->Visible = false;
-			this->mtkNonIdePortsCheckBox->CheckedChanged += new System::EventHandler(this, mtkNonIdePortsCheckBox_CheckedChanged);
+			this->mtkNonIdePortsCheckBox->CheckedChanged += new System::EventHandler(this, &Form1::mtkNonIdePortsCheckBox_CheckedChanged);
 			// 
 			// activateIsoLinkLabel
 			// 
@@ -2994,7 +2997,7 @@ namespace JungleFlasher
 			this->activateIsoLinkLabel->Text = S"activate.iso";
 			this->activateIsoLinkLabel->TextAlign = System::Drawing::ContentAlignment::MiddleCenter;
 			this->mainToolTip->SetToolTip(this->activateIsoLinkLabel, S"Burn to DL-DVD, then Insert to Unlock iXtreme Sammy.");
-			this->activateIsoLinkLabel->LinkClicked += new System::Windows::Forms::LinkLabelLinkClickedEventHandler(this, activateIsoLinkLabel_LinkClicked);
+			this->activateIsoLinkLabel->LinkClicked += new System::Windows::Forms::LinkLabelLinkClickedEventHandler(this, &Form1::activateIsoLinkLabel_LinkClicked);
 			// 
 			// mtkFlashingGroupBox
 			// 
@@ -3035,7 +3038,7 @@ namespace JungleFlasher
 			this->spiLockButton->TabIndex = 62;
 			this->spiLockButton->Text = S"Lock Spi";
 			this->mainToolTip->SetToolTip(this->spiLockButton, S"Lock/UnLock external Spi on 0225 replacement PCB");
-			this->spiLockButton->Click += new System::EventHandler(this, spiLockButton_Click);
+			this->spiLockButton->Click += new System::EventHandler(this, &Form1::spiLockButton_Click);
 			// 
 			// phatCommandsRadioButton
 			// 
@@ -3058,7 +3061,7 @@ namespace JungleFlasher
 			this->slimCommandsRadioButton->TabIndex = 60;
 			this->slimCommandsRadioButton->Text = S"Slim";
 			this->mainToolTip->SetToolTip(this->slimCommandsRadioButton, S"Select Newer Slim MTK Vendor Commands");
-			this->slimCommandsRadioButton->CheckedChanged += new System::EventHandler(this, slimCommandsRadioButton_CheckedChanged);
+			this->slimCommandsRadioButton->CheckedChanged += new System::EventHandler(this, &Form1::slimCommandsRadioButton_CheckedChanged);
 			// 
 			// mtkEraseFlashButton
 			// 
@@ -3069,7 +3072,7 @@ namespace JungleFlasher
 			this->mtkEraseFlashButton->TabIndex = 58;
 			this->mtkEraseFlashButton->Text = S"Erase";
 			this->mainToolTip->SetToolTip(this->mtkEraseFlashButton, S"Erase Flash Device");
-			this->mtkEraseFlashButton->Click += new System::EventHandler(this, mtkEraseFlashButton_Click);
+			this->mtkEraseFlashButton->Click += new System::EventHandler(this, &Form1::mtkEraseFlashButton_Click);
 			// 
 			// mtkWriteFlashButton
 			// 
@@ -3080,7 +3083,7 @@ namespace JungleFlasher
 			this->mtkWriteFlashButton->TabIndex = 59;
 			this->mtkWriteFlashButton->Text = S"Write";
 			this->mainToolTip->SetToolTip(this->mtkWriteFlashButton, S"Erase and Write Target Buffer to Flash Device");
-			this->mtkWriteFlashButton->Click += new System::EventHandler(this, mtkWriteFlashButton_Click);
+			this->mtkWriteFlashButton->Click += new System::EventHandler(this, &Form1::mtkWriteFlashButton_Click);
 			// 
 			// mtkReadFlashButton
 			// 
@@ -3091,7 +3094,7 @@ namespace JungleFlasher
 			this->mtkReadFlashButton->TabIndex = 57;
 			this->mtkReadFlashButton->Text = S"Read";
 			this->mainToolTip->SetToolTip(this->mtkReadFlashButton, S"Read Flash to Source Buffer");
-			this->mtkReadFlashButton->Click += new System::EventHandler(this, mtkReadFlashButton_Click);
+			this->mtkReadFlashButton->Click += new System::EventHandler(this, &Form1::mtkReadFlashButton_Click);
 			// 
 			// mtkIntroButton
 			// 
@@ -3102,7 +3105,7 @@ namespace JungleFlasher
 			this->mtkIntroButton->TabIndex = 56;
 			this->mtkIntroButton->Text = S" Intro / Device ID";
 			this->mainToolTip->SetToolTip(this->mtkIntroButton, S"Introduce Vendor Mode and get flash Device Info");
-			this->mtkIntroButton->Click += new System::EventHandler(this, mtkIntroButton_Click);
+			this->mtkIntroButton->Click += new System::EventHandler(this, &Form1::mtkIntroButton_Click);
 			// 
 			// mtkOutroButton
 			// 
@@ -3113,7 +3116,7 @@ namespace JungleFlasher
 			this->mtkOutroButton->TabIndex = 57;
 			this->mtkOutroButton->Text = S"Outro / ATA Reset";
 			this->mainToolTip->SetToolTip(this->mtkOutroButton, S"Leave Vendor Mode and reset then inquire drive");
-			this->mtkOutroButton->Click += new System::EventHandler(this, mtkOutroButton_Click);
+			this->mtkOutroButton->Click += new System::EventHandler(this, &Form1::mtkOutroButton_Click);
 			// 
 			// xbox360ToolsGroupBox
 			// 
@@ -3138,7 +3141,7 @@ namespace JungleFlasher
 			this->slimUnlockButton->TabIndex = 96;
 			this->slimUnlockButton->Text = S"Slim UnLock";
 			this->mainToolTip->SetToolTip(this->slimUnlockButton, S"Send Unique Password to unlock Spi!");
-			this->slimUnlockButton->Click += new System::EventHandler(this, slimUnlockButton_Click);
+			this->slimUnlockButton->Click += new System::EventHandler(this, &Form1::slimUnlockButton_Click);
 			// 
 			// benqUnlockButton
 			// 
@@ -3149,7 +3152,7 @@ namespace JungleFlasher
 			this->benqUnlockButton->TabIndex = 60;
 			this->benqUnlockButton->Text = S"Benq   UnLock";
 			this->mainToolTip->SetToolTip(this->benqUnlockButton, S"Send 49 Magic Keys to Unlock all VAD6038, Stock, pre ix1.5 to LT");
-			this->benqUnlockButton->Click += new System::EventHandler(this, benqUnlockButton_Click);
+			this->benqUnlockButton->Click += new System::EventHandler(this, &Form1::benqUnlockButton_Click);
 			// 
 			// liteOnEraseButton
 			// 
@@ -3160,7 +3163,7 @@ namespace JungleFlasher
 			this->liteOnEraseButton->TabIndex = 95;
 			this->liteOnEraseButton->Text = S"Lite-On Erase";
 			this->mainToolTip->SetToolTip(this->liteOnEraseButton, S"Erases Lite-on via Intro-of-Death... make sure you have your Keys!");
-			this->liteOnEraseButton->Click += new System::EventHandler(this, liteOnEraseButton_Click);
+			this->liteOnEraseButton->Click += new System::EventHandler(this, &Form1::liteOnEraseButton_Click);
 			// 
 			// samsungUnlockButton
 			// 
@@ -3171,7 +3174,7 @@ namespace JungleFlasher
 			this->samsungUnlockButton->TabIndex = 67;
 			this->samsungUnlockButton->Text = S"Sammy UnLock";
 			this->mainToolTip->SetToolTip(this->samsungUnlockButton, S"UnLocks Stock MS28s, for pre ix1.5 use activate.iso");
-			this->samsungUnlockButton->Click += new System::EventHandler(this, samsungUnlockButton_Click);
+			this->samsungUnlockButton->Click += new System::EventHandler(this, &Form1::samsungUnlockButton_Click);
 			// 
 			// mtkDriveGroupBox
 			// 
@@ -3300,7 +3303,7 @@ namespace JungleFlasher
 			this->mtkIoPortComboBox->Name = S"mtkIoPortComboBox";
 			this->mtkIoPortComboBox->Size = System::Drawing::Size(80, 21);
 			this->mtkIoPortComboBox->TabIndex = 93;
-			this->mtkIoPortComboBox->SelectedIndexChanged += new System::EventHandler(this, mtkIoPortComboBox_SelectedIndexChanged);
+			this->mtkIoPortComboBox->SelectedIndexChanged += new System::EventHandler(this, &Form1::mtkIoPortComboBox_SelectedIndexChanged);
 			// 
 			// mtkIoPortCaptionLabel
 			// 
@@ -3542,7 +3545,7 @@ namespace JungleFlasher
 			this->mtkRefreshDriveButton->TabIndex = 60;
 			this->mtkRefreshDriveButton->Text = S"...";
 			this->mainToolTip->SetToolTip(this->mtkRefreshDriveButton, S"Refresh Drive Properties");
-			this->mtkRefreshDriveButton->Click += new System::EventHandler(this, mtkRefreshDriveButton_Click);
+			this->mtkRefreshDriveButton->Click += new System::EventHandler(this, &Form1::mtkRefreshDriveButton_Click);
 			// 
 			// Hitachi
 			// 
@@ -3571,7 +3574,7 @@ namespace JungleFlasher
 			this->usePortIoRadioButton->TabIndex = 72;
 			this->usePortIoRadioButton->Text = S"Use Port IO";
 			this->mainToolTip->SetToolTip(this->usePortIoRadioButton, S"Communicate with drive via Port IO");
-			this->usePortIoRadioButton->CheckedChanged += new System::EventHandler(this, usePortIoRadioButton_CheckedChanged);
+			this->usePortIoRadioButton->CheckedChanged += new System::EventHandler(this, &Form1::usePortIoRadioButton_CheckedChanged);
 			// 
 			// useWinApiRadioButton
 			// 
@@ -3607,7 +3610,7 @@ namespace JungleFlasher
 			this->hitachiRev79RadioButton->Size = System::Drawing::Size(64, 24);
 			this->hitachiRev79RadioButton->TabIndex = 4;
 			this->hitachiRev79RadioButton->Text = S"79 / 78";
-			this->hitachiRev79RadioButton->CheckedChanged += new System::EventHandler(this, hitachiRev79RadioButton_CheckedChanged);
+			this->hitachiRev79RadioButton->CheckedChanged += new System::EventHandler(this, &Form1::hitachiRev79RadioButton_CheckedChanged);
 			// 
 			// hitachiRev59RadioButton
 			// 
@@ -3673,7 +3676,7 @@ namespace JungleFlasher
 			this->queryDriveButton->TabIndex = 64;
 			this->queryDriveButton->Text = S"Query";
 			this->mainToolTip->SetToolTip(this->queryDriveButton, S"Inquire drive letter.");
-			this->queryDriveButton->Click += new System::EventHandler(this, queryDriveButton_Click);
+			this->queryDriveButton->Click += new System::EventHandler(this, &Form1::queryDriveButton_Click);
 			// 
 			// refreshDriveLettersButton
 			// 
@@ -3684,7 +3687,7 @@ namespace JungleFlasher
 			this->refreshDriveLettersButton->TabIndex = 63;
 			this->refreshDriveLettersButton->Text = S"Refresh";
 			this->mainToolTip->SetToolTip(this->refreshDriveLettersButton, S"Refresh Windows Drive list");
-			this->refreshDriveLettersButton->Click += new System::EventHandler(this, refreshDriveLettersButton_Click);
+			this->refreshDriveLettersButton->Click += new System::EventHandler(this, &Form1::refreshDriveLettersButton_Click);
 			// 
 			// driveLetterComboBox
 			// 
@@ -3709,31 +3712,31 @@ namespace JungleFlasher
 			// 
 			this->driveOpenTrayMenuItem->Index = 0;
 			this->driveOpenTrayMenuItem->Text = S"Open";
-			this->driveOpenTrayMenuItem->Click += new System::EventHandler(this, driveOpenTrayMenuItem_Click);
+			this->driveOpenTrayMenuItem->Click += new System::EventHandler(this, &Form1::driveOpenTrayMenuItem_Click);
 			// 
 			// driveCloseTrayMenuItem
 			// 
 			this->driveCloseTrayMenuItem->Index = 1;
 			this->driveCloseTrayMenuItem->Text = S"Close";
-			this->driveCloseTrayMenuItem->Click += new System::EventHandler(this, driveCloseTrayMenuItem_Click);
+			this->driveCloseTrayMenuItem->Click += new System::EventHandler(this, &Form1::driveCloseTrayMenuItem_Click);
 			// 
 			// driveRemoveMenuItem
 			// 
 			this->driveRemoveMenuItem->Index = 2;
 			this->driveRemoveMenuItem->Text = S"Remove";
-			this->driveRemoveMenuItem->Click += new System::EventHandler(this, driveRemoveMenuItem_Click);
+			this->driveRemoveMenuItem->Click += new System::EventHandler(this, &Form1::driveRemoveMenuItem_Click);
 			// 
 			// driveDisableMenuItem
 			// 
 			this->driveDisableMenuItem->Index = 3;
 			this->driveDisableMenuItem->Text = S"Disable";
-			this->driveDisableMenuItem->Click += new System::EventHandler(this, driveDisableMenuItem_Click);
+			this->driveDisableMenuItem->Click += new System::EventHandler(this, &Form1::driveDisableMenuItem_Click);
 			// 
 			// enableAllCdromsMenuItem
 			// 
 			this->enableAllCdromsMenuItem->Index = 4;
 			this->enableAllCdromsMenuItem->Text = S"Enable All";
-			this->enableAllCdromsMenuItem->Click += new System::EventHandler(this, enableAllCdromsMenuItem_Click);
+			this->enableAllCdromsMenuItem->Click += new System::EventHandler(this, &Form1::enableAllCdromsMenuItem_Click);
 			// 
 			// burnMaxMenuItem
 			// 
@@ -3761,31 +3764,31 @@ namespace JungleFlasher
 			// 
 			this->burnMaxIhasAMenuItem->Index = 0;
 			this->burnMaxIhasAMenuItem->Text = S"iHAS A";
-			this->burnMaxIhasAMenuItem->Click += new System::EventHandler(this, burnMaxIhasAMenuItem_Click);
+			this->burnMaxIhasAMenuItem->Click += new System::EventHandler(this, &Form1::burnMaxIhasAMenuItem_Click);
 			// 
 			// burnMaxIhasBMenuItem
 			// 
 			this->burnMaxIhasBMenuItem->Index = 1;
 			this->burnMaxIhasBMenuItem->Text = S"iHAS B";
-			this->burnMaxIhasBMenuItem->Click += new System::EventHandler(this, burnMaxIhasBMenuItem_Click);
+			this->burnMaxIhasBMenuItem->Click += new System::EventHandler(this, &Form1::burnMaxIhasBMenuItem_Click);
 			// 
 			// burnMaxIhasCdMenuItem
 			// 
 			this->burnMaxIhasCdMenuItem->Index = 2;
 			this->burnMaxIhasCdMenuItem->Text = S"iHAS C/D";
-			this->burnMaxIhasCdMenuItem->Click += new System::EventHandler(this, burnMaxIhasCdMenuItem_Click);
+			this->burnMaxIhasCdMenuItem->Click += new System::EventHandler(this, &Form1::burnMaxIhasCdMenuItem_Click);
 			// 
 			// burnMaxIhasWMenuItem
 			// 
 			this->burnMaxIhasWMenuItem->Index = 3;
 			this->burnMaxIhasWMenuItem->Text = S"iHAS W";
-			this->burnMaxIhasWMenuItem->Click += new System::EventHandler(this, burnMaxIhasWMenuItem_Click);
+			this->burnMaxIhasWMenuItem->Click += new System::EventHandler(this, &Form1::burnMaxIhasWMenuItem_Click);
 			// 
 			// burnMaxEtau108MenuItem
 			// 
 			this->burnMaxEtau108MenuItem->Index = 4;
 			this->burnMaxEtau108MenuItem->Text = S"eTAU108";
-			this->burnMaxEtau108MenuItem->Click += new System::EventHandler(this, burnMaxEtau108MenuItem_Click);
+			this->burnMaxEtau108MenuItem->Click += new System::EventHandler(this, &Form1::burnMaxEtau108MenuItem_Click);
 			// 
 			// burnMaxSeparator1MenuItem
 			// 
@@ -3796,13 +3799,13 @@ namespace JungleFlasher
 			// 
 			this->burnMaxDvr220lMenuItem->Index = 6;
 			this->burnMaxDvr220lMenuItem->Text = S"DVR-220L";
-			this->burnMaxDvr220lMenuItem->Click += new System::EventHandler(this, burnMaxDvr220lMenuItem_Click);
+			this->burnMaxDvr220lMenuItem->Click += new System::EventHandler(this, &Form1::burnMaxDvr220lMenuItem_Click);
 			// 
 			// burnMaxDvr218lMenuItem
 			// 
 			this->burnMaxDvr218lMenuItem->Index = 7;
 			this->burnMaxDvr218lMenuItem->Text = S"DVR-218L";
-			this->burnMaxDvr218lMenuItem->Click += new System::EventHandler(this, burnMaxDvr218lMenuItem_Click);
+			this->burnMaxDvr218lMenuItem->Click += new System::EventHandler(this, &Form1::burnMaxDvr218lMenuItem_Click);
 			// 
 			// burnMaxSeparator2MenuItem
 			// 
@@ -3813,7 +3816,7 @@ namespace JungleFlasher
 			// 
 			this->burnMaxSe208abMenuItem->Index = 9;
 			this->burnMaxSe208abMenuItem->Text = S"TSST SE-208AB";
-			this->burnMaxSe208abMenuItem->Click += new System::EventHandler(this, burnMaxSe208abMenuItem_Click);
+			this->burnMaxSe208abMenuItem->Click += new System::EventHandler(this, &Form1::burnMaxSe208abMenuItem_Click);
 			// 
 			// burnMaxSeparator3MenuItem
 			// 
@@ -3824,7 +3827,7 @@ namespace JungleFlasher
 			// 
 			this->burnMaxDrw24b1ltMenuItem->Index = 11;
 			this->burnMaxDrw24b1ltMenuItem->Text = S"DRW-24B1LT";
-			this->burnMaxDrw24b1ltMenuItem->Click += new System::EventHandler(this, burnMaxDrw24b1ltMenuItem_Click);
+			this->burnMaxDrw24b1ltMenuItem->Click += new System::EventHandler(this, &Form1::burnMaxDrw24b1ltMenuItem_Click);
 			// 
 			// burnMaxSeparator4MenuItem
 			// 
@@ -3835,7 +3838,7 @@ namespace JungleFlasher
 			// 
 			this->burnMaxScanMenuItem->Index = 13;
 			this->burnMaxScanMenuItem->Text = S"Scan";
-			this->burnMaxScanMenuItem->Click += new System::EventHandler(this, burnMaxScanMenuItem_Click);
+			this->burnMaxScanMenuItem->Click += new System::EventHandler(this, &Form1::burnMaxScanMenuItem_Click);
 			// 
 			// scanHardwareButton
 			// 
@@ -3846,7 +3849,7 @@ namespace JungleFlasher
 			this->scanHardwareButton->TabIndex = 94;
 			this->scanHardwareButton->Text = S"Scan";
 			this->mainToolTip->SetToolTip(this->scanHardwareButton, S"Scan for Hardware Changes");
-			this->scanHardwareButton->Click += new System::EventHandler(this, scanHardwareButton_Click);
+			this->scanHardwareButton->Click += new System::EventHandler(this, &Form1::scanHardwareButton_Click);
 			// 
 			// usModeBButton
 			// 
@@ -3856,7 +3859,7 @@ namespace JungleFlasher
 			this->usModeBButton->Size = System::Drawing::Size(64, 24);
 			this->usModeBButton->TabIndex = 65;
 			this->usModeBButton->Text = S"USmodeB";
-			this->usModeBButton->Click += new System::EventHandler(this, usModeBButton_Click);
+			this->usModeBButton->Click += new System::EventHandler(this, &Form1::usModeBButton_Click);
 			// 
 			// unlock79GroupBox
 			// 
@@ -3881,7 +3884,7 @@ namespace JungleFlasher
 			this->unlock79PlayButton->Size = System::Drawing::Size(72, 24);
 			this->unlock79PlayButton->TabIndex = 60;
 			this->unlock79PlayButton->Text = S"Play";
-			this->unlock79PlayButton->Click += new System::EventHandler(this, unlock79PlayButton_Click);
+			this->unlock79PlayButton->Click += new System::EventHandler(this, &Form1::unlock79PlayButton_Click);
 			// 
 			// unlock79Button
 			// 
@@ -3891,7 +3894,7 @@ namespace JungleFlasher
 			this->unlock79Button->Size = System::Drawing::Size(72, 24);
 			this->unlock79Button->TabIndex = 59;
 			this->unlock79Button->Text = S"79 Unlock";
-			this->unlock79Button->Click += new System::EventHandler(this, unlock79Button_Click);
+			this->unlock79Button->Click += new System::EventHandler(this, &Form1::unlock79Button_Click);
 			// 
 			// unlock79AutomaticCheckBox
 			// 
@@ -3904,7 +3907,7 @@ namespace JungleFlasher
 			this->unlock79AutomaticCheckBox->Size = System::Drawing::Size(80, 24);
 			this->unlock79AutomaticCheckBox->TabIndex = 61;
 			this->unlock79AutomaticCheckBox->Text = S"automatic";
-			this->unlock79AutomaticCheckBox->CheckedChanged += new System::EventHandler(this, unlock79AutomaticCheckBox_CheckedChanged);
+			this->unlock79AutomaticCheckBox->CheckedChanged += new System::EventHandler(this, &Form1::unlock79AutomaticCheckBox_CheckedChanged);
 			// 
 			// unlock79CdLinkLabel
 			// 
@@ -3916,7 +3919,7 @@ namespace JungleFlasher
 			this->unlock79CdLinkLabel->TabStop = true;
 			this->unlock79CdLinkLabel->Text = S"Insert the 79 Unlock Audio CD.";
 			this->unlock79CdLinkLabel->TextAlign = System::Drawing::ContentAlignment::MiddleCenter;
-			this->unlock79CdLinkLabel->LinkClicked += new System::Windows::Forms::LinkLabelLinkClickedEventHandler(this, unlock79CdLinkLabel_LinkClicked);
+			this->unlock79CdLinkLabel->LinkClicked += new System::Windows::Forms::LinkLabelLinkClickedEventHandler(this, &Form1::unlock79CdLinkLabel_LinkClicked);
 			// 
 			// sectorListGroupBox
 			// 
@@ -3984,7 +3987,7 @@ namespace JungleFlasher
 			this->hitachiRefreshDriveButton->TabIndex = 94;
 			this->hitachiRefreshDriveButton->Text = S"...";
 			this->mainToolTip->SetToolTip(this->hitachiRefreshDriveButton, S"Refresh Drive Properties");
-			this->hitachiRefreshDriveButton->Click += new System::EventHandler(this, hitachiRefreshDriveButton_Click);
+			this->hitachiRefreshDriveButton->Click += new System::EventHandler(this, &Form1::hitachiRefreshDriveButton_Click);
 			// 
 			// hitachiDriveModelLabel
 			// 
@@ -4022,7 +4025,7 @@ namespace JungleFlasher
 			this->sendModeBButton->Size = System::Drawing::Size(152, 24);
 			this->sendModeBButton->TabIndex = 66;
 			this->sendModeBButton->Text = S"Send Mode-B";
-			this->sendModeBButton->Click += new System::EventHandler(this, sendModeBButton_Click);
+			this->sendModeBButton->Click += new System::EventHandler(this, &Form1::sendModeBButton_Click);
 			// 
 			// hitachiDriveVendorCaptionLabel
 			// 
@@ -4054,7 +4057,7 @@ namespace JungleFlasher
 			this->hitachiIoPortComboBox->Name = S"hitachiIoPortComboBox";
 			this->hitachiIoPortComboBox->Size = System::Drawing::Size(88, 21);
 			this->hitachiIoPortComboBox->TabIndex = 68;
-			this->hitachiIoPortComboBox->SelectedIndexChanged += new System::EventHandler(this, hitachiIoPortComboBox_SelectedIndexChanged);
+			this->hitachiIoPortComboBox->SelectedIndexChanged += new System::EventHandler(this, &Form1::hitachiIoPortComboBox_SelectedIndexChanged);
 			// 
 			// hitachiCloseTrayButton
 			// 
@@ -4064,7 +4067,7 @@ namespace JungleFlasher
 			this->hitachiCloseTrayButton->Size = System::Drawing::Size(72, 24);
 			this->hitachiCloseTrayButton->TabIndex = 93;
 			this->hitachiCloseTrayButton->Text = S"Close";
-			this->hitachiCloseTrayButton->Click += new System::EventHandler(this, hitachiCloseTrayButton_Click);
+			this->hitachiCloseTrayButton->Click += new System::EventHandler(this, &Form1::hitachiCloseTrayButton_Click);
 			// 
 			// hitachiOpenTrayButton
 			// 
@@ -4074,7 +4077,7 @@ namespace JungleFlasher
 			this->hitachiOpenTrayButton->Size = System::Drawing::Size(72, 24);
 			this->hitachiOpenTrayButton->TabIndex = 92;
 			this->hitachiOpenTrayButton->Text = S"Open";
-			this->hitachiOpenTrayButton->Click += new System::EventHandler(this, hitachiOpenTrayButton_Click);
+			this->hitachiOpenTrayButton->Click += new System::EventHandler(this, &Form1::hitachiOpenTrayButton_Click);
 			// 
 			// hitachiDriveRevCaptionLabel
 			// 
@@ -4113,7 +4116,7 @@ namespace JungleFlasher
 			this->freeFlashRadioButton->TabIndex = 62;
 			this->freeFlashRadioButton->Text = S"Free Flash";
 			this->mainToolTip->SetToolTip(this->freeFlashRadioButton, S"Flash what you like, checks can be ignored.. **BE WARNED**");
-			this->freeFlashRadioButton->CheckedChanged += new System::EventHandler(this, freeFlashRadioButton_CheckedChanged);
+			this->freeFlashRadioButton->CheckedChanged += new System::EventHandler(this, &Form1::freeFlashRadioButton_CheckedChanged);
 			// 
 			// dumpDriveRadioButton
 			// 
@@ -4125,7 +4128,7 @@ namespace JungleFlasher
 			this->dumpDriveRadioButton->TabIndex = 61;
 			this->dumpDriveRadioButton->Text = S"Dump Drive";
 			this->mainToolTip->SetToolTip(this->dumpDriveRadioButton, S"Dump and save flash image.");
-			this->dumpDriveRadioButton->CheckedChanged += new System::EventHandler(this, dumpDriveRadioButton_CheckedChanged);
+			this->dumpDriveRadioButton->CheckedChanged += new System::EventHandler(this, &Form1::dumpDriveRadioButton_CheckedChanged);
 			// 
 			// setChecksumRadioButton
 			// 
@@ -4137,7 +4140,7 @@ namespace JungleFlasher
 			this->setChecksumRadioButton->TabIndex = 4;
 			this->setChecksumRadioButton->Text = S"Set Checksum";
 			this->mainToolTip->SetToolTip(this->setChecksumRadioButton, S"Flash checkum if incorrect or master -OR- Flash master is correct.");
-			this->setChecksumRadioButton->CheckedChanged += new System::EventHandler(this, setChecksumRadioButton_CheckedChanged);
+			this->setChecksumRadioButton->CheckedChanged += new System::EventHandler(this, &Form1::setChecksumRadioButton_CheckedChanged);
 			// 
 			// restoreFirmwareRadioButton
 			// 
@@ -4149,7 +4152,7 @@ namespace JungleFlasher
 			this->restoreFirmwareRadioButton->TabIndex = 3;
 			this->restoreFirmwareRadioButton->Text = S"Restore Firmware";
 			this->mainToolTip->SetToolTip(this->restoreFirmwareRadioButton, S"Dump flash, load stock, build sector list and flash them... fix checksum.");
-			this->restoreFirmwareRadioButton->CheckedChanged += new System::EventHandler(this, restoreFirmwareRadioButton_CheckedChanged);
+			this->restoreFirmwareRadioButton->CheckedChanged += new System::EventHandler(this, &Form1::restoreFirmwareRadioButton_CheckedChanged);
 			// 
 			// flashLtPlusRadioButton
 			// 
@@ -4161,7 +4164,7 @@ namespace JungleFlasher
 			this->flashLtPlusRadioButton->TabIndex = 2;
 			this->flashLtPlusRadioButton->Text = S"Flash LT-Plus";
 			this->mainToolTip->SetToolTip(this->flashLtPlusRadioButton, S"Dump flash, load latest iXtreme, build sector list and flash them.");
-			this->flashLtPlusRadioButton->CheckedChanged += new System::EventHandler(this, flashLtPlusRadioButton_CheckedChanged);
+			this->flashLtPlusRadioButton->CheckedChanged += new System::EventHandler(this, &Form1::flashLtPlusRadioButton_CheckedChanged);
 			// 
 			// autoSpoofRadioButton
 			// 
@@ -4173,7 +4176,7 @@ namespace JungleFlasher
 			this->autoSpoofRadioButton->TabIndex = 1;
 			this->autoSpoofRadioButton->Text = S"Auto Spoof";
 			this->mainToolTip->SetToolTip(this->autoSpoofRadioButton, S"Dump flash, Spoof from Source, flash Sector differences.");
-			this->autoSpoofRadioButton->CheckedChanged += new System::EventHandler(this, autoSpoofRadioButton_CheckedChanged);
+			this->autoSpoofRadioButton->CheckedChanged += new System::EventHandler(this, &Form1::autoSpoofRadioButton_CheckedChanged);
 			// 
 			// manualSpoofRadioButton
 			// 
@@ -4185,7 +4188,7 @@ namespace JungleFlasher
 			this->manualSpoofRadioButton->TabIndex = 0;
 			this->manualSpoofRadioButton->Text = S"Manual Spoof";
 			this->mainToolTip->SetToolTip(this->manualSpoofRadioButton, S"Dump flash, spoof manually, flash sector differences.");
-			this->manualSpoofRadioButton->CheckedChanged += new System::EventHandler(this, manualSpoofRadioButton_CheckedChanged);
+			this->manualSpoofRadioButton->CheckedChanged += new System::EventHandler(this, &Form1::manualSpoofRadioButton_CheckedChanged);
 			// 
 			// hitachiFlashButton
 			// 
@@ -4195,7 +4198,7 @@ namespace JungleFlasher
 			this->hitachiFlashButton->Size = System::Drawing::Size(120, 40);
 			this->hitachiFlashButton->TabIndex = 60;
 			this->hitachiFlashButton->Text = S"Delta Read";
-			this->hitachiFlashButton->Click += new System::EventHandler(this, hitachiFlashButton_Click);
+			this->hitachiFlashButton->Click += new System::EventHandler(this, &Form1::hitachiFlashButton_Click);
 			// 
 			// transferMethodGroupBox
 			// 
@@ -4289,7 +4292,7 @@ namespace JungleFlasher
 			this->logTextBox->Size = System::Drawing::Size(664, 152);
 			this->logTextBox->TabIndex = 27;
 			this->logTextBox->Text = S"";
-			this->logTextBox->DoubleClick += new System::EventHandler(this, logTextBox_DoubleClick);
+			this->logTextBox->DoubleClick += new System::EventHandler(this, &Form1::logTextBox_DoubleClick);
 			// 
 			// ck3iHalfTrayButton
 			// 
@@ -4300,7 +4303,7 @@ namespace JungleFlasher
 			this->ck3iHalfTrayButton->TabIndex = 5;
 			this->ck3iHalfTrayButton->Text = S"Half";
 			this->mainToolTip->SetToolTip(this->ck3iHalfTrayButton, S"Click to half tray");
-			this->ck3iHalfTrayButton->Click += new System::EventHandler(this, ck3iHalfTrayButton_Click);
+			this->ck3iHalfTrayButton->Click += new System::EventHandler(this, &Form1::ck3iHalfTrayButton_Click);
 			// 
 			// ck3iCloseTrayButton
 			// 
@@ -4311,7 +4314,7 @@ namespace JungleFlasher
 			this->ck3iCloseTrayButton->TabIndex = 4;
 			this->ck3iCloseTrayButton->Text = S"Close";
 			this->mainToolTip->SetToolTip(this->ck3iCloseTrayButton, S"Click to close tray");
-			this->ck3iCloseTrayButton->Click += new System::EventHandler(this, ck3iCloseTrayButton_Click);
+			this->ck3iCloseTrayButton->Click += new System::EventHandler(this, &Form1::ck3iCloseTrayButton_Click);
 			// 
 			// ck3iOpenTrayButton
 			// 
@@ -4322,7 +4325,7 @@ namespace JungleFlasher
 			this->ck3iOpenTrayButton->TabIndex = 3;
 			this->ck3iOpenTrayButton->Text = S"Open";
 			this->mainToolTip->SetToolTip(this->ck3iOpenTrayButton, S"Click to open tray");
-			this->ck3iOpenTrayButton->Click += new System::EventHandler(this, ck3iOpenTrayButton_Click);
+			this->ck3iOpenTrayButton->Click += new System::EventHandler(this, &Form1::ck3iOpenTrayButton_Click);
 			// 
 			// ck3iPowerCycleButton
 			// 
@@ -4333,7 +4336,7 @@ namespace JungleFlasher
 			this->ck3iPowerCycleButton->TabIndex = 2;
 			this->ck3iPowerCycleButton->Text = S"Cycle";
 			this->mainToolTip->SetToolTip(this->ck3iPowerCycleButton, S"Click to power cycle drive");
-			this->ck3iPowerCycleButton->Click += new System::EventHandler(this, ck3iPowerCycleButton_Click);
+			this->ck3iPowerCycleButton->Click += new System::EventHandler(this, &Form1::ck3iPowerCycleButton_Click);
 			// 
 			// ck3iPowerOffButton
 			// 
@@ -4344,7 +4347,7 @@ namespace JungleFlasher
 			this->ck3iPowerOffButton->TabIndex = 1;
 			this->ck3iPowerOffButton->Text = S"OFF";
 			this->mainToolTip->SetToolTip(this->ck3iPowerOffButton, S"Click to power off drive");
-			this->ck3iPowerOffButton->Click += new System::EventHandler(this, ck3iPowerOffButton_Click);
+			this->ck3iPowerOffButton->Click += new System::EventHandler(this, &Form1::ck3iPowerOffButton_Click);
 			// 
 			// ck3iPowerOnButton
 			// 
@@ -4355,7 +4358,7 @@ namespace JungleFlasher
 			this->ck3iPowerOnButton->TabIndex = 0;
 			this->ck3iPowerOnButton->Text = S"ON";
 			this->mainToolTip->SetToolTip(this->ck3iPowerOnButton, S"Click to power on drive");
-			this->ck3iPowerOnButton->Click += new System::EventHandler(this, ck3iPowerOnButton_Click);
+			this->ck3iPowerOnButton->Click += new System::EventHandler(this, &Form1::ck3iPowerOnButton_Click);
 			// 
 			// keyDbUpdateCommandTextBox
 			// 
@@ -4365,7 +4368,7 @@ namespace JungleFlasher
 			this->keyDbUpdateCommandTextBox->Size = System::Drawing::Size(112, 20);
 			this->keyDbUpdateCommandTextBox->TabIndex = 73;
 			this->keyDbUpdateCommandTextBox->Text = S"EasyToFindUpdate";
-			this->keyDbUpdateCommandTextBox->TextChanged += new System::EventHandler(this, keyDbUpdateCommandTextBox_TextChanged);
+			this->keyDbUpdateCommandTextBox->TextChanged += new System::EventHandler(this, &Form1::keyDbUpdateCommandTextBox_TextChanged);
 			// 
 			// kitStatusLabel
 			// 
@@ -4410,13 +4413,13 @@ namespace JungleFlasher
 			// 
 			this->halfTrayDelayUpMenuItem->Index = 1;
 			this->halfTrayDelayUpMenuItem->Text = S"+ 50mS";
-			this->halfTrayDelayUpMenuItem->Click += new System::EventHandler(this, halfTrayDelayUpMenuItem_Click);
+			this->halfTrayDelayUpMenuItem->Click += new System::EventHandler(this, &Form1::halfTrayDelayUpMenuItem_Click);
 			// 
 			// halfTrayDelayDownMenuItem
 			// 
 			this->halfTrayDelayDownMenuItem->Index = 2;
 			this->halfTrayDelayDownMenuItem->Text = S"- 50mS";
-			this->halfTrayDelayDownMenuItem->Click += new System::EventHandler(this, halfTrayDelayDownMenuItem_Click);
+			this->halfTrayDelayDownMenuItem->Click += new System::EventHandler(this, &Form1::halfTrayDelayDownMenuItem_Click);
 			// 
 			// Form1
 			// 
@@ -4442,10 +4445,10 @@ namespace JungleFlasher
 			this->Name = S"Form1";
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterScreen;
 			this->Text = S"JungleFlasherEx 0.1.97 Beta";
-			this->KeyDown += new System::Windows::Forms::KeyEventHandler(this, Form1_KeyDown);
-			this->Closing += new System::ComponentModel::CancelEventHandler(this, Form1_Closing);
-			this->Load += new System::EventHandler(this, Form1_Load);
-			this->Closed += new System::EventHandler(this, Form1_Closed);
+			this->KeyDown += new System::Windows::Forms::KeyEventHandler(this, &Form1::Form1_KeyDown);
+			this->Closing += new System::ComponentModel::CancelEventHandler(this, &Form1::Form1_Closing);
+			this->Load += new System::EventHandler(this, &Form1::Form1_Load);
+			this->Closed += new System::EventHandler(this, &Form1::Form1_Closed);
 			this->sourceTabControl->ResumeLayout(false);
 			this->sourceTabPage->ResumeLayout(false);
 			this->targetTabControl->ResumeLayout(false);

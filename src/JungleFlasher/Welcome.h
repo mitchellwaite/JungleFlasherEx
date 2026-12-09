@@ -78,7 +78,7 @@ namespace JungleFlasher
 			this->supportLinkLabel->TabStop = true;
 			this->supportLinkLabel->Text = S"For Support join #JungleFlasher on EFnet";
 			this->supportLinkLabel->TextAlign = System::Drawing::ContentAlignment::MiddleCenter;
-			this->supportLinkLabel->LinkClicked += new System::Windows::Forms::LinkLabelLinkClickedEventHandler(this, supportLinkLabel_LinkClicked);
+			this->supportLinkLabel->LinkClicked += new System::Windows::Forms::LinkLabelLinkClickedEventHandler(this, &Welcome::supportLinkLabel_LinkClicked);
 			// 
 			// frameGroupBox
 			// 
@@ -114,7 +114,7 @@ namespace JungleFlasher
 			this->Name = S"Welcome";
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterParent;
 			this->Text = S"Welcome";
-			this->Load += new System::EventHandler(this, Welcome_Load);
+			this->Load += new System::EventHandler(this, &Welcome::Welcome_Load);
 			this->frameGroupBox->ResumeLayout(false);
 			this->ResumeLayout(false);
 

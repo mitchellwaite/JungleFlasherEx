@@ -94,7 +94,7 @@ namespace JungleFlasher
 			this->Name = S"ProjectName";
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterParent;
 			this->Text = S"Enter Job Name";
-			this->Load += new System::EventHandler(this, ProjectName_Load);
+			this->Load += new System::EventHandler(this, &ProjectName::ProjectName_Load);
 			this->ResumeLayout(false);
 
 		}
