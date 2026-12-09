@@ -64,18 +64,18 @@ boundary.
 | `tools/match_il.py` | Checks code compiled from our MC++ source against the reference: pairs definitions from a few anchors, then compares IL, headers, raw bytes, types, globals and attributes structurally (names never compared) |
 | `tools/match_program.py` | Checks the build against the release as a whole program (phase C): every metadata table row by row, the IL bodies' raw bytes with token numbers, the native layout and every image byte, the headers, the assembly; it explains what the obfuscator, the signing key, build paths and times and the build machine did, and reports the rest |
 | `tools/objmeta.py` | Reads the CLR metadata of a VS .NET 2003 `.obj` (for experiments on what the compiler emits) |
-| `tools/gen_resources.py` | Writes the build's inputs taken from the release as they are: the public key (`work/jf.snk`), the managed resources and the Win32 resources (`work/res`) |
-| `tools/gen_arrays.py` | Writes the C++ declarations of a method's element-by-element initialized local arrays from the reference's IL (`FreeKey`'s 132 arrays, `smethod_85`'s table; output under `work/src_gen`, as it is JungleFlasher's data) |
+| `tools/gen_resources.py` | Writes the build's inputs taken from the release as they are: the public key (`work/jf.snk`), the managed resources and the Win32 resources (`work/res`). `src/` holds copies of what the build uses. |
+| `tools/gen_arrays.py` | Writes the C++ declarations of a method's element-by-element initialized local arrays from the reference's IL (`FreeKey`'s 132 arrays, `smethod_85`'s table, in `src/JungleFlasher/`) |
 | `tools/gen_class.py` | Writes a class as MC++ from the reference: with `--all`, the whole header (fields in metadata order with their access, every method in order, stubbed unless written by hand, the designer's constructor and `Dispose`, `InitializeComponent` from `designer_to_mcpp.py`); with `--globals`, stubs for global functions with their exact signatures |
 | `tools/designer_to_mcpp.py` | Turns ILSpy's C# of a form's `InitializeComponent` back into the MC++ the VS .NET 2003 designer wrote |
 | `tools/show_il.py` | Prints methods of the reference (from `work/il/jf.il`), optionally with the signature noise removed, for writing their MC++ |
 | `tools/il_diff.py` | Shows how look-alike methods of the reference differ from one of them, so one is written and the rest generated |
 | `tools/drive_calls.py` | Lists `Form1`'s methods with the drive-layer functions and imports they call, marking the ones the match report lists as MATCH |
 | `tools/apply_methods.py` | Puts a batch of written methods in place of their stubs in a form's header (`--replace` also replaces written ones) |
-| `tools/gen_globals.py` | Writes C++ definitions of the reference's native data globals (key tables, uploaded drive code) with their initial bytes, under `work/src_gen` |
-| `src/` | JungleFlasher as MC++ for VS .NET 2003: one translation unit per group of global functions and per form (the forms' classes in their headers, as the designer lays them out), `build.cmd` (runs in the XP VM) and `pairs.txt` (the anchors for `match_il.py`). Was `pilot/` until phase A. |
-| `src/JungleFlasher.sln`, `src/JungleFlasher.vcproj` | The VS .NET 2003 solution (phase E): builds the same program as `build.cmd` in the IDE, into `work\vs\Debug`. XP VM only. |
-| `src/gen_resx.cmd` | Writes a missing form `.resx` next to its header from `work\res` (`resgen`, then `tools/resx_language.py`). The 12 `.resx` in `src/` are its output, which compiles to the release's resources. |
+| `tools/gen_globals.py` | Writes C++ definitions of the reference's native data globals (key tables, uploaded drive code) with their initial bytes (`src/JungleFlasher/form1_data.inc`) |
+| `src/` | JungleFlasher as a self-contained VS .NET 2003 solution, laid out as the author's was: the solution folder (`JungleFlasher.sln`, the key `jf.snk`, `gen_resx.cmd` and the workbench's lists: `pairs.txt`, the anchors for `match_il.py`, `form1_data.txt`, `freekey_locals.txt`) and the project folder `src/JungleFlasher/`. Was `pilot/` until phase A. |
+| `src/JungleFlasher/` | The project (`JungleFlasher.vcproj`): one translation unit per group of global functions and per form (the forms' classes in their headers, as the designer saved them), the forms' `.resx`, the data the sources include (`*.inc`), the Win32 resources (`JungleFlasher.res`), the two SHDocVw interop assemblies and `libusb0.def`. The IDE builds into `src\Debug`. XP VM only. |
+| `src/gen_resx.cmd` | Writes a missing form `.resx` into the project from `work\res` (`resgen`, then `tools/resx_language.py`). The 12 `.resx` in the project are its output, which compiles to the release's resources. |
 | `tools/resx_language.py` | Writes a form's `$this.Language` into its `.resx` as the release's serialized bytes, which `resgen` would write by display name and compile to other bytes (DECOMPILATION.md, phase E) |
 | `tools/cil.py` | Minimal CIL instruction decoder used by `verify_reference.py` |
 | `tools/inspect_pe.py` | PE, Rich-header, CLR and metadata summary of a mixed-mode exe |
@@ -122,21 +122,53 @@ The runner only runs job files that appear in `vm\jobs\`. Close its window to st
 mapped to a drive letter in XP (for example `Z:\GitHub\JungleFlasherDecomp`), run `runner.cmd` from
 there; it works out the workbench path from its own location.
 
-`src/`, built in the VM and checked here against the reference and the release. First `build.ps1` and
-`decompile.ps1`, then the build's inputs taken from the reference and the release (JungleFlasher's data,
-so they stay under `work/`): the byte arrays, the data globals, the public key, and the managed and Win32
-resources:
+`src/` is built in the VM and checked here against the reference and the release. The build reads
+nothing outside `src/`: the inputs taken from the reference and the release are in it (the byte arrays,
+the data globals, the forms' resources, the Win32 resources, the interop assemblies, the public key). The
+checks need `build.ps1`'s and `decompile.ps1`'s output in `work/`.
+
+The build is the VS .NET 2003 solution, `src\JungleFlasher.sln` (phase E): open it in the VM, or build it
+from here:
 
 ```powershell
-work\venv\Scripts\python.exe tools\gen_arrays.py work\ref\JungleFlasher.exe ns0.FreeKey::FreeKey_Load work\src_gen\freekey_arrays.inc --prefix blk --rename src\freekey_locals.txt
+.\vm\vm.ps1 'devenv src\JungleFlasher.sln /rebuild Debug' -TimeoutSec 1500
+```
+
+It writes `src\Debug\JungleFlasher.exe` (with its `.map` and `.pdb`) in about five minutes.
+`/build` instead of `/rebuild` recompiles only the units that changed. `match_il.py` checks the program
+function by function against the reference; `match_program.py` checks the whole program against the
+release (phase C), proven for a clean build (`/rebuild`; an incremental relink isn't proven to give the
+same layout):
+
+```powershell
+work\venv\Scripts\python.exe tools\match_il.py work\ref\JungleFlasher.exe src\Debug\JungleFlasher.exe src\pairs.txt reports\src_match.txt
 ```
 
 ```powershell
-work\venv\Scripts\python.exe tools\gen_arrays.py work\ref\JungleFlasher.exe "<Module>::smethod_85" work\src_gen\setupdi_arrays.inc --prefix blk
+work\venv\Scripts\python.exe tools\match_program.py "Y:\Xbox 360\_Utilities\X360ISO v6 No0b3rT\Jungle Flasher V0.1.96\JungleFlasher.exe" work\ref\JungleFlasher.exe src\Debug\JungleFlasher.exe src\pairs.txt reports\program_match.txt src\Debug\JungleFlasher.map
+```
+
+The build links in the project folder, where the release's `AssemblyKeyFile("..\\jf.snk")` finds
+`src\jf.snk`. Each form's `.resx` is in the project, next to its header, and compiles to the release's
+resources. The designer rewrites a `.resx` when it saves the form, with a few entries the release
+doesn't have (DECOMPILATION.md, phase E, step 4): after a designer session, check `git diff` and restore
+the `.resx` it saved with `git checkout`, unless you changed a resource on purpose. (`src\build.cmd`, the
+command-line build of phases A to C, was retired in phase E: one build to keep in step with the project.)
+
+The inputs in `src/` were made from the reference and the release with these (run them again only to
+check them; `gen_resources.py` writes the key and the resources to `work/`, which `src/` holds copies
+of, and `src\gen_resx.cmd` writes a missing `.resx` from `work\res`):
+
+```powershell
+work\venv\Scripts\python.exe tools\gen_arrays.py work\ref\JungleFlasher.exe ns0.FreeKey::FreeKey_Load src\JungleFlasher\freekey_arrays.inc --prefix blk --rename src\freekey_locals.txt
 ```
 
 ```powershell
-work\venv\Scripts\python.exe tools\gen_globals.py work\ref\JungleFlasher.exe work\il\jf.il work\src_gen\form1_data.inc '@src\form1_data.txt'
+work\venv\Scripts\python.exe tools\gen_arrays.py work\ref\JungleFlasher.exe "<Module>::smethod_85" src\JungleFlasher\setupdi_arrays.inc --prefix blk
+```
+
+```powershell
+work\venv\Scripts\python.exe tools\gen_globals.py work\ref\JungleFlasher.exe work\il\jf.il src\JungleFlasher\form1_data.inc '@src\form1_data.txt'
 ```
 
 ```powershell
@@ -144,44 +176,9 @@ work\venv\Scripts\python.exe tools\gen_resources.py "Y:\Xbox 360\_Utilities\X360
 ```
 
 (`src/form1_data.txt` lists Form1's data globals by name, `structN_k=name`, and `src/freekey_locals.txt`
-renames some of `FreeKey_Load`'s arrays; neither holds data.)
-
-```powershell
-.\vm\vm.ps1 'src\build.cmd' -TimeoutSec 900
-```
-
-The build writes `work\src\JungleFlasher.exe` (with its `.map` and `.pdb`). `match_il.py` checks it
-function by function against the reference; `match_program.py` checks the whole program against the
-release (phase C):
-
-```powershell
-work\venv\Scripts\python.exe tools\match_il.py work\ref\JungleFlasher.exe work\src\JungleFlasher.exe src\pairs.txt reports\src_match.txt
-```
-
-```powershell
-work\venv\Scripts\python.exe tools\match_program.py "Y:\Xbox 360\_Utilities\X360ISO v6 No0b3rT\Jungle Flasher V0.1.96\JungleFlasher.exe" work\ref\JungleFlasher.exe work\src\JungleFlasher.exe src\pairs.txt reports\program_match.txt work\src\JungleFlasher.map
-```
-
-A full build takes about five minutes; `.\vm\vm.ps1 'src\build.cmd FreeKey'` compiles one translation
-unit.
-
-The same program builds in VS .NET 2003 from `src\JungleFlasher.sln` (phase E): open it in the VM, or
-build it from here. Each form's `.resx` is in `src\`, next to its header, and compiles to the release's
-resources. The designer rewrites a `.resx` when it saves the form, with a few entries the release
-doesn't have (DECOMPILATION.md, phase E, step 4): after a designer session, check `git diff` and restore
-the `.resx` it saved with `git checkout`, unless you changed a resource on purpose. `src\gen_resx.cmd`
-writes a missing `.resx` again from `work\res`.
-
-```powershell
-.\vm\vm.ps1 'devenv src\JungleFlasher.sln /rebuild Debug' -TimeoutSec 1500
-```
-
-Its output is `work\vs\Debug\JungleFlasher.exe`, with its `.map`. Check it with the two commands above,
-with `work\vs\Debug` in place of `work\src`. It gets the same report as `build.cmd`'s output apart from
-the build path and time. That is proven for a clean build (Rebuild); an incremental relink isn't proven
-to give the same layout. The solution copies `work\jf.snk` to the workbench root before linking
-(git-ignored), because the IDE's linker runs in `src\`. The class headers were generated once (phase A: `gen_class.py --all`, with `designer_to_mcpp.py`'s
-`InitializeComponent`) and are edited by hand since: a stub is replaced by its method in place.
+renames some of `FreeKey_Load`'s arrays; neither holds data.) The class headers were generated once
+(phase A: `gen_class.py --all`, with `designer_to_mcpp.py`'s `InitializeComponent`) and are edited by
+hand since: a stub is replaced by its method in place.
 `reports/pilot_match.txt` is the pilot's last report, from before `pilot/` became `src/`.
 
 > **Don't run the rebuilt (or original) JungleFlasher on your main PC casually.** Depending on its saved

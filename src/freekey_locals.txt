@@ -1,4 +1,4 @@
-# FreeKey_Load's local arrays (work/src_gen/freekey_arrays.inc, tools/gen_arrays.py --rename): blk<slot>
+# FreeKey_Load's local arrays (src/JungleFlasher/freekey_arrays.inc, tools/gen_arrays.py --rename): blk<slot>
 # unless renamed here. The compiler keeps a function's locals in a 16-bucket hash table of their names
 # (the same hash as the globals', LIFO within a bucket) and gives each local's type its TypeDef the first
 # time it walks that table: these _<tag> suffixes, which mean nothing else, give the release's order of

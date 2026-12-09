@@ -348,7 +348,7 @@ namespace JungleFlasher
 
 	private: System::Void FreeKey_Load(System::Object *  sender, System::EventArgs *  e)
 			 {
-#include "../work/src_gen/freekey_arrays.inc"
+#include "freekey_arrays.inc"
 
 				 comboBox1->Items->Add(S"TSSTcorpDVD-ROM TS-H943Ams25");
 				 comboBox1->Items->Add(S"TSSTcorpDVD-ROM TS-H943Ams28");
@@ -709,7 +709,7 @@ namespace JungleFlasher
 	}
 	private: System::Void comboBox1_SelectedIndexChanged(System::Object *  sender, System::EventArgs *  e)
 			 {
-#include "../work/src_gen/freekey_arrays.inc"
+#include "freekey_arrays.inc"
 
 				 if (!groupBox1->Enabled)
 				 	this->Text = S"Set Hitachi Drive Key";

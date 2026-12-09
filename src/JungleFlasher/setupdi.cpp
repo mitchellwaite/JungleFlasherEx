@@ -616,10 +616,10 @@ int FindScsiChannels(GStruct86 *channels, int count, unsigned short max)        
 // 0xCFC) for ATA channels: three VIA SATA controllers by device ID, then any IDE controller (class 01/01),
 // whose mode the table of known controllers (vendor and device ID, mode) gives: legacy ports 0x1F0/0x170
 // for a channel in compatibility mode, else the I/O BARs. Fills channels[count...max] and returns the new
-// count. The table is generated (work/src_gen/setupdi_arrays.inc, JungleFlasher's data).
+// count. The table is generated (setupdi_arrays.inc, JungleFlasher's data).
 int FindPciAtaChannels(GStruct86* channels, int count, unsigned short max)       // smethod_85
 {
-#include "../work/src_gen/setupdi_arrays.inc"
+#include "setupdi_arrays.inc"
 	unsigned char cfg[40];
 	unsigned int reg;
 	unsigned int type;

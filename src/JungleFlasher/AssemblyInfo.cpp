@@ -5,7 +5,7 @@
 // midnight / 2>: the release's 1.0.5004.40451 is written here so that the build gives the same version.
 //
 // The author delay-signed the assembly with ..\jf.snk, which the linker reads relative to its working
-// directory: src\build.cmd links from work\src with work\jf.snk, the release's public key (README).
+// directory, the project folder: src\jf.snk, the release's public key, is in the solution folder.
 
 #using <mscorlib.dll>
 

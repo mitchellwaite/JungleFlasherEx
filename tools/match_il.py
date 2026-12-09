@@ -3,7 +3,7 @@
 
 usage: match_il.py <reference.exe> <candidate.exe> <pairs.txt> <report.txt>
 
-<candidate.exe> is built from our MC++ source with VS .NET 2003 (src\\build.cmd). <pairs.txt> says which
+<candidate.exe> is built from our MC++ source with VS .NET 2003 (src\\JungleFlasher.sln). <pairs.txt> says which
 definition of the candidate is which in the reference, one per line:
 
     <Module>::GetTime = <Module>::smethod_6

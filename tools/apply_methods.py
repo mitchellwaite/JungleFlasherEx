@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Replaces a form's stubs with written methods, in place (so the declaration order stays the reference's).
 
-usage: apply_methods.py [--replace] [--bodies] <batch.txt> [src/Form1.h]
+usage: apply_methods.py [--replace] [--bodies] <batch.txt> [src/JungleFlasher/Form1.h]
 
 The batch file has blocks `@@ method_N`, each followed by the method's full text as it goes in the class
 body (one tab of indent). Each stub is the one line `	<access>: ... method_N(...) { PilotStub(); ... }`.
@@ -22,7 +22,7 @@ replace = '--replace' in args
 bodies = '--bodies' in args
 args = [a for a in args if a not in ('--replace', '--bodies')]
 batch_path = args[0]
-hdr = args[1] if len(args) > 1 else 'src/Form1.h'
+hdr = args[1] if len(args) > 1 else 'src/JungleFlasher/Form1.h'
 text = io.open(batch_path, encoding='utf-8').read().replace('\r\n', '\n')
 blocks = re.split(r'^@@ (\S+)\n', text, flags=re.M)
 assert blocks[0].strip() == ''

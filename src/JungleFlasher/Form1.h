@@ -71,7 +71,7 @@ extern unsigned char uploadChunkAta_x[2048];    // struct120_1: the same for met
 extern HHOOK hForm1Hook_cv;                     // pGstruct14_10: the MessageBox hooks' HHOOK (Form1.cpp)
 extern HHOOK hKeyHook_g;                        // pGstruct14_9: the HHOOK of the message boxes that warn about a
                                                 // key (textBox11_TextChanged, method_26, method_119) (Form1.cpp)
-// Form1.cpp, from work/src_gen/form1_data.inc: the GDR3120L code JungleFlasher uploads to drive RAM
+// Form1.cpp, from form1_data.inc: the GDR3120L code JungleFlasher uploads to drive RAM
 extern unsigned char hitachiRead32_n[384];      // struct45_3: the flash read routine for 0032 (method_396 on)
 extern unsigned char hitachiRead36_i[384];      // struct45_1: for 0036
 extern unsigned char hitachiRead47_p[384];      // struct45_4: for 0047

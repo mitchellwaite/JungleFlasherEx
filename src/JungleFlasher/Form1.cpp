@@ -11,8 +11,8 @@ unsigned char uploadChunk_bc[2048];             // struct120_0
 unsigned char uploadChunkAta_x[2048];           // struct120_1
 
 // Form1's initialized data (the GDR3120L code blobs and RAM pokes), generated from the reference as it is
-// JungleFlasher's data: work/src_gen/form1_data.inc, git-ignored (README, "The XP VM").
-#include "../work/src_gen/form1_data.inc"
+// JungleFlasher's data: form1_data.inc (tools/gen_globals.py, src/form1_data.txt).
+#include "form1_data.inc"
 
 // method_32 and method_391 to 424 are defined here, outside the class: the release has their bodies after the
 // class's, method_32's first (between method_390's and method_391's), which is the order the compiler gives

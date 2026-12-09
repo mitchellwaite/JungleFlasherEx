@@ -1035,7 +1035,7 @@ class Program:
         rest_c = {k: v for k, v in rb.items() if not (k == (0x5D, 3077) and v == lib_o)}
         out.append('  rich header: %d entries, ours %d%s' % (
             len(ra), len(rb), '; the release\'s libusb0.lib (%d objects) is libusb-win32\'s, made by VC6\'s lib '
-            '6.00.8447, ours by lib 7.10 (src\\libusb0.def): not counted' % lib_o if lib_o and lib_o == lib_c else ''))
+            '6.00.8447, ours by lib 7.10 (src\\JungleFlasher\\libusb0.def): not counted' % lib_o if lib_o and lib_o == lib_c else ''))
         for k in sorted(set(rest_o) | set(rest_c)):
             if rest_o.get(k) != rest_c.get(k):
                 msg = 'rich header: tool %#x build %d, release %s objects, ours %s%s' % (

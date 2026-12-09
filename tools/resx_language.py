@@ -2,13 +2,13 @@
 
     resx_language.py <JungleFlasher.<form>.resources> <form>.resx
 
-resgen writes a .resx's CultureInfo entries as text ("Invariant Language (Invariant Country)"), and compiling
-that text gives a CultureInfo whose caches are empty: 376 bytes serialized. The release's $this.Language
-(every form's) is the same CultureInfo serialized with its compare, text and number info filled in, 1447 bytes:
-the author's IDE compiled the .resx in its own process, where those caches had been used. Neither resgen nor
-the IDE run from the command line (devenv /build) fills them, so src\\gen_resx.cmd writes the entry as the
-release's bytes (application/x-microsoft.net.object.binary.base64), which compile back to the same bytes.
-The designer writes it as text again when it saves the form (docs/DECOMPILATION.md, phase E).
+resgen writes a .resx's CultureInfo entries by display name ("Invariant Language (Invariant Country)"), and
+compiling that gives a new CultureInfo whose caches are empty: 376 bytes serialized. The release's
+$this.Language (every form's) is the invariant culture serialized with its compare, text and number info
+filled in, 1447 bytes: the designer writes it as "(Default)", which compiles to .NET's shared invariant
+culture, whose caches the compiling process has used. src\\gen_resx.cmd writes the entry as the release's
+bytes (application/x-microsoft.net.object.binary.base64), which compile back to the same bytes; a designer
+save turns them into "(Default)", with the same result (docs/DECOMPILATION.md, phase E).
 
 Runs in the XP VM (Python 3.4, from src\\gen_resx.cmd) and on the host.
 """

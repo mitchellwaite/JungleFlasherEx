@@ -1,5 +1,5 @@
 @echo off
-rem Writes each form's .resx next to its header (src\<form>.resx) from the release's compiled resources
+rem Writes each form's .resx next to its header (src\JungleFlasher\<form>.resx) from the release's compiled resources
 rem (work\res\JungleFlasher.<form>.resources, from tools\gen_resources.py), with .NET 1.1's resgen. Runs in the
 rem XP VM from the workbench root:
 rem   .\vm\vm.ps1 'src\gen_resx.cmd'
@@ -15,14 +15,14 @@ for %%f in (Common_Barcode DataBaseView Donate DumpFile FixSerial Form1 FreeKey 
     echo work\res\JungleFlasher.%%f.resources is missing: generate it on the host ^(README, "The XP VM"^).
     exit /b 1
   )
-  if exist src\%%f.resx (
-    echo kept src\%%f.resx
+  if exist src\JungleFlasher\%%f.resx (
+    echo kept src\JungleFlasher\%%f.resx
   ) else (
-    resgen work\res\JungleFlasher.%%f.resources src\%%f.resx >nul
+    resgen work\res\JungleFlasher.%%f.resources src\JungleFlasher\%%f.resx >nul
     if errorlevel 1 exit /b 1
-    python -S tools\resx_language.py work\res\JungleFlasher.%%f.resources src\%%f.resx
+    python -S tools\resx_language.py work\res\JungleFlasher.%%f.resources src\JungleFlasher\%%f.resx
     if errorlevel 1 exit /b 1
-    echo wrote src\%%f.resx
+    echo wrote src\JungleFlasher\%%f.resx
   )
 )
 exit /b 0

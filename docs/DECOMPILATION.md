@@ -16,13 +16,13 @@ apart from what the obfuscator, the signing key, the build paths and times and t
 every metadata table row by row, all 870 IL bodies byte for byte *with* their token numbers, the
 initialized data, the method and data addresses, vtfixups, imports, base relocations, resources and the
 assembly. Two known differences remain open (phase C below): the order of the zero-filled storage in
-`.bss` (28 globals' addresses since phase E, and `.bss` 0x40 bytes smaller than the release's, which the
-CRT's `.bss` addresses follow), and two C++ objects the release links that add nothing else (one fits the
-template's `stdafx.cpp`).
+`.bss` (28 globals' addresses since phase E, which 644 of the CRT's `.bss` addresses follow; `.bss` is the
+release's size), and two C++ objects the release links that add nothing else (one fits the template's
+`stdafx.cpp`).
 
-Phase E's VS .NET 2003 solution, `src/JungleFlasher.sln`, builds the same program in the IDE: its output
-gets the same whole-program report as `build.cmd`'s, which now compiles the units as the IDE does
-(phase E below). Every form opens and saves in its designer, and the forms in `src/` are as the
+Since phase E, `src/` is a self-contained VS .NET 2003 solution, laid out as the author's was, and
+`src/JungleFlasher.sln` is the build (phase E below): it reads nothing outside `src/`, and its output is
+the program above. Every form opens and saves in its designer, and the forms in `src/` are as the
 designer writes them, with the same program.
 
 | Type | Bodies | IL bytes | MATCH | IL matched |
@@ -99,12 +99,12 @@ stubbed, so that every later session only replaces stubs.
    `CallConvStdcall`, `T&` for `IsCXXReferenceModifier`, `T*` for a managed byref of a value type
    (`WndProc(Message*)`), and the `FullTrust` demand on `WndProc`. The headers are edited by hand since.
 3. The program's own native structs that aren't identified yet are placeholders of the right size in
-   `src/structs.h` (`GStruct3`, `GStruct4`...): replace one with its real layout when a function that
+   `src/JungleFlasher/structs.h` (`GStruct3`, `GStruct4`...): replace one with its real layout when a function that
    uses it is written (`GStruct86` already has its first fields).
 4. The byte blocks: `FreeKey::comboBox1_SelectedIndexChanged` initializes exactly `FreeKey_Load`'s 132
    arrays, so one generated include serves both; `<Module>::smethod_85` is a PCI scan around a 3,678-byte
    table of IDE controllers. Both matched, which with the designer code brings the total to 74.7%.
-5. `src\build.cmd` builds it all in the VM (or one unit: `src\build.cmd FreeKey`), and `src\pairs.txt`
+5. `src\build.cmd` built it all in the VM (retired in phase E for the solution), and `src\pairs.txt`
    pairs every class and `<Module>` by name, so that stubs keep their reference names (`smethod_N`,
    `method_N`) and a written function with a new name gets one pair line.
 
@@ -146,9 +146,9 @@ as the hooked message box or the KeyDB lookup as functions), saved with an edito
 heredoc: heredocs mangle the `\\` of C++ escapes.
 
 Native data a method reads (a key table, uploaded drive code) is generated, not typed:
-`tools\gen_globals.py` writes `work\src_gen\form1_data.inc`, which `Form1.cpp` includes (the command is in
-the README). Add the new global's `structN_k=name` to `src\form1_data.txt` (the list that command reads) and
-an `extern` to `Form1.h`.
+`tools\gen_globals.py` writes `src\JungleFlasher\form1_data.inc`, which `Form1.cpp` includes (the command is
+in the README). Add the new global's `structN_k=name` to `src\form1_data.txt` (the list that command reads)
+and an `extern` to `Form1.h`.
 
 Per function:
 
@@ -160,9 +160,10 @@ Per function:
    which is its declaration order), following the playbook below. A global function gets a readable name
    and a line in `src\pairs.txt`; a class method may keep its reference name (it then pairs by name) or
    get a new one and a pair line.
-3. Build in the VM: `.\vm\vm.ps1 'src\build.cmd' -TimeoutSec 900` (about five minutes now that `Form1` is
-   large; run it in the background and decode the next methods meanwhile); for a quick
-   compile check, `.\vm\vm.ps1 'src\build.cmd <unit>'` compiles one TU.
+3. Build in the VM: `.\vm\vm.ps1 'devenv src\JungleFlasher.sln /build Debug' -TimeoutSec 1500` (it
+   recompiles the units that changed; a full build takes about five minutes, so run it in the background
+   and decode the next methods meanwhile). `match_il.py` works on any build; for `match_program.py`,
+   use `/rebuild`, the proven case (phase E, step 3).
 4. Run `match_il.py` (README, "The XP VM"). For a difference, its diff shows both sides; the playbook
    explains most of them.
 
@@ -206,10 +207,10 @@ Explained, and not counted:
   - the AssemblyRef hashes of mscorlib and System, which hash the framework files the linker saw. The
     VM's .NET 1.1 is 1.1.4322.2407; the author had another update;
   - the libusb-win32 `libusb0.lib`, made by VC6's lib (rich header entry 0x4/8447), where ours is made
-    from `src\libusb0.def`.
+    from `src\JungleFlasher\libusb0.def`.
 
 What it took (each in the playbook below):
-- **Translation units and link order.** 25 units, in the release's link order (`build.cmd`): the runs of
+- **Translation units and link order.** 25 units, in the release's link order (the project's file order): the runs of
   methods and data by unit show the boundaries. The hook procedures are five units, `devinst.cpp` holds
   the device walk, the USB hub walk and the portio IOCTL wrappers, and `AssemblyInfo.cpp` comes first.
 - **Names in hash order.** The definition order of a unit's globals, and of the types its locals and
@@ -230,15 +231,17 @@ first is still the user's to decide). `match_program.py` reports them as known:
    other addresses, and so were 644 addresses of the CRT's own `.bss` in its code and data. Nothing reads the dead storage and
    the globals start zeroed wherever they are, so this changes no behavior. Matching it would need each
    unit's exact original declarations.
-   - Since phase E, `build.cmd` compiles each unit as the IDE does: from `src\` as `.\<unit>.cpp`, with
-     the solution's References as forced `#using`s (`/FU`). Both change the layout, and together they
+   - Since phase E, each unit is compiled as the IDE does: from the project folder as `.\<unit>.cpp`,
+     with the solution's References as forced `#using`s (`/FU`). Both change the layout, and together they
      brought it much closer: 26 zero-filled globals elsewhere, no address of the CRT's `.bss`, `.bss`
      the release's size. (The spelling alone gave 27 globals, 1064 CRT addresses and a `.bss` 0x20 bytes
      larger.) Names move it too: renaming the forms' container field from de4dot's `icontainer_0` to
      `components` put it at 28 globals and 644 CRT addresses. Writing the event hookups the designer's
      way, `(this, handler)` instead of `(this, &Form::handler)`, which gives the same IL, made `.bss`
      0x40 bytes smaller than the release's: 28 globals, 1064 CRT addresses. Both were needed for the
-     designer (phase E, step 4). `match_program.py` reports up to 28 globals and a `.bss` up to 0x40
+     designer (phase E, step 4). The self-contained layout (the sources in `src\JungleFlasher\`, the data
+     includes beside them) moved it once more, back to the release's size: 28 globals, 644 CRT
+     addresses. `match_program.py` reports up to 28 globals and a `.bss` up to 0x40
      bytes off as the known difference, and more as an issue. The CRT's addresses only follow where
      `.bss` ends, so their count isn't checked.
 2. **Two more C++ objects.** The rich header counts 43 objects compiled by `cl` 13.10.3077 in the release
@@ -249,7 +252,7 @@ first is still the user's to decide). `match_program.py` reports them as known:
      nothing else in the image.
    - The other is unidentified: some unit the author added that compiles to nothing.
    - `src/` doesn't have `stdafx.cpp`. The IDE's build of phase E's project counts 41 objects too, so the
-     IDE adds none by itself; the project, like `build.cmd`, doesn't compile the template's `stdafx.cpp`.
+     IDE adds none by itself; the project doesn't compile the template's `stdafx.cpp`.
 
 DDKs: VS .NET 2003's Platform SDK lacks `cfg.h` and `ntddscsi.h`; `src/` declares what it needs by hand
 (`cfgmgr.h`, `scsi.h`), and nothing in the image shows a difference from that.
@@ -266,23 +269,37 @@ C (the whole program matches), so it can come before phase D.
 
 1. **Freeze the baseline.** Deferred: the user chose not to tag it for now (2026-12-08). When it is
    tagged (e.g. `jf-0.1.96-matched`), that tag and its match reports are the known good state that every
-   later change is measured against; `build.cmd` stays the build that proves it.
-2. **The VS .NET 2003 solution** (done): `src/JungleFlasher.sln` and `src/JungleFlasher.vcproj`, one
-   configuration, `Debug|Win32`. It works only in the XP VM, since newer Visual Studio versions don't take
-   the old MC++ syntax. It builds what `build.cmd` builds, and `build.cmd` is its command-line equivalent:
-   - **Units:** the 25 `.cpp` files in `build.cmd`'s `UNITS` order. The IDE keeps the project's order. It
+   later change is measured against; the solution's clean build (Rebuild) proves it.
+2. **The VS .NET 2003 solution** (done): `src/JungleFlasher.sln` and `src/JungleFlasher/JungleFlasher.vcproj`,
+   one configuration, `Debug|Win32`. It works only in the XP VM, since newer Visual Studio versions don't
+   take the old MC++ syntax. It is the build: `src\build.cmd`, the command-line build of phases A to C,
+   was retired (2026-12-08) once both gave the same program from the self-contained `src/` (step 3),
+   so that there is one build to keep in step with the project. Its settings, and why:
+   - **Layout: self-contained, as the author's was** (2026-12-08, the user's goal). The release names the
+     author's folders: its PDB path is `...\Visual Studio Projects\Podges\JungleFlasher\Debug\JungleFlasher.pdb`
+     (the solution folder, with the template's output `$(SolutionDir)Debug`), and `Form1.h`'s `__FILE__` is
+     `...\podges\jungleflasher\jungleflasher\Form1.h` (the project folder under it). So `src\` is the
+     solution folder: `JungleFlasher.sln`, the key `jf.snk`, `gen_resx.cmd` and the workbench's lists
+     (`pairs.txt`, `form1_data.txt`, `freekey_locals.txt`). `src\JungleFlasher\` is the project folder:
+     the sources and `.resx`, the data the sources include (`form1_data.inc`, `freekey_arrays.inc`,
+     `setupdi_arrays.inc`), the Win32 resources `JungleFlasher.res`, the two SHDocVw interop assemblies
+     and `libusb0.def`. The build reads nothing else. It links in the project folder, where the
+     release's `AssemblyKeyFile("..\\jf.snk")` (a path relative to the linker's directory) is `src\jf.snk`,
+     the release's public key. (Until then the inputs were in `work\` and the solution copied the key to
+     the workbench root.)
+   - **Units:** the 25 `.cpp` files in the release's link order (phase C). The IDE keeps the project's order. It
      links the objects in the `.vcproj`'s order, unsorted (only Solution Explorer shows them sorted), and
      compiles them in one `cl` batch in reverse order, which changes nothing. Check the link order in the
      `.map` after adding a file in the IDE.
-   - **Compiler:** `build.cmd`'s flags: `/Od /MTd /Zi /EHsc /W3`; `WIN32;_DEBUG;_WINDOWS`, plus
-     `_MBCS` from the character set; `/AI ..\work\il` for the interop assemblies. No `/RTC`, `/Gm`, `/GS`
-     or precompiled headers. The IDE adds `/FD`, `/TP` and `/AI` for its output directory, none of which
-     changes the output.
+   - **Compiler:** the flags recovered from the release (PLAN phase 3): `/Od /MTd /Zi /EHsc /W3`; `WIN32;_DEBUG;_WINDOWS`, plus
+     `_MBCS` from the character set. `cl` runs in the project folder, where `Form1.h`'s `#using` finds the
+     interop assemblies. No `/RTC`, `/Gm`, `/GS` or precompiled headers. The IDE adds `/FD`, `/TP` and
+     `/AI` for its output directory, none of which changes the output.
    - **References:** mscorlib, System, System.Data, System.Drawing, System.Windows.Forms and System.XML,
-     and the two interop assemblies from `work\il`, in the order of `src\`'s `#using` lines. The designer
+     and the two interop assemblies in the project folder, in the order of the sources' `#using` lines. The designer
      needs them: without them it can't load `System.Windows.Forms.Form` (the user's first try, step 4).
      The IDE passes every reference to `cl` as a forced `#using` (`/FU`), and VS .NET 2003 can't keep one
-     out of the build. So `build.cmd` passes the same `/FU`s. They change one unit: `md5wrapper.cpp` has
+     out of the build (`build.cmd` passed the same `/FU`s while it was kept). They change one unit: `md5wrapper.cpp` has
      no `#using` of its own, and they give it a TypeRef to `System.Object`. With `<windows.h>` still in it
      for its `_GUID` (phase C's fit), its five fault clauses got class token 0x01000075 instead of the
      release's 0x01000074. Without `<windows.h>` it has the release's count again (playbook, "Fault
@@ -294,13 +311,13 @@ C (the whole program matches), so it can come before phase D.
      author's code did too. The IL is the same (the field is a token), and only the `.bss` layout moved.
    - **Resources:** each form's `.resx` is nested under its header and compiled by the IDE to
      `JungleFlasher.<form>.resources`, the release's name. The `.resx` files (images, icons, the web
-     browsers' saved state, the designer's settings) are in `src/`, as `src\gen_resx.cmd` writes them
+     browsers' saved state, the designer's settings) are in the project, as `src\gen_resx.cmd` writes them
      from `work\res` with .NET 1.1's `resgen`: they compile to the release's resources byte for byte. They
-     were git-ignored until the user chose to commit them, since `src/` is to be a self-contained project
-     (2026-12-08). The two interop assemblies are Embed Managed Resource
-     Files (from `work\res`). The IDE embeds those first, then the forms in project order: the release's
-     manifest order. `work\res\JungleFlasher.res` (icon, version information, manifest) is a project
-     file, which the IDE links before the objects, with no effect.
+     were git-ignored until the user chose to commit them, for a self-contained `src/` (2026-12-08).
+     The two interop assemblies are Embed Managed Resource Files.
+     The IDE embeds those first, then the forms in project order: the release's manifest order.
+     `JungleFlasher.res` (icon, version information, manifest: the release's, from `gen_resources.py`)
+     is a project file, which the IDE links before the objects, with no effect.
    - **`$this.Language`.** The release's is 1447 bytes in every form: the invariant culture, serialized
      with its compare, text and number info caches filled in. `resgen` writes it into the `.resx` by its
      display name, "Invariant Language (Invariant Country)", which converts back to a new culture object
@@ -311,20 +328,25 @@ C (the whole program matches), so it can come before phase D.
      `binary.base64`, and they compile back to the same bytes; a designer save turns them into
      `(Default)`, with the same result.
    - **Linker:** Additional Dependencies `winmm setupapi advapi32 libusb0`, then the IDE's default
-     libraries, which is `build.cmd`'s order. Also `/INCREMENTAL` (the template's; `/DEBUG` implies it in
-     `build.cmd`), `/DEBUG`, `/ASSEMBLYDEBUG`, `/SUBSYSTEM:WINDOWS`, `/FIXED:NO`, the map and the PDB.
-   - **Pre-build event:** it makes `libusb0.lib` from `src\libusb0.def` and copies `work\jf.snk` to the
-     workbench root. The IDE runs the linker in `src\`, where `AssemblyKeyFile("..\\jf.snk")` names the
-     root. `.gitignore` keeps that copy out.
-   - **Output:** `work\vs\Debug\JungleFlasher.exe`, with its `.map` and `.pdb`.
-3. **The proof** (done): `devenv src\JungleFlasher.sln /build Debug` into an empty `work\vs\Debug` (or
-   `/rebuild`).
-   `match_il.py` finds 870 of 870 bodies, 100% of the IL. `match_program.py` gives the same report as
-   for `build.cmd`'s output: identical to the release apart from the obfuscator, the signing key, build
-   paths and times and the build machine, with the two known differences. The two reports
-   (`reports/vs_program_match.txt` and `reports/program_match.txt`) differ in three lines only: the exe's
-   path, the build path (the PDB path in the CodeView record) and the build time
-   (`AssemblyVersion("1.0.*")`).
+     libraries: the release's import order (playbook, "Libraries"). Also `/INCREMENTAL` (the template's),
+     `/DEBUG`, `/ASSEMBLYDEBUG`, `/SUBSYSTEM:WINDOWS`, `/FIXED:NO`, the map and the PDB. The IDE puts the
+     `.res` before the objects, with no effect.
+   - **Pre-build event:** it makes `libusb0.lib` from `libusb0.def`.
+   - **Output:** the template's directories: `src\Debug\JungleFlasher.exe` (`$(SolutionDir)Debug`), with
+     its `.map` and `.pdb`, and the intermediate files in `src\JungleFlasher\Debug` (both git-ignored).
+     Until the layout above it was `work\vs\Debug`.
+3. **The proof** (done): `devenv src\JungleFlasher.sln /rebuild Debug` (or `/build` into an empty output
+   directory). `match_il.py` finds 870 of 870 bodies, 100% of the IL, and `match_program.py` finds the
+   program identical to the release apart from the obfuscator, the signing key, build paths and times and
+   the build machine, with the two known differences (`reports/program_match.txt`).
+   - **The self-contained `src/`** (2026-12-08, step 2's layout) was proven with `work`'s former inputs
+     (`work\src_gen`, `work\il`, `work\res`, `work\jf.snk`) moved out of reach: the solution and
+     `build.cmd`, run one last time, both built from `src/` alone, and both got that report, the two
+     differing only in the exe's path and build time. The new folders moved the `.bss` layout again,
+     within the known difference (phase C, open 1). Then `build.cmd` was retired.
+   - Before that, the solution was proven against `build.cmd`, the build of phases A to C: the two
+     reports differed in three lines only: the exe's path, the build path (the PDB path in the CodeView
+     record) and the build time (`AssemblyVersion("1.0.*")`).
    The two maps put every symbol at the same address, except the end of `.rdata` after the CodeView
    record, which the longer path moves. Besides step 2's choices (the References and `md5wrapper.cpp`,
    `$this.Language`), it took and found:
@@ -333,8 +355,8 @@ C (the whole program matches), so it can come before phase D.
      each way showed why. Only how the source's path is spelled on `cl`'s command line matters: from
      `src\` as `.\Form1.cpp` (the IDE) against from the root as `src\Form1.cpp` (phase C's `build.cmd`).
      `/FD`, `/TP`, the PDB's name, the extra `/AI` and the compile order change nothing. So `build.cmd`
-     now compiles in `src\` as `.\<unit>.cpp`, with the References' `/FU`s. The `.bss` known difference
-     shrank with them (phase C, open 1).
+     compiled in `src\` as `.\<unit>.cpp` from then on, with the References' `/FU`s. The `.bss` known
+     difference shrank with them (phase C, open 1).
    - **`match_program.py` and a longer build path.** The end of `.rdata` moves by one amount up to a
      padded cut and by another after it. With `build.cmd`'s path the release pads more; with the IDE's
      longer `work\vs\Debug` ours does. The comparator now takes both.
@@ -394,8 +416,8 @@ C (the whole program matches), so it can come before phase D.
      after a designer session, `git diff` shows what it did to the `.resx`; restore the ones it saved
      with `git checkout`, unless the session changed a resource on purpose. Here they were written again
      with `src\gen_resx.cmd`, and the IDE build matched again.
-   - **Two side effects in the VM.** The designer copies the two interop assemblies to `src\temp`
-     (git-ignored). And after VS closes, VMware's shared folder can keep the files VS had open locked
+   - **Two side effects in the VM.** The designer copies the two interop assemblies to the project's
+     `temp` folder (git-ignored). And after VS closes, VMware's shared folder can keep the files VS had open locked
      against writes from the host (`vmware-vmx.exe` holds them): edit them from the guest
      (`.\vm\vm.ps1`) or restart the guest.
 5. **Modify on a branch** (the user's): against the baseline build, `match_il.py` lists exactly which
@@ -411,12 +433,13 @@ Everything here was found while matching the pilot (details in ANALYSIS §8).
 
 **Build.** `cl` 13.10.3077, `/clr /Od /MTd /Zi /EHsc /D WIN32 /D _DEBUG /D _WINDOWS /D _MBCS`; link
 `/DEBUG /ASSEMBLYDEBUG /SUBSYSTEM:WINDOWS /FIXED:NO`, the libraries on the link line (see "Libraries"),
-the release's resources (`gen_resources.py`), delay-signed with its public key (`work/jf.snk`), and
+the release's resources (`gen_resources.py`), delay-signed with its public key (`src/jf.snk`), and
 `AssemblyVersion("1.0.*")`. Source files in the ANSI code page (Windows-1252):
 the compiler converts `S"..."` literals to UTF-16 from it, so UTF-8 source turns "Pógó" into "PÃ³gÃ³".
-`src\build.cmd` sets the include path as the IDE has it (`$(VCInstallDir)include`, so `...\Vc7\include`),
-not as vsvars32.bat spells it (`...\VC7\INCLUDE`): the debug STL's `__FILE__` string for `xdebug` is a
-native global, and its text carries the spelling.
+The include path is the IDE's (`$(VCInstallDir)include`, so `...\Vc7\include`), not as vsvars32.bat
+spells it (`...\VC7\INCLUDE`): the debug STL's `__FILE__` string for `xdebug` is a native global, and its
+text carries the spelling (a command-line build has to set `INCLUDE` the IDE's way). `/FIXED:NO`:
+JungleFlasher keeps its base relocations (file characteristics 0x10E, a `.reloc` section).
 
 **Local variable slots.** Locals are numbered by how often the function refers to them, most first (so the
 busiest get the one-byte `ldloc.0`–`3`), ties in reverse order of first reference. A struct or array
@@ -507,7 +530,7 @@ units whose fault clauses the linker kept show this. Compare a `.obj`'s TypeRefs
 **Native types.** Byte-packed structs (libusb's, SetupAPI's on x86) show as `unaligned. 1` on every access.
 A pointer to an incomplete type is a TypeRef with no resolution scope in signatures (`valuetype
 [*]usb_dev_handle*`); the release has `void**` in libusb's, so JungleFlasher's `usb.h` made
-`usb_dev_handle` a `void*` (`src/usb.h`). A native struct's field names,
+`usb_dev_handle` a `void*` (`src/JungleFlasher/usb.h`). A native struct's field names,
 unions and array sizes don't reach the IL, only the offsets do: `GStruct90`'s serial block at +0x7EC is
 0x100 bytes, declared as a union with `serialInquiry` at +0x86C. A native array local is its
 own value type (`$ArrayType$...`, the reference's `StructN`); a partial initializer `= {0}` gives one store
@@ -528,7 +551,7 @@ without an `add`).
 one is `channels[comboBox1->SelectedIndex]`), `struct123_0` is `slotPointers` (`GStruct90*[3]`, malloc'd
 2,392-byte firmware slot records: type at +0, key at +0x118, image pointer at +0x954; `struct121_0` is an
 array of them), `struct122_0` is `usbDeviceList`, `gstruct10_0` is `usbState` (the X360USB PRO's libusb
-handles). `src/drive.h` declares the global functions the forms call; `structs.h` the shared structs.
+handles). `src/JungleFlasher/drive.h` declares the global functions the forms call; `structs.h` the shared structs.
 Library code is worth recognizing before writing it: the AES is `rijndael-alg-fst.c` verbatim (its
 tables are the standard ones; the matcher compares their data with the reference's).
 
@@ -573,7 +596,7 @@ the copy from the first `.obj` on the link line: `Form1`'s for `FreeKey`, `KeyCR
 
 **Translation units and link order.** The linker merges every table first-seen, `.obj` by `.obj` in link
 order. So the release's methods and data fall into runs, one per unit, and the runs give the units and
-their order: 25 units, `build.cmd`'s `UNITS`. A run of IL bodies followed by the same number of native
+their order: 25 units, the project's file order. A run of IL bodies followed by the same number of native
 thunks is one unit: `devinst.cpp` is the device walk, the USB hub walk and the portio IOCTL wrappers
 together (24 and 24). The forms are in alphabetical order, with the native units between them.
 
@@ -629,10 +652,12 @@ than from the root as `src\Form1.cpp`, with the same flags. The compile order, `
 and an extra `/AI` change nothing (experiments in `work/bx`, `work/tpl/bssexp.cmd`). The IDE spells
 sources the first way. Forced usings (`/FU`, from the project's References) move the layout too, and
 with both the IDE's spelling and the References' `/FU` only 26 globals were out of place (phase C, open
-1). `build.cmd` compiles the IDE's way since phase E. Names move it as well: renaming a field of five
+1). The build is the IDE's since phase E. Names move it as well: renaming a field of five
 forms (`icontainer_0` to `components`) put two more globals and 644 CRT addresses out of place, with no
 other change. So does the source's form where the IL is the same: delegates written `(this, handler)`
-instead of `(this, &Form::handler)` made `.bss` 0x40 bytes smaller. So the names that aren't the author's may be what is left: de4dot's names for members
+instead of `(this, &Form::handler)` made `.bss` 0x40 bytes smaller, and moving the sources to
+`src\JungleFlasher\` (with the data includes beside them) moved it again, back to the release's size. So
+the names that aren't the author's may be what is left: de4dot's names for members
 the release had obfuscated (`Form1`'s `string_22`, `menuItem_5` and so on; the `.resx` keeps the
 author's names for the forms' components, e.g. `menuItem5.Modifiers`), and our names for units (the
 hooks, `setupdi`, `devinst`, `crypto`, `portio`).
