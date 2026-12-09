@@ -26,12 +26,18 @@ compiled IL is identical to the release's, function by function.
   `icontainer_0`), and `InitializeComponent`'s event hookups are written `(this, handler)` (was
   `(this, &Form::handler)`). The IL is the same. The `.bss` known difference is now 28 globals and a
   `.bss` 0x40 bytes smaller than the release's. It moves with names and source details, a lead for the
-  deferred research. The forms' `.resx` come from `src\gen_resx.cmd` (git-ignored). Step 4: every form
-  opens and saves in the designer, and `src/`'s forms are now as the designer saved them, building the
-  same program (Form1's browser fields got the author's names, `axWebBrowser1`/`2`, for their resource
-  names). The `.resx` it writes rename de4dot-named components' design-time entries: regenerate them after
-  a designer session. No tag: the user deferred it. The `.bss` research is deferred too.
-- **Next, the user's call:** modify on a branch (phase E step 5), phase D, or the `.bss` research.
+  deferred research. Step 4: every form opens and saves in the designer, and `src/`'s forms are now as
+  the designer saved them, building the same program (Form1's browser fields got the author's names,
+  `axWebBrowser1`/`2`, for their resource names). The forms' `.resx` are committed in `src/` as
+  `src\gen_resx.cmd` writes them (they compile to the release's resources); the designer's saves rename
+  de4dot-named components' design-time entries, so restore them with git after a designer session. No
+  tag: the user deferred it. The `.bss` research is deferred too.
+- **The user's goal (2026-12-08): `src/` is to be a fully self-contained project.** It still needs from
+  `work/`: `work/src_gen`'s three `.inc` files (the byte arrays and data tables), `work/il`'s two SHDocVw
+  interop assemblies, `work/res` (`JungleFlasher.res`, the interop assemblies as embedded resources, and
+  the `.resources` that `build.cmd` links), and the key `work/jf.snk`.
+- **Next, the user's call:** make `src/` self-contained, modify on a branch (phase E step 5), phase D,
+  or the `.bss` research.
 - Keep this section current when a phase ends.
 
 ## Starting a session

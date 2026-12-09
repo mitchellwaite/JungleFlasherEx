@@ -75,7 +75,7 @@ boundary.
 | `tools/gen_globals.py` | Writes C++ definitions of the reference's native data globals (key tables, uploaded drive code) with their initial bytes, under `work/src_gen` |
 | `src/` | JungleFlasher as MC++ for VS .NET 2003: one translation unit per group of global functions and per form (the forms' classes in their headers, as the designer lays them out), `build.cmd` (runs in the XP VM) and `pairs.txt` (the anchors for `match_il.py`). Was `pilot/` until phase A. |
 | `src/JungleFlasher.sln`, `src/JungleFlasher.vcproj` | The VS .NET 2003 solution (phase E): builds the same program as `build.cmd` in the IDE, into `work\vs\Debug`. XP VM only. |
-| `src/gen_resx.cmd` | Writes each form's `.resx` next to its header from `work\res` (`resgen`, then `tools/resx_language.py`), for the solution and the designer. Git-ignored, as they are JungleFlasher's data. |
+| `src/gen_resx.cmd` | Writes a missing form `.resx` next to its header from `work\res` (`resgen`, then `tools/resx_language.py`). The 12 `.resx` in `src/` are its output, which compiles to the release's resources. |
 | `tools/resx_language.py` | Writes a form's `$this.Language` into its `.resx` as the release's serialized bytes, which `resgen` would write by display name and compile to other bytes (DECOMPILATION.md, phase E) |
 | `tools/cil.py` | Minimal CIL instruction decoder used by `verify_reference.py` |
 | `tools/inspect_pe.py` | PE, Rich-header, CLR and metadata summary of a mixed-mode exe |
@@ -166,14 +166,11 @@ A full build takes about five minutes; `.\vm\vm.ps1 'src\build.cmd FreeKey'` com
 unit.
 
 The same program builds in VS .NET 2003 from `src\JungleFlasher.sln` (phase E): open it in the VM, or
-build it from here. It needs each form's `.resx` next to its header, written once from `work\res` (an
-existing one is kept). The designer rewrites a `.resx` when it saves the form, with a few entries the
-release doesn't have (DECOMPILATION.md, phase E, step 4): after a designer session, delete the `.resx` it
-saved and rerun this, unless you changed a resource on purpose.
-
-```powershell
-.\vm\vm.ps1 'src\gen_resx.cmd'
-```
+build it from here. Each form's `.resx` is in `src\`, next to its header, and compiles to the release's
+resources. The designer rewrites a `.resx` when it saves the form, with a few entries the release
+doesn't have (DECOMPILATION.md, phase E, step 4): after a designer session, check `git diff` and restore
+the `.resx` it saved with `git checkout`, unless you changed a resource on purpose. `src\gen_resx.cmd`
+writes a missing `.resx` again from `work\res`.
 
 ```powershell
 .\vm\vm.ps1 'devenv src\JungleFlasher.sln /rebuild Debug' -TimeoutSec 1500

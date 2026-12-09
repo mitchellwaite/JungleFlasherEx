@@ -293,9 +293,11 @@ C (the whole program matches), so it can come before phase D.
      never assigned" (step 4). The template's `Dispose` and `InitializeComponent` use `components`, so the
      author's code did too. The IL is the same (the field is a token), and only the `.bss` layout moved.
    - **Resources:** each form's `.resx` is nested under its header and compiled by the IDE to
-     `JungleFlasher.<form>.resources`, the release's name. The `.resx` files are JungleFlasher's data
-     (images, the portio drivers). `src\gen_resx.cmd` writes them from `work\res` with .NET 1.1's
-     `resgen`, and `.gitignore` keeps them out. The two interop assemblies are Embed Managed Resource
+     `JungleFlasher.<form>.resources`, the release's name. The `.resx` files (images, icons, the web
+     browsers' saved state, the designer's settings) are in `src/`, as `src\gen_resx.cmd` writes them
+     from `work\res` with .NET 1.1's `resgen`: they compile to the release's resources byte for byte. They
+     were git-ignored until the user chose to commit them, since `src/` is to be a self-contained project
+     (2026-12-08). The two interop assemblies are Embed Managed Resource
      Files (from `work\res`). The IDE embeds those first, then the forms in project order: the release's
      manifest order. `work\res\JungleFlasher.res` (icon, version information, manifest) is a project
      file, which the IDE links before the objects, with no effect.
@@ -388,10 +390,10 @@ C (the whole program matches), so it can come before phase D.
        padding where the release has zeros. The pixels are the same.
 
      The rest compiles to the release's bytes: it reorders the entries (the resource writer sorts them
-     by name hash), drops the byte order mark and writes `$this.Language` as `(Default)` (step 2). The
-     `.resx` are generated and not in git, so after a designer session, delete the ones it saved and
-     rerun `src\gen_resx.cmd`, unless the session changed a resource on purpose. That's what was done
-     here: the IDE build then matches again.
+     by name hash), drops the byte order mark and writes `$this.Language` as `(Default)` (step 2). So
+     after a designer session, `git diff` shows what it did to the `.resx`; restore the ones it saved
+     with `git checkout`, unless the session changed a resource on purpose. Here they were written again
+     with `src\gen_resx.cmd`, and the IDE build matched again.
    - **Two side effects in the VM.** The designer copies the two interop assemblies to `src\temp`
      (git-ignored). And after VS closes, VMware's shared folder can keep the files VS had open locked
      against writes from the host (`vmware-vmx.exe` holds them): edit them from the guest
