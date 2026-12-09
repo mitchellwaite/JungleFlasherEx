@@ -56,9 +56,9 @@ native structs (libusb, SetupAPI), native callbacks (`__unep`), byte-store block
 `switch`, native string literals and data tables, GUID globals, a 2-D managed array, a `__gc` class with a
 destructor, a static constructor, and the fields of every class with their exact types and access.
 
-Next, the user's call: readable names for parameters, locals and struct members, modify on a branch
-(phase E, step 5), phase D, or the deferred `.bss` research, for which phase E found leads (the playbook,
-".bss"). The baseline tag is deferred too.
+Next, the user's call: modify on a branch (phase E, step 5), phase D, or closing the `.bss` known
+difference, now that its mechanism is known (2026-12-09: phase C, open 1, and the playbook, ".bss"; the
+compiler's name hash is `tools/c1hash.py`). The baseline tag is deferred too.
 
 ## Definition of done
 
@@ -252,6 +252,31 @@ first is still the user's to decide). `match_program.py` reports them as known:
      smaller again: 28 globals, 1064 CRT addresses. `match_program.py` reports up to 28 globals and a `.bss` up to 0x40
      bytes off as the known difference, and more as an issue. The CRT's addresses only follow where
      `.bss` ends, so their count isn't checked.
+   - **The mechanism (2026-12-09, the playbook, ".bss").** A unit's zero-filled globals and its locals'
+     dead storage are laid out in one walk of 1,024 buckets: the globals by their names' hash (now
+     computed, `tools/c1hash.py`), the dead storage at buckets that follow the compiler's symbol sequence
+     and memory, which every declaration before the function (headers included) and the length of the
+     build path move. So every unit's layout differs: our build path is 47 characters, the author's 110.
+     The release names it: `Form1.h`'s `assert` carries `c:\documents and settings\administrator\my
+     documents\visual studio projects\podges\jungleflasher\jungleflasher\Form1.h`, and the PDB path is the
+     solution folder's `Debug`. Built from a folder of those lengths, the layout still isn't the release's:
+     the five hook units' release offsets fit no single size of ata's `.bss` whatever their globals' names.
+     With the template's `stdafx.h` (`WIN32_LEAN_AND_MEAN` and four CRT headers) first they fit one,
+     0x1d8, but that is near chance (each unit reaches about 10 of the 15 offsets), and ata then can't put
+     `usbState` at the release's 0x4 under any name. Our headers (`structs.h`,
+     `usb.h` and the like are ours) declare other things than the author's did. The template's `stdafx.h`
+     first in every unit is refuted: `devinst.cpp` and `setupdi.cpp` then lack `<winioctl.h>` and the
+     GUIDs, and in the other 23 the CRT headers' types (`_Ctypevec`) move the TypeDef, TypeRef and
+     ClassLayout tables (all 870 bodies still match function by function).
+   - **Where the size differs.** The CRT's `.bss` starts 0x14 bytes later in the release than in ours (its
+     addresses there are ours + 0x14, then + 0x10 from `tidtable.obj` on, the first 8-aligned one), and the
+     release's `.bss` ends 0x10 bytes later again. So the program's own units take 0x14 bytes more: the
+     padding between items in another order is enough for that, and it needs no other object.
+   - **Closing it** would be a fit, not a recovery: build from a folder of the author's path lengths (or his
+     path), then per unit shift the symbol sequence (a `typedef` before the code shifts it by one and adds
+     nothing to the metadata) and give the 28 globals names in the right buckets (`c1hash.py --tag`), keeping
+     the Field order. The experiments and their tools are in `work/bss2` (`unit.cmd` compiles one unit the
+     IDE's way, `variants.cmd` every variant folder).
 2. **Two more C++ objects.** The rich header counts 43 objects compiled by `cl` 13.10.3077 in the release
    and 41 in ours: two units that add nothing else to the image.
    - One fits the VS .NET 2003 Windows Forms template's `stdafx.cpp`. The template (`Vc7\VCWizards\mc++winapp`)
@@ -261,6 +286,13 @@ first is still the user's to decide). `match_program.py` reports them as known:
    - The other is unidentified: some unit the author added that compiles to nothing.
    - `src/` doesn't have `stdafx.cpp`. The IDE's build of phase E's project counts 41 objects too, so the
      IDE adds none by itself; the project doesn't compile the template's `stdafx.cpp`.
+   - The wizards fit it (2026-12-09): the Windows Forms project wizard (`mc++winapp`) creates `stdafx.cpp`
+     and `stdafx.h` but sets no precompiled header for a managed project (`AddDefaultManagedConfigs` in
+     `common.js`), so `stdafx.cpp` is an ordinary unit that adds nothing; and the "Windows Form (.NET)"
+     item (`addmc++winform`) writes `#include "stdafx.h"` first in every new form's `.cpp` when the project
+     has one. The CRT objects can't be the other two: both builds link the same libraries for the same
+     symbols, and a library member pulled in adds its code (a Debug link keeps every COMDAT). So the
+     second is an empty unit too, unidentified; nothing in the image names it.
 
 DDKs: VS .NET 2003's Platform SDK lacks `cfg.h` and `ntddscsi.h`; `src/` declares what it needs by hand
 (`cfgmgr.h`, `scsi.h`), and nothing in the image shows a difference from that.
@@ -714,9 +746,11 @@ last declared first within a bucket. At the end of the unit it walks the referen
 functions the same way, each giving the types of its signature their TypeDefs (an array type before its
 element type). A function's locals are in a 16-bucket table (the same hash's bucket & 15, ascending, last
 declared first within a bucket), and each local's type gets its TypeDef when the walk first meets it.
-- The hash function isn't known, but a name's bucket can be measured. Compile a pool: one anchor name of
-  known bucket per bucket, then the new names as `int` globals that one function uses. A new name's
-  Field row then lands just before the next anchor's (the pool scripts in `work/exp`).
+- The hash is the front end's identifier hash (`c1xx.dll`, found 2026-12-09), and `tools/c1hash.py`
+  computes a name's bucket (`c1hash.py <name>`) and the suffixes that put a name in a range of buckets
+  (`c1hash.py --tag <name> <lo> <hi>`). It reproduces all 23,136 buckets measured before it was known,
+  with a pool: one anchor name of known bucket per bucket, then the new names as `int` globals that one
+  function uses, a new name's Field row landing just before the next anchor's (`work/exp`).
 - A name that has to move gets a `_<tag>` suffix that puts it in the right bucket. The tags mean nothing
   else.
 - Examples: `tools/form1_data.txt` names `Form1`'s data globals this way. `tools/freekey_locals.txt` renames
@@ -753,6 +787,23 @@ it. The order isn't the names' hash order. The experiments (`work/exp/e1.cpp` to
 So the order comes from the compiler's internal counters. Neither `$T<n>` nor `$S<n>` names hashed like
 the globals fit, so the key is still unknown, and every unit's layout differs from the release's.
 Matching it would need each unit's exact original declarations, headers included (phase C, open 1).
+
+What the 2026-12-09 experiments showed (`work/bss2`), with the hash known (`tools/c1hash.py`):
+- The `.bss` is one walk of a 1,024-bucket table in ascending bucket order, as `.data` is: the globals sit
+  in their names' buckets, the dead storage of locals at fixed buckets between them, and the `$T`
+  temporaries after the walk, in number order. Sweeping a global's name over 64 buckets moves it
+  monotonically through the dead storage; a global's offset is the size of the dead storage in lower
+  buckets.
+- The dead storage's buckets don't depend on the locals' names (renamed up to 8 characters longer), the
+  parameters', the function's, comments, an added environment variable or the `/Fo` and `/Fd` paths. They move
+  with each declaration before the function (an `extern`, a `typedef` or a `struct`, which also count up
+  `$T`; one after it doesn't) and with the length of the project folder's path, in steps of 2 to 4
+  characters; two paths of the same length give the same layout. A few names change `$T` by one and move
+  it too. None of the generated names tried (`$S<n>`, `$T<n>` and 30 other prefixes, with the compiler's
+  hash) fits the dead storage's buckets.
+- So the layout is a fingerprint of everything the compiler read before each function and of the build
+  path's length, and the author's path is in the release (phase C, open 1): it can be fitted, but not
+  recovered.
 
 A lead from phase E, not followed up: the layout also depends on how the source's path is spelled on
 `cl`'s command line. `Form1.cpp` compiled from `src\` as `.\Form1.cpp` gives a `.bss` 0x14 bytes larger

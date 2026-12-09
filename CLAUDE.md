@@ -54,8 +54,16 @@ compiled IL is identical to the release's, function by function.
   metadata are unchanged, and only the `.bss` known difference moved. The 41 locals left as `result`,
   `text` and the like keep them on purpose. Codes, statuses, opcodes and masks are written in hex (719
   literals), and counts and lengths in decimal. The IL is unchanged; write new code the same way.
+- **Done: the known differences investigated** (2026-12-09, the user's request; DECOMPILATION.md phase
+  C, open 1 and 2, and the playbook, ".bss"). The compiler's identifier hash is recovered from `c1xx.dll`
+  with IDA (`tools/c1hash.py`: any name's bucket offline, exact on all 23,136 measured ones). `.bss` is a
+  1,024-bucket walk: globals by name hash, the locals' dead storage at buckets set by the symbol sequence
+  (every declaration before, headers included) and the build path's length. The author's path is known
+  (110 characters, ours 47), but our headers aren't the author's, so it can be fitted, not recovered. The
+  rich header's two objects: one fits the wizard's `stdafx.cpp` (no precompiled header in a managed
+  project), the other is an empty unit nothing identifies. Experiments in `work/bss2`.
 - **Next, the user's call:** check the renamed forms in the designer; modify on a branch (phase E step
-  5), phase D, or the `.bss` research.
+  5), phase D, or fitting `.bss` (build path length, per-unit `typedef`s, global names by bucket).
 - Keep this section current when a phase ends.
 
 ## Starting a session
