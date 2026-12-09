@@ -12,26 +12,26 @@ unsigned short ReadReg16(unsigned short reg);                                  /
 void WriteReg8(unsigned short reg, unsigned char value);                       // smethod_2
 void WriteReg16(unsigned short reg, unsigned short value);                     // smethod_3
 int GetTime();                                                                 // smethod_6
-int PioDataIn(void *buf, unsigned int *done, unsigned int total, unsigned int len, GStruct3 *ctx);   // smethod_9
-int AtaNonData(unsigned char cmd, unsigned char dev, GStruct4 *in, GStruct4 *out, unsigned char ready,
-	unsigned char unused, GStruct3 *ctx);                                      // smethod_11
-int AtaDataIn(unsigned char cmd, unsigned char dev, GStruct4 *in, GStruct4 *out, unsigned char ready, void *buf,
-	unsigned int *done, unsigned int total, unsigned int len, unsigned char unused, GStruct3 *ctx);   // smethod_12
+int PioDataIn(void *buf, unsigned int *done, unsigned int total, unsigned int len, AtaContext *ctx); // smethod_9
+int AtaNonData(unsigned char cmd, unsigned char dev, AtaTaskFile *in, AtaTaskFile *out, unsigned char ready,
+	unsigned char unused, AtaContext *ctx);                                    // smethod_11
+int AtaDataIn(unsigned char cmd, unsigned char dev, AtaTaskFile *in, AtaTaskFile *out, unsigned char ready, void *buf,
+	unsigned int *done, unsigned int total, unsigned int len, unsigned char unused, AtaContext *ctx); // smethod_12
 int AtapiNonData(unsigned char *cdb, unsigned int cdbLen, unsigned char dev, unsigned char unused,
-	GStruct3 *ctx);                                                            // smethod_15
+	AtaContext *ctx);                                                          // smethod_15
 int AtapiDataIn(unsigned char *cdb, unsigned int cdbLen, unsigned char dev, unsigned short byteCount, void *buf,
-	unsigned int *done, unsigned int total, unsigned char unused, GStruct3 *ctx);   // smethod_16
+	unsigned int *done, unsigned int total, unsigned char unused, AtaContext *ctx); // smethod_16
 int AtapiDataOut(unsigned char *cdb, unsigned int cdbLen, unsigned char dev, unsigned short byteCount, void *buf,
-	unsigned int *done, unsigned int total, unsigned char unused, GStruct3 *ctx);   // smethod_17
-void InitAtaContext(GStruct3 *ctx, unsigned short base, unsigned short control, unsigned char mode,
+	unsigned int *done, unsigned int total, unsigned char unused, AtaContext *ctx); // smethod_17
+void InitAtaContext(AtaContext *ctx, unsigned short base, unsigned short control, unsigned char mode,
 	unsigned int timeout);                                                     // smethod_21
 
 // setupdi.cpp
-int FindPciAtaChannels(GStruct86* channels, int count, unsigned short max);   // smethod_85
-int FindPciSataChannels(GStruct86* channels, int count, unsigned short max);  // smethod_86
+int FindPciAtaChannels(AtaChannelInfo* channels, int count, unsigned short max); // smethod_85
+int FindPciSataChannels(AtaChannelInfo* channels, int count, unsigned short max); // smethod_86
 
 // devinst.cpp
-int FindCommPorts(GStruct99 *ports, int count, unsigned short max);            // smethod_118
+int FindCommPorts(CommPortInfo *ports, int count, unsigned short max);         // smethod_118
 int ReenumerateDevices();                                                      // smethod_121
 int RemoveDriveByLetter(unsigned char *letter);                                // smethod_122
 int DisableDriveByLetter(unsigned char *letter);                               // smethod_124
@@ -41,7 +41,7 @@ int EnableCdromDevices();                                                      /
 int EnumerateUsbDevices();                                                     // smethod_131
 
 // portio.cpp, and devinst.cpp's portio IOCTLs (PortioWrite54 to PortioQuery98)
-extern GStruct101 portDriver;                                                  // gstruct101_0
+extern PortioDriver portDriver;                                                // gstruct101_0
 int PortioWrite54(HANDLE h, int value);                                        // smethod_135
 int PortioWrite5C(HANDLE h, unsigned char value);                              // smethod_137
 int PortioWrite0C(HANDLE h, unsigned char value);                              // smethod_138

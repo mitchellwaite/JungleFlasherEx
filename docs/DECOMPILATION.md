@@ -25,6 +25,12 @@ Since phase E, `src/` is a self-contained VS .NET 2003 solution, laid out as the
 the program above. Every form opens and saves in its designer, and the forms in `src/` are as the
 designer writes them, with the same program.
 
+Since 2026-12-09 the class members, designer components and types have readable names ("Readable names",
+after phase E). The table below is the matched program before them; with them, 858 bodies are identical
+and the forms' 12 `InitializeComponent` differ only in their components' names (their `Name` and
+resource-name strings), and the whole program is the release's apart from the two known differences and
+those names in the forms' resources.
+
 | Type | Bodies | IL bytes | MATCH | IL matched |
 | --- | ---: | ---: | ---: | ---: |
 | `FreeKey` | 26 | 910,019 | 26 | 100% |
@@ -50,8 +56,9 @@ native structs (libusb, SetupAPI), native callbacks (`__unep`), byte-store block
 `switch`, native string literals and data tables, GUID globals, a 2-D managed array, a `__gc` class with a
 destructor, a static constructor, and the fields of every class with their exact types and access.
 
-Next, the user's call: modify on a branch (phase E, step 5), phase D, or the deferred `.bss` research,
-for which phase E found leads (the playbook, ".bss"). The baseline tag is deferred too.
+Next, the user's call: readable names for parameters, locals and struct members, modify on a branch
+(phase E, step 5), phase D, or the deferred `.bss` research, for which phase E found leads (the playbook,
+".bss"). The baseline tag is deferred too.
 
 ## Definition of done
 
@@ -147,7 +154,7 @@ heredoc: heredocs mangle the `\\` of C++ escapes.
 
 Native data a method reads (a key table, uploaded drive code) is generated, not typed:
 `tools\gen_globals.py` writes `src\JungleFlasher\form1_data.inc`, which `Form1.cpp` includes (the command is
-in the README). Add the new global's `structN_k=name` to `tools\form1_data.txt` (the list that command reads)
+in WORKBENCH.md). Add the new global's `structN_k=name` to `tools\form1_data.txt` (the list that command reads)
 and an `extern` to `Form1.h`.
 
 Per function:
@@ -164,7 +171,7 @@ Per function:
    recompiles the units that changed; a full build takes about five minutes, so run it in the background
    and decode the next methods meanwhile). `match_il.py` works on any build; for `match_program.py`,
    use `/rebuild`, the proven case (phase E, step 3).
-4. Run `match_il.py` (README, "The XP VM"). For a difference, its diff shows both sides; the playbook
+4. Run `match_il.py` (WORKBENCH.md, "The XP VM"). For a difference, its diff shows both sides; the playbook
    explains most of them.
 
 A useful tool to write early in phase B: a draft generator that extends `designer_to_mcpp.py`'s expression
@@ -174,7 +181,7 @@ the matcher decides.
 
 ### Phase C: the whole program (done 2026-12-08, with two known differences)
 
-The build is the release as a whole program, by `tools/match_program.py` (README: the command, and
+The build is the release as a whole program, by `tools/match_program.py` (WORKBENCH.md: the command, and
 `MATCH_PROGRAM_DUMP=<dir>` for both sides' rows, the pairings, differing bodies and unexplained bytes). It
 compares the release itself, not the reference, wherever the reference's writer may have changed bytes:
 - the definition tables (TypeDef, MethodDef, Field): reference row k against ours, all in place;
@@ -399,7 +406,8 @@ C (the whole program matches), so it can come before phase D.
        makes from the field's. With de4dot's `axWebBrowser_0` it wrote `"axWebBrowser_0.OcxState"`,
        another string and another resource name. The fields are now the author's `axWebBrowser1` and
        `axWebBrowser2` (the release's resource names show which is which), so a save keeps the names.
-       The IL is the same; the event handlers keep de4dot's names.
+       The IL is the same; the event handlers keep de4dot's names. (Since renamed with the rest,
+       `bannerWebBrowser` and `ircWebBrowser`, their resources with them: "Readable names" below.)
      - `Welcome`'s `groupBox1` came back at `Point(3, 2)` instead of the release's `Point(3, -2)`
        (moved by the designer or by hand; not known).
    - **The `.resx` the designer writes** differ from the release's resources in two ways that matter,
@@ -408,7 +416,8 @@ C (the whole program matches), so it can come before phase D.
        have de4dot's names to those names: `toolTip1` to `toolTip_0` in `Common_Barcode`, `FixSerial`
        and `FreeKey`, and 20 components in `DataBaseView` and 61 in `Form1`. The release's resources
        have as many author's names without a field, but only single ones pair with a field for sure
-       (Form1's 53 menu items don't).
+       (Form1's 53 menu items don't). Since the readable names, the entries and fields have the same
+       names, so this no longer happens.
      - It re-encodes `FixSerial`'s `pictureBox2.Image`, a bitmap, with `0xAA` in the 84 bytes of row
        padding where the release has zeros. The pixels are the same.
 
@@ -423,10 +432,87 @@ C (the whole program matches), so it can come before phase D.
      (`.\vm\vm.ps1`) or restart the guest.
 5. **Modify on a branch** (the user's): against the baseline build, `match_il.py` lists exactly which
    methods a change touched, which makes each modification easy to review. Test the modified program
-   only in a VM or on a spare PC (README).
+   only in a VM or on a spare PC (WORKBENCH.md).
 
 If phase D is done by then, its C++/CLI port is the other starting point (a modern Visual Studio
 project, proven by the differential tests). The same steps apply to it: tag, build, prove, then branch.
+
+### Readable names (2026-12-09, the user's request)
+
+de4dot's names (`method_N`, `string_N`, `bool_N`, `pByte_N`, `menuItem_N`, `GStructN`, `Class0`) and the
+designer's defaults (`label12`, `button3`, `textBox6`) said nothing about the code, so the class members,
+the designer components and the types got readable names, each from reading the code that defines and
+uses it:
+
+- 1,253 names in `tools\renames.tsv` (kind, class, old name, new name, what it is): 455 methods, 106
+  fields, 486 designer components (controls, menu items, context menus, tool tips, data columns, the
+  container, which is `components` as in the designer's template), 196 event handlers and 10 types.
+  Handlers follow their components the designer's way, `<component>_<Event>`: `button17_Click` became
+  `mtkIntroButton_Click`, and de4dot's `menuItem_35_Click` became `halfTrayDelayUpMenuItem_Click`. The
+  old names are the reference's (or the designer's), which the match reports and the notes in this
+  document use.
+- `tools\rename_members.py` applies them. It resolves each reference the way C++ does: after `Class::`,
+  that class; after `this->`, the class the code is in; after `x->`, the class `x` is declared as; bare,
+  the class whose file (or, in `Form1.cpp`, whose body) it is in. It renames in comments too, and in
+  `tools\form1_data.txt`'s comments. A renamed component also gets new strings in its form's
+  `InitializeComponent` (its `Name`, its resources' names such as `"pictureBox3.Image"`) and new
+  entries in the `.resx`, as the designer would write them. It refuses a name that is already in use.
+- The names were proposed by agents reading the code, ten parts at once; clashes between parts were
+  settled by hand (`work\names`, not committed), and a look at the built metadata found six names the
+  lists had missed (the web browsers' handlers, named after de4dot's field names, and the main window's
+  handle). None is a Windows API macro name (`windows.h` would
+  turn `CreateFile` into `CreateFileA`, a different name in the metadata) or a `Form` or `Control` member.
+  After the build, every new name is in the metadata.
+- Not renamed yet: parameters (177 declarations with de4dot's names, `int_0`, `pByte_0`...), locals
+  (ILSpy's `num`, `flag2`...), and the members of the native structs. Parameters and struct members
+  aren't in the metadata. Locals are, in effect: a function's locals are numbered in the order of a hash of
+  their names (the playbook, "Names in hash order"), so a local's new name has to keep its bucket.
+- Numbers that are codes rather than quantities are now written in hex (the user's request, the same
+  day). That is 719 literals, chosen by rules and then read over (`work\hex`, not committed):
+  - the drives' vendor-mode status bytes (0x70, 0x72, 0x73, 0x52), in comparisons and as the
+    vendor-register helpers' `ready` argument;
+  - CDB opcodes and their first fields, and command codes (`SendXt2Command`, the CK3's, the X360USB
+    PRO's `cmd[0]` and its replies);
+  - ATA status masks and the device-select bit (`dev = 0x10`), register values and flash chip IDs;
+  - firmware bytes compared at fixed offsets, bit masks, and byte tables that already held hex.
+
+  Counts, lengths, sizes, indices, timeouts, ASCII ranges, enumerations (subtypes, menu selectors) and
+  the Hitachi revisions (`32` is `"0032"`) stay decimal, as do 0 to 9. Hex is upper case with at least
+  two digits, as elsewhere in `src/`. Write new code the same way. It costs nothing: a literal up to
+  0x7FFFFFFF is an `int` in either base, and the build matched exactly as before.
+
+What it cost, measured on a clean build (`reports\`):
+
+- **`match_il.py`: 858 of 870 bodies identical**. The 12 others are the forms' `InitializeComponent`,
+  which differ only in those strings: each renamed component's `Name` and resource names. They change
+  what `Control::Name` returns, which nothing in the program reads. Given `tools\renames.tsv` as its
+  last argument, `match_il.py` reports them as RENAMED, with 0 DIFFERENT. A body is RENAMED when every
+  string that differs is the reference's with one component's old name replaced by its new one, for
+  that class: whole (`'textBox15'` → `'sourcePathTextBox'`) or before a dot
+  (`'pictureBox1.Image'` → `'logoPictureBox.Image'`). These are 413 strings in all. A wrong entry
+  makes the body DIFFERENT again, tested by swapping two buttons' new names and moving one control to
+  another class. Members nothing in the IL reaches (unused methods and
+  fields) paired with the reference's by name before; now 64 lines of `tools\pairs.txt` pair them.
+- **`match_program.py`: identical to the release apart from the two known differences**, and the 12
+  forms' resources, which differ only in the renamed components' names: each component the designer
+  code names (its `Name` and resource strings) carries exactly the release's entries under its new name,
+  and the rest (menu items and the like, whose design-time entries alone carry their names) the same
+  entries up to the name. `.rdata` is 0xA690 bytes larger than the release's (our metadata 0x5370 bytes
+  larger, though the obfuscator had made the release's 0x998 bytes larger than ours was; the resources
+  0x5368 bytes), which moves `.data`, `.rsrc` and `.reloc` up by 0xB000. `match_program.py` now compares
+  sections that moved whole where they are, with the addresses and RVAs that point into them: 1,091 in the
+  code, 183 in `.rdata`, 22 in `.data` and `.rsrc`, 134 globals' FieldRVAs, all 159 vtfixup slots and the
+  relocations, every one moved by exactly 0xB000.
+  The author's names were shorter: the release's `.data` is at 0x260000, where `.rdata` had 0xEAA bytes
+  to spare before the renames.
+- **The `.bss` known difference is as before**: 28 globals elsewhere, 644 addresses of the CRT's `.bss`,
+  `.bss` the release's size. Names move it: a build before the last eight names had 1064 CRT addresses
+  and a `.bss` 0x20 bytes smaller.
+
+The `.resx` entries now carry the same names as the fields, so the designer's saves no longer rename
+entries (step 4). It still re-encodes `FixSerial`'s bitmap and reorders the entries, so restore the `.resx`
+with git after a designer session, as before. Whether the renamed forms still open in the designer is for
+the user to check in the VM.
 
 ## Playbook: writing MC++ that VS .NET 2003 compiles to the reference's IL
 
@@ -697,7 +783,7 @@ belongs in the later C++/CLI port, after the matched source exists.
   rules here when a function teaches one.
 - Commit only at the end of a major phase or when the user says to (CLAUDE.md), with the progress line
   in the message. Keep the repository private: `src/` is a reconstruction of JungleFlasher's source.
-- Never run the original or the rebuilt exe on the main PC (README).
+- Never run the original or the rebuilt exe on the main PC (WORKBENCH.md; the README says how to keep its driver from loading).
 
 ## Rough size
 

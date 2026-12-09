@@ -28,10 +28,9 @@ compiled IL is identical to the release's, function by function.
   `(this, &Form::handler)`). The IL is the same. The `.bss` known difference is now 28 globals (and 644
   CRT addresses), with `.bss` the release's size. It moves with names, paths and source details, a lead
   for the deferred research. Step 4: every form opens and saves in the designer, and `src/`'s forms are now as
-  the designer saved them, building the same program (Form1's browser fields got the author's names,
-  `axWebBrowser1`/`2`, for their resource names). The forms' `.resx` are committed in `src/` as
-  `tools\gen_resx.cmd` writes them (they compile to the release's resources); the designer's saves rename
-  de4dot-named components' design-time entries, so restore them with git after a designer session. No
+  the designer saved them, building the same program. The forms' `.resx` are committed in `src/` (they
+  compile to the release's resources, apart from the readable names below); the designer's saves still
+  re-encode a bitmap and reorder entries, so restore the `.resx` with git after a designer session. No
   tag: the user deferred it. The `.bss` research is deferred too.
 - **Done: a self-contained `src/`** (the user's goal, 2026-12-08). `src/` is laid out as the
   author's solution was (the release's PDB and `__FILE__` paths show it): the solution folder `src\`
@@ -42,7 +41,18 @@ compiled IL is identical to the release's, function by function.
   `AssemblyKeyFile("..\\jf.snk")` finds `src\jf.snk`, and writes `src\Debug`. Proven with `work`'s former
   inputs moved out of reach: the solution (and `build.cmd`, one last time, before it was retired) built
   from `src/` alone, identical to the release with the two known differences (`reports/program_match.txt`).
-- **Next, the user's call:** modify on a branch (phase E step 5), phase D, or the `.bss` research.
+- **Done: readable names** (2026-12-09, the user's request; DECOMPILATION.md, "Readable names"): 1,253
+  class members, designer components, handlers and types renamed from `tools/renames.tsv` by
+  `tools/rename_members.py` (old names are the reference's). `match_il.py`: 858 of 870 bodies identical,
+  the 12 forms' `InitializeComponent` differing only in their components' names (`Name` and resource
+  strings). Given `tools\renames.tsv` as a fifth argument, it checks those names against the file and
+  reports the 12 as RENAMED (0 DIFFERENT, exit 0). `match_program.py`: the release's apart from the two known differences and those names in the
+  forms' resources; the larger `.rdata` moves `.data`, `.rsrc` and `.reloc` up 0xB000, which it now
+  follows. Parameters, locals and native struct members keep de4dot's and ILSpy's names for now. Codes,
+  statuses, opcodes and masks are written in hex (719 literals), and counts and lengths in decimal. The
+  IL is unchanged; write new code the same way.
+- **Next, the user's call:** check the renamed forms in the designer; names for parameters, locals and
+  struct members; modify on a branch (phase E step 5), phase D, or the `.bss` research.
 - Keep this section current when a phase ends.
 
 ## Starting a session
@@ -50,8 +60,8 @@ compiled IL is identical to the release's, function by function.
 1. Make sure the XP VM's runner is up: `.\vm\vm.ps1 'cl'` should print `cl`'s banner. If it times out
    with "not picked up", ask the user to open `Z:\GitHub\JungleFlasherDecomp\vm\runner.cmd` in the VM.
 2. `work/` (the reference, IL, ILSpy's C#, the venv) persists on this PC; regenerate it with `build.ps1`
-   and `decompile.ps1` (README) only if it's missing. The build itself needs only `src/`.
-3. Rebuild and match to see where things stand (README, "The XP VM"): the summary and the progress
+   and `decompile.ps1` (docs/WORKBENCH.md) only if it's missing. The build itself needs only `src/`.
+3. Rebuild and match to see where things stand (docs/WORKBENCH.md, "The XP VM"): the summary and the progress
    table at the top of the match report.
 
 ## Commits
@@ -71,7 +81,9 @@ compiled IL is identical to the release's, function by function.
 
 ## Where things are
 
-- `README.md`: what the workbench is, how to build and run everything, the XP VM.
+- `README.md`: the project's front page (what it is, its status, how to build it). Keep it short and
+  plain; the workbench's details go in `docs/WORKBENCH.md`.
+- `docs/WORKBENCH.md`: what the workbench is, how to build and run everything, the XP VM.
 - `docs/DECOMPILATION.md`: the plan for matching the whole program, the per-function workflow and the
   playbook of rules for writing MC++ that VS .NET 2003 compiles to the reference's IL. Start there.
 - `docs/ANALYSIS.md` §8: what the pilot found, in detail. `docs/PLAN.md`: the overall plan.
@@ -84,7 +96,7 @@ compiled IL is identical to the release's, function by function.
   workbench as its current directory and returns its output and exit code.
 - **Host:** Python is `work\venv\Scripts\python.exe` (dnfile etc.); ildasm and ilasm paths are in
   `build.ps1`; IDA Pro 9.4 is installed (headless only).
-- **Inputs:** the release and the de4dot build on `Y:` (paths and SHA-1s in the README).
+- **Inputs:** the release and the de4dot build on `Y:` (paths and SHA-1s in docs/WORKBENCH.md).
 - Write files that contain backslashes (`.cmd` scripts, Windows paths) with the file tools, not with
   shell `printf`/heredocs: those have turned `\b` and `\e` into control characters before.
 
@@ -96,6 +108,11 @@ compiled IL is identical to the release's, function by function.
   embedded portio kernel driver. Use a VM or a spare PC, and ask first.
 - Never use guest credentials or vmrun guest operations for the VM, and don't edit `vm/runner.cmd`
   while it runs there.
+- **Locked source files** (the user's rule, 2026-12-09): if a file in the repository can't be written
+  ("Permission denied" while it isn't read-only), check that no editor on this PC has it open, and ask
+  the user whether one in the VM does. If neither does, tell the user to pause the VM: VMware's shared
+  folder holds the lock until the VM is paused. Don't retry in a loop or work around the lock. Write
+  the file once the user says the VM is paused.
 - Don't open, read or cite `D:\Documents\GitHub\OpenJungleFlasher` (a C# port): work from the binaries.
 - Never print DVD key bytes. The user's drive dumps on `Y:` contain them.
 - The user's dnlib checkout (`D:\Documents\GitHub\dnlib`) is never modified; `build.ps1` patches a copy.

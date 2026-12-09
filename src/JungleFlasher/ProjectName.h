@@ -30,65 +30,65 @@ namespace JungleFlasher
 	protected:
 		void Dispose(Boolean disposing)
 		{
-			if (disposing && container_0)
+			if (disposing && components)
 			{
-				container_0->Dispose();
+				components->Dispose();
 			}
 			__super::Dispose(disposing);
 		}
 
-	private: System::Windows::Forms::Button* button3;
-	private: System::Windows::Forms::Button* button1;
-	public: System::Windows::Forms::TextBox* textBox1;
-	private: System::ComponentModel::Container* container_0;
+	private: System::Windows::Forms::Button* cancelDialogButton;
+	private: System::Windows::Forms::Button* okButton;
+	public: System::Windows::Forms::TextBox* jobNameTextBox;
+	private: System::ComponentModel::Container* components;
 
 	private:
 		void InitializeComponent(void)
 		{
 			System::Resources::ResourceManager *  resources = new System::Resources::ResourceManager(__typeof(JungleFlasher::ProjectName));
-			this->button3 = new System::Windows::Forms::Button();
-			this->button1 = new System::Windows::Forms::Button();
-			this->textBox1 = new System::Windows::Forms::TextBox();
+			this->cancelDialogButton = new System::Windows::Forms::Button();
+			this->okButton = new System::Windows::Forms::Button();
+			this->jobNameTextBox = new System::Windows::Forms::TextBox();
 			this->SuspendLayout();
 			// 
-			// button3
+			// cancelDialogButton
 			// 
-			this->button3->DialogResult = System::Windows::Forms::DialogResult::Cancel;
-			this->button3->FlatStyle = System::Windows::Forms::FlatStyle::System;
-			this->button3->Location = System::Drawing::Point(32, 48);
-			this->button3->Name = S"button3";
-			this->button3->Size = System::Drawing::Size(80, 24);
-			this->button3->TabIndex = 3;
-			this->button3->Text = S"Cancel";
+			this->cancelDialogButton->DialogResult = System::Windows::Forms::DialogResult::Cancel;
+			this->cancelDialogButton->FlatStyle = System::Windows::Forms::FlatStyle::System;
+			this->cancelDialogButton->Location = System::Drawing::Point(32, 48);
+			this->cancelDialogButton->Name = S"cancelDialogButton";
+			this->cancelDialogButton->Size = System::Drawing::Size(80, 24);
+			this->cancelDialogButton->TabIndex = 3;
+			this->cancelDialogButton->Text = S"Cancel";
 			// 
-			// button1
+			// okButton
 			// 
-			this->button1->DialogResult = System::Windows::Forms::DialogResult::OK;
-			this->button1->FlatStyle = System::Windows::Forms::FlatStyle::System;
-			this->button1->Location = System::Drawing::Point(128, 48);
-			this->button1->Name = S"button1";
-			this->button1->Size = System::Drawing::Size(80, 24);
-			this->button1->TabIndex = 2;
-			this->button1->Text = S"OK";
+			this->okButton->DialogResult = System::Windows::Forms::DialogResult::OK;
+			this->okButton->FlatStyle = System::Windows::Forms::FlatStyle::System;
+			this->okButton->Location = System::Drawing::Point(128, 48);
+			this->okButton->Name = S"okButton";
+			this->okButton->Size = System::Drawing::Size(80, 24);
+			this->okButton->TabIndex = 2;
+			this->okButton->Text = S"OK";
 			// 
-			// textBox1
+			// jobNameTextBox
 			// 
-			this->textBox1->Location = System::Drawing::Point(24, 16);
-			this->textBox1->Name = S"textBox1";
-			this->textBox1->Size = System::Drawing::Size(192, 20);
-			this->textBox1->TabIndex = 1;
-			this->textBox1->Text = S"";
+			this->jobNameTextBox->Location = System::Drawing::Point(24, 16);
+			this->jobNameTextBox->Name = S"jobNameTextBox";
+			this->jobNameTextBox->Size = System::Drawing::Size(192, 20);
+			this->jobNameTextBox->TabIndex = 1;
+			this->jobNameTextBox->Text = S"";
 			// 
 			// ProjectName
 			// 
-			this->AcceptButton = this->button1;
+			this->AcceptButton = this->okButton;
 			this->AutoScaleBaseSize = System::Drawing::Size(5, 13);
-			this->CancelButton = this->button3;
+			this->CancelButton = this->cancelDialogButton;
 			this->ClientSize = System::Drawing::Size(242, 88);
 			this->ControlBox = false;
-			this->Controls->Add(this->textBox1);
-			this->Controls->Add(this->button3);
-			this->Controls->Add(this->button1);
+			this->Controls->Add(this->jobNameTextBox);
+			this->Controls->Add(this->cancelDialogButton);
+			this->Controls->Add(this->okButton);
 			this->FormBorderStyle = System::Windows::Forms::FormBorderStyle::FixedSingle;
 			this->Icon = (__try_cast<System::Drawing::Icon *  >(resources->GetObject(S"$this.Icon")));
 			this->Name = S"ProjectName";

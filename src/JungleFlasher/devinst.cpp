@@ -23,7 +23,7 @@
 
 // The serial ports and USB devices found (struct122_0): FindCommPorts fills it (Form1 passes it), this
 // file's ReadUsbLocation and ReadUsbDriverKey and the USB device walk below add to an entry.
-GStruct99 usbDeviceList[20];
+CommPortInfo usbDeviceList[20];
 
 int ReadUsbDriverKey(int slot, DEVINST devInst);
 
@@ -32,7 +32,7 @@ int ReadUsbDriverKey(int slot, DEVINST devInst);
 // enumeration index), 4 Prolific PL2303 or USB ID 11D4:832D, 7 11D4:832E, 6 11D4:832F, 9 11D4:8339 (with
 // the parent devnode). Returns the new count; 1 if there is no device list, 2 if a device's status can't
 // be read.
-int FindCommPorts(GStruct99 *ports, int count, unsigned short max)          // smethod_118
+int FindCommPorts(CommPortInfo *ports, int count, unsigned short max)       // smethod_118
 {
 	HDEVINFO hDevInfo;
 	DEVINST parent;

@@ -22,15 +22,15 @@ unsigned int LastPciBus();                  // portio.cpp: the last PCI bus numb
 // four slots. Form1.h declares three; the release has those declarations' fields too (struct121_0 and
 // struct123_0, at the same addresses), as their types differ from these. The compiler orders a unit's globals
 // (their fields, and their addresses in .bss) by a hash of their names: these names give the release's order.
-GStruct86 channelList[20];
-GStruct90 slotData[4];
-GStruct90* slotPointers[4];
+AtaChannelInfo channelList[20];
+FirmwareSlot slotData[4];
+FirmwareSlot* slotPointers[4];
 
 // The IDE controllers' channels (the HDC class): an 8-port I/O range at 0x1F0 or 0x170 is a legacy channel,
 // any other one a native channel (the secondary flag alternates). The hardware ID tells whether the
 // controller has one drive per channel (kind 1: the SATA controllers listed) or two (kind 0: the PATA ones;
 // kind 2: unknown).
-int FindHdcChannels(GStruct86 *channels, int count, unsigned short max)            // smethod_81
+int FindHdcChannels(AtaChannelInfo *channels, int count, unsigned short max)       // smethod_81
 {
 	HDEVINFO hDevInfo;
 	DWORD kind;
@@ -276,7 +276,7 @@ int FindHdcChannels(GStruct86 *channels, int count, unsigned short max)         
 
 // The VIA VT6421 SATA controller's channels (VEN_1106&DEV_3249, any class): its first four I/O ranges.
 // Returns 3 when channels is full.
-int FindVt6421Channels(GStruct86 *channels, int count, unsigned short max)         // smethod_82
+int FindVt6421Channels(AtaChannelInfo *channels, int count, unsigned short max)    // smethod_82
 {
 	HDEVINFO hDevInfo;
 	int n;
@@ -409,7 +409,7 @@ int FindVt6421Channels(GStruct86 *channels, int count, unsigned short max)      
 }
 
 // The channels of VIA's other controllers (the IDs listed, any class): their first two I/O ranges.
-int FindViaChannels(GStruct86 *channels, int count, unsigned short max)            // smethod_83
+int FindViaChannels(AtaChannelInfo *channels, int count, unsigned short max)       // smethod_83
 {
 	RES_DES prevResDes;
 	BOOL found;
@@ -507,7 +507,7 @@ int FindViaChannels(GStruct86 *channels, int count, unsigned short max)         
 
 // The SCSI adapters' channels (but not the VT6421's, nor those described as SCSI or Promise): every I/O
 // range is a channel.
-int FindScsiChannels(GStruct86 *channels, int count, unsigned short max)           // smethod_84
+int FindScsiChannels(AtaChannelInfo *channels, int count, unsigned short max)      // smethod_84
 {
 	HDEVINFO hDevInfo;
 	RES_DES prevResDes;
@@ -617,7 +617,7 @@ int FindScsiChannels(GStruct86 *channels, int count, unsigned short max)        
 // whose mode the table of known controllers (vendor and device ID, mode) gives: legacy ports 0x1F0/0x170
 // for a channel in compatibility mode, else the I/O BARs. Fills channels[count...max] and returns the new
 // count. The table is generated (setupdi_arrays.inc, JungleFlasher's data).
-int FindPciAtaChannels(GStruct86* channels, int count, unsigned short max)       // smethod_85
+int FindPciAtaChannels(AtaChannelInfo* channels, int count, unsigned short max)  // smethod_85
 {
 #include "setupdi_arrays.inc"
 	unsigned char cfg[40];
@@ -898,7 +898,7 @@ int FindPciAtaChannels(GStruct86* channels, int count, unsigned short max)      
 }
 
 // FindPciAtaChannels without its IDE class part: only the VIA SATA controllers found by device ID.
-int FindPciSataChannels(GStruct86* channels, int count, unsigned short max)      // smethod_86
+int FindPciSataChannels(AtaChannelInfo* channels, int count, unsigned short max) // smethod_86
 {
 	unsigned char cfg[40];
 	unsigned int reg;

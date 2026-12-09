@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check source we wrote against the reference: is its compiled IL JungleFlasher's?
 
-usage: match_il.py <reference.exe> <candidate.exe> <pairs.txt> <report.txt>
+usage: match_il.py <reference.exe> <candidate.exe> <pairs.txt> <report.txt> [<renames.tsv>]
 
 <candidate.exe> is built from our MC++ source with VS .NET 2003 (src\\JungleFlasher.sln). <pairs.txt> says which
 definition of the candidate is which in the reference, one per line:
@@ -33,10 +33,17 @@ A method body is MATCH when all of that agrees, i.e. it is byte for byte the ref
 numbers. A candidate body that calls PilotStub() is a STUB: written only so that the code around it compiles
 (a delegate's target, a callee), so its signature is compared but not its body. Exit code 1 if anything
 paired differs.
+
+With <renames.tsv> (tools\\renames.tsv: kind, class, old name, new name), a body that is the reference's
+apart from strings naming designer components we renamed is RENAMED, not DIFFERENT: each such string is the
+reference's with one component's old name replaced by its new one, as the file says for that class, either
+whole (the component's Name, "textBox6") or before a dot (its resources' names, "pictureBox1.Image").
+Every other difference, a string included, still makes the body DIFFERENT.
 """
 import collections
 import difflib
 import os
+import re
 import struct
 import sys
 
@@ -45,6 +52,7 @@ import cil  # noqa: E402
 from verify_reference import DEFS, Image, Verifier  # noqa: E402
 
 STUB_MARKER = 'PilotStub'
+COMPONENT_STRING = re.compile(r'([A-Za-z_]\w*)((?:\..*)?)\Z', re.S)  # a component's name, then .Resource
 
 
 class Matcher:
@@ -58,7 +66,9 @@ class Matcher:
         self.anchored_types = []
         self.stale_tokens = 0  # MATCH bodies whose finally/fault clauses carry different stale class tokens
         self.pointers = 0
-        self.vt = {side: {t & 0xFFFFFF for _, t in Verifier.vtfixup_tokens(img)} for side, img in (('r', r), ('c', c))}
+        self.renames = {}  # class -> {old component name: new} (main: <renames.tsv>)
+        self.renamed = collections.defaultdict(list)  # key -> the body's strings explained by self.renames
+        self.vt ={side: {t & 0xFFFFFF for _, t in Verifier.vtfixup_tokens(img)} for side, img in (('r', r), ('c', c))}
         self.slots = {side: dict(Verifier.vtfixup_tokens(img)) for side, img in (('r', r), ('c', c))}
         self.relocs = {side: self.reloc_rvas(img) for side, img in (('r', r), ('c', c))}
 
@@ -266,6 +276,17 @@ class Matcher:
                     return True
         return False
 
+    def renamed_string(self, x, y, b):
+        """Whether the candidate's string y is the reference's x with a designer component's old name replaced
+        by its new one, as self.renames says for the class of candidate method b: whole (the component's Name)
+        or before a dot (its resources' names, "pictureBox1.Image")."""
+        if not self.renames or x[0] != 'str' or y[0] != 'str':
+            return False
+        cls = self.c.name('TypeDef', self.c.method_owner[b]).rsplit('.', 1)[-1]
+        mx, my = COMPONENT_STRING.match(x[1]), COMPONENT_STRING.match(y[1])
+        return bool(mx and my and mx.group(2) == my.group(2)
+                    and self.renames.get(cls, {}).get(mx.group(1)) == my.group(1))
+
     def compare_bodies(self, a, b, key):
         r, c = self.r, self.c
         if self.is_stub(b):
@@ -280,6 +301,9 @@ class Matcher:
         n_before = len(self.issues[key])
         if aligned:
             for x, y in zip(ia, ib):
+                if x[1] == 'ldstr' and x[3] != y[3] and self.renamed_string(x[3], y[3], b):
+                    self.renamed[key].append('IL_%04x ldstr: %r -> %r' % (x[0], x[3][1], y[3][1]))
+                    continue
                 self.unify(x[3], y[3], key, 'IL_%04x %s' % (x[0], x[1]))
             self.unify(r.token(ba.locsig) if ba.locsig else None, c.token(bb.locsig) if bb.locsig else None,
                        key, 'locals')
@@ -307,7 +331,7 @@ class Matcher:
         if len(self.issues[key]) == n_before:
             ra_, rb_ = self.masked(r, ba, ia), self.masked(c, bb, ib)
             raw = ra_[0] == rb_[0]
-            status = 'MATCH' if raw else 'same IL, raw bytes differ'
+            status = ('RENAMED' if self.renamed[key] else 'MATCH') if raw else 'same IL, raw bytes differ'
             if not raw:
                 self.issues[key].append('raw bytes differ beyond token numbers')
             elif ra_[1] != rb_[1]:
@@ -386,10 +410,23 @@ def names(img):
     return out
 
 
-def pair(r, c, pairs_path):
+def load_renames(path):
+    """{class: {old name: new name}} of the designer components (kind 'control') in tools\\renames.tsv."""
+    out = collections.defaultdict(dict)
+    for line in open(path, encoding='utf-8-sig'):
+        if not line.strip() or line.startswith('#'):
+            continue
+        f = line.rstrip('\r\n').split('\t')
+        if f[0] == 'control':
+            out[f[1]][f[2]] = f[3]
+    return out
+
+
+def pair(r, c, pairs_path, renames=None):
     """Pair the candidate's definitions with the reference's from the anchors in pairs_path, compare every
     pair (which grows the pairing), and return the Matcher."""
     m = Matcher(r, c)
+    m.renames = renames or {}
     nr, nc = names(r), names(c)
     errors = []
     m.bind('TypeDef', 1, 1, '<Module>')
@@ -428,26 +465,32 @@ def pair(r, c, pairs_path):
 
 
 def main():
-    if len(sys.argv) != 5:
+    if len(sys.argv) not in (5, 6):
         sys.exit(__doc__)
     r, c = Image(sys.argv[1], 'r'), Image(sys.argv[2], 'c')
-    m = pair(r, c, sys.argv[3])
+    m = pair(r, c, sys.argv[3], load_renames(sys.argv[5]) if len(sys.argv) == 6 else None)
 
     out = ['Candidate %s' % sys.argv[2], 'checked against %s' % sys.argv[1], '']
     managed = [x for x in m.results if x[2] != 'STUB']
     stubs = len(m.results) - len(managed)
     match = [x for x in managed if x[2] == 'MATCH']
+    renamed = [x for x in managed if x[2] == 'RENAMED']
     il = sum(len(r.body(x[0]).code) for x in match)
+    il_renamed = sum(len(r.body(x[0]).code) for x in renamed)
     total = sum(len(r.body(i).code) for i, row in enumerate(r.rows('MethodDef'), 1)
                 if row.Rva and not row.ImplFlags.miNative)
-    out.append('method bodies compared: %d   MATCH (byte-identical apart from token numbers): %d   different: %d'
-               % (len(managed), len(match), len(managed) - len(match)))
+    out.append('method bodies compared: %d   MATCH (byte-identical apart from token numbers): %d   RENAMED (the same '
+               'but for renamed components\' names): %d   different: %d'
+               % (len(managed), len(match), len(renamed), len(managed) - len(match) - len(renamed)))
     # A stub's signature, flags and parameters are compared like any method's: a stub is only replaced by its
     # body later, so they have to be right already.
     bad_stubs = sum(1 for x in m.results if x[2] == 'STUB' and m.issues.get(('MethodDef', x[0])))
-    out.append('IL of the MATCH bodies: %d of %d bytes (%.1f%%)   stubs (written only so the code compiles, '
-               'body not compared): %d, of which with a different signature or flags: %d'
-               % (il, total, 100.0 * il / total, stubs, bad_stubs))
+    out.append('IL of the MATCH bodies: %d of %d bytes (%.1f%%), with the RENAMED %.1f%%   stubs (written only so the '
+               'code compiles, body not compared): %d, of which with a different signature or flags: %d'
+               % (il, total, 100.0 * il / total, 100.0 * (il + il_renamed) / total, stubs, bad_stubs))
+    if len(sys.argv) == 6:
+        out.append('strings of the RENAMED bodies that are renamed components\' names (%s): %d'
+                   % (sys.argv[5], sum(len(v) for v in m.renamed.values())))
     natives = [a for a in m.pairs['MethodDef'] if r.row('MethodDef', a).ImplFlags.miNative]
     out.append('native methods paired by name: %d   types paired: %d   fields paired: %d'
                % (len(natives), len(m.pairs['TypeDef']), len(m.pairs['Field'])))
@@ -473,18 +516,22 @@ def main():
         v[s] += 1
         if s == 'MATCH':
             v['match_il'] += n
-    out.append('  %-26s %7s %10s %7s %7s %6s %7s %7s' % ('type', 'bodies', 'IL', 'MATCH', 'IL %', 'STUB', 'DIFFER', 'unwritten'))
+    out.append('  %-26s %7s %10s %7s %7s %7s %6s %7s %7s' % ('type', 'bodies', 'IL', 'MATCH', 'IL %', 'RENAMED', 'STUB',
+                                                            'DIFFER', 'unwritten'))
     for t, v in sorted(rows.items(), key=lambda kv: -kv[1]['il']):
-        out.append('  %-26s %7d %10d %7d %6.1f%% %6d %7d %7d' % (
-            t, v['methods'], v['il'], v['MATCH'], 100.0 * v['match_il'] / v['il'], v['STUB'],
+        out.append('  %-26s %7d %10d %7d %6.1f%% %7d %6d %7d %7d' % (
+            t, v['methods'], v['il'], v['MATCH'], 100.0 * v['match_il'] / v['il'], v['RENAMED'], v['STUB'],
             v['DIFFERENT'] + v['same IL, raw bytes differ'], v['not written']))
     out.append('')
     out.append('Method bodies:')
     for a, b, status, detail in sorted(m.results, key=lambda x: r.name('MethodDef', x[0])):
-        out.append('  %-10s %-45s = %s' % (status if status in ('MATCH', 'STUB') else 'DIFFERENT', r.name('MethodDef', a),
-                                          c.name('MethodDef', b)))
+        out.append('  %-10s %-45s = %s' % (status if status in ('MATCH', 'STUB', 'RENAMED') else 'DIFFERENT',
+                                          r.name('MethodDef', a), c.name('MethodDef', b)))
         for msg in m.issues.get(('MethodDef', a), []):
             out.append('               ' + msg)
+        if m.renamed.get(('MethodDef', a)) and status == 'RENAMED':
+            out.append('               %d strings are renamed components\' names:' % len(m.renamed[('MethodDef', a)]))
+            out.extend('                 ' + s for s in m.renamed[('MethodDef', a)])
         out.extend('               ' + d for d in detail)
     rest = [(k, v) for k, v in m.issues.items() if v and not (isinstance(k, tuple) and k[0] == 'MethodDef'
                                                              and any(x[0] == k[1] for x in m.results))]
@@ -520,7 +567,7 @@ def main():
     with open(sys.argv[4], 'w', encoding='utf-8') as f:
         f.write('\n'.join(out) + '\n')
     print('\n'.join(out[:7]))
-    bad = len(managed) - len(match) + other + bad_stubs
+    bad = len(managed) - len(match) - len(renamed) + other + bad_stubs
     sys.exit(1 if bad else 0)
 
 

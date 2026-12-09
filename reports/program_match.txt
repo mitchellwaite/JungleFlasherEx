@@ -2,7 +2,7 @@ Whole program: src/Debug/JungleFlasher.exe
 against the release Y:/Xbox 360/_Utilities/X360ISO v6 No0b3rT/Jungle Flasher V0.1.96/JungleFlasher.exe
 and the reference work/ref/JungleFlasher.exe (names, resources)
 
-Summary: IDENTICAL to the release apart from what the obfuscator, the signing key, the build paths and times and the build machine did, and 2 known differences (listed at the end, not counted). Differences by area: none.
+Summary: IDENTICAL to the release apart from what the obfuscator, the signing key, the build paths and times and the build machine did, and 2 known differences (listed at the end, not counted), and 12 from the readable names (listed at the end, not counted). Differences by area: none.
 Definitions paired by position among those no code reaches: TypeDef 59, Field 70
 
 Definition tables (reference row k against our row k; pairing by code, then by position among the rest):
@@ -23,9 +23,9 @@ Other metadata tables (the release's rows, the obfuscator's left out, against ou
   FieldMarshal     release    20 rows (12 the obfuscator's), ours    20; equal by position    20
   DeclSecurity     release     2 rows (0 the obfuscator's), ours     2; equal by position     2
   ClassLayout      release   255 rows (1 the obfuscator's), ours   255; equal by position   255
-  FieldRva         release   661 rows (2 the obfuscator's), ours   661; equal by position   633
-    first divergence at row 12 (release row 12, ours 12): release (2537796, <Module>::gstruct10_0); ours (2537924, <Module>::gstruct10_0)
-    the rows that differ are zero-filled globals' (.bss) addresses: the .bss layout, under Native layout
+  FieldRva         release   661 rows (2 the obfuscator's), ours   661; equal by position   499
+    first divergence at row 12 (release row 12, ours 12): release (2537796, <Module>::gstruct10_0); ours (2582988, <Module>::gstruct10_0)
+    the rows that differ are globals' addresses: moved with their section (134), and zero-filled globals' (.bss), the .bss layout, under Native layout
   NestedClass      release    14 rows (14 the obfuscator's), ours    14; equal by position    14
   Param            release    26 rows (24 the obfuscator's), ours    26; equal by position    26
 
@@ -34,36 +34,68 @@ IL bodies against the release, raw bytes with token numbers (strings and the obf
 
 Native layout:
   method RVAs: 997 of 997 the same
-  global (FieldRVA) addresses: 633 of 661 the same; 28 zero-filled ones (.bss) elsewhere, below
-  vtfixup slots: release 159, ours 159; same slot address and method 159
-  the end of .rdata after the metadata is ours moved by 0x9d8 (by 0x9d0 from 0x25df0c on, ours): the obfuscator rewrote the metadata in place, 0x998 bytes larger, and the CodeView record carries the build's PDB path (the release's C:\Documents and Settings\Administrator\My Documents\Visual Studio Projects\Podges\JungleFlasher\Debug\JungleFlasher.pdb, ours Z:\GitHub\JungleFlasherDecomp\src\Debug\JungleFlasher.pdb)
+  global (FieldRVA) addresses: 633 of 661 the same (134 of them moved with their section); 28 zero-filled ones (.bss) elsewhere, below
+  vtfixup slots: release 159, ours 159; same slot address and method 159 (the slots moved with their section)
+  the end of .rdata after the metadata is ours moved by -0xa690 (by -0xa690 from 0x2687e8 on, ours): our metadata is 0x5370 bytes larger (our names are longer than the obfuscator's), and the managed resources before it 0x5368 bytes larger in ours (longer component names), and the CodeView record carries the build's PDB path (the release's C:\Documents and Settings\Administrator\My Documents\Visual Studio Projects\Podges\JungleFlasher\Debug\JungleFlasher.pdb, ours Z:\GitHub\JungleFlasherDecomp\src\Debug\JungleFlasher.pdb)
+  sections moved whole: .data, .rsrc, .reloc, by 0xb000 in ours (.rdata is 0xa690 bytes larger, 0xb000 on disk), compared where they are, with the addresses and RVAs of them moved with them
   base relocations: release 3630 (the obfuscator's section's left out), ours 3630; the same places 3630
-  image bytes at the same RVA (the moved end of .rdata at its place), outside metadata, IL bodies, resources, signature and debug data:
+  image bytes at the same RVA (the moved end of .rdata and sections moved whole at their places), outside metadata, IL bodies, resources, signature and debug data:
     .text   12 addresses and RVAs of the moved end of .rdata, moved with it
+    .text   1091 addresses and RVAs of the sections moved whole, moved with them
     .text   0x001000:       0 unexplained differing bytes
     .rdata  417 addresses and RVAs of the moved end of .rdata, moved with it
+    .rdata  183 addresses and RVAs of the sections moved whole, moved with them
     .rdata  0x17b000:       0 unexplained differing bytes
-    .data   0x260000:       0 unexplained differing bytes
-    .rsrc   0x324000:       0 unexplained differing bytes
-    .reloc  0x328000:       0 unexplained differing bytes
+    .data   15 addresses and RVAs of the sections moved whole, moved with them
+    .data   0x260000:       0 unexplained differing bytes (ours at 0x26b000)
+    .rsrc   7 addresses and RVAs of the sections moved whole, moved with them
+    .rsrc   0x324000:       0 unexplained differing bytes (ours at 0x32f000)
+    .reloc  0x328000:       0 unexplained differing bytes (ours at 0x333000)
     .odata  the obfuscator's (its methods and string table)
-  .bss layout: 28 zero-filled globals at other addresses than the release's (first: <Module>::gstruct10_0 at 0x26b944, ours (<Module>::usbState) at 0x26b9c4), and with them 644 addresses of .bss in the CRT's code and data. The compiler also gives each local of a managed function dead storage in its unit's .bss, in an order its internal counters give (docs/DECOMPILATION.md, ".bss")
+  .bss layout: 28 zero-filled globals at other addresses than the release's (first: <Module>::gstruct10_0 at 0x26b944, ours (<Module>::usbState) at 0x2769cc), and with them 644 addresses of .bss in the CRT's code and data. The compiler also gives each local of a managed function dead storage in its unit's .bss, in an order its internal counters give (docs/DECOMPILATION.md, ".bss")
 
 Headers:
+  SizeOfInitializedData 0x1b1000, ours 0x1bc000: .rdata is 0xb000 bytes larger on disk in ours
   PE header: time stamp differs (the time of the build); differs in SizeOfCode, SizeOfImage, CheckSum (the obfuscator's added section, .odata, and the checksum it wrote)
   rich header: 11 entries, ours 11; the release's libusb0.lib (2 objects) is libusb-win32's, made by VC6's lib 6.00.8447, ours by lib 7.10 (src\JungleFlasher\libusb0.def): not counted
   rich header: tool 0x60 build 3077, release 43 objects, ours 41 (C++ objects, cl 13.10.3077: the release has units that add nothing else to the image, one of them the template's stdafx.cpp)
 
 Assembly:
-  assembly version 1.0.5004.40451, ours 1.0.9838.42013: AssemblyVersion("1.0.*"), whose build and revision the linker takes from the time of the build (the release's 2013-09-13 22:28:22, ours 2026-12-08 23:20:26, local time)
+  assembly version 1.0.5004.40451, ours 1.0.9839.681: AssemblyVersion("1.0.*"), whose build and revision the linker takes from the time of the build (the release's 2013-09-13 22:28:22, ours 2026-12-09 00:22:42, local time)
   public key: the same
   assembly reference mscorlib: hash 400758a135bf79a7, ours d8d63c423d9ee0ba: the build machine's copy of the referenced assembly, not counted
   assembly reference System: hash 0e0bc97cb1300a23, ours ea4a2aa652f2c89b: the build machine's copy of the referenced assembly, not counted
-  manifest resources: reference 14, ours 14; same name, flags and content in the same place 14
+  manifest resources: reference 14, ours 14; same name, flags and content in the same place 2
+    resource 3, JungleFlasher.Common_Barcode.resources: the same entries apart from 6 of its 6 components' names (their design-time entries and resources, renamed with their fields: tools/renames.tsv)
+    resource 4, JungleFlasher.DataBaseView.resources: the same entries apart from 49 of its 49 components' names (their design-time entries and resources, renamed with their fields: tools/renames.tsv)
+    resource 5, JungleFlasher.Donate.resources: the same entries apart from 8 of its 8 components' names (their design-time entries and resources, renamed with their fields: tools/renames.tsv)
+    resource 6, JungleFlasher.DumpFile.resources: the same entries apart from 14 of its 14 components' names (their design-time entries and resources, renamed with their fields: tools/renames.tsv)
+    resource 7, JungleFlasher.FixSerial.resources: the same entries apart from 15 of its 15 components' names (their design-time entries and resources, renamed with their fields: tools/renames.tsv)
+    resource 8, JungleFlasher.Form1.resources: the same entries apart from 348 of its 356 components' names (their design-time entries and resources, renamed with their fields: tools/renames.tsv)
+    resource 9, JungleFlasher.FreeKey.resources: the same entries apart from 20 of its 20 components' names (their design-time entries and resources, renamed with their fields: tools/renames.tsv)
+    resource 10, JungleFlasher.Job_history.resources: the same entries apart from 1 of its 1 components' names (their design-time entries and resources, renamed with their fields: tools/renames.tsv)
+    resource 11, JungleFlasher.KeyCR.resources: the same entries apart from 8 of its 8 components' names (their design-time entries and resources, renamed with their fields: tools/renames.tsv)
+    resource 12, JungleFlasher.ProjectName.resources: the same entries apart from 3 of its 3 components' names (their design-time entries and resources, renamed with their fields: tools/renames.tsv)
+    resource 13, JungleFlasher.Welcome.resources: the same entries apart from 4 of its 4 components' names (their design-time entries and resources, renamed with their fields: tools/renames.tsv)
+    resource 14, JungleFlasher.WorkingFolder.resources: the same entries apart from 4 of its 4 components' names (their design-time entries and resources, renamed with their fields: tools/renames.tsv)
 
 Differences:
   none
 
 Known differences (docs/DECOMPILATION.md, phase C; not counted):
-  [native] .bss layout: 28 zero-filled globals at other addresses than the release's (first: <Module>::gstruct10_0 at 0x26b944, ours (<Module>::usbState) at 0x26b9c4), and with them 644 addresses of .bss in the CRT's code and data. The compiler also gives each local of a managed function dead storage in its unit's .bss, in an order its internal counters give (docs/DECOMPILATION.md, ".bss")
+  [native] .bss layout: 28 zero-filled globals at other addresses than the release's (first: <Module>::gstruct10_0 at 0x26b944, ours (<Module>::usbState) at 0x2769cc), and with them 644 addresses of .bss in the CRT's code and data. The compiler also gives each local of a managed function dead storage in its unit's .bss, in an order its internal counters give (docs/DECOMPILATION.md, ".bss")
   [headers] rich header: tool 0x60 build 3077, release 43 objects, ours 41 (C++ objects, cl 13.10.3077: the release has units that add nothing else to the image, one of them the template's stdafx.cpp)
+
+From the readable names (tools/renames.tsv; not counted):
+  [assembly] resource 3, JungleFlasher.Common_Barcode.resources: the same entries apart from 6 of its 6 components' names (their design-time entries and resources, renamed with their fields: tools/renames.tsv)
+  [assembly] resource 4, JungleFlasher.DataBaseView.resources: the same entries apart from 49 of its 49 components' names (their design-time entries and resources, renamed with their fields: tools/renames.tsv)
+  [assembly] resource 5, JungleFlasher.Donate.resources: the same entries apart from 8 of its 8 components' names (their design-time entries and resources, renamed with their fields: tools/renames.tsv)
+  [assembly] resource 6, JungleFlasher.DumpFile.resources: the same entries apart from 14 of its 14 components' names (their design-time entries and resources, renamed with their fields: tools/renames.tsv)
+  [assembly] resource 7, JungleFlasher.FixSerial.resources: the same entries apart from 15 of its 15 components' names (their design-time entries and resources, renamed with their fields: tools/renames.tsv)
+  [assembly] resource 8, JungleFlasher.Form1.resources: the same entries apart from 348 of its 356 components' names (their design-time entries and resources, renamed with their fields: tools/renames.tsv)
+  [assembly] resource 9, JungleFlasher.FreeKey.resources: the same entries apart from 20 of its 20 components' names (their design-time entries and resources, renamed with their fields: tools/renames.tsv)
+  [assembly] resource 10, JungleFlasher.Job_history.resources: the same entries apart from 1 of its 1 components' names (their design-time entries and resources, renamed with their fields: tools/renames.tsv)
+  [assembly] resource 11, JungleFlasher.KeyCR.resources: the same entries apart from 8 of its 8 components' names (their design-time entries and resources, renamed with their fields: tools/renames.tsv)
+  [assembly] resource 12, JungleFlasher.ProjectName.resources: the same entries apart from 3 of its 3 components' names (their design-time entries and resources, renamed with their fields: tools/renames.tsv)
+  [assembly] resource 13, JungleFlasher.Welcome.resources: the same entries apart from 4 of its 4 components' names (their design-time entries and resources, renamed with their fields: tools/renames.tsv)
+  [assembly] resource 14, JungleFlasher.WorkingFolder.resources: the same entries apart from 4 of its 4 components' names (their design-time entries and resources, renamed with their fields: tools/renames.tsv)

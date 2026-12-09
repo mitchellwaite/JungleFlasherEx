@@ -1,4 +1,4 @@
-// Translation unit for FreeKey.h. FreeKey_Load and comboBox1_SelectedIndexChanged initialize the same 132 local
+// Translation unit for FreeKey.h. FreeKey_Load and spoofDriveComboBox_SelectedIndexChanged initialize the same 132 local
 // arrays (42,201 single-byte stores each), generated from the reference by tools/gen_arrays.py into
 // freekey_arrays.inc (JungleFlasher's data).
 

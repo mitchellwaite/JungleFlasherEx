@@ -42,296 +42,296 @@ namespace JungleFlasher
 			__super::Dispose(disposing);
 		}
 
-	private: System::Windows::Forms::TextBox* textBox8;
-	private: System::Windows::Forms::Button* button4;
-	private: System::Windows::Forms::Button* button3;
-	private: System::Windows::Forms::Button* button1;
-	public: System::Windows::Forms::TextBox* textBox1;
-	private: System::Windows::Forms::Button* button2;
-	private: System::Windows::Forms::ComboBox* comboBox1;
-	public: System::Windows::Forms::Label* label2;
-	public: System::Windows::Forms::Label* label3;
-	public: System::Windows::Forms::GroupBox* groupBox1;
-	public: System::Windows::Forms::Label* label4;
-	public: System::Windows::Forms::Label* label5;
-	public: System::Windows::Forms::GroupBox* groupBox2;
-	private: System::Windows::Forms::GroupBox* groupBox3;
-	public: System::Windows::Forms::TextBox* textBox2;
-	private: System::Windows::Forms::Button* button5;
-	private: System::Windows::Forms::TextBox* textBox3;
-	private: System::Windows::Forms::Button* button6;
-	private: System::Windows::Forms::ToolTip* toolTip_0;
-	public: System::Windows::Forms::TextBox* textBox4;
+	private: System::Windows::Forms::TextBox* keyFileTextBox;
+	private: System::Windows::Forms::Button* loadKeyButton;
+	private: System::Windows::Forms::Button* cancelDialogButton;
+	private: System::Windows::Forms::Button* okButton;
+	public: System::Windows::Forms::TextBox* driveKeyTextBox;
+	private: System::Windows::Forms::Button* checkKeyButton;
+	private: System::Windows::Forms::ComboBox* spoofDriveComboBox;
+	public: System::Windows::Forms::Label* spoofedAsLabel;
+	public: System::Windows::Forms::Label* currentDriveLabel;
+	public: System::Windows::Forms::GroupBox* osigGroupBox;
+	public: System::Windows::Forms::Label* currentCaptionLabel;
+	public: System::Windows::Forms::Label* spoofedAsCaptionLabel;
+	public: System::Windows::Forms::GroupBox* driveKeyGroupBox;
+	private: System::Windows::Forms::GroupBox* liteonBarcodeGroupBox;
+	public: System::Windows::Forms::TextBox* liteonBarcodeTextBox;
+	private: System::Windows::Forms::Button* checkBarcodeButton;
+	private: System::Windows::Forms::TextBox* inquiryFileTextBox;
+	private: System::Windows::Forms::Button* loadInquiryButton;
+	private: System::Windows::Forms::ToolTip* toolTip;
+	public: System::Windows::Forms::TextBox* hwRevisionTextBox;
 	private: System::ComponentModel::IContainer* components;
-	public: unsigned char* pByte_0;
-	public: unsigned char* pByte_1;
-	public: unsigned char* pByte_2;
-	public: unsigned char* pByte_3;
-	public: unsigned char* pByte_4;
-	public: unsigned char* pByte_5;
-	public: unsigned short keyFamily;     // ushort_0: drive family of label3
+	public: unsigned char* dvdKeyData;
+	public: unsigned char* inquiryData;
+	public: unsigned char* identifyData;
+	public: unsigned char* unusedBuffer;
+	public: unsigned char* liteonBarcode;
+	public: unsigned char* hwRevision;
+	public: unsigned short keyFamily;     // ushort_0: drive family of currentDriveLabel
 	public: unsigned short keyModel;      // ushort_1
-	public: unsigned short driveFamily;   // ushort_2: drive family of label2 and comboBox1
+	public: unsigned short driveFamily;   // ushort_2: drive family of spoofedAsLabel and spoofDriveComboBox
 	public: unsigned short driveModel;    // ushort_3
 	public: bool ok0;                // bool_0
 	public: bool ok1;                // bool_1
 	public: bool ok2;                // bool_2
 	public: bool ok3;                // bool_3
-	public: bool bool_4;
-	public: System::String* string_0;
-	public: System::String* string_1;
-	public: System::String* string_2;
+	public: bool useWorkingFolder;
+	public: System::String* workingFolder;
+	public: System::String* lastSourceName;
+	public: System::String* formattedText;
 
 	private:
 		void InitializeComponent(void)
 		{
 			this->components = new System::ComponentModel::Container();
 			System::Resources::ResourceManager *  resources = new System::Resources::ResourceManager(__typeof(JungleFlasher::FreeKey));
-			this->textBox8 = new System::Windows::Forms::TextBox();
-			this->button4 = new System::Windows::Forms::Button();
-			this->button3 = new System::Windows::Forms::Button();
-			this->button1 = new System::Windows::Forms::Button();
-			this->textBox1 = new System::Windows::Forms::TextBox();
-			this->button2 = new System::Windows::Forms::Button();
-			this->comboBox1 = new System::Windows::Forms::ComboBox();
-			this->label2 = new System::Windows::Forms::Label();
-			this->label3 = new System::Windows::Forms::Label();
-			this->groupBox1 = new System::Windows::Forms::GroupBox();
-			this->label5 = new System::Windows::Forms::Label();
-			this->label4 = new System::Windows::Forms::Label();
-			this->groupBox2 = new System::Windows::Forms::GroupBox();
-			this->groupBox3 = new System::Windows::Forms::GroupBox();
-			this->textBox4 = new System::Windows::Forms::TextBox();
-			this->textBox2 = new System::Windows::Forms::TextBox();
-			this->button5 = new System::Windows::Forms::Button();
-			this->textBox3 = new System::Windows::Forms::TextBox();
-			this->button6 = new System::Windows::Forms::Button();
-			this->toolTip_0 = new System::Windows::Forms::ToolTip(this->components);
-			this->groupBox1->SuspendLayout();
-			this->groupBox2->SuspendLayout();
-			this->groupBox3->SuspendLayout();
+			this->keyFileTextBox = new System::Windows::Forms::TextBox();
+			this->loadKeyButton = new System::Windows::Forms::Button();
+			this->cancelDialogButton = new System::Windows::Forms::Button();
+			this->okButton = new System::Windows::Forms::Button();
+			this->driveKeyTextBox = new System::Windows::Forms::TextBox();
+			this->checkKeyButton = new System::Windows::Forms::Button();
+			this->spoofDriveComboBox = new System::Windows::Forms::ComboBox();
+			this->spoofedAsLabel = new System::Windows::Forms::Label();
+			this->currentDriveLabel = new System::Windows::Forms::Label();
+			this->osigGroupBox = new System::Windows::Forms::GroupBox();
+			this->spoofedAsCaptionLabel = new System::Windows::Forms::Label();
+			this->currentCaptionLabel = new System::Windows::Forms::Label();
+			this->driveKeyGroupBox = new System::Windows::Forms::GroupBox();
+			this->liteonBarcodeGroupBox = new System::Windows::Forms::GroupBox();
+			this->hwRevisionTextBox = new System::Windows::Forms::TextBox();
+			this->liteonBarcodeTextBox = new System::Windows::Forms::TextBox();
+			this->checkBarcodeButton = new System::Windows::Forms::Button();
+			this->inquiryFileTextBox = new System::Windows::Forms::TextBox();
+			this->loadInquiryButton = new System::Windows::Forms::Button();
+			this->toolTip = new System::Windows::Forms::ToolTip(this->components);
+			this->osigGroupBox->SuspendLayout();
+			this->driveKeyGroupBox->SuspendLayout();
+			this->liteonBarcodeGroupBox->SuspendLayout();
 			this->SuspendLayout();
 			// 
-			// textBox8
+			// keyFileTextBox
 			// 
-			this->textBox8->Location = System::Drawing::Point(16, 64);
-			this->textBox8->Name = S"textBox8";
-			this->textBox8->ReadOnly = true;
-			this->textBox8->Size = System::Drawing::Size(432, 20);
-			this->textBox8->TabIndex = 35;
-			this->textBox8->Text = S"";
+			this->keyFileTextBox->Location = System::Drawing::Point(16, 64);
+			this->keyFileTextBox->Name = S"keyFileTextBox";
+			this->keyFileTextBox->ReadOnly = true;
+			this->keyFileTextBox->Size = System::Drawing::Size(432, 20);
+			this->keyFileTextBox->TabIndex = 35;
+			this->keyFileTextBox->Text = S"";
 			// 
-			// button4
+			// loadKeyButton
 			// 
-			this->button4->FlatStyle = System::Windows::Forms::FlatStyle::System;
-			this->button4->Location = System::Drawing::Point(16, 24);
-			this->button4->Name = S"button4";
-			this->button4->Size = System::Drawing::Size(80, 24);
-			this->button4->TabIndex = 34;
-			this->button4->Text = S"Load key.bin";
-			this->button4->Click += new System::EventHandler(this, button4_Click);
+			this->loadKeyButton->FlatStyle = System::Windows::Forms::FlatStyle::System;
+			this->loadKeyButton->Location = System::Drawing::Point(16, 24);
+			this->loadKeyButton->Name = S"loadKeyButton";
+			this->loadKeyButton->Size = System::Drawing::Size(80, 24);
+			this->loadKeyButton->TabIndex = 34;
+			this->loadKeyButton->Text = S"Load key.bin";
+			this->loadKeyButton->Click += new System::EventHandler(this, loadKeyButton_Click);
 			// 
-			// button3
+			// cancelDialogButton
 			// 
-			this->button3->DialogResult = System::Windows::Forms::DialogResult::Cancel;
-			this->button3->FlatStyle = System::Windows::Forms::FlatStyle::System;
-			this->button3->Location = System::Drawing::Point(376, 288);
-			this->button3->Name = S"button3";
-			this->button3->Size = System::Drawing::Size(104, 40);
-			this->button3->TabIndex = 38;
-			this->button3->Text = S"Cancel";
+			this->cancelDialogButton->DialogResult = System::Windows::Forms::DialogResult::Cancel;
+			this->cancelDialogButton->FlatStyle = System::Windows::Forms::FlatStyle::System;
+			this->cancelDialogButton->Location = System::Drawing::Point(376, 288);
+			this->cancelDialogButton->Name = S"cancelDialogButton";
+			this->cancelDialogButton->Size = System::Drawing::Size(104, 40);
+			this->cancelDialogButton->TabIndex = 38;
+			this->cancelDialogButton->Text = S"Cancel";
 			// 
-			// button1
+			// okButton
 			// 
-			this->button1->DialogResult = System::Windows::Forms::DialogResult::OK;
-			this->button1->FlatStyle = System::Windows::Forms::FlatStyle::System;
-			this->button1->Location = System::Drawing::Point(376, 232);
-			this->button1->Name = S"button1";
-			this->button1->Size = System::Drawing::Size(104, 40);
-			this->button1->TabIndex = 37;
-			this->button1->Text = S"OK";
-			this->button1->Click += new System::EventHandler(this, button1_Click);
+			this->okButton->DialogResult = System::Windows::Forms::DialogResult::OK;
+			this->okButton->FlatStyle = System::Windows::Forms::FlatStyle::System;
+			this->okButton->Location = System::Drawing::Point(376, 232);
+			this->okButton->Name = S"okButton";
+			this->okButton->Size = System::Drawing::Size(104, 40);
+			this->okButton->TabIndex = 37;
+			this->okButton->Text = S"OK";
+			this->okButton->Click += new System::EventHandler(this, okButton_Click);
 			// 
-			// textBox1
+			// driveKeyTextBox
 			// 
-			this->textBox1->Font = new System::Drawing::Font(S"Courier New", 9.75F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
-			this->textBox1->Location = System::Drawing::Point(112, 24);
-			this->textBox1->MaxLength = 32;
-			this->textBox1->Name = S"textBox1";
-			this->textBox1->Size = System::Drawing::Size(264, 22);
-			this->textBox1->TabIndex = 39;
-			this->textBox1->Text = S"55AA55AA55AA55AA55AA55AA55AA55AA";
-			this->textBox1->KeyPress += new System::Windows::Forms::KeyPressEventHandler(this, textBox1_KeyPress);
-			this->textBox1->TextChanged += new System::EventHandler(this, textBox1_TextChanged);
-			this->textBox1->Leave += new System::EventHandler(this, textBox1_Leave);
+			this->driveKeyTextBox->Font = new System::Drawing::Font(S"Courier New", 9.75F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
+			this->driveKeyTextBox->Location = System::Drawing::Point(112, 24);
+			this->driveKeyTextBox->MaxLength = 32;
+			this->driveKeyTextBox->Name = S"driveKeyTextBox";
+			this->driveKeyTextBox->Size = System::Drawing::Size(264, 22);
+			this->driveKeyTextBox->TabIndex = 39;
+			this->driveKeyTextBox->Text = S"55AA55AA55AA55AA55AA55AA55AA55AA";
+			this->driveKeyTextBox->KeyPress += new System::Windows::Forms::KeyPressEventHandler(this, driveKeyTextBox_KeyPress);
+			this->driveKeyTextBox->TextChanged += new System::EventHandler(this, driveKeyTextBox_TextChanged);
+			this->driveKeyTextBox->Leave += new System::EventHandler(this, driveKeyTextBox_Leave);
 			// 
-			// button2
+			// checkKeyButton
 			// 
-			this->button2->Enabled = false;
-			this->button2->FlatStyle = System::Windows::Forms::FlatStyle::System;
-			this->button2->Location = System::Drawing::Point(392, 24);
-			this->button2->Name = S"button2";
-			this->button2->Size = System::Drawing::Size(56, 22);
-			this->button2->TabIndex = 41;
-			this->button2->Text = S"Check";
-			this->button2->Click += new System::EventHandler(this, button2_Click);
+			this->checkKeyButton->Enabled = false;
+			this->checkKeyButton->FlatStyle = System::Windows::Forms::FlatStyle::System;
+			this->checkKeyButton->Location = System::Drawing::Point(392, 24);
+			this->checkKeyButton->Name = S"checkKeyButton";
+			this->checkKeyButton->Size = System::Drawing::Size(56, 22);
+			this->checkKeyButton->TabIndex = 41;
+			this->checkKeyButton->Text = S"Check";
+			this->checkKeyButton->Click += new System::EventHandler(this, checkKeyButton_Click);
 			// 
-			// comboBox1
+			// spoofDriveComboBox
 			// 
-			this->comboBox1->Font = new System::Drawing::Font(S"Courier New", 9.75F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
-			this->comboBox1->Location = System::Drawing::Point(87, 72);
-			this->comboBox1->Name = S"comboBox1";
-			this->comboBox1->Size = System::Drawing::Size(248, 24);
-			this->comboBox1->TabIndex = 42;
-			this->comboBox1->SelectedIndexChanged += new System::EventHandler(this, comboBox1_SelectedIndexChanged);
+			this->spoofDriveComboBox->Font = new System::Drawing::Font(S"Courier New", 9.75F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
+			this->spoofDriveComboBox->Location = System::Drawing::Point(87, 72);
+			this->spoofDriveComboBox->Name = S"spoofDriveComboBox";
+			this->spoofDriveComboBox->Size = System::Drawing::Size(248, 24);
+			this->spoofDriveComboBox->TabIndex = 42;
+			this->spoofDriveComboBox->SelectedIndexChanged += new System::EventHandler(this, spoofDriveComboBox_SelectedIndexChanged);
 			// 
-			// label2
+			// spoofedAsLabel
 			// 
-			this->label2->Font = new System::Drawing::Font(S"Courier New", 9.75F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
-			this->label2->Location = System::Drawing::Point(88, 46);
-			this->label2->Name = S"label2";
-			this->label2->Size = System::Drawing::Size(240, 16);
-			this->label2->TabIndex = 43;
+			this->spoofedAsLabel->Font = new System::Drawing::Font(S"Courier New", 9.75F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
+			this->spoofedAsLabel->Location = System::Drawing::Point(88, 46);
+			this->spoofedAsLabel->Name = S"spoofedAsLabel";
+			this->spoofedAsLabel->Size = System::Drawing::Size(240, 16);
+			this->spoofedAsLabel->TabIndex = 43;
 			// 
-			// label3
+			// currentDriveLabel
 			// 
-			this->label3->Font = new System::Drawing::Font(S"Courier New", 9.75F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
-			this->label3->Location = System::Drawing::Point(88, 22);
-			this->label3->Name = S"label3";
-			this->label3->Size = System::Drawing::Size(240, 16);
-			this->label3->TabIndex = 44;
+			this->currentDriveLabel->Font = new System::Drawing::Font(S"Courier New", 9.75F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
+			this->currentDriveLabel->Location = System::Drawing::Point(88, 22);
+			this->currentDriveLabel->Name = S"currentDriveLabel";
+			this->currentDriveLabel->Size = System::Drawing::Size(240, 16);
+			this->currentDriveLabel->TabIndex = 44;
 			// 
-			// groupBox1
+			// osigGroupBox
 			// 
-			this->groupBox1->Controls->Add(this->label2);
-			this->groupBox1->Controls->Add(this->label5);
-			this->groupBox1->Controls->Add(this->comboBox1);
-			this->groupBox1->Controls->Add(this->label3);
-			this->groupBox1->Controls->Add(this->label4);
-			this->groupBox1->FlatStyle = System::Windows::Forms::FlatStyle::System;
-			this->groupBox1->Location = System::Drawing::Point(16, 224);
-			this->groupBox1->Name = S"groupBox1";
-			this->groupBox1->Size = System::Drawing::Size(344, 112);
-			this->groupBox1->TabIndex = 46;
-			this->groupBox1->TabStop = false;
-			this->groupBox1->Text = S"OSIG:";
-			this->toolTip_0->SetToolTip(this->groupBox1, S"Select the desired drive type to Spoof as");
+			this->osigGroupBox->Controls->Add(this->spoofedAsLabel);
+			this->osigGroupBox->Controls->Add(this->spoofedAsCaptionLabel);
+			this->osigGroupBox->Controls->Add(this->spoofDriveComboBox);
+			this->osigGroupBox->Controls->Add(this->currentDriveLabel);
+			this->osigGroupBox->Controls->Add(this->currentCaptionLabel);
+			this->osigGroupBox->FlatStyle = System::Windows::Forms::FlatStyle::System;
+			this->osigGroupBox->Location = System::Drawing::Point(16, 224);
+			this->osigGroupBox->Name = S"osigGroupBox";
+			this->osigGroupBox->Size = System::Drawing::Size(344, 112);
+			this->osigGroupBox->TabIndex = 46;
+			this->osigGroupBox->TabStop = false;
+			this->osigGroupBox->Text = S"OSIG:";
+			this->toolTip->SetToolTip(this->osigGroupBox, S"Select the desired drive type to Spoof as");
 			// 
-			// label5
+			// spoofedAsCaptionLabel
 			// 
-			this->label5->Location = System::Drawing::Point(16, 46);
-			this->label5->Name = S"label5";
-			this->label5->Size = System::Drawing::Size(72, 16);
-			this->label5->TabIndex = 46;
-			this->label5->Text = S"Spoofed As:";
+			this->spoofedAsCaptionLabel->Location = System::Drawing::Point(16, 46);
+			this->spoofedAsCaptionLabel->Name = S"spoofedAsCaptionLabel";
+			this->spoofedAsCaptionLabel->Size = System::Drawing::Size(72, 16);
+			this->spoofedAsCaptionLabel->TabIndex = 46;
+			this->spoofedAsCaptionLabel->Text = S"Spoofed As:";
 			// 
-			// label4
+			// currentCaptionLabel
 			// 
-			this->label4->Location = System::Drawing::Point(16, 22);
-			this->label4->Name = S"label4";
-			this->label4->Size = System::Drawing::Size(56, 16);
-			this->label4->TabIndex = 45;
-			this->label4->Text = S"Current:";
+			this->currentCaptionLabel->Location = System::Drawing::Point(16, 22);
+			this->currentCaptionLabel->Name = S"currentCaptionLabel";
+			this->currentCaptionLabel->Size = System::Drawing::Size(56, 16);
+			this->currentCaptionLabel->TabIndex = 45;
+			this->currentCaptionLabel->Text = S"Current:";
 			// 
-			// groupBox2
+			// driveKeyGroupBox
 			// 
-			this->groupBox2->Controls->Add(this->textBox1);
-			this->groupBox2->Controls->Add(this->button2);
-			this->groupBox2->Controls->Add(this->textBox8);
-			this->groupBox2->Controls->Add(this->button4);
-			this->groupBox2->FlatStyle = System::Windows::Forms::FlatStyle::System;
-			this->groupBox2->Location = System::Drawing::Point(16, 8);
-			this->groupBox2->Name = S"groupBox2";
-			this->groupBox2->Size = System::Drawing::Size(464, 96);
-			this->groupBox2->TabIndex = 47;
-			this->groupBox2->TabStop = false;
-			this->groupBox2->Text = S"Drive Key";
-			this->toolTip_0->SetToolTip(this->groupBox2, S"Enter 16 bytes DVD key");
+			this->driveKeyGroupBox->Controls->Add(this->driveKeyTextBox);
+			this->driveKeyGroupBox->Controls->Add(this->checkKeyButton);
+			this->driveKeyGroupBox->Controls->Add(this->keyFileTextBox);
+			this->driveKeyGroupBox->Controls->Add(this->loadKeyButton);
+			this->driveKeyGroupBox->FlatStyle = System::Windows::Forms::FlatStyle::System;
+			this->driveKeyGroupBox->Location = System::Drawing::Point(16, 8);
+			this->driveKeyGroupBox->Name = S"driveKeyGroupBox";
+			this->driveKeyGroupBox->Size = System::Drawing::Size(464, 96);
+			this->driveKeyGroupBox->TabIndex = 47;
+			this->driveKeyGroupBox->TabStop = false;
+			this->driveKeyGroupBox->Text = S"Drive Key";
+			this->toolTip->SetToolTip(this->driveKeyGroupBox, S"Enter 16 bytes DVD key");
 			// 
-			// groupBox3
+			// liteonBarcodeGroupBox
 			// 
-			this->groupBox3->Controls->Add(this->textBox4);
-			this->groupBox3->Controls->Add(this->textBox2);
-			this->groupBox3->Controls->Add(this->button5);
-			this->groupBox3->Controls->Add(this->textBox3);
-			this->groupBox3->Controls->Add(this->button6);
-			this->groupBox3->Enabled = false;
-			this->groupBox3->FlatStyle = System::Windows::Forms::FlatStyle::System;
-			this->groupBox3->Location = System::Drawing::Point(16, 112);
-			this->groupBox3->Name = S"groupBox3";
-			this->groupBox3->Size = System::Drawing::Size(464, 104);
-			this->groupBox3->TabIndex = 48;
-			this->groupBox3->TabStop = false;
-			this->groupBox3->Text = S"Lite-On Barcode";
-			this->toolTip_0->SetToolTip(this->groupBox3, S"Enter 17 digit Drive Barcode from Lite-On drive Lid");
+			this->liteonBarcodeGroupBox->Controls->Add(this->hwRevisionTextBox);
+			this->liteonBarcodeGroupBox->Controls->Add(this->liteonBarcodeTextBox);
+			this->liteonBarcodeGroupBox->Controls->Add(this->checkBarcodeButton);
+			this->liteonBarcodeGroupBox->Controls->Add(this->inquiryFileTextBox);
+			this->liteonBarcodeGroupBox->Controls->Add(this->loadInquiryButton);
+			this->liteonBarcodeGroupBox->Enabled = false;
+			this->liteonBarcodeGroupBox->FlatStyle = System::Windows::Forms::FlatStyle::System;
+			this->liteonBarcodeGroupBox->Location = System::Drawing::Point(16, 112);
+			this->liteonBarcodeGroupBox->Name = S"liteonBarcodeGroupBox";
+			this->liteonBarcodeGroupBox->Size = System::Drawing::Size(464, 104);
+			this->liteonBarcodeGroupBox->TabIndex = 48;
+			this->liteonBarcodeGroupBox->TabStop = false;
+			this->liteonBarcodeGroupBox->Text = S"Lite-On Barcode";
+			this->toolTip->SetToolTip(this->liteonBarcodeGroupBox, S"Enter 17 digit Drive Barcode from Lite-On drive Lid");
 			// 
-			// textBox4
+			// hwRevisionTextBox
 			// 
-			this->textBox4->Font = new System::Drawing::Font(S"Courier New", 9.75F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
-			this->textBox4->Location = System::Drawing::Point(336, 24);
-			this->textBox4->MaxLength = 4;
-			this->textBox4->Name = S"textBox4";
-			this->textBox4->Size = System::Drawing::Size(44, 22);
-			this->textBox4->TabIndex = 42;
-			this->textBox4->Text = S"A0A1";
-			this->textBox4->KeyPress += new System::Windows::Forms::KeyPressEventHandler(this, textBox4_KeyPress);
-			this->textBox4->Leave += new System::EventHandler(this, textBox4_Leave);
+			this->hwRevisionTextBox->Font = new System::Drawing::Font(S"Courier New", 9.75F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
+			this->hwRevisionTextBox->Location = System::Drawing::Point(336, 24);
+			this->hwRevisionTextBox->MaxLength = 4;
+			this->hwRevisionTextBox->Name = S"hwRevisionTextBox";
+			this->hwRevisionTextBox->Size = System::Drawing::Size(44, 22);
+			this->hwRevisionTextBox->TabIndex = 42;
+			this->hwRevisionTextBox->Text = S"A0A1";
+			this->hwRevisionTextBox->KeyPress += new System::Windows::Forms::KeyPressEventHandler(this, hwRevisionTextBox_KeyPress);
+			this->hwRevisionTextBox->Leave += new System::EventHandler(this, hwRevisionTextBox_Leave);
 			// 
-			// textBox2
+			// liteonBarcodeTextBox
 			// 
-			this->textBox2->Font = new System::Drawing::Font(S"Courier New", 9.75F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
-			this->textBox2->Location = System::Drawing::Point(148, 24);
-			this->textBox2->MaxLength = 20;
-			this->textBox2->Name = S"textBox2";
-			this->textBox2->Size = System::Drawing::Size(168, 22);
-			this->textBox2->TabIndex = 39;
-			this->textBox2->Text = S"D608CG833907010F0   ";
-			this->toolTip_0->SetToolTip(this->textBox2, S"Lite-On Barcode");
-			this->textBox2->KeyPress += new System::Windows::Forms::KeyPressEventHandler(this, textBox2_KeyPress);
-			this->textBox2->Leave += new System::EventHandler(this, textBox2_Leave);
+			this->liteonBarcodeTextBox->Font = new System::Drawing::Font(S"Courier New", 9.75F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
+			this->liteonBarcodeTextBox->Location = System::Drawing::Point(148, 24);
+			this->liteonBarcodeTextBox->MaxLength = 20;
+			this->liteonBarcodeTextBox->Name = S"liteonBarcodeTextBox";
+			this->liteonBarcodeTextBox->Size = System::Drawing::Size(168, 22);
+			this->liteonBarcodeTextBox->TabIndex = 39;
+			this->liteonBarcodeTextBox->Text = S"D608CG833907010F0   ";
+			this->toolTip->SetToolTip(this->liteonBarcodeTextBox, S"Lite-On Barcode");
+			this->liteonBarcodeTextBox->KeyPress += new System::Windows::Forms::KeyPressEventHandler(this, liteonBarcodeTextBox_KeyPress);
+			this->liteonBarcodeTextBox->Leave += new System::EventHandler(this, liteonBarcodeTextBox_Leave);
 			// 
-			// button5
+			// checkBarcodeButton
 			// 
-			this->button5->Enabled = false;
-			this->button5->FlatStyle = System::Windows::Forms::FlatStyle::System;
-			this->button5->Location = System::Drawing::Point(392, 24);
-			this->button5->Name = S"button5";
-			this->button5->Size = System::Drawing::Size(56, 22);
-			this->button5->TabIndex = 41;
-			this->button5->Text = S"Check";
-			this->button5->Click += new System::EventHandler(this, button5_Click);
+			this->checkBarcodeButton->Enabled = false;
+			this->checkBarcodeButton->FlatStyle = System::Windows::Forms::FlatStyle::System;
+			this->checkBarcodeButton->Location = System::Drawing::Point(392, 24);
+			this->checkBarcodeButton->Name = S"checkBarcodeButton";
+			this->checkBarcodeButton->Size = System::Drawing::Size(56, 22);
+			this->checkBarcodeButton->TabIndex = 41;
+			this->checkBarcodeButton->Text = S"Check";
+			this->checkBarcodeButton->Click += new System::EventHandler(this, checkBarcodeButton_Click);
 			// 
-			// textBox3
+			// inquiryFileTextBox
 			// 
-			this->textBox3->Location = System::Drawing::Point(16, 64);
-			this->textBox3->Name = S"textBox3";
-			this->textBox3->ReadOnly = true;
-			this->textBox3->Size = System::Drawing::Size(432, 20);
-			this->textBox3->TabIndex = 35;
-			this->textBox3->Text = S"";
+			this->inquiryFileTextBox->Location = System::Drawing::Point(16, 64);
+			this->inquiryFileTextBox->Name = S"inquiryFileTextBox";
+			this->inquiryFileTextBox->ReadOnly = true;
+			this->inquiryFileTextBox->Size = System::Drawing::Size(432, 20);
+			this->inquiryFileTextBox->TabIndex = 35;
+			this->inquiryFileTextBox->Text = S"";
 			// 
-			// button6
+			// loadInquiryButton
 			// 
-			this->button6->FlatStyle = System::Windows::Forms::FlatStyle::System;
-			this->button6->Location = System::Drawing::Point(16, 24);
-			this->button6->Name = S"button6";
-			this->button6->Size = System::Drawing::Size(104, 24);
-			this->button6->TabIndex = 34;
-			this->button6->Text = S"Load bin file";
-			this->button6->Click += new System::EventHandler(this, button6_Click);
+			this->loadInquiryButton->FlatStyle = System::Windows::Forms::FlatStyle::System;
+			this->loadInquiryButton->Location = System::Drawing::Point(16, 24);
+			this->loadInquiryButton->Name = S"loadInquiryButton";
+			this->loadInquiryButton->Size = System::Drawing::Size(104, 24);
+			this->loadInquiryButton->TabIndex = 34;
+			this->loadInquiryButton->Text = S"Load bin file";
+			this->loadInquiryButton->Click += new System::EventHandler(this, loadInquiryButton_Click);
 			// 
 			// FreeKey
 			// 
-			this->AcceptButton = this->button1;
+			this->AcceptButton = this->okButton;
 			this->AutoScaleBaseSize = System::Drawing::Size(5, 13);
-			this->CancelButton = this->button3;
+			this->CancelButton = this->cancelDialogButton;
 			this->ClientSize = System::Drawing::Size(498, 352);
 			this->ControlBox = false;
-			this->Controls->Add(this->groupBox3);
-			this->Controls->Add(this->groupBox2);
-			this->Controls->Add(this->groupBox1);
-			this->Controls->Add(this->button3);
-			this->Controls->Add(this->button1);
+			this->Controls->Add(this->liteonBarcodeGroupBox);
+			this->Controls->Add(this->driveKeyGroupBox);
+			this->Controls->Add(this->osigGroupBox);
+			this->Controls->Add(this->cancelDialogButton);
+			this->Controls->Add(this->okButton);
 			this->FormBorderStyle = System::Windows::Forms::FormBorderStyle::FixedSingle;
 			this->Icon = (__try_cast<System::Drawing::Icon *  >(resources->GetObject(S"$this.Icon")));
 			this->Location = System::Drawing::Point(150, 150);
@@ -339,9 +339,9 @@ namespace JungleFlasher
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterParent;
 			this->Text = S"Manual Spoof";
 			this->Load += new System::EventHandler(this, FreeKey_Load);
-			this->groupBox1->ResumeLayout(false);
-			this->groupBox2->ResumeLayout(false);
-			this->groupBox3->ResumeLayout(false);
+			this->osigGroupBox->ResumeLayout(false);
+			this->driveKeyGroupBox->ResumeLayout(false);
+			this->liteonBarcodeGroupBox->ResumeLayout(false);
 			this->ResumeLayout(false);
 
 		}
@@ -350,144 +350,144 @@ namespace JungleFlasher
 			 {
 #include "freekey_arrays.inc"
 
-				 comboBox1->Items->Add(S"TSSTcorpDVD-ROM TS-H943Ams25");
-				 comboBox1->Items->Add(S"TSSTcorpDVD-ROM TS-H943Ams28");
-				 comboBox1->Items->Add(S"HL-DT-STDVD-ROM GDR3120L0032");
-				 comboBox1->Items->Add(S"HL-DT-STDVD-ROM GDR3120L0036");
-				 comboBox1->Items->Add(S"HL-DT-STDVD-ROM GDR3120L0040");
-				 comboBox1->Items->Add(S"HL-DT-STDVD-ROM GDR3120L0046");
-				 comboBox1->Items->Add(S"HL-DT-STDVD-ROM GDR3120L0047");
-				 comboBox1->Items->Add(S"HL-DT-STDVD-ROM GDR3120L0058");
-				 comboBox1->Items->Add(S"HL-DT-STDVD-ROM GDR3120L0059");
-				 comboBox1->Items->Add(S"HL-DT-STDVD-ROM GDR3120L0078");
-				 comboBox1->Items->Add(S"HL-DT-STDVD-ROM GDR3120L0079");
-				 comboBox1->Items->Add(S"SATA    DVD-ROM         6243");
-				 comboBox1->Items->Add(S"PBDS    VAD6038-64930C      ");
-				 comboBox1->Items->Add(S"PLDS    DG-16D2S        7485");
-				 comboBox1->Items->Add(S"PLDS    DG-16D2S        8385");
-				 comboBox1->Items->Add(S"PLDS    DG-16D2S        9345");
-				 comboBox1->Items->Add(S" ");
-				 groupBox3->Enabled = false;
+				 spoofDriveComboBox->Items->Add(S"TSSTcorpDVD-ROM TS-H943Ams25");
+				 spoofDriveComboBox->Items->Add(S"TSSTcorpDVD-ROM TS-H943Ams28");
+				 spoofDriveComboBox->Items->Add(S"HL-DT-STDVD-ROM GDR3120L0032");
+				 spoofDriveComboBox->Items->Add(S"HL-DT-STDVD-ROM GDR3120L0036");
+				 spoofDriveComboBox->Items->Add(S"HL-DT-STDVD-ROM GDR3120L0040");
+				 spoofDriveComboBox->Items->Add(S"HL-DT-STDVD-ROM GDR3120L0046");
+				 spoofDriveComboBox->Items->Add(S"HL-DT-STDVD-ROM GDR3120L0047");
+				 spoofDriveComboBox->Items->Add(S"HL-DT-STDVD-ROM GDR3120L0058");
+				 spoofDriveComboBox->Items->Add(S"HL-DT-STDVD-ROM GDR3120L0059");
+				 spoofDriveComboBox->Items->Add(S"HL-DT-STDVD-ROM GDR3120L0078");
+				 spoofDriveComboBox->Items->Add(S"HL-DT-STDVD-ROM GDR3120L0079");
+				 spoofDriveComboBox->Items->Add(S"SATA    DVD-ROM         6243");
+				 spoofDriveComboBox->Items->Add(S"PBDS    VAD6038-64930C      ");
+				 spoofDriveComboBox->Items->Add(S"PLDS    DG-16D2S        7485");
+				 spoofDriveComboBox->Items->Add(S"PLDS    DG-16D2S        8385");
+				 spoofDriveComboBox->Items->Add(S"PLDS    DG-16D2S        9345");
+				 spoofDriveComboBox->Items->Add(S" ");
+				 liteonBarcodeGroupBox->Enabled = false;
 
 				 if (driveFamily == 1)
 				 {
-					 comboBox1->SelectedIndex = driveModel - 1;
+					 spoofDriveComboBox->SelectedIndex = driveModel - 1;
 					 if (driveModel == 1)
-						 label2->Text = S"TSSTcorpDVD-ROM TS-H943Ams25";
+						 spoofedAsLabel->Text = S"TSSTcorpDVD-ROM TS-H943Ams25";
 					 else if (driveModel == 2)
-						 label2->Text = S"TSSTcorpDVD-ROM TS-H943Ams28";
+						 spoofedAsLabel->Text = S"TSSTcorpDVD-ROM TS-H943Ams28";
 				 }
 				 else if (driveFamily == 2)
 				 {
-					 comboBox1->SelectedIndex = driveModel + 1;
+					 spoofDriveComboBox->SelectedIndex = driveModel + 1;
 					 if (driveModel == 1)
-						 label2->Text = S"HL-DT-STDVD-ROM GDR3120L0032";
+						 spoofedAsLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0032";
 					 else if (driveModel == 2)
-						 label2->Text = S"HL-DT-STDVD-ROM GDR3120L0036";
+						 spoofedAsLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0036";
 					 else if (driveModel == 3)
-						 label2->Text = S"HL-DT-STDVD-ROM GDR3120L0040";
+						 spoofedAsLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0040";
 					 else if (driveModel == 4)
-						 label2->Text = S"HL-DT-STDVD-ROM GDR3120L0046";
+						 spoofedAsLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0046";
 					 else if (driveModel == 5)
-						 label2->Text = S"HL-DT-STDVD-ROM GDR3120L0047";
+						 spoofedAsLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0047";
 					 else if (driveModel == 6)
-						 label2->Text = S"HL-DT-STDVD-ROM GDR3120L0058";
+						 spoofedAsLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0058";
 					 else if (driveModel == 7)
-						 label2->Text = S"HL-DT-STDVD-ROM GDR3120L0059";
+						 spoofedAsLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0059";
 					 else if (driveModel > 7 && driveModel < 12)
 					 {
-						 label2->Text = S"HL-DT-STDVD-ROM GDR3120L0078";
-						 comboBox1->SelectedIndex = 9;
+						 spoofedAsLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0078";
+						 spoofDriveComboBox->SelectedIndex = 9;
 					 }
 					 else if (driveModel > 11)
 					 {
-						 label2->Text = S"HL-DT-STDVD-ROM GDR3120L0079";
-						 comboBox1->SelectedIndex = 10;
+						 spoofedAsLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0079";
+						 spoofDriveComboBox->SelectedIndex = 10;
 					 }
 				 }
 				 else if (driveFamily == 3)
 				 {
-					 comboBox1->SelectedIndex = driveModel + 10;
+					 spoofDriveComboBox->SelectedIndex = driveModel + 10;
 					 if (driveModel == 1)
-						 label2->Text = S"SATA    DVD-ROM         6243";
+						 spoofedAsLabel->Text = S"SATA    DVD-ROM         6243";
 					 else if (driveModel == 2)
-						 label2->Text = S"PBDS    VAD6038-64930C      ";
+						 spoofedAsLabel->Text = S"PBDS    VAD6038-64930C      ";
 				 }
 				 else if (driveFamily == 4)
 				 {
-					 groupBox3->Enabled = true;
+					 liteonBarcodeGroupBox->Enabled = true;
 					 if (driveModel < 3)
-						 comboBox1->SelectedIndex = driveModel + 12;
+						 spoofDriveComboBox->SelectedIndex = driveModel + 12;
 					 if (driveModel > 2)
-						 comboBox1->SelectedIndex = driveModel + 11;
+						 spoofDriveComboBox->SelectedIndex = driveModel + 11;
 					 if (driveModel == 1)
-						 label2->Text = S"PLDS    DG-16D2S        7485";
+						 spoofedAsLabel->Text = S"PLDS    DG-16D2S        7485";
 					 else if (driveModel == 2)
-						 label2->Text = S"PLDS    DG-16D2S        8385";
+						 spoofedAsLabel->Text = S"PLDS    DG-16D2S        8385";
 					 else if (driveModel == 3)
-						 label2->Text = S"PLDS    DG-16D2S        8385";
+						 spoofedAsLabel->Text = S"PLDS    DG-16D2S        8385";
 					 else if (driveModel == 4)
-						 label2->Text = S"PLDS    DG-16D2S        9345";
+						 spoofedAsLabel->Text = S"PLDS    DG-16D2S        9345";
 				 }
 
 				 if (keyFamily == 1)
 				 {
 					 if (keyModel == 1)
-						 label3->Text = S"TSSTcorpDVD-ROM TS-H943Ams25";
+						 currentDriveLabel->Text = S"TSSTcorpDVD-ROM TS-H943Ams25";
 					 else if (keyModel == 2)
-						 label3->Text = S"TSSTcorpDVD-ROM TS-H943Ams28";
+						 currentDriveLabel->Text = S"TSSTcorpDVD-ROM TS-H943Ams28";
 				 }
 				 else if (keyFamily == 2)
 				 {
 					 if (keyModel == 1)
-						 label3->Text = S"HL-DT-STDVD-ROM GDR3120L0032";
+						 currentDriveLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0032";
 					 else if (keyModel == 2)
-						 label3->Text = S"HL-DT-STDVD-ROM GDR3120L0036";
+						 currentDriveLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0036";
 					 else if (keyModel == 3)
-						 label3->Text = S"HL-DT-STDVD-ROM GDR3120L0040";
+						 currentDriveLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0040";
 					 else if (keyModel == 4)
-						 label3->Text = S"HL-DT-STDVD-ROM GDR3120L0046";
+						 currentDriveLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0046";
 					 else if (keyModel == 5)
-						 label3->Text = S"HL-DT-STDVD-ROM GDR3120L0047";
+						 currentDriveLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0047";
 					 else if (keyModel == 6)
-						 label3->Text = S"HL-DT-STDVD-ROM GDR3120L0058";
+						 currentDriveLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0058";
 					 else if (keyModel == 7)
-						 label3->Text = S"HL-DT-STDVD-ROM GDR3120L0059";
+						 currentDriveLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0059";
 					 else if (keyModel == 8)
-						 label3->Text = S"HL-DT-STDVD-ROM GDR3120L0078";
+						 currentDriveLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0078";
 					 else if (keyModel == 9)
-						 label3->Text = S"HL-DT-STDVD-ROM GDR3120L0078";
+						 currentDriveLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0078";
 					 else if (keyModel == 10)
-						 label3->Text = S"HL-DT-STDVD-ROM GDR3120L0078";
+						 currentDriveLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0078";
 					 else if (keyModel == 11)
-						 label3->Text = S"HL-DT-STDVD-ROM GDR3120L0078";
+						 currentDriveLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0078";
 					 else if (keyModel == 12)
-						 label3->Text = S"HL-DT-STDVD-ROM GDR3120L0079";
+						 currentDriveLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0079";
 					 else if (keyModel == 13)
-						 label3->Text = S"HL-DT-STDVD-ROM GDR3120L0079";
+						 currentDriveLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0079";
 					 else if (keyModel == 14)
-						 label3->Text = S"HL-DT-STDVD-ROM GDR3120L0079";
+						 currentDriveLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0079";
 					 else if (keyModel == 15)
-						 label3->Text = S"HL-DT-STDVD-ROM GDR3120L0079";
+						 currentDriveLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0079";
 				 }
 				 else if (keyFamily == 3)
 				 {
 					 if (keyModel == 1)
-						 label3->Text = S"SATA    DVD-ROM         6243";
+						 currentDriveLabel->Text = S"SATA    DVD-ROM         6243";
 					 else if (keyModel == 2)
-						 label3->Text = S"PBDS    VAD6038-64930C      ";
+						 currentDriveLabel->Text = S"PBDS    VAD6038-64930C      ";
 				 }
 				 else if (keyFamily == 4)
 				 {
-					 groupBox3->Enabled = false;
+					 liteonBarcodeGroupBox->Enabled = false;
 					 if (keyModel == 1)
-						 label3->Text = S"PLDS    DG-16D2S        7485";
+						 currentDriveLabel->Text = S"PLDS    DG-16D2S        7485";
 					 else if (keyModel == 2)
-						 label3->Text = S"PLDS    DG-16D2S        8385";
+						 currentDriveLabel->Text = S"PLDS    DG-16D2S        8385";
 					 else if (keyModel == 3)
-						 label3->Text = S"PLDS    DG-16D2S        8385";
+						 currentDriveLabel->Text = S"PLDS    DG-16D2S        8385";
 					 else if (keyModel == 4)
-						 label3->Text = S"PLDS    DG-16D2S        9345";
+						 currentDriveLabel->Text = S"PLDS    DG-16D2S        9345";
 				 }
 
 				 ok0 = true;
@@ -496,7 +496,7 @@ namespace JungleFlasher
 				 ok2 = true;
 				 UpdateButton();
 			 }
-	private: void button4_Click(System::Object* sender, System::EventArgs* e)
+	private: void loadKeyButton_Click(System::Object* sender, System::EventArgs* e)
 	{
 		OpenFileDialog* dlg;
 		FILE* file;
@@ -512,8 +512,8 @@ namespace JungleFlasher
 		dlg->CheckFileExists = true;
 		dlg->CheckPathExists = true;
 		dlg->RestoreDirectory = false;
-		if (bool_4)
-			dlg->InitialDirectory = string_0;
+		if (useWorkingFolder)
+			dlg->InitialDirectory = workingFolder;
 		if (dlg->ShowDialog() == DialogResult::OK)
 		{
 			path = System::IO::Path::GetFullPath(dlg->FileName);
@@ -524,7 +524,7 @@ namespace JungleFlasher
 				hFreeKeyHook = SetWindowsHookExA(WH_CBT, &CBTProcSpoof, 0, GetCurrentThreadId());
 				MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
 				UnhookWindowsHookEx(hFreeKeyHook);
-				textBox8->Text = "";
+				keyFileTextBox->Text = "";
 				ok0 = false;
 				return;
 			}
@@ -537,7 +537,7 @@ namespace JungleFlasher
 				MessageBox::Show(S"Key file should be 16 bytes", S"Loading File", MessageBoxButtons::OK);
 				UnhookWindowsHookEx(hFreeKeyHook);
 				fclose(file);
-				textBox8->Text = "";
+				keyFileTextBox->Text = "";
 				ok0 = false;
 				return;
 			}
@@ -547,21 +547,21 @@ namespace JungleFlasher
 				MessageBox::Show(S"Key file should be 16 bytes", S"Loading File", MessageBoxButtons::OK);
 				UnhookWindowsHookEx(hFreeKeyHook);
 				fclose(file);
-				textBox8->Text = "";
+				keyFileTextBox->Text = "";
 				ok0 = false;
 				return;
 			}
-			button1->Enabled = true;
-			textBox8->Text = dlg->FileName;
-			if (pByte_0)
-				free(pByte_0);
-			pByte_0 = (unsigned char*)malloc(16);
-			memcpy(pByte_0, key, 16);
+			okButton->Enabled = true;
+			keyFileTextBox->Text = dlg->FileName;
+			if (dvdKeyData)
+				free(dvdKeyData);
+			dvdKeyData = (unsigned char*)malloc(16);
+			memcpy(dvdKeyData, key, 16);
 			fclose(file);
-			textBox1->Clear();
-			method_3(pByte_0, 16, 0);
-			textBox1->Text = string_2;
-			string_1 = dlg->FileName;
+			driveKeyTextBox->Clear();
+			FormatHexText(dvdKeyData, 16, 0);
+			driveKeyTextBox->Text = formattedText;
+			lastSourceName = dlg->FileName;
 			ok0 = true;
 			UpdateButton();
 		}
@@ -569,11 +569,11 @@ namespace JungleFlasher
 	private: void UpdateButton()           // method_0
 			 {
 				 if (ok0 & ok3 & ok1 & ok2)
-					 button1->Enabled = true;
+					 okButton->Enabled = true;
 				 else
-					 button1->Enabled = false;
+					 okButton->Enabled = false;
 			 }
-	private: int method_1(void* pVoid_0, char* pSbyte_0, int int_0)
+	private: int ParseHexString(void* pVoid_0, char* pSbyte_0, int int_0)
 	{
 		int i;
 		int n;
@@ -601,7 +601,7 @@ namespace JungleFlasher
 		}
 		return 0;
 	}
-	private: void method_2(unsigned char* pByte_6, unsigned int uint_0)
+	private: void FormatAsciiText(unsigned char* pByte_6, unsigned int uint_0)
 	{
 		String* hex;
 		String* text;
@@ -620,9 +620,9 @@ namespace JungleFlasher
 			else
 				text = String::Concat(text, S" ");
 		}
-		string_2 = text;
+		formattedText = text;
 	}
-	private: void method_3(unsigned char* pByte_6, unsigned int uint_0, unsigned int uint_1)
+	private: void FormatHexText(unsigned char* pByte_6, unsigned int uint_0, unsigned int uint_1)
 	{
 		String* hex;
 		String* text;
@@ -634,18 +634,18 @@ namespace JungleFlasher
 			hex = String::Concat(hex, new String(buf));
 			text = String::Concat(text, hex);
 		}
-		string_2 = text;
+		formattedText = text;
 	}
-	private: void textBox1_KeyPress(System::Object* sender, System::Windows::Forms::KeyPressEventArgs* e)
+	private: void driveKeyTextBox_KeyPress(System::Object* sender, System::Windows::Forms::KeyPressEventArgs* e)
 	{
-		button1->Enabled = false;
-		button2->Enabled = true;
+		okButton->Enabled = false;
+		checkKeyButton->Enabled = true;
 	}
-	private: void button2_Click(System::Object* sender, System::EventArgs* e)
+	private: void checkKeyButton_Click(System::Object* sender, System::EventArgs* e)
 	{
-		method_4();
+		ApplyTypedDriveKey();
 	}
-	private: void method_4()
+	private: void ApplyTypedDriveKey()
 	{
 		String* text;
 		String* hexByte;
@@ -654,8 +654,8 @@ namespace JungleFlasher
 		unsigned char key[16];
 		int i;
 		ok0 = false;
-		text = Convert::ToString(textBox1->Text);
-		if (textBox1->TextLength != 32)
+		text = Convert::ToString(driveKeyTextBox->Text);
+		if (driveKeyTextBox->TextLength != 32)
 		{
 			hFreeKeyHook = SetWindowsHookExA(WH_CBT, &CBTProcSpoof, 0, GetCurrentThreadId());
 			MessageBox::Show(S"Key must be 16 Bytes (32 chars)", S"Edit DVD key", MessageBoxButtons::OK, MessageBoxIcon::Hand);
@@ -666,7 +666,7 @@ namespace JungleFlasher
 		{
 			hexByte = text->Substring(i, 2);
 			p = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(hexByte);
-			if (method_1(&val, p, 2))
+			if (ParseHexString(&val, p, 2))
 			{
 				hFreeKeyHook = SetWindowsHookExA(WH_CBT, &CBTProcSpoof, 0, GetCurrentThreadId());
 				MessageBox::Show(Parent, S"Key must be Hexdecimal, [0 - 9, A - F]", S"Edit DVD key", MessageBoxButtons::OK,
@@ -676,22 +676,22 @@ namespace JungleFlasher
 			}
 			key[i / 2] = val;
 		}
-		if (textBox1->TextLength == 0)
+		if (driveKeyTextBox->TextLength == 0)
 		{
-			textBox1->Text = "Typed Key";
-			string_1 = textBox1->Text;
+			driveKeyTextBox->Text = "Typed Key";
+			lastSourceName = driveKeyTextBox->Text;
 		}
-		pByte_0 = (unsigned char*)malloc(16);
-		memcpy(pByte_0, key, 16);
-		button1->Enabled = true;
-		button2->Enabled = false;
-		textBox1->Clear();
-		method_3(pByte_0, 16, 0);
-		textBox1->Text = string_2;
+		dvdKeyData = (unsigned char*)malloc(16);
+		memcpy(dvdKeyData, key, 16);
+		okButton->Enabled = true;
+		checkKeyButton->Enabled = false;
+		driveKeyTextBox->Clear();
+		FormatHexText(dvdKeyData, 16, 0);
+		driveKeyTextBox->Text = formattedText;
 		ok0 = true;
 		UpdateButton();
 	}
-	private: int method_5(unsigned char* pByte_6, unsigned int uint_0)
+	private: int HasInvalidChars(unsigned char* pByte_6, unsigned int uint_0)
 	{
 		for (unsigned int i = 0; i < uint_0; i++)
 		{
@@ -707,165 +707,165 @@ namespace JungleFlasher
 		}
 		return 0;
 	}
-	private: System::Void comboBox1_SelectedIndexChanged(System::Object *  sender, System::EventArgs *  e)
+	private: System::Void spoofDriveComboBox_SelectedIndexChanged(System::Object *  sender, System::EventArgs *  e)
 			 {
 #include "freekey_arrays.inc"
 
-				 if (!groupBox1->Enabled)
+				 if (!osigGroupBox->Enabled)
 				 	this->Text = S"Set Hitachi Drive Key";
-				 if (!groupBox2->Enabled)
+				 if (!driveKeyGroupBox->Enabled)
 				 	this->Text = S"Set Hitachi ID-Strings";
 				 ok3 = true;
 				 ok1 = true;
 				 ok2 = true;
 				 UpdateButton();
-				 groupBox3->Enabled = false;
-				 if (comboBox1->SelectedIndex == 0)
+				 liteonBarcodeGroupBox->Enabled = false;
+				 if (spoofDriveComboBox->SelectedIndex == 0)
 				 {
-				 	memcpy(pByte_1, blk130, 96);
-				 	memcpy(pByte_2, blk131, 180);
-				 	label2->Text = S"TSSTcorpDVD-ROM TS-H943Ams25";
+				 	memcpy(inquiryData, blk130, 96);
+				 	memcpy(identifyData, blk131, 180);
+				 	spoofedAsLabel->Text = S"TSSTcorpDVD-ROM TS-H943Ams25";
 				 	driveFamily = 1;
 				 	driveModel = 1;
 				 }
-				 else if (comboBox1->SelectedIndex == 1)
+				 else if (spoofDriveComboBox->SelectedIndex == 1)
 				 {
-				 	memcpy(pByte_1, blk127, 96);
-				 	memcpy(pByte_2, blk128, 180);
-				 	label2->Text = S"TSSTcorpDVD-ROM TS-H943Ams28";
+				 	memcpy(inquiryData, blk127, 96);
+				 	memcpy(identifyData, blk128, 180);
+				 	spoofedAsLabel->Text = S"TSSTcorpDVD-ROM TS-H943Ams28";
 				 	driveFamily = 1;
 				 	driveModel = 2;
 				 }
-				 else if (comboBox1->SelectedIndex == 2)
+				 else if (spoofDriveComboBox->SelectedIndex == 2)
 				 {
-				 	memcpy(pByte_1, blk118, 96);
-				 	memcpy(pByte_2, blk119, 180);
-				 	label2->Text = S"HL-DT-STDVD-ROM GDR3120L0032";
+				 	memcpy(inquiryData, blk118, 96);
+				 	memcpy(identifyData, blk119, 180);
+				 	spoofedAsLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0032";
 				 	driveFamily = 2;
 				 	driveModel = 1;
 				 }
-				 else if (comboBox1->SelectedIndex == 3)
+				 else if (spoofDriveComboBox->SelectedIndex == 3)
 				 {
-				 	memcpy(pByte_1, blk115, 96);
-				 	memcpy(pByte_2, blk116, 180);
-				 	label2->Text = S"HL-DT-STDVD-ROM GDR3120L0036";
+				 	memcpy(inquiryData, blk115, 96);
+				 	memcpy(identifyData, blk116, 180);
+				 	spoofedAsLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0036";
 				 	driveFamily = 2;
 				 	driveModel = 2;
 				 }
-				 else if (comboBox1->SelectedIndex == 4)
+				 else if (spoofDriveComboBox->SelectedIndex == 4)
 				 {
-				 	memcpy(pByte_1, blk112, 96);
-				 	memcpy(pByte_2, blk113, 180);
-				 	label2->Text = S"HL-DT-STDVD-ROM GDR3120L0040";
+				 	memcpy(inquiryData, blk112, 96);
+				 	memcpy(identifyData, blk113, 180);
+				 	spoofedAsLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0040";
 				 	driveFamily = 2;
 				 	driveModel = 3;
 				 }
-				 else if (comboBox1->SelectedIndex == 5)
+				 else if (spoofDriveComboBox->SelectedIndex == 5)
 				 {
-				 	memcpy(pByte_1, blk109, 96);
-				 	memcpy(pByte_2, blk110, 180);
-				 	label2->Text = S"HL-DT-STDVD-ROM GDR3120L0046";
+				 	memcpy(inquiryData, blk109, 96);
+				 	memcpy(identifyData, blk110, 180);
+				 	spoofedAsLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0046";
 				 	driveFamily = 2;
 				 	driveModel = 4;
 				 }
-				 else if (comboBox1->SelectedIndex == 6)
+				 else if (spoofDriveComboBox->SelectedIndex == 6)
 				 {
-				 	memcpy(pByte_1, blk106, 96);
-				 	memcpy(pByte_2, blk107, 180);
-				 	label2->Text = S"HL-DT-STDVD-ROM GDR3120L0047";
+				 	memcpy(inquiryData, blk106, 96);
+				 	memcpy(identifyData, blk107, 180);
+				 	spoofedAsLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0047";
 				 	driveFamily = 2;
 				 	driveModel = 5;
 				 }
-				 else if (comboBox1->SelectedIndex == 7)
+				 else if (spoofDriveComboBox->SelectedIndex == 7)
 				 {
-				 	memcpy(pByte_1, blk103, 96);
-				 	memcpy(pByte_2, blk104, 180);
-				 	label2->Text = "HL-DT-STDVD-ROM GDR3120L0058";     // a native literal, unlike the others
+				 	memcpy(inquiryData, blk103, 96);
+				 	memcpy(identifyData, blk104, 180);
+				 	spoofedAsLabel->Text = "HL-DT-STDVD-ROM GDR3120L0058"; // a native literal, unlike the others
 				 	driveFamily = 2;
 				 	driveModel = 6;
 				 }
-				 else if (comboBox1->SelectedIndex == 8)
+				 else if (spoofDriveComboBox->SelectedIndex == 8)
 				 {
-				 	memcpy(pByte_1, blk100, 96);
-				 	memcpy(pByte_2, blk101, 180);
-				 	label2->Text = S"HL-DT-STDVD-ROM GDR3120L0059";
+				 	memcpy(inquiryData, blk100, 96);
+				 	memcpy(identifyData, blk101, 180);
+				 	spoofedAsLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0059";
 				 	driveFamily = 2;
 				 	driveModel = 7;
 				 }
-				 else if (comboBox1->SelectedIndex == 9)
+				 else if (spoofDriveComboBox->SelectedIndex == 9)
 				 {
-				 	memcpy(pByte_1, blk97, 96);
-				 	memcpy(pByte_2, blk98, 180);
-				 	label2->Text = S"HL-DT-STDVD-ROM GDR3120L0078";
+				 	memcpy(inquiryData, blk97, 96);
+				 	memcpy(identifyData, blk98, 180);
+				 	spoofedAsLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0078";
 				 	driveFamily = 2;
 				 	driveModel = 8;
 				 }
-				 else if (comboBox1->SelectedIndex == 10)
+				 else if (spoofDriveComboBox->SelectedIndex == 10)
 				 {
-				 	memcpy(pByte_1, blk94, 96);
-				 	memcpy(pByte_2, blk95, 180);
-				 	label2->Text = S"HL-DT-STDVD-ROM GDR3120L0079";
+				 	memcpy(inquiryData, blk94, 96);
+				 	memcpy(identifyData, blk95, 180);
+				 	spoofedAsLabel->Text = S"HL-DT-STDVD-ROM GDR3120L0079";
 				 	driveFamily = 2;
 				 	driveModel = 12;
 				 }
-				 else if (comboBox1->SelectedIndex == 11)
+				 else if (spoofDriveComboBox->SelectedIndex == 11)
 				 {
-				 	memcpy(pByte_1, blk124, 96);
-				 	memcpy(pByte_2, blk125, 180);
-				 	label2->Text = S"SATA    DVD-ROM         6243";
+				 	memcpy(inquiryData, blk124, 96);
+				 	memcpy(identifyData, blk125, 180);
+				 	spoofedAsLabel->Text = S"SATA    DVD-ROM         6243";
 				 	driveFamily = 3;
 				 	driveModel = 1;
 				 }
-				 else if (comboBox1->SelectedIndex == 12)
+				 else if (spoofDriveComboBox->SelectedIndex == 12)
 				 {
-				 	memcpy(pByte_1, blk121, 96);
-				 	memcpy(pByte_2, blk122, 180);
-				 	label2->Text = S"PBDS    VAD6038-64930C      ";
+				 	memcpy(inquiryData, blk121, 96);
+				 	memcpy(identifyData, blk122, 180);
+				 	spoofedAsLabel->Text = S"PBDS    VAD6038-64930C      ";
 				 	driveFamily = 3;
 				 	driveModel = 2;
 				 }
-				 else if (comboBox1->SelectedIndex == 13)
+				 else if (spoofDriveComboBox->SelectedIndex == 13)
 				 {
-				 	memcpy(pByte_1, blk92, 96);
-				 	memcpy(pByte_2, blk91, 180);
-				 	label2->Text = S"PLDS    DG-16D2S        7485";
-				 	groupBox3->Enabled = true;
+				 	memcpy(inquiryData, blk92, 96);
+				 	memcpy(identifyData, blk91, 180);
+				 	spoofedAsLabel->Text = S"PLDS    DG-16D2S        7485";
+				 	liteonBarcodeGroupBox->Enabled = true;
 				 	ok1 = false;
 				 	ok2 = false;
-				 	method_6();
-				 	method_7();
+				 	ApplyLiteonBarcode();
+				 	ApplyHardwareRevision();
 				 	driveFamily = 4;
 				 	driveModel = 1;
 				 }
-				 else if (comboBox1->SelectedIndex == 14)
+				 else if (spoofDriveComboBox->SelectedIndex == 14)
 				 {
-				 	memcpy(pByte_1, blk89, 96);
-				 	memcpy(pByte_2, blk88, 180);
-				 	label2->Text = S"PLDS    DG-16D2S        8385";
-				 	groupBox3->Enabled = true;
+				 	memcpy(inquiryData, blk89, 96);
+				 	memcpy(identifyData, blk88, 180);
+				 	spoofedAsLabel->Text = S"PLDS    DG-16D2S        8385";
+				 	liteonBarcodeGroupBox->Enabled = true;
 				 	ok1 = false;
 				 	ok2 = false;
-				 	method_6();
-				 	method_7();
+				 	ApplyLiteonBarcode();
+				 	ApplyHardwareRevision();
 				 	driveFamily = 4;
 				 	driveModel = 2;
 				 }
-				 else if (comboBox1->SelectedIndex == 15)
+				 else if (spoofDriveComboBox->SelectedIndex == 15)
 				 {
-				 	memcpy(pByte_1, blk87, 96);
-				 	memcpy(pByte_2, blk86, 180);
-				 	label2->Text = S"PLDS    DG-16D2S        9345";
-				 	groupBox3->Enabled = true;
+				 	memcpy(inquiryData, blk87, 96);
+				 	memcpy(identifyData, blk86, 180);
+				 	spoofedAsLabel->Text = S"PLDS    DG-16D2S        9345";
+				 	liteonBarcodeGroupBox->Enabled = true;
 				 	ok1 = false;
 				 	ok2 = false;
-				 	method_6();
-				 	method_7();
+				 	ApplyLiteonBarcode();
+				 	ApplyHardwareRevision();
 				 	driveFamily = 4;
 				 	driveModel = 4;
 				 }
-				 else if (comboBox1->SelectedIndex == 16)
+				 else if (spoofDriveComboBox->SelectedIndex == 16)
 				 {
-				 	label2->Text = S"";
+				 	spoofedAsLabel->Text = S"";
 				 	driveFamily = keyFamily;
 				 	driveModel = keyModel;
 				 }
@@ -876,11 +876,11 @@ namespace JungleFlasher
 				 }
 				 UpdateButton();
 				 if (keyFamily == 4)
-				 	groupBox3->Enabled = false;
+				 	liteonBarcodeGroupBox->Enabled = false;
 				 if (keyFamily == 4 && driveFamily == 4 && keyModel != driveModel)
 				 {
-				 	comboBox1->SelectedIndex = 16;
-				 	label2->Text = S"";
+				 	spoofDriveComboBox->SelectedIndex = 16;
+				 	spoofedAsLabel->Text = S"";
 				 	hFreeKeyHook = SetWindowsHookExA(WH_CBT, &CBTProcSpoof, 0, GetCurrentThreadId());
 				 	MessageBox::Show(String::Concat(S"Cross spoofing between versions of Lite-On encrypted", S"\n",
 				 		S"iXtreme is not supported.", S"\n\n", S"Please load correct version."), S"Spoofing iXtreme",
@@ -889,16 +889,16 @@ namespace JungleFlasher
 				 }
 				 if (keyFamily == driveFamily && keyModel == driveModel)
 				 {
-				 	comboBox1->SelectedIndex = 16;
-				 	label2->Text = S"";
+				 	spoofDriveComboBox->SelectedIndex = 16;
+				 	spoofedAsLabel->Text = S"";
 				 }
 			 }
-	private: void textBox1_TextChanged(System::Object* sender, System::EventArgs* e)
+	private: void driveKeyTextBox_TextChanged(System::Object* sender, System::EventArgs* e)
 	{
 		ok0 = false;
 		UpdateButton();
 	}
-	private: void button6_Click(System::Object* sender, System::EventArgs* e)
+	private: void loadInquiryButton_Click(System::Object* sender, System::EventArgs* e)
 	{
 		OpenFileDialog* dlg;
 		FILE* file;
@@ -914,8 +914,8 @@ namespace JungleFlasher
 		dlg->CheckFileExists = true;
 		dlg->CheckPathExists = true;
 		dlg->RestoreDirectory = false;
-		if (bool_4)
-			dlg->InitialDirectory = string_0;
+		if (useWorkingFolder)
+			dlg->InitialDirectory = workingFolder;
 		if (dlg->ShowDialog() == DialogResult::OK)
 		{
 			path = System::IO::Path::GetFullPath(dlg->FileName);
@@ -926,7 +926,7 @@ namespace JungleFlasher
 				hFreeKeyHook = SetWindowsHookExA(WH_CBT, &CBTProcSpoof, 0, GetCurrentThreadId());
 				MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
 				UnhookWindowsHookEx(hFreeKeyHook);
-				textBox8->Text = "";
+				keyFileTextBox->Text = "";
 				ok0 = false;
 				return;
 			}
@@ -939,7 +939,7 @@ namespace JungleFlasher
 				MessageBox::Show(S"Inquiry file should be 96 bytes", S"Loading File", MessageBoxButtons::OK);
 				UnhookWindowsHookEx(hFreeKeyHook);
 				fclose(file);
-				textBox3->Text = "";
+				inquiryFileTextBox->Text = "";
 				ok1 = false;
 				return;
 			}
@@ -949,50 +949,50 @@ namespace JungleFlasher
 				MessageBox::Show(S"Inquiry file should be 96 bytes", S"Loading File", MessageBoxButtons::OK);
 				UnhookWindowsHookEx(hFreeKeyHook);
 				fclose(file);
-				textBox3->Text = "";
+				inquiryFileTextBox->Text = "";
 				ok1 = false;
 				return;
 			}
-			textBox3->Text = dlg->FileName;
-			if (pByte_4)
-				free(pByte_4);
-			pByte_4 = (unsigned char*)malloc(20);
-			memset(pByte_4, 32, 20);
-			memcpy(pByte_4, inquiry + 42, 20);
-			memcpy(pByte_1 + 42, pByte_4, 20);
-			memcpy(pByte_2 + 20, pByte_4, 20);
-			if (pByte_5)
-				free(pByte_5);
-			pByte_5 = (unsigned char*)malloc(4);
-			memset(pByte_5, 32, 4);
-			memcpy(pByte_5, inquiry + 38, 4);
-			memcpy(pByte_1 + 38, pByte_5, 4);
+			inquiryFileTextBox->Text = dlg->FileName;
+			if (liteonBarcode)
+				free(liteonBarcode);
+			liteonBarcode = (unsigned char*)malloc(20);
+			memset(liteonBarcode, 32, 20);
+			memcpy(liteonBarcode, inquiry + 42, 20);
+			memcpy(inquiryData + 42, liteonBarcode, 20);
+			memcpy(identifyData + 20, liteonBarcode, 20);
+			if (hwRevision)
+				free(hwRevision);
+			hwRevision = (unsigned char*)malloc(4);
+			memset(hwRevision, 32, 4);
+			memcpy(hwRevision, inquiry + 38, 4);
+			memcpy(inquiryData + 38, hwRevision, 4);
 			fclose(file);
-			textBox2->Clear();
-			method_2(pByte_4, 20);
-			textBox2->Text = string_2;
-			textBox4->Clear();
-			method_2(pByte_5, 4);
-			textBox4->Text = string_2;
-			string_1 = dlg->FileName;
+			liteonBarcodeTextBox->Clear();
+			FormatAsciiText(liteonBarcode, 20);
+			liteonBarcodeTextBox->Text = formattedText;
+			hwRevisionTextBox->Clear();
+			FormatAsciiText(hwRevision, 4);
+			hwRevisionTextBox->Text = formattedText;
+			lastSourceName = dlg->FileName;
 			ok1 = true;
 			ok2 = true;
 			UpdateButton();
 		}
 	}
-	private: void button5_Click(System::Object* sender, System::EventArgs* e)
+	private: void checkBarcodeButton_Click(System::Object* sender, System::EventArgs* e)
 	{
-		method_6();
-		method_7();
+		ApplyLiteonBarcode();
+		ApplyHardwareRevision();
 	}
-	private: void method_6()
+	private: void ApplyLiteonBarcode()
 	{
 		String* text;
 		unsigned char* p;
 		unsigned char barcode[20];
 		ok1 = false;
-		text = Convert::ToString(textBox2->Text);
-		if (textBox2->TextLength != 20)
+		text = Convert::ToString(liteonBarcodeTextBox->Text);
+		if (liteonBarcodeTextBox->TextLength != 20)
 		{
 			hFreeKeyHook = SetWindowsHookExA(WH_CBT, &CBTProcSpoof, 0, GetCurrentThreadId());
 			MessageBox::Show(String::Concat(S"Cover Barcode must be 20 chars ( 17 alpha-numeric and 3 spaces)", S"\n",
@@ -1002,7 +1002,7 @@ namespace JungleFlasher
 		}
 		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(text);
 		memcpy(barcode, p, 20);
-		if (method_5(barcode, 20))
+		if (HasInvalidChars(barcode, 20))
 		{
 			hFreeKeyHook = SetWindowsHookExA(WH_CBT, &CBTProcSpoof, 0, GetCurrentThreadId());
 			MessageBox::Show(String::Concat(S"Cover Barcode must be 20 chars.. ( 17 alpha-numeric and 3 spaces)", S"\n",
@@ -1010,32 +1010,32 @@ namespace JungleFlasher
 			UnhookWindowsHookEx(hFreeKeyHook);
 			return;
 		}
-		if (textBox2->TextLength == 0)
+		if (liteonBarcodeTextBox->TextLength == 0)
 		{
-			textBox2->Text = "Typed Key";
-			string_1 = textBox2->Text;
+			liteonBarcodeTextBox->Text = "Typed Key";
+			lastSourceName = liteonBarcodeTextBox->Text;
 		}
-		if (pByte_4)
-			free(pByte_4);
-		pByte_4 = (unsigned char*)malloc(20);
-		memcpy(pByte_4, barcode, 20);
-		memcpy(pByte_1 + 42, pByte_4, 20);
-		memcpy(pByte_2 + 20, pByte_4, 20);
-		button5->Enabled = false;
-		textBox2->Clear();
-		method_2(pByte_4, 20);
-		textBox2->Text = string_2;
+		if (liteonBarcode)
+			free(liteonBarcode);
+		liteonBarcode = (unsigned char*)malloc(20);
+		memcpy(liteonBarcode, barcode, 20);
+		memcpy(inquiryData + 42, liteonBarcode, 20);
+		memcpy(identifyData + 20, liteonBarcode, 20);
+		checkBarcodeButton->Enabled = false;
+		liteonBarcodeTextBox->Clear();
+		FormatAsciiText(liteonBarcode, 20);
+		liteonBarcodeTextBox->Text = formattedText;
 		ok1 = true;
 		UpdateButton();
 	}
-	private: void method_7()
+	private: void ApplyHardwareRevision()
 	{
 		String* text;
 		unsigned char* p;
 		unsigned char rev[4];
 		ok2 = false;
-		text = Convert::ToString(textBox4->Text);
-		if (textBox4->TextLength != 4)
+		text = Convert::ToString(hwRevisionTextBox->Text);
+		if (hwRevisionTextBox->TextLength != 4)
 		{
 			hFreeKeyHook = SetWindowsHookExA(WH_CBT, &CBTProcSpoof, 0, GetCurrentThreadId());
 			MessageBox::Show(String::Concat(S"H/W rev is 4 charachers", S"\n", S"e.g. [A0A1]"), S"Edit Drive Barcode",
@@ -1045,7 +1045,7 @@ namespace JungleFlasher
 		}
 		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(text);
 		memcpy(rev, p, 4);
-		if (method_5(rev, 4))
+		if (HasInvalidChars(rev, 4))
 		{
 			hFreeKeyHook = SetWindowsHookExA(WH_CBT, &CBTProcSpoof, 0, GetCurrentThreadId());
 			MessageBox::Show(String::Concat(S"H/W rev is 4 charachers", S"\n", S"e.g. [A0A1]"), S"Edit H/W Rev",
@@ -1053,50 +1053,50 @@ namespace JungleFlasher
 			UnhookWindowsHookEx(hFreeKeyHook);
 			return;
 		}
-		if (textBox4->TextLength == 0)
+		if (hwRevisionTextBox->TextLength == 0)
 		{
-			textBox4->Text = "Typed Key";
-			string_1 = textBox4->Text;
+			hwRevisionTextBox->Text = "Typed Key";
+			lastSourceName = hwRevisionTextBox->Text;
 		}
-		if (pByte_5)
-			free(pByte_5);
-		pByte_5 = (unsigned char*)malloc(4);
-		memcpy(pByte_5, rev, 4);
-		memcpy(pByte_1 + 38, rev, 4);
-		button5->Enabled = false;
-		textBox4->Clear();
-		method_2(rev, 4);
-		textBox4->Text = string_2;
+		if (hwRevision)
+			free(hwRevision);
+		hwRevision = (unsigned char*)malloc(4);
+		memcpy(hwRevision, rev, 4);
+		memcpy(inquiryData + 38, rev, 4);
+		checkBarcodeButton->Enabled = false;
+		hwRevisionTextBox->Clear();
+		FormatAsciiText(rev, 4);
+		hwRevisionTextBox->Text = formattedText;
 		ok2 = true;
 		UpdateButton();
 	}
-	private: void textBox2_KeyPress(System::Object* sender, System::Windows::Forms::KeyPressEventArgs* e)
+	private: void liteonBarcodeTextBox_KeyPress(System::Object* sender, System::Windows::Forms::KeyPressEventArgs* e)
 	{
-		button1->Enabled = false;
-		button5->Enabled = true;
+		okButton->Enabled = false;
+		checkBarcodeButton->Enabled = true;
 	}
-	private: void textBox4_KeyPress(System::Object* sender, System::Windows::Forms::KeyPressEventArgs* e)
+	private: void hwRevisionTextBox_KeyPress(System::Object* sender, System::Windows::Forms::KeyPressEventArgs* e)
 	{
-		button1->Enabled = false;
-		button5->Enabled = true;
+		okButton->Enabled = false;
+		checkBarcodeButton->Enabled = true;
 	}
-	private: void textBox1_Leave(System::Object* sender, System::EventArgs* e)
+	private: void driveKeyTextBox_Leave(System::Object* sender, System::EventArgs* e)
 	{
-		method_4();
+		ApplyTypedDriveKey();
 	}
-	private: void textBox2_Leave(System::Object* sender, System::EventArgs* e)
+	private: void liteonBarcodeTextBox_Leave(System::Object* sender, System::EventArgs* e)
 	{
-		method_6();
+		ApplyLiteonBarcode();
 	}
-	private: void textBox4_Leave(System::Object* sender, System::EventArgs* e)
+	private: void hwRevisionTextBox_Leave(System::Object* sender, System::EventArgs* e)
 	{
-		method_7();
+		ApplyHardwareRevision();
 	}
-	private: void method_8(System::Object* sender, System::Windows::Forms::MouseEventArgs* e)
+	private: void HandleDriveKeyMouseEvent(System::Object* sender, System::Windows::Forms::MouseEventArgs* e)
 	{
-		method_4();
+		ApplyTypedDriveKey();
 	}
-	private: void button1_Click(System::Object* sender, System::EventArgs* e)
+	private: void okButton_Click(System::Object* sender, System::EventArgs* e)
 	{
 	}
 	};

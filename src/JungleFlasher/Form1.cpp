@@ -11,18 +11,19 @@ unsigned char uploadChunk_bc[2048];             // struct120_0
 unsigned char uploadChunkAta_x[2048];           // struct120_1
 
 // Form1's initialized data (the GDR3120L code blobs and RAM pokes), generated from the reference as it is
-// JungleFlasher's data: form1_data.inc (tools/gen_globals.py, src/form1_data.txt).
+// JungleFlasher's data: form1_data.inc (tools/gen_globals.py, tools/form1_data.txt).
 #include "form1_data.inc"
 
-// method_32 and method_391 to 424 are defined here, outside the class: the release has their bodies after the
-// class's, method_32's first (between method_390's and method_391's), which is the order the compiler gives
+// Form1's methods defined here, outside the class, are the reference's method_32 (PermuteWordBits) and method_391
+// to method_424 (EncryptHitachiFirmware to SendX360UsbCommand): the release has their bodies after the class's,
+// PermuteWordBits's first (between AutoUnlock79PortIo's and EncryptHitachiFirmware's), which is the order the compiler gives
 // member functions defined outside the class body (in-class bodies first, in declaration order, then these in
 // definition order). Their locals' signatures, literals and references follow the same order. They are inline,
 // as the in-class ones are implicitly: a function that isn't has its own copy of each string literal (an
 // unnamed global), where the release's share them (the ??_C@ literals).
 namespace JungleFlasher
 {
-	inline unsigned int Form1::method_32(unsigned int uint_0, int* pInt_0)
+	inline unsigned int Form1::PermuteWordBits(unsigned int uint_0, int* pInt_0)
 	{
 		unsigned int result = 0;
 		for (int i = 0; i < 32; i++)
@@ -33,7 +34,7 @@ namespace JungleFlasher
 		return result;
 	}
 
-	inline void Form1::method_391(unsigned char* pByte_0, unsigned char* pByte_1, int int_16)
+	inline void Form1::EncryptHitachiFirmware(unsigned char* pByte_0, unsigned char* pByte_1, int int_16)
 	{
 		int perm[32] = {22, 27, 3, 10, 14, 16, 1, 28, 26, 7, 15, 21, 5, 19, 29, 12,
 			2, 11, 24, 20, 13, 18, 4, 30, 9, 17, 23, 0, 6, 31, 8, 25};
@@ -43,7 +44,7 @@ namespace JungleFlasher
 		{
 			word = (pByte_0[i] << 24) | (pByte_0[i + 1] << 16) | (pByte_0[i + 2] << 8) | pByte_0[i + 3];
 			word = word ^ 0x8B8B8B8B;
-			word = method_32(word, perm);
+			word = PermuteWordBits(word, perm);
 			pByte_1[i] = word >> 24;
 			pByte_1[i + 1] = word >> 16;
 			pByte_1[i + 2] = word >> 8;
@@ -51,7 +52,7 @@ namespace JungleFlasher
 		}
 	}
 
-	inline void Form1::method_392(unsigned char* pByte_0, unsigned char* pByte_1, int int_16)
+	inline void Form1::DecryptHitachiFirmware(unsigned char* pByte_0, unsigned char* pByte_1, int int_16)
 	{
 		int perm[32] = {2, 8, 17, 24, 30, 23, 0, 13, 5, 31, 20, 12, 18, 10, 6, 26,
 			21, 27, 11, 16, 14, 28, 7, 1, 22, 3, 19, 9, 29, 15, 25, 4};
@@ -60,7 +61,7 @@ namespace JungleFlasher
 		for (i = 0; i < int_16; i += 4)
 		{
 			word = (pByte_0[i] << 24) | (pByte_0[i + 1] << 16) | (pByte_0[i + 2] << 8) | pByte_0[i + 3];
-			word = method_32(word, perm);
+			word = PermuteWordBits(word, perm);
 			word = word ^ 0x8B8B8B8B;
 			pByte_1[i] = word >> 24;
 			pByte_1[i + 1] = word >> 16;
@@ -69,36 +70,36 @@ namespace JungleFlasher
 		}
 	}
 
-	inline int Form1::method_393(unsigned int uint_0, unsigned int uint_1, unsigned int uint_2, unsigned int uint_3)
+	inline int Form1::DumpHitachiFlash(unsigned int uint_0, unsigned int uint_1, unsigned int uint_2, unsigned int uint_3)
 	{
-		if (int_13 == 1 && int_15 == 0)
+		if (hitachiTransferMethod == 1 && hitachiAccessMethod == 0)
 		{
-			if (method_396(uint_0, uint_1, uint_2, uint_3))
+			if (DumpHitachiFlashRamUploadWinApi(uint_0, uint_1, uint_2, uint_3))
 				return 1;
 		}
-		else if (int_13 == 2 && int_15 == 0)
+		else if (hitachiTransferMethod == 2 && hitachiAccessMethod == 0)
 		{
-			if (method_401(uint_0, uint_1, uint_2, uint_3))
+			if (DumpHitachiFlashModeSelectWinApi(uint_0, uint_1, uint_2, uint_3))
 				return 1;
 		}
-		else if (int_13 == 3 && int_15 == 0)
+		else if (hitachiTransferMethod == 3 && hitachiAccessMethod == 0)
 		{
-			if (method_399(uint_0, uint_1, uint_2, uint_3))
+			if (DumpHitachiFlashRamPokeWinApi(uint_0, uint_1, uint_2, uint_3))
 				return 1;
 		}
-		else if (int_13 == 1 && int_15 == 1)
+		else if (hitachiTransferMethod == 1 && hitachiAccessMethod == 1)
 		{
-			if (method_398(uint_0, uint_1, uint_2, uint_3))
+			if (DumpHitachiFlashRamUploadPortIo(uint_0, uint_1, uint_2, uint_3))
 				return 1;
 		}
-		else if (int_13 == 2 && int_15 == 1)
+		else if (hitachiTransferMethod == 2 && hitachiAccessMethod == 1)
 		{
-			if (method_402(uint_0, uint_1, uint_2, uint_3))
+			if (DumpHitachiFlashModeSelectPortIo(uint_0, uint_1, uint_2, uint_3))
 				return 1;
 		}
-		else if (int_13 == 3 && int_15 == 1)
+		else if (hitachiTransferMethod == 3 && hitachiAccessMethod == 1)
 		{
-			if (method_400(uint_0, uint_1, uint_2, uint_3))
+			if (DumpHitachiFlashRamPokePortIo(uint_0, uint_1, uint_2, uint_3))
 				return 1;
 		}
 		else
@@ -106,7 +107,7 @@ namespace JungleFlasher
 		return 0;
 	}
 
-	inline int Form1::method_394(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
+	inline int Form1::DumpHitachiFlashClassicWinApi(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
 	{
 		SCSI_PASS_THROUGH_DIRECT* spt;
 		unsigned int i;
@@ -122,9 +123,9 @@ namespace JungleFlasher
 		unsigned char* sense;
 		unsigned char buffer[62];
 
-		if (comboBox16->Items->Count == 0)
+		if (driveLetterComboBox->Items->Count == 0)
 		{
-			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
 			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
 			UnhookWindowsHookEx(hForm1Hook_cv);
@@ -133,7 +134,7 @@ namespace JungleFlasher
 		n = 0;
 		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
 		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
-		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(driveLetterComboBox->Text);
 		if ((*letter < 'A') | (*letter > 'z'))
 			return 1;
 		sprintf(path, "\\\\.\\%c:", *letter);
@@ -167,7 +168,7 @@ namespace JungleFlasher
 			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
 			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
 			{
-				textBox6->AppendText(String::Concat(S"Classic Dump Failed", S"\r\n"));
+				logTextBox->AppendText(String::Concat(S"Classic Dump Failed", S"\r\n"));
 				Cursor = Cursors::Arrow;
 				CloseHandle(hDrive);
 				return 1;
@@ -178,7 +179,7 @@ namespace JungleFlasher
 			dot = i % dotEvery;
 			if (!dot)
 			{
-				textBox6->AppendText(S".");
+				logTextBox->AppendText(S".");
 				Application::DoEvents();
 			}
 		}
@@ -188,7 +189,7 @@ namespace JungleFlasher
 		return 0;
 	}
 
-	inline int Form1::method_395(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
+	inline int Form1::DumpHitachiFlashClassicPortIo(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
 	{
 		unsigned int i;
 		unsigned int n;
@@ -201,16 +202,16 @@ namespace JungleFlasher
 		unsigned int done;
 		unsigned char cdb[12];
 		unsigned char data[0x8000];
-		GStruct3 ctx;
+		AtaContext ctx;
 
-		if (comboBox1->Items->Count == 0)
+		if (ioPortComboBox->Items->Count == 0)
 			return 0;
-		index = comboBox1->SelectedIndex;
+		index = ioPortComboBox->SelectedIndex;
 		port = channelList[index].port;
 		if (channelList[index].drive == 0xA0)
 			dev = 0;
 		else
-			dev = 16;
+			dev = 0x10;
 		n = 0;
 		Cursor = Cursors::WaitCursor;
 		InitAtaContext(&ctx, port, 0, 1, 10000);
@@ -231,7 +232,7 @@ namespace JungleFlasher
 			cdb[11] = size & 0xFF;
 			if (AtapiDataIn(cdb, 12, dev, 0x200, data, &done, size, 1, &ctx))
 			{
-				textBox6->AppendText(String::Concat(S"Classic Dump Failed", S"\r\n"));
+				logTextBox->AppendText(String::Concat(S"Classic Dump Failed", S"\r\n"));
 				Cursor = Cursors::Arrow;
 				return 1;
 			}
@@ -241,7 +242,7 @@ namespace JungleFlasher
 			dot = i % dotEvery;
 			if (!dot)
 			{
-				textBox6->AppendText(S".");
+				logTextBox->AppendText(S".");
 				Application::DoEvents();
 			}
 		}
@@ -250,7 +251,7 @@ namespace JungleFlasher
 		return 0;
 	}
 
-	inline int Form1::method_396(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
+	inline int Form1::DumpHitachiFlashRamUploadWinApi(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
 	{
 		SCSI_PASS_THROUGH_DIRECT* spt;
 		unsigned int len;
@@ -271,29 +272,29 @@ namespace JungleFlasher
 		unsigned char buffer[62];
 		unsigned char code[0x180];
 
-		if (comboBox16->Items->Count == 0)
+		if (driveLetterComboBox->Items->Count == 0)
 		{
-			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
 			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
 			UnhookWindowsHookEx(hForm1Hook_cv);
 			return 1;
 		}
-		if (int_12 == 79)
+		if (hitachiRevision == 79)
 			memcpy(code, hitachiRead79, 0x180);
-		else if (int_12 == 59)
+		else if (hitachiRevision == 59)
 			memcpy(code, hitachiRead59_w, 0x180);
-		else if (int_12 == 47)
+		else if (hitachiRevision == 47)
 			memcpy(code, hitachiRead47_p, 0x180);
-		else if (int_12 == 36)
+		else if (hitachiRevision == 36)
 			memcpy(code, hitachiRead36_i, 0x180);
-		else if (int_12 == 32)
+		else if (hitachiRevision == 32)
 			memcpy(code, hitachiRead32_n, 0x180);
 		n = 0;
 		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
 		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
-		drive = comboBox16->Text->Substring(0, 1);
-		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		drive = driveLetterComboBox->Text->Substring(0, 1);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(driveLetterComboBox->Text);
 		if ((*letter < 'A') | (*letter > 'z'))
 			return 1;
 		sprintf(path, "\\\\.\\%c:", *letter);
@@ -301,7 +302,7 @@ namespace JungleFlasher
 			FILE_ATTRIBUTE_NORMAL, NULL);
 		if (hDrive == INVALID_HANDLE_VALUE)
 		{
-			textBox6->AppendText(String::Concat(S"Failed to open drive ", drive, S"\r\n"));
+			logTextBox->AppendText(String::Concat(S"Failed to open drive ", drive, S"\r\n"));
 			return 1;
 		}
 		Cursor = Cursors::WaitCursor;
@@ -335,7 +336,7 @@ namespace JungleFlasher
 			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
 			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
 			{
-				textBox6->AppendText(String::Concat(S"Ram Upload - Upload Failed", S"\r\n"));
+				logTextBox->AppendText(String::Concat(S"Ram Upload - Upload Failed", S"\r\n"));
 				CloseHandle(hDrive);
 				return 1;
 			}
@@ -358,7 +359,7 @@ namespace JungleFlasher
 			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
 			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
 			{
-				textBox6->AppendText(String::Concat(S"Ram Upload - Execute Failed", S"\r\n"));
+				logTextBox->AppendText(String::Concat(S"Ram Upload - Execute Failed", S"\r\n"));
 				CloseHandle(hDrive);
 				return 1;
 			}
@@ -369,7 +370,7 @@ namespace JungleFlasher
 			dot = i % dotEvery;
 			if (!dot)
 			{
-				textBox6->AppendText(S".");
+				logTextBox->AppendText(S".");
 				Application::DoEvents();
 			}
 		}
@@ -379,7 +380,7 @@ namespace JungleFlasher
 		return 0;
 	}
 
-	inline int Form1::method_397(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
+	inline int Form1::DumpHitachiMemoryToFile(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
 	{
 		SCSI_PASS_THROUGH_DIRECT* spt;
 		unsigned int len;
@@ -401,29 +402,29 @@ namespace JungleFlasher
 		unsigned char buffer[62];
 		unsigned char code[0x180];
 
-		if (comboBox16->Items->Count == 0)
+		if (driveLetterComboBox->Items->Count == 0)
 		{
-			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
 			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
 			UnhookWindowsHookEx(hForm1Hook_cv);
 			return 1;
 		}
-		if (int_12 == 79)
+		if (hitachiRevision == 79)
 			memcpy(code, hitachiRead79, 0x180);
-		else if (int_12 == 59)
+		else if (hitachiRevision == 59)
 			memcpy(code, hitachiRead59_w, 0x180);
-		else if (int_12 == 47)
+		else if (hitachiRevision == 47)
 			memcpy(code, hitachiRead47_p, 0x180);
-		else if (int_12 == 36)
+		else if (hitachiRevision == 36)
 			memcpy(code, hitachiRead36_i, 0x180);
-		else if (int_12 == 32)
+		else if (hitachiRevision == 32)
 			memcpy(code, hitachiRead32_n, 0x180);
 		n = 0;
 		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
 		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
-		drive = comboBox16->Text->Substring(0, 1);
-		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		drive = driveLetterComboBox->Text->Substring(0, 1);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(driveLetterComboBox->Text);
 		if ((*letter < 'A') | (*letter > 'z'))
 			return 1;
 		sprintf(path, "\\\\.\\%c:", *letter);
@@ -431,7 +432,7 @@ namespace JungleFlasher
 			FILE_ATTRIBUTE_NORMAL, NULL);
 		if (hDrive == INVALID_HANDLE_VALUE)
 		{
-			textBox6->AppendText(String::Concat(S"Failed to open drive ", drive, S"\r\n"));
+			logTextBox->AppendText(String::Concat(S"Failed to open drive ", drive, S"\r\n"));
 			return 1;
 		}
 		Cursor = Cursors::WaitCursor;
@@ -465,7 +466,7 @@ namespace JungleFlasher
 			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
 			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
 			{
-				textBox6->AppendText(String::Concat(S"Ram Upload - Upload Failed", S"\r\n"));
+				logTextBox->AppendText(String::Concat(S"Ram Upload - Upload Failed", S"\r\n"));
 				CloseHandle(hDrive);
 				return 1;
 			}
@@ -488,7 +489,7 @@ namespace JungleFlasher
 			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
 			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
 			{
-				textBox6->AppendText(String::Concat(S"Ram Upload - Execute Failed", S"\r\n"));
+				logTextBox->AppendText(String::Concat(S"Ram Upload - Execute Failed", S"\r\n"));
 				CloseHandle(hDrive);
 				return 1;
 			}
@@ -499,7 +500,7 @@ namespace JungleFlasher
 			dot = i % dotEvery;
 			if (!dot)
 			{
-				textBox6->AppendText(S".");
+				logTextBox->AppendText(S".");
 				Application::DoEvents();
 			}
 		}
@@ -511,7 +512,7 @@ namespace JungleFlasher
 		return 0;
 	}
 
-	inline int Form1::method_398(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
+	inline int Form1::DumpHitachiFlashRamUploadPortIo(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
 	{
 		unsigned int len;
 		unsigned int sum;
@@ -527,27 +528,27 @@ namespace JungleFlasher
 		unsigned char data[0x8000];
 		unsigned int done;
 		unsigned char cdb[12];
-		GStruct3 ctx;
+		AtaContext ctx;
 		unsigned char code[0x180];
 		unsigned int cdbLen = 12;
 
-		if (comboBox1->Items->Count == 0)
+		if (ioPortComboBox->Items->Count == 0)
 			return 0;
-		index = comboBox1->SelectedIndex;
+		index = ioPortComboBox->SelectedIndex;
 		port = channelList[index].port;
 		if (channelList[index].drive == 0xA0)
 			dev = 0;
 		else
-			dev = 16;
-		if (int_12 == 79)
+			dev = 0x10;
+		if (hitachiRevision == 79)
 			memcpy(code, hitachiRead79, 0x180);
-		else if (int_12 == 59)
+		else if (hitachiRevision == 59)
 			memcpy(code, hitachiRead59_w, 0x180);
-		else if (int_12 == 47)
+		else if (hitachiRevision == 47)
 			memcpy(code, hitachiRead47_p, 0x180);
-		else if (int_12 == 36)
+		else if (hitachiRevision == 36)
 			memcpy(code, hitachiRead36_i, 0x180);
-		else if (int_12 == 32)
+		else if (hitachiRevision == 32)
 			memcpy(code, hitachiRead32_n, 0x180);
 		n = 0;
 		Cursor = Cursors::WaitCursor;
@@ -574,7 +575,7 @@ namespace JungleFlasher
 			cdb[11] = len & 0xFF;
 			if (AtapiDataOut(cdb, 12, dev, 0x200, code, &done, len, 1, &ctx))
 			{
-				textBox6->AppendText(String::Concat(S"Ram Upload - Upload Failed", S"\r\n"));
+				logTextBox->AppendText(String::Concat(S"Ram Upload - Upload Failed", S"\r\n"));
 				Cursor = Cursors::Arrow;
 				return 1;
 			}
@@ -589,7 +590,7 @@ namespace JungleFlasher
 			cdb[11] = 1;
 			if (AtapiDataIn(cdb, 12, dev, 0x200, data, &done, size, 1, &ctx))
 			{
-				textBox6->AppendText(String::Concat(S"Ram Upload - Execute Failed", S"\r\n"));
+				logTextBox->AppendText(String::Concat(S"Ram Upload - Execute Failed", S"\r\n"));
 				Cursor = Cursors::Arrow;
 				return 1;
 			}
@@ -600,7 +601,7 @@ namespace JungleFlasher
 			dot = i % dotEvery;
 			if (!dot)
 			{
-				textBox6->AppendText(S".");
+				logTextBox->AppendText(S".");
 				Application::DoEvents();
 			}
 		}
@@ -609,7 +610,7 @@ namespace JungleFlasher
 		return 0;
 	}
 
-	inline int Form1::method_399(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
+	inline int Form1::DumpHitachiFlashRamPokeWinApi(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
 	{
 		SCSI_PASS_THROUGH_DIRECT* spt;
 		HANDLE hDrive;
@@ -631,28 +632,28 @@ namespace JungleFlasher
 		unsigned char buffer[62];
 		unsigned char code[0x180];
 
-		if (comboBox16->Items->Count == 0)
+		if (driveLetterComboBox->Items->Count == 0)
 		{
-			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
 			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
 			UnhookWindowsHookEx(hForm1Hook_cv);
 			return 1;
 		}
-		if (int_12 == 79)
+		if (hitachiRevision == 79)
 			memcpy(code, hitachiRead79, 0x180);
-		else if (int_12 == 59)
+		else if (hitachiRevision == 59)
 			memcpy(code, hitachiRead59_w, 0x180);
-		else if (int_12 == 47)
+		else if (hitachiRevision == 47)
 			memcpy(code, hitachiRead47_p, 0x180);
-		else if (int_12 == 36)
+		else if (hitachiRevision == 36)
 			memcpy(code, hitachiRead36_i, 0x180);
-		else if (int_12 == 32)
+		else if (hitachiRevision == 32)
 			memcpy(code, hitachiRead32_n, 0x180);
 		n = 0;
 		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
 		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
-		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(driveLetterComboBox->Text);
 		if ((*letter < 'A') | (*letter > 'z'))
 			return 1;
 		sprintf(path, "\\\\.\\%c:", *letter);
@@ -693,7 +694,7 @@ namespace JungleFlasher
 				spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
 				if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
 				{
-					textBox6->AppendText(String::Concat(S"Ram Poke Failed", S"\r\n"));
+					logTextBox->AppendText(String::Concat(S"Ram Poke Failed", S"\r\n"));
 					CloseHandle(hDrive);
 					return 1;
 				}
@@ -716,7 +717,7 @@ namespace JungleFlasher
 				!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) &&
 				!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
 			{
-				textBox6->AppendText(String::Concat(S"Set (59E) bit 3 via Mode Select(10) failed", S"\r\n"));
+				logTextBox->AppendText(String::Concat(S"Set (59E) bit 3 via Mode Select(10) failed", S"\r\n"));
 				CloseHandle(hDrive);
 				return 1;
 			}
@@ -738,7 +739,7 @@ namespace JungleFlasher
 			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
 			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
 			{
-				textBox6->AppendText(String::Concat(S"Ram Poke Dump Failed", S"\r\n"));
+				logTextBox->AppendText(String::Concat(S"Ram Poke Dump Failed", S"\r\n"));
 				CloseHandle(hDrive);
 				return 1;
 			}
@@ -748,7 +749,7 @@ namespace JungleFlasher
 			dot = i % dotEvery;
 			if (!dot)
 			{
-				textBox6->AppendText(S".");
+				logTextBox->AppendText(S".");
 				Application::DoEvents();
 			}
 			memset(spt, 0, 62);
@@ -762,7 +763,7 @@ namespace JungleFlasher
 			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) &&
 				!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
 			{
-				textBox6->AppendText(String::Concat(S"Disable Execute Failed", S"\r\n"));
+				logTextBox->AppendText(String::Concat(S"Disable Execute Failed", S"\r\n"));
 				Cursor = Cursors::Arrow;
 				CloseHandle(hDrive);
 				return 1;
@@ -775,7 +776,7 @@ namespace JungleFlasher
 		return 0;
 	}
 
-	inline int Form1::method_400(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
+	inline int Form1::DumpHitachiFlashRamPokePortIo(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
 	{
 		unsigned int j;
 		unsigned int dev;
@@ -793,26 +794,26 @@ namespace JungleFlasher
 		unsigned int done;
 		unsigned char data8[8];
 		unsigned char cdb[12];
-		GStruct3 ctx;
+		AtaContext ctx;
 		unsigned char code[0x180];
 
-		if (comboBox1->Items->Count == 0)
+		if (ioPortComboBox->Items->Count == 0)
 			return 0;
-		index = comboBox1->SelectedIndex;
+		index = ioPortComboBox->SelectedIndex;
 		port = channelList[index].port;
 		if (channelList[index].drive == 0xA0)
 			dev = 0;
 		else
-			dev = 16;
-		if (int_12 == 79)
+			dev = 0x10;
+		if (hitachiRevision == 79)
 			memcpy(code, hitachiRead79, 0x180);
-		else if (int_12 == 59)
+		else if (hitachiRevision == 59)
 			memcpy(code, hitachiRead59_w, 0x180);
-		else if (int_12 == 47)
+		else if (hitachiRevision == 47)
 			memcpy(code, hitachiRead47_p, 0x180);
-		else if (int_12 == 36)
+		else if (hitachiRevision == 36)
 			memcpy(code, hitachiRead36_i, 0x180);
-		else if (int_12 == 32)
+		else if (hitachiRevision == 32)
 			memcpy(code, hitachiRead32_n, 0x180);
 		n = 0;
 		InitAtaContext(&ctx, port, 0, 1, 10000);
@@ -822,7 +823,7 @@ namespace JungleFlasher
 		cdb[0] = 0x55;                  // bare MODE SELECT(10): execute mode off
 		if (AtapiNonData(cdb, 12, dev, 1, &ctx) && AtapiNonData(cdb, 12, dev, 1, &ctx))
 		{
-			textBox6->AppendText(String::Concat(S"Disable Execute Failed", S"\r\n"));
+			logTextBox->AppendText(String::Concat(S"Disable Execute Failed", S"\r\n"));
 			Cursor = Cursors::Arrow;
 			return 1;
 		}
@@ -851,7 +852,7 @@ namespace JungleFlasher
 				cdb[11] = (j + 0x80000000) & 0xFF;
 				if (AtapiNonData(cdb, 12, dev, 1, &ctx))
 				{
-					textBox6->AppendText(String::Concat(S"Ram Poke Failed", S"\r\n"));
+					logTextBox->AppendText(String::Concat(S"Ram Poke Failed", S"\r\n"));
 					Cursor = Cursors::Arrow;
 					return 1;
 				}
@@ -864,7 +865,7 @@ namespace JungleFlasher
 			data8[1] = 6;
 			if (AtapiDataOut(cdb, 12, dev, 0x200, data8, &done, 8, 1, &ctx))
 			{
-				textBox6->AppendText(String::Concat(S"Execute Enable Failed", S"\r\n"));
+				logTextBox->AppendText(String::Concat(S"Execute Enable Failed", S"\r\n"));
 				Cursor = Cursors::Arrow;
 				return 1;
 			}
@@ -877,7 +878,7 @@ namespace JungleFlasher
 			cdb[11] = 1;
 			if (AtapiDataIn(cdb, 12, dev, 0x200, data, &done, size, 1, &ctx))
 			{
-				textBox6->AppendText(String::Concat(S"Execute Failed", S"\r\n"));
+				logTextBox->AppendText(String::Concat(S"Execute Failed", S"\r\n"));
 				Cursor = Cursors::Arrow;
 				return 1;
 			}
@@ -887,7 +888,7 @@ namespace JungleFlasher
 			dot = i % dotEvery;
 			if (!dot)
 			{
-				textBox6->AppendText(S".");
+				logTextBox->AppendText(S".");
 				Application::DoEvents();
 			}
 			memset(cdb, 0, 12);
@@ -898,7 +899,7 @@ namespace JungleFlasher
 			data8[1] = 6;
 			if (AtapiDataOut(cdb, 12, dev, 0x200, data8, &done, 8, 1, &ctx))
 			{
-				textBox6->AppendText(String::Concat(S"Execute Disable Failed", S"\r\n"));
+				logTextBox->AppendText(String::Concat(S"Execute Disable Failed", S"\r\n"));
 				Cursor = Cursors::Arrow;
 				return 1;
 			}
@@ -909,7 +910,7 @@ namespace JungleFlasher
 		return 0;
 	}
 
-	inline int Form1::method_401(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
+	inline int Form1::DumpHitachiFlashModeSelectWinApi(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
 	{
 		SCSI_PASS_THROUGH_DIRECT* spt;
 		HANDLE hDrive;
@@ -929,28 +930,28 @@ namespace JungleFlasher
 		unsigned char buffer[62];
 		unsigned char code[0x180];
 
-		if (comboBox16->Items->Count == 0)
+		if (driveLetterComboBox->Items->Count == 0)
 		{
-			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
 			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
 			UnhookWindowsHookEx(hForm1Hook_cv);
 			return 1;
 		}
-		if (int_12 == 79)
+		if (hitachiRevision == 79)
 			memcpy(code, hitachiRead79, 0x180);
-		else if (int_12 == 59)
+		else if (hitachiRevision == 59)
 			memcpy(code, hitachiRead59_w, 0x180);
-		else if (int_12 == 47)
+		else if (hitachiRevision == 47)
 			memcpy(code, hitachiRead47_p, 0x180);
-		else if (int_12 == 36)
+		else if (hitachiRevision == 36)
 			memcpy(code, hitachiRead36_i, 0x180);
-		else if (int_12 == 32)
+		else if (hitachiRevision == 32)
 			memcpy(code, hitachiRead32_n, 0x180);
 		n = 0;
 		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
 		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
-		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(driveLetterComboBox->Text);
 		if ((*letter < 'A') | (*letter > 'z'))
 			return 1;
 		sprintf(path, "\\\\.\\%c:", *letter);
@@ -980,7 +981,7 @@ namespace JungleFlasher
 			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) &&
 				!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
 			{
-				textBox6->AppendText(String::Concat(S"Disable Execute Failed", S"\r\n"));
+				logTextBox->AppendText(String::Concat(S"Disable Execute Failed", S"\r\n"));
 				Cursor = Cursors::Arrow;
 				CloseHandle(hDrive);
 				return 1;
@@ -1009,7 +1010,7 @@ namespace JungleFlasher
 			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) ||
 				(sense[2] & 0x0F))
 			{
-				textBox6->AppendText(String::Concat(S"Configure Upload Failed", S"\r\n"));
+				logTextBox->AppendText(String::Concat(S"Configure Upload Failed", S"\r\n"));
 				Cursor = Cursors::Arrow;
 				CloseHandle(hDrive);
 				return 1;
@@ -1036,7 +1037,7 @@ namespace JungleFlasher
 			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) ||
 				(sense[2] & 0x0F))
 			{
-				textBox6->AppendText(String::Concat(S"Upload buffer failed", S"\r\n"));
+				logTextBox->AppendText(String::Concat(S"Upload buffer failed", S"\r\n"));
 				CloseHandle(hDrive);
 				Cursor = Cursors::Arrow;
 				return 1;
@@ -1059,7 +1060,7 @@ namespace JungleFlasher
 			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
 			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
 			{
-				textBox6->AppendText(String::Concat(S"Ram Execute Failed", S"\r\n"));
+				logTextBox->AppendText(String::Concat(S"Ram Execute Failed", S"\r\n"));
 				Cursor = Cursors::Arrow;
 				CloseHandle(hDrive);
 				return 1;
@@ -1070,7 +1071,7 @@ namespace JungleFlasher
 			dot = i % dotEvery;
 			if (!dot)
 			{
-				textBox6->AppendText(S".");
+				logTextBox->AppendText(S".");
 				Application::DoEvents();
 			}
 		}
@@ -1080,7 +1081,7 @@ namespace JungleFlasher
 		return 0;
 	}
 
-	inline int Form1::method_402(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
+	inline int Form1::DumpHitachiFlashModeSelectPortIo(unsigned int start, unsigned int count, unsigned int size, unsigned int dotEvery)
 	{
 		unsigned int sum;
 		unsigned int dev;
@@ -1097,26 +1098,26 @@ namespace JungleFlasher
 		unsigned int done;
 		unsigned char param[22];
 		unsigned char cdb[12];
-		GStruct3 ctx;
+		AtaContext ctx;
 		unsigned char code[0x180];
 
-		if (comboBox1->Items->Count == 0)
+		if (ioPortComboBox->Items->Count == 0)
 			return 0;
-		index = comboBox1->SelectedIndex;
+		index = ioPortComboBox->SelectedIndex;
 		port = channelList[index].port;
 		if (channelList[index].drive == 0xA0)
 			dev = 0;
 		else
-			dev = 16;
-		if (int_12 == 79)
+			dev = 0x10;
+		if (hitachiRevision == 79)
 			memcpy(code, hitachiRead79, 0x180);
-		else if (int_12 == 59)
+		else if (hitachiRevision == 59)
 			memcpy(code, hitachiRead59_w, 0x180);
-		else if (int_12 == 47)
+		else if (hitachiRevision == 47)
 			memcpy(code, hitachiRead47_p, 0x180);
-		else if (int_12 == 36)
+		else if (hitachiRevision == 36)
 			memcpy(code, hitachiRead36_i, 0x180);
-		else if (int_12 == 32)
+		else if (hitachiRevision == 32)
 			memcpy(code, hitachiRead32_n, 0x180);
 		n = 0;
 		InitAtaContext(&ctx, port, 0, 1, 10000);
@@ -1135,7 +1136,7 @@ namespace JungleFlasher
 			cdb[0] = 0x55;              // bare MODE SELECT(10): execute mode off
 			if (AtapiNonData(cdb, 12, dev, 1, &ctx) && AtapiNonData(cdb, 12, dev, 1, &ctx))
 			{
-				textBox6->AppendText(String::Concat(S"Disable Execute Failed", S"\r\n"));
+				logTextBox->AppendText(String::Concat(S"Disable Execute Failed", S"\r\n"));
 				Cursor = Cursors::Arrow;
 				return 1;
 			}
@@ -1154,7 +1155,7 @@ namespace JungleFlasher
 			param[15] = 0x80;
 			if (AtapiDataOut(cdb, 12, dev, 0x200, param, &done, 16, 1, &ctx))
 			{
-				textBox6->AppendText(String::Concat(S"Configure Upload Failed", S"\r\n"));
+				logTextBox->AppendText(String::Concat(S"Configure Upload Failed", S"\r\n"));
 				Cursor = Cursors::Arrow;
 				return 1;
 			}
@@ -1170,7 +1171,7 @@ namespace JungleFlasher
 			memcpy(uploadBufAta_g + 8, code, 0x180);
 			if (AtapiDataOut(cdb, 12, dev, 0x200, uploadBufAta_g, &done, 0x188, 1, &ctx))
 			{
-				textBox6->AppendText(String::Concat(S"Upload buffer failed", S"\r\n"));
+				logTextBox->AppendText(String::Concat(S"Upload buffer failed", S"\r\n"));
 				Cursor = Cursors::Arrow;
 				return 1;
 			}
@@ -1183,7 +1184,7 @@ namespace JungleFlasher
 			cdb[11] = 1;
 			if (AtapiDataIn(cdb, 12, dev, 0x200, data, &done, size, 1, &ctx))
 			{
-				textBox6->AppendText(String::Concat(S"Execute Failed", S"\r\n"));
+				logTextBox->AppendText(String::Concat(S"Execute Failed", S"\r\n"));
 				Cursor = Cursors::Arrow;
 				return 1;
 			}
@@ -1193,7 +1194,7 @@ namespace JungleFlasher
 			dot = i % dotEvery;
 			if (!dot)
 			{
-				textBox6->AppendText(S".");
+				logTextBox->AppendText(S".");
 				Application::DoEvents();
 			}
 		}
@@ -1202,36 +1203,36 @@ namespace JungleFlasher
 		return 0;
 	}
 
-	inline int Form1::method_403(unsigned char* pByte_0, unsigned int uint_0, unsigned int uint_1)
+	inline int Form1::FlashHitachiSector(unsigned char* pByte_0, unsigned int uint_0, unsigned int uint_1)
 	{
-		if (int_13 == 1 && int_15 == 0)
+		if (hitachiTransferMethod == 1 && hitachiAccessMethod == 0)
 		{
-			if (method_404(pByte_0, uint_0, uint_1))
+			if (FlashHitachiSectorRamUploadWinApi(pByte_0, uint_0, uint_1))
 				return 1;
 		}
-		else if (int_13 == 2 && int_15 == 0)
+		else if (hitachiTransferMethod == 2 && hitachiAccessMethod == 0)
 		{
-			if (method_406(pByte_0, uint_0, uint_1))
+			if (FlashHitachiSectorRamPokeWinApi(pByte_0, uint_0, uint_1))
 				return 1;
 		}
-		else if (int_13 == 3 && int_15 == 0)
+		else if (hitachiTransferMethod == 3 && hitachiAccessMethod == 0)
 		{
-			if (method_408(pByte_0, uint_0, uint_1))
+			if (FlashHitachiSectorModeSelectWinApi(pByte_0, uint_0, uint_1))
 				return 1;
 		}
-		else if (int_13 == 1 && int_15 == 1)
+		else if (hitachiTransferMethod == 1 && hitachiAccessMethod == 1)
 		{
-			if (method_405(pByte_0, uint_0, uint_1))
+			if (FlashHitachiSectorRamUploadPortIo(pByte_0, uint_0, uint_1))
 				return 1;
 		}
-		else if (int_13 == 2 && int_15 == 1)
+		else if (hitachiTransferMethod == 2 && hitachiAccessMethod == 1)
 		{
-			if (method_407(pByte_0, uint_0, uint_1))
+			if (FlashHitachiSectorRamPokePortIo(pByte_0, uint_0, uint_1))
 				return 1;
 		}
-		else if (int_13 == 3 && int_15 == 1)
+		else if (hitachiTransferMethod == 3 && hitachiAccessMethod == 1)
 		{
-			if (method_409(pByte_0, uint_0, uint_1))
+			if (FlashHitachiSectorModeSelectPortIo(pByte_0, uint_0, uint_1))
 				return 1;
 		}
 		else
@@ -1239,7 +1240,7 @@ namespace JungleFlasher
 		return 0;
 	}
 
-	inline int Form1::method_404(unsigned char* image, unsigned int addr, unsigned int len)
+	inline int Form1::FlashHitachiSectorRamUploadWinApi(unsigned char* image, unsigned int addr, unsigned int len)
 	{
 		SCSI_PASS_THROUGH_DIRECT* spt;
 		unsigned int total;
@@ -1258,7 +1259,7 @@ namespace JungleFlasher
 		unsigned char buffer[62];
 		unsigned short test = 0xFF;
 
-		if (comboBox16->Items->Count == 0)
+		if (driveLetterComboBox->Items->Count == 0)
 		{
 			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
 			UnhookWindowsHookEx(hForm1Hook_cv);     // JungleFlasher never set the hook here
@@ -1266,8 +1267,8 @@ namespace JungleFlasher
 		}
 		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
 		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
-		drive = comboBox16->Text->Substring(0, 1);
-		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		drive = driveLetterComboBox->Text->Substring(0, 1);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(driveLetterComboBox->Text);
 		if ((*letter < 'A') | (*letter > 'z'))
 			return 1;
 		sprintf(path, "\\\\.\\%c:", *letter);
@@ -1275,15 +1276,15 @@ namespace JungleFlasher
 			FILE_ATTRIBUTE_NORMAL, NULL);
 		if (hDrive == INVALID_HANDLE_VALUE)
 		{
-			textBox6->AppendText(String::Concat(S"Failed to open drive ", drive, S"\r\n"));
+			logTextBox->AppendText(String::Concat(S"Failed to open drive ", drive, S"\r\n"));
 			return 1;
 		}
 		addrBytes[3] = addr & 0xFF;
 		addrBytes[2] = (addr & 0xFF00) >> 8;
 		addrBytes[1] = (addr & 0xFF0000) >> 16;
 		addrBytes[0] = (addr & 0xFF000000) >> 24;
-		method_6(addrBytes, 4, 0);
-		textBox6->AppendText(String::Concat(S"Flashing Sector", S" ", string_0, S"\r\n"));
+		FormatHexString(addrBytes, 4, 0);
+		logTextBox->AppendText(String::Concat(S"Flashing Sector", S" ", formattedText, S"\r\n"));
 		total = len + 0x888;            // header, two code blocks, the sector and a checksum, rounded up to 4
 		if (total & 3)
 			total = total + (4 - (total & 3));
@@ -1311,15 +1312,15 @@ namespace JungleFlasher
 		*(unsigned int*)(hitachiFlashHeader_v + 8) = addr;
 		*(unsigned int*)(hitachiFlashHeader_v + 30) = addr;
 		*(unsigned int*)(hitachiFlashHeader_v + 48) = i;
-		if (int_12 == 79)
+		if (hitachiRevision == 79)
 			hitachiFlashHeader_v[64] = 0xF1;
-		else if (int_12 == 59)
+		else if (hitachiRevision == 59)
 			hitachiFlashHeader_v[64] = 0xDD;
-		else if (int_12 == 47)
+		else if (hitachiRevision == 47)
 			hitachiFlashHeader_v[64] = 0xD9;
-		else if (int_12 == 36)
+		else if (hitachiRevision == 36)
 			hitachiFlashHeader_v[64] = 0xD1;
-		else if (int_12 == 32)
+		else if (hitachiRevision == 32)
 			hitachiFlashHeader_v[64] = 0xD5;
 		memcpy(buf, hitachiFlashHeader_v, 74);
 		p = buf + 74;
@@ -1354,7 +1355,7 @@ namespace JungleFlasher
 		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
 		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
 		{
-			textBox6->AppendText(String::Concat(S"\r\n", S"Sector Upload Failed", S"\r\n"));
+			logTextBox->AppendText(String::Concat(S"\r\n", S"Sector Upload Failed", S"\r\n"));
 			CloseHandle(hDrive);
 			return 1;
 		}
@@ -1375,7 +1376,7 @@ namespace JungleFlasher
 		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH, spt, 62, spt, 62, &returned, NULL) ||
 			(sense[2] & 0x0F))
 		{
-			textBox6->AppendText(String::Concat(S"Flash Code Execute Failed!", S"\r\n"));
+			logTextBox->AppendText(String::Concat(S"Flash Code Execute Failed!", S"\r\n"));
 			CloseHandle(hDrive);
 			return 1;
 		}
@@ -1384,7 +1385,7 @@ namespace JungleFlasher
 		return 0;
 	}
 
-	inline int Form1::method_405(unsigned char* image, unsigned int addr, unsigned int len)
+	inline int Form1::FlashHitachiSectorRamUploadPortIo(unsigned char* image, unsigned int addr, unsigned int len)
 	{
 		unsigned char* buf;
 		unsigned int total;
@@ -1397,24 +1398,24 @@ namespace JungleFlasher
 		unsigned short port;
 		unsigned int done;
 		unsigned char cdb[12];
-		GStruct3 ctx;
+		AtaContext ctx;
 		unsigned char addrBytes[4];
 		unsigned short test = 0xFF;
 
-		if (comboBox1->Items->Count == 0)
+		if (ioPortComboBox->Items->Count == 0)
 			return 0;
-		index = comboBox1->SelectedIndex;
+		index = ioPortComboBox->SelectedIndex;
 		port = channelList[index].port;
 		if (channelList[index].drive == 0xA0)
 			dev = 0;
 		else
-			dev = 16;
+			dev = 0x10;
 		addrBytes[3] = addr & 0xFF;
 		addrBytes[2] = (addr & 0xFF00) >> 8;
 		addrBytes[1] = (addr & 0xFF0000) >> 16;
 		addrBytes[0] = (addr & 0xFF000000) >> 24;
-		method_6(addrBytes, 4, 0);
-		textBox6->AppendText(String::Concat(S"Flashing Sector", S" ", string_0, S"\r\n"));
+		FormatHexString(addrBytes, 4, 0);
+		logTextBox->AppendText(String::Concat(S"Flashing Sector", S" ", formattedText, S"\r\n"));
 		total = len + 0x888;            // header, two code blocks, the sector and a checksum, rounded up to 4
 		if (total & 3)
 			total = total + (4 - (total & 3));
@@ -1439,15 +1440,15 @@ namespace JungleFlasher
 		*(unsigned int*)(hitachiFlashHeader_v + 8) = addr;
 		*(unsigned int*)(hitachiFlashHeader_v + 30) = addr;
 		*(unsigned int*)(hitachiFlashHeader_v + 48) = i;
-		if (int_12 == 79)
+		if (hitachiRevision == 79)
 			hitachiFlashHeader_v[64] = 0xF1;
-		else if (int_12 == 59)
+		else if (hitachiRevision == 59)
 			hitachiFlashHeader_v[64] = 0xDD;
-		else if (int_12 == 47)
+		else if (hitachiRevision == 47)
 			hitachiFlashHeader_v[64] = 0xD9;
-		else if (int_12 == 36)
+		else if (hitachiRevision == 36)
 			hitachiFlashHeader_v[64] = 0xD1;
-		else if (int_12 == 32)
+		else if (hitachiRevision == 32)
 			hitachiFlashHeader_v[64] = 0xD5;
 		memcpy(buf, hitachiFlashHeader_v, 74);
 		p = buf + 74;
@@ -1476,7 +1477,7 @@ namespace JungleFlasher
 		cdb[11] = total & 0xFF;
 		if (AtapiDataOut(cdb, 12, dev, 0x200, buf, &done, total, 1, &ctx))
 		{
-			textBox6->AppendText(String::Concat(S"Ram Upload Dump Failed", S"\r\n"));
+			logTextBox->AppendText(String::Concat(S"Ram Upload Dump Failed", S"\r\n"));
 			Cursor = Cursors::Arrow;
 			return 1;
 		}
@@ -1490,7 +1491,7 @@ namespace JungleFlasher
 		cdb[11] = 1;
 		if (AtapiNonData(cdb, 12, dev, 1, &ctx))
 		{
-			textBox6->AppendText(String::Concat(S"Flash Code Execute Failed!", S"\r\n"));
+			logTextBox->AppendText(String::Concat(S"Flash Code Execute Failed!", S"\r\n"));
 			Cursor = Cursors::Arrow;
 			free(buf);
 			return 1;
@@ -1500,7 +1501,7 @@ namespace JungleFlasher
 		return 0;
 	}
 
-	inline int Form1::method_406(unsigned char* image, unsigned int addr, unsigned int len)
+	inline int Form1::FlashHitachiSectorRamPokeWinApi(unsigned char* image, unsigned int addr, unsigned int len)
 	{
 		SCSI_PASS_THROUGH_DIRECT* spt;
 		unsigned char* buf;
@@ -1522,9 +1523,9 @@ namespace JungleFlasher
 		unsigned char buffer[62];
 		unsigned short test = 0xFF;
 
-		if (comboBox16->Items->Count == 0)
+		if (driveLetterComboBox->Items->Count == 0)
 		{
-			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
 			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
 			UnhookWindowsHookEx(hForm1Hook_cv);
@@ -1532,8 +1533,8 @@ namespace JungleFlasher
 		}
 		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
 		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
-		drive = comboBox16->Text->Substring(0, 1);
-		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		drive = driveLetterComboBox->Text->Substring(0, 1);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(driveLetterComboBox->Text);
 		if ((*letter < 'A') | (*letter > 'z'))
 			return 1;
 		sprintf(path, "\\\\.\\%c:", *letter);
@@ -1541,7 +1542,7 @@ namespace JungleFlasher
 			FILE_ATTRIBUTE_NORMAL, NULL);
 		if (hDrive == INVALID_HANDLE_VALUE)
 		{
-			textBox6->AppendText(String::Concat(S"Failed to open drive ", drive, S"\r\n"));
+			logTextBox->AppendText(String::Concat(S"Failed to open drive ", drive, S"\r\n"));
 			return 1;
 		}
 		Cursor = Cursors::WaitCursor;
@@ -1549,15 +1550,15 @@ namespace JungleFlasher
 		addrBytes[2] = (addr & 0xFF00) >> 8;
 		addrBytes[1] = (addr & 0xFF0000) >> 16;
 		addrBytes[0] = (addr & 0xFF000000) >> 24;
-		method_6(addrBytes, 4, 0);
-		textBox6->AppendText(String::Concat(S"Flashing Sector", S" ", string_0, S"\r\n"));
+		FormatHexString(addrBytes, 4, 0);
+		logTextBox->AppendText(String::Concat(S"Flashing Sector", S" ", formattedText, S"\r\n"));
 		total = len + 0x888;            // header, two code blocks, the sector and a checksum, rounded up to 4
 		if (total & 3)
 			total = total + (4 - (total & 3));
 		buf = (unsigned char*)malloc(total);
 		if (!buf)
 		{
-			textBox6->AppendText(String::Concat(S"Malloc failed!", S"\r\n"));
+			logTextBox->AppendText(String::Concat(S"Malloc failed!", S"\r\n"));
 			CloseHandle(hDrive);
 			Cursor = Cursors::Arrow;
 			return 1;
@@ -1580,15 +1581,15 @@ namespace JungleFlasher
 		*(unsigned int*)(hitachiFlashHeader_v + 8) = addr;
 		*(unsigned int*)(hitachiFlashHeader_v + 30) = addr;
 		*(unsigned int*)(hitachiFlashHeader_v + 48) = i;
-		if (int_12 == 79)
+		if (hitachiRevision == 79)
 			hitachiFlashHeader_v[64] = 0xF1;
-		else if (int_12 == 59)
+		else if (hitachiRevision == 59)
 			hitachiFlashHeader_v[64] = 0xDD;
-		else if (int_12 == 47)
+		else if (hitachiRevision == 47)
 			hitachiFlashHeader_v[64] = 0xD9;
-		else if (int_12 == 36)
+		else if (hitachiRevision == 36)
 			hitachiFlashHeader_v[64] = 0xD1;
-		else if (int_12 == 32)
+		else if (hitachiRevision == 32)
 			hitachiFlashHeader_v[64] = 0xD5;
 		memcpy(buf, hitachiFlashHeader_v, 74);
 		p = buf + 74;
@@ -1625,7 +1626,7 @@ namespace JungleFlasher
 			spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
 			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
 			{
-				textBox6->AppendText(String::Concat(S"Ram Poke Upload Failed", S"\r\n"));
+				logTextBox->AppendText(String::Concat(S"Ram Poke Upload Failed", S"\r\n"));
 				CloseHandle(hDrive);
 				Cursor = Cursors::Arrow;
 				free(buf);
@@ -1634,7 +1635,7 @@ namespace JungleFlasher
 			dot = j % 0x100;
 			if (!dot)
 			{
-				textBox6->AppendText(S".");
+				logTextBox->AppendText(S".");
 				Application::DoEvents();
 			}
 		}
@@ -1654,7 +1655,7 @@ namespace JungleFlasher
 		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
 		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
 		{
-			textBox6->AppendText(String::Concat(S"Set (59E) bit 3 via Mode Select(10) failed", S"\r\n"));
+			logTextBox->AppendText(String::Concat(S"Set (59E) bit 3 via Mode Select(10) failed", S"\r\n"));
 			CloseHandle(hDrive);
 			Cursor = Cursors::Arrow;
 			free(buf);
@@ -1675,7 +1676,7 @@ namespace JungleFlasher
 		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
 		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
 		{
-			textBox6->AppendText(String::Concat(S"Flash Code Execute Failed!", S"\r\n"));
+			logTextBox->AppendText(String::Concat(S"Flash Code Execute Failed!", S"\r\n"));
 			CloseHandle(hDrive);
 			Cursor = Cursors::Arrow;
 			free(buf);
@@ -1687,7 +1688,7 @@ namespace JungleFlasher
 		return 0;
 	}
 
-	inline int Form1::method_407(unsigned char* image, unsigned int addr, unsigned int len)
+	inline int Form1::FlashHitachiSectorRamPokePortIo(unsigned char* image, unsigned int addr, unsigned int len)
 	{
 		unsigned char* buf;
 		unsigned int total;
@@ -1703,24 +1704,24 @@ namespace JungleFlasher
 		unsigned int done;
 		unsigned char data8[8];
 		unsigned char cdb[12];
-		GStruct3 ctx;
+		AtaContext ctx;
 		unsigned char addrBytes[4];
 		unsigned short test = 0xFF;
 
-		if (comboBox1->Items->Count == 0)
+		if (ioPortComboBox->Items->Count == 0)
 			return 0;
-		index = comboBox1->SelectedIndex;
+		index = ioPortComboBox->SelectedIndex;
 		port = channelList[index].port;
 		if (channelList[index].drive == 0xA0)
 			dev = 0;
 		else
-			dev = 16;
+			dev = 0x10;
 		addrBytes[3] = addr & 0xFF;
 		addrBytes[2] = (addr & 0xFF00) >> 8;
 		addrBytes[1] = (addr & 0xFF0000) >> 16;
 		addrBytes[0] = (addr & 0xFF000000) >> 24;
-		method_6(addrBytes, 4, 0);
-		textBox6->AppendText(String::Concat(S"Flashing Sector", S" ", string_0, S"\r\n"));
+		FormatHexString(addrBytes, 4, 0);
+		logTextBox->AppendText(String::Concat(S"Flashing Sector", S" ", formattedText, S"\r\n"));
 		total = len + 0x888;            // header, two code blocks, the sector and a checksum, rounded up to 4
 		if (total & 3)
 			total = total + (4 - (total & 3));
@@ -1745,15 +1746,15 @@ namespace JungleFlasher
 		*(unsigned int*)(hitachiFlashHeader_v + 8) = addr;
 		*(unsigned int*)(hitachiFlashHeader_v + 30) = addr;
 		*(unsigned int*)(hitachiFlashHeader_v + 48) = i;
-		if (int_12 == 79)
+		if (hitachiRevision == 79)
 			hitachiFlashHeader_v[64] = 0xF1;
-		else if (int_12 == 59)
+		else if (hitachiRevision == 59)
 			hitachiFlashHeader_v[64] = 0xDD;
-		else if (int_12 == 47)
+		else if (hitachiRevision == 47)
 			hitachiFlashHeader_v[64] = 0xD9;
-		else if (int_12 == 36)
+		else if (hitachiRevision == 36)
 			hitachiFlashHeader_v[64] = 0xD1;
-		else if (int_12 == 32)
+		else if (hitachiRevision == 32)
 			hitachiFlashHeader_v[64] = 0xD5;
 		memcpy(buf, hitachiFlashHeader_v, 74);
 		p = buf + 74;
@@ -1775,7 +1776,7 @@ namespace JungleFlasher
 		cdb[0] = 0x55;                  // bare MODE SELECT(10): execute mode off
 		if (AtapiNonData(cdb, 12, dev, 1, &ctx) && AtapiNonData(cdb, 12, dev, 1, &ctx))
 		{
-			textBox6->AppendText(String::Concat(S"Disable Execute Failed", S"\r\n"));
+			logTextBox->AppendText(String::Concat(S"Disable Execute Failed", S"\r\n"));
 			Cursor = Cursors::Arrow;
 			return 1;
 		}
@@ -1794,14 +1795,14 @@ namespace JungleFlasher
 			cdb[11] = (j + 0x80000000) & 0xFF;
 			if (AtapiNonData(cdb, 12, dev, 1, &ctx))
 			{
-				textBox6->AppendText(String::Concat(S"Ram Poke Failed", S"\r\n"));
+				logTextBox->AppendText(String::Concat(S"Ram Poke Failed", S"\r\n"));
 				Cursor = Cursors::Arrow;
 				return 1;
 			}
 			dot = j % 0x100;
 			if (!dot)
 			{
-				textBox6->AppendText(S".");
+				logTextBox->AppendText(S".");
 				Application::DoEvents();
 			}
 		}
@@ -1813,7 +1814,7 @@ namespace JungleFlasher
 		data8[1] = 6;
 		if (AtapiDataOut(cdb, 12, dev, 0x200, data8, &done, 8, 1, &ctx))
 		{
-			textBox6->AppendText(String::Concat(S"Execute Enable Failed", S"\r\n"));
+			logTextBox->AppendText(String::Concat(S"Execute Enable Failed", S"\r\n"));
 			Cursor = Cursors::Arrow;
 			return 1;
 		}
@@ -1826,7 +1827,7 @@ namespace JungleFlasher
 		cdb[11] = 1;
 		if (AtapiNonData(cdb, 12, dev, 1, &ctx))
 		{
-			textBox6->AppendText(String::Concat(S"Execute Failed..", S"\r\n"));
+			logTextBox->AppendText(String::Concat(S"Execute Failed..", S"\r\n"));
 			Cursor = Cursors::Arrow;
 			return 1;
 		}
@@ -1835,7 +1836,7 @@ namespace JungleFlasher
 		return 0;
 	}
 
-	inline int Form1::method_408(unsigned char* image, unsigned int addr, unsigned int len)
+	inline int Form1::FlashHitachiSectorModeSelectWinApi(unsigned char* image, unsigned int addr, unsigned int len)
 	{
 		SCSI_PASS_THROUGH_DIRECT* spt;
 		unsigned int total;
@@ -1857,9 +1858,9 @@ namespace JungleFlasher
 		unsigned char buffer[62];
 		unsigned short test = 0xFF;
 
-		if (comboBox16->Items->Count == 0)
+		if (driveLetterComboBox->Items->Count == 0)
 		{
-			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
 			MessageBox::Show(S"No drive Selected", S"Warning", MessageBoxButtons::OK, MessageBoxIcon::Hand);
 			UnhookWindowsHookEx(hForm1Hook_cv);
@@ -1867,8 +1868,8 @@ namespace JungleFlasher
 		}
 		spt = (SCSI_PASS_THROUGH_DIRECT*)buffer;
 		sense = buffer + sizeof(SCSI_PASS_THROUGH_DIRECT);
-		drive = comboBox16->Text->Substring(0, 1);
-		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(comboBox16->Text);
+		drive = driveLetterComboBox->Text->Substring(0, 1);
+		letter = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(driveLetterComboBox->Text);
 		if ((*letter < 'A') | (*letter > 'z'))
 			return 1;
 		sprintf(path, "\\\\.\\%c:", *letter);
@@ -1876,7 +1877,7 @@ namespace JungleFlasher
 			FILE_ATTRIBUTE_NORMAL, NULL);
 		if (hDrive == INVALID_HANDLE_VALUE)
 		{
-			textBox6->AppendText(String::Concat(S"Failed to open drive ", drive, S"\r\n"));
+			logTextBox->AppendText(String::Concat(S"Failed to open drive ", drive, S"\r\n"));
 			return 1;
 		}
 		Cursor = Cursors::WaitCursor;
@@ -1884,8 +1885,8 @@ namespace JungleFlasher
 		addrBytes[2] = (addr & 0xFF00) >> 8;
 		addrBytes[1] = (addr & 0xFF0000) >> 16;
 		addrBytes[0] = (addr & 0xFF000000) >> 24;
-		method_6(addrBytes, 4, 0);
-		textBox6->AppendText(String::Concat(S"Flashing Sector", S" ", string_0, S"\r\n"));
+		FormatHexString(addrBytes, 4, 0);
+		logTextBox->AppendText(String::Concat(S"Flashing Sector", S" ", formattedText, S"\r\n"));
 		total = len + 0x888;            // header, two code blocks, the sector and a checksum, rounded up to 4
 		if (total & 3)
 			total = total + (4 - (total & 3));
@@ -1913,15 +1914,15 @@ namespace JungleFlasher
 		*(unsigned int*)(hitachiFlashHeader_v + 8) = addr;
 		*(unsigned int*)(hitachiFlashHeader_v + 30) = addr;
 		*(unsigned int*)(hitachiFlashHeader_v + 48) = i;
-		if (int_12 == 79)
+		if (hitachiRevision == 79)
 			hitachiFlashHeader_v[64] = 0xF1;
-		else if (int_12 == 59)
+		else if (hitachiRevision == 59)
 			hitachiFlashHeader_v[64] = 0xDD;
-		else if (int_12 == 47)
+		else if (hitachiRevision == 47)
 			hitachiFlashHeader_v[64] = 0xD9;
-		else if (int_12 == 36)
+		else if (hitachiRevision == 36)
 			hitachiFlashHeader_v[64] = 0xD1;
-		else if (int_12 == 32)
+		else if (hitachiRevision == 32)
 			hitachiFlashHeader_v[64] = 0xD5;
 		memcpy(buf, hitachiFlashHeader_v, 74);
 		p = buf + 74;
@@ -1948,7 +1949,7 @@ namespace JungleFlasher
 		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) &&
 			!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
 		{
-			textBox6->AppendText(String::Concat(S"Disable Execute Failed", S"\r\n"));
+			logTextBox->AppendText(String::Concat(S"Disable Execute Failed", S"\r\n"));
 			Cursor = Cursors::Arrow;
 			CloseHandle(hDrive);
 			free(buf);
@@ -1978,7 +1979,7 @@ namespace JungleFlasher
 		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) ||
 			(sense[2] & 0x0F))
 		{
-			textBox6->AppendText(String::Concat(S"Configure Upload Failed", S"\r\n"));
+			logTextBox->AppendText(String::Concat(S"Configure Upload Failed", S"\r\n"));
 			Cursor = Cursors::Arrow;
 			CloseHandle(hDrive);
 			free(buf);
@@ -2015,7 +2016,7 @@ namespace JungleFlasher
 			if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL) ||
 				(sense[2] & 0x0F))
 			{
-				textBox6->AppendText(String::Concat(S"Upload buffer failed", S"\r\n"));
+				logTextBox->AppendText(String::Concat(S"Upload buffer failed", S"\r\n"));
 				CloseHandle(hDrive);
 				Cursor = Cursors::Arrow;
 				free(buf);
@@ -2037,7 +2038,7 @@ namespace JungleFlasher
 		spt->SenseInfoOffset = sizeof(SCSI_PASS_THROUGH_DIRECT);
 		if (!DeviceIoControl(hDrive, IOCTL_SCSI_PASS_THROUGH_DIRECT, spt, 62, spt, 62, &returned, NULL))
 		{
-			textBox6->AppendText(String::Concat(S"Ram Execute Failed", S"\r\n"));
+			logTextBox->AppendText(String::Concat(S"Ram Execute Failed", S"\r\n"));
 			Cursor = Cursors::Arrow;
 			CloseHandle(hDrive);
 			free(buf);
@@ -2049,7 +2050,7 @@ namespace JungleFlasher
 		return 0;
 	}
 
-	inline int Form1::method_409(unsigned char* image, unsigned int addr, unsigned int len)
+	inline int Form1::FlashHitachiSectorModeSelectPortIo(unsigned char* image, unsigned int addr, unsigned int len)
 	{
 		unsigned int total;
 		unsigned char* buf;
@@ -2065,24 +2066,24 @@ namespace JungleFlasher
 		unsigned int done;
 		unsigned char param[16];
 		unsigned char cdb[12];
-		GStruct3 ctx;
+		AtaContext ctx;
 		unsigned char addrBytes[4];
 		unsigned short test = 0xFF;
 
-		if (comboBox1->Items->Count == 0)
+		if (ioPortComboBox->Items->Count == 0)
 			return 0;
-		index = comboBox1->SelectedIndex;
+		index = ioPortComboBox->SelectedIndex;
 		port = channelList[index].port;
 		if (channelList[index].drive == 0xA0)
 			dev = 0;
 		else
-			dev = 16;
+			dev = 0x10;
 		addrBytes[3] = addr & 0xFF;
 		addrBytes[2] = (addr & 0xFF00) >> 8;
 		addrBytes[1] = (addr & 0xFF0000) >> 16;
 		addrBytes[0] = (addr & 0xFF000000) >> 24;
-		method_6(addrBytes, 4, 0);
-		textBox6->AppendText(String::Concat(S"Flashing Sector", S" ", string_0, S"\r\n"));
+		FormatHexString(addrBytes, 4, 0);
+		logTextBox->AppendText(String::Concat(S"Flashing Sector", S" ", formattedText, S"\r\n"));
 		total = len + 0x888;            // header, two code blocks, the sector and a checksum, rounded up to 4
 		if (total & 3)
 			total = total + (4 - (total & 3));
@@ -2107,15 +2108,15 @@ namespace JungleFlasher
 		*(unsigned int*)(hitachiFlashHeader_v + 8) = addr;
 		*(unsigned int*)(hitachiFlashHeader_v + 30) = addr;
 		*(unsigned int*)(hitachiFlashHeader_v + 48) = i;
-		if (int_12 == 79)
+		if (hitachiRevision == 79)
 			hitachiFlashHeader_v[64] = 0xF1;
-		else if (int_12 == 59)
+		else if (hitachiRevision == 59)
 			hitachiFlashHeader_v[64] = 0xDD;
-		else if (int_12 == 47)
+		else if (hitachiRevision == 47)
 			hitachiFlashHeader_v[64] = 0xD9;
-		else if (int_12 == 36)
+		else if (hitachiRevision == 36)
 			hitachiFlashHeader_v[64] = 0xD1;
-		else if (int_12 == 32)
+		else if (hitachiRevision == 32)
 			hitachiFlashHeader_v[64] = 0xD5;
 		memcpy(buf, hitachiFlashHeader_v, 74);
 		p = buf + 74;
@@ -2137,7 +2138,7 @@ namespace JungleFlasher
 		cdb[0] = 0x55;                  // bare MODE SELECT(10): execute mode off
 		if (AtapiNonData(cdb, 12, dev, 1, &ctx) && AtapiNonData(cdb, 12, dev, 1, &ctx))
 		{
-			textBox6->AppendText(String::Concat(S"Disable Execute Failed", S"\r\n"));
+			logTextBox->AppendText(String::Concat(S"Disable Execute Failed", S"\r\n"));
 			Cursor = Cursors::Arrow;
 			return 1;
 		}
@@ -2156,7 +2157,7 @@ namespace JungleFlasher
 		param[15] = total & 0xFF;
 		if (AtapiDataOut(cdb, 12, dev, 0x200, param, &done, 16, 1, &ctx))
 		{
-			textBox6->AppendText(String::Concat(S"Configure Upload Failed", S"\r\n"));
+			logTextBox->AppendText(String::Concat(S"Configure Upload Failed", S"\r\n"));
 			Cursor = Cursors::Arrow;
 			free(buf);
 			return 1;
@@ -2183,7 +2184,7 @@ namespace JungleFlasher
 			memcpy(uploadChunkAta_x + 8, buf + i * 0x7F8, chunk - 8);
 			if (AtapiDataOut(cdb, 12, dev, 0x200, uploadChunkAta_x, &done, chunk, 1, &ctx))
 			{
-				textBox6->AppendText(String::Concat(S"Upload buffer failed", S"\r\n"));
+				logTextBox->AppendText(String::Concat(S"Upload buffer failed", S"\r\n"));
 				Cursor = Cursors::Arrow;
 				free(buf);
 				return 1;
@@ -2199,7 +2200,7 @@ namespace JungleFlasher
 		cdb[11] = 1;
 		if (AtapiNonData(cdb, 12, dev, 1, &ctx))
 		{
-			textBox6->AppendText(String::Concat(S"Mode Select Execute Failed!", S"\r\n"));
+			logTextBox->AppendText(String::Concat(S"Mode Select Execute Failed!", S"\r\n"));
 			Cursor = Cursors::Arrow;
 			free(buf);
 			return 1;
@@ -2209,7 +2210,7 @@ namespace JungleFlasher
 		return 0;
 	}
 
-	inline int Form1::method_410()
+	inline int Form1::DetectX360UsbPro()
 	{
 		struct usb_device* dev;
 		struct usb_bus* bus;
@@ -2226,27 +2227,27 @@ namespace JungleFlasher
 			{
 				if (dev->descriptor.idVendor == 0x11D4 && dev->descriptor.idProduct == 0x8333)
 				{
-					bool_5 = true;
+					isUsbProAttached = true;
 					usbState.flag12 = 1;
-					pictureBox8->Visible = true;
-					pictureBox9->Visible = true;
-					pictureBox10->Visible = false;
-					pictureBox11->Visible = false;
+					keyX360UsbFoundPictureBox->Visible = true;
+					mtkX360UsbFoundPictureBox->Visible = true;
+					keyX360UsbMissingPictureBox->Visible = false;
+					mtkX360UsbMissingPictureBox->Visible = false;
 					return 1;
 				}
 			}
 		}
-		bool_5 = false;
+		isUsbProAttached = false;
 		usbState.flag12 = 0;
 		usbState.handle2 = 0;
-		pictureBox8->Visible = false;
-		pictureBox9->Visible = false;
-		pictureBox10->Visible = true;
-		pictureBox11->Visible = true;
+		keyX360UsbFoundPictureBox->Visible = false;
+		mtkX360UsbFoundPictureBox->Visible = false;
+		keyX360UsbMissingPictureBox->Visible = true;
+		mtkX360UsbMissingPictureBox->Visible = true;
 		return 0;
 	}
 
-	inline int Form1::method_411()
+	inline int Form1::DetectX360UsbBadAss()
 	{
 		struct usb_device* dev;
 		struct usb_bus* bus;
@@ -2263,97 +2264,97 @@ namespace JungleFlasher
 			{
 				if (dev->descriptor.idVendor == 0x11D4 && dev->descriptor.idProduct == 0x8337)
 				{
-					bool_7 = true;
+					isUsbBadAssAttached = true;
 					usbState.flag13 = 1;
 					if (!usbState.flag12)
 					{
-						pictureBox8->Visible = true;
-						pictureBox9->Visible = true;
-						pictureBox10->Visible = false;
-						pictureBox11->Visible = false;
+						keyX360UsbFoundPictureBox->Visible = true;
+						mtkX360UsbFoundPictureBox->Visible = true;
+						keyX360UsbMissingPictureBox->Visible = false;
+						mtkX360UsbMissingPictureBox->Visible = false;
 					}
 					return 1;
 				}
 			}
 		}
-		bool_7 = false;
+		isUsbBadAssAttached = false;
 		usbState.flag13 = 0;
 		usbState.handle3 = 0;
 		if (!usbState.flag12)
 		{
-			pictureBox8->Visible = false;
-			pictureBox9->Visible = false;
-			pictureBox10->Visible = true;
-			pictureBox11->Visible = true;
+			keyX360UsbFoundPictureBox->Visible = false;
+			mtkX360UsbFoundPictureBox->Visible = false;
+			keyX360UsbMissingPictureBox->Visible = true;
+			mtkX360UsbMissingPictureBox->Visible = true;
 		}
 		return 0;
 	}
 
-	inline void Form1::method_412()
+	inline void Form1::LogX360UsbProVersion()
 	{
 		char cmd[64] = {0};
 		char reply[64] = {0};
 		int cmdLen = 1;
 		int replyLen = 4;
 		cmd[0] = 0;
-		if (method_416(cmd, cmdLen, reply, replyLen) == 1)
+		if (TransferX360UsbPacket(cmd, cmdLen, reply, replyLen) == 1)
 		{
-			textBox6->AppendText(String::Concat(S"Version ", Convert::ToString(reply[2]), S"."));
-			textBox6->AppendText(String::Concat(Convert::ToString(reply[3]), S"\r\n"));
-			string_23 = String::Concat(Convert::ToString(reply[2]), S".", Convert::ToString(reply[3]));
+			logTextBox->AppendText(String::Concat(S"Version ", Convert::ToString(reply[2]), S"."));
+			logTextBox->AppendText(String::Concat(Convert::ToString(reply[3]), S"\r\n"));
+			usbProVersion = String::Concat(Convert::ToString(reply[2]), S".", Convert::ToString(reply[3]));
 		}
 	}
 
-	inline void Form1::method_413()
+	inline void Form1::LogX360UsbBadAssVersion()
 	{
 		char cmd[64] = {0};
 		char reply[64] = {0};
 		int cmdLen = 1;
 		int replyLen = 4;
 		cmd[0] = 0;
-		if (method_417(cmd, cmdLen, reply, replyLen) == 1)
+		if (TransferX360UsbBadAssPacket(cmd, cmdLen, reply, replyLen) == 1)
 		{
-			textBox6->AppendText(String::Concat(S"Version ", Convert::ToString(reply[2]), S"."));
-			textBox6->AppendText(String::Concat(Convert::ToString(reply[3]), S"\r\n"));
-			string_24 = String::Concat(Convert::ToString(reply[2]), S".", Convert::ToString(reply[3]));
+			logTextBox->AppendText(String::Concat(S"Version ", Convert::ToString(reply[2]), S"."));
+			logTextBox->AppendText(String::Concat(Convert::ToString(reply[3]), S"\r\n"));
+			usbBadAssVersion = String::Concat(Convert::ToString(reply[2]), S".", Convert::ToString(reply[3]));
 		}
 	}
 
-	inline void Form1::method_414()
+	inline void Form1::ReadX360UsbProVersion()
 	{
 		char cmd[64] = {0};
 		char reply[64] = {0};
 		int cmdLen = 1;
 		int replyLen = 4;
 		cmd[0] = 0;
-		if (method_416(cmd, cmdLen, reply, replyLen) == 1)
-			string_23 = String::Concat(Convert::ToString(reply[2]), S".", Convert::ToString(reply[3]));
+		if (TransferX360UsbPacket(cmd, cmdLen, reply, replyLen) == 1)
+			usbProVersion = String::Concat(Convert::ToString(reply[2]), S".", Convert::ToString(reply[3]));
 	}
 
-	inline void Form1::method_415()
+	inline void Form1::ReadX360UsbBadAssVersion()
 	{
 		char cmd[64] = {0};
 		char reply[64] = {0};
 		int cmdLen = 1;
 		int replyLen = 4;
 		cmd[0] = 0;
-		if (method_417(cmd, cmdLen, reply, replyLen) == 1)
-			string_24 = String::Concat(Convert::ToString(reply[2]), S".", Convert::ToString(reply[3]));
+		if (TransferX360UsbBadAssPacket(cmd, cmdLen, reply, replyLen) == 1)
+			usbBadAssVersion = String::Concat(Convert::ToString(reply[2]), S".", Convert::ToString(reply[3]));
 	}
 
-	inline int Form1::method_416(char* out, int outLen, char* in, int inLen)
+	inline int Form1::TransferX360UsbPacket(char* out, int outLen, char* in, int inLen)
 	{
 		if (!usbState.altProduct)
 		{
 			if (!usbState.handle2)
 			{
-				method_420();
+				OpenX360UsbPro();
 				usbState.handle = usbState.handle2;
 			}
 		}
 		else if (!usbState.handle)
 		{
-			method_421();
+			OpenX360UsbBadAss();
 			usbState.handle = usbState.handle3;
 		}
 		if (usb_bulk_write(usbState.handle, 1, out, outLen, 10000) == outLen)
@@ -2369,10 +2370,10 @@ namespace JungleFlasher
 		return 0;
 	}
 
-	inline int Form1::method_417(char* out, int outLen, char* in, int inLen)
+	inline int Form1::TransferX360UsbBadAssPacket(char* out, int outLen, char* in, int inLen)
 	{
 		if (!usbState.handle3)
-			method_421();
+			OpenX360UsbBadAss();
 		if (usb_bulk_write(usbState.handle3, 1, out, outLen, 10000) == outLen)
 		{
 			if (inLen)
@@ -2386,7 +2387,7 @@ namespace JungleFlasher
 		return 0;
 	}
 
-	inline int Form1::method_418(char sbyte_0, unsigned short ushort_0)
+	inline int Form1::WriteX360UsbReg16(char sbyte_0, unsigned short ushort_0)
 	{
 		char cmd[64] = {0};
 		char reply[64] = {0};
@@ -2395,7 +2396,7 @@ namespace JungleFlasher
 		cmd[0] = sbyte_0 + 16;
 		cmd[2] = (ushort_0 & 0xFF00) >> 8;
 		cmd[1] = ushort_0 & 0xFF;
-		if (method_416(cmd, cmdLen, reply, replyLen) == 1)
+		if (TransferX360UsbPacket(cmd, cmdLen, reply, replyLen) == 1)
 		{
 			if (replyLen == 1 && reply[0] == sbyte_0 + 16)
 				return 1;
@@ -2406,14 +2407,14 @@ namespace JungleFlasher
 		return 0;
 	}
 
-	inline void Form1::method_419(char sbyte_0, unsigned char* pByte_0)
+	inline void Form1::ReadX360UsbReg16(char sbyte_0, unsigned char* pByte_0)
 	{
 		char cmd[64] = {0};
 		char reply[64] = {0};
 		int cmdLen = 1;
 		int replyLen = 3;
 		cmd[0] = sbyte_0 + 32;
-		if (method_416(cmd, cmdLen, reply, replyLen) == 1)
+		if (TransferX360UsbPacket(cmd, cmdLen, reply, replyLen) == 1)
 		{
 			if (replyLen == 3 && reply[0] == sbyte_0 + 32)
 			{
@@ -2427,7 +2428,7 @@ namespace JungleFlasher
 			printf("read Failed\r\n");
 	}
 
-	inline int Form1::method_420()
+	inline int Form1::OpenX360UsbPro()
 	{
 		struct usb_device* dev;
 		struct usb_bus* bus;
@@ -2453,7 +2454,7 @@ namespace JungleFlasher
 		}
 		if (!usbState.handle2)
 		{
-			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
 			MessageBox::Show(S"error: device not found!", S"LibUSB", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
 			UnhookWindowsHookEx(hForm1Hook_cv);
@@ -2461,7 +2462,7 @@ namespace JungleFlasher
 		}
 		if (usb_set_configuration(usbState.handle2, 1) < 0)
 		{
-			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
 			MessageBox::Show(S"error: setting config failed", S"LibUSB", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
 			UnhookWindowsHookEx(hForm1Hook_cv);
@@ -2471,7 +2472,7 @@ namespace JungleFlasher
 		}
 		if (usb_claim_interface(usbState.handle2, 0) < 0)
 		{
-			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
 			MessageBox::Show(S"error: claiming interface failed", S"LibUSB", MessageBoxButtons::OK,
 				MessageBoxIcon::Exclamation);
@@ -2480,13 +2481,13 @@ namespace JungleFlasher
 			usbState.handle2 = 0;
 			return 0;
 		}
-		method_414();
-		method_424(2);
-		bool_9 = false;
+		ReadX360UsbProVersion();
+		SendX360UsbCommand(2);
+		isUsbProReleased = false;
 		return 1;
 	}
 
-	inline int Form1::method_421()
+	inline int Form1::OpenX360UsbBadAss()
 	{
 		struct usb_device* dev;
 		struct usb_bus* bus;
@@ -2512,7 +2513,7 @@ namespace JungleFlasher
 		}
 		if (!usbState.handle3)
 		{
-			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
 			MessageBox::Show(S"error: device not found!", S"LibUSB", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
 			UnhookWindowsHookEx(hForm1Hook_cv);
@@ -2520,7 +2521,7 @@ namespace JungleFlasher
 		}
 		if (usb_set_configuration(usbState.handle3, 1) < 0)
 		{
-			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
 			MessageBox::Show(S"error: setting config failed", S"LibUSB", MessageBoxButtons::OK, MessageBoxIcon::Exclamation);
 			UnhookWindowsHookEx(hForm1Hook_cv);
@@ -2530,7 +2531,7 @@ namespace JungleFlasher
 		}
 		if (usb_claim_interface(usbState.handle3, 0) < 0)
 		{
-			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(pGstruct11_0, GWL_HINSTANCE),
+			hForm1Hook_cv = SetWindowsHookEx(WH_CBT, &CBTProcMain, (HINSTANCE)GetWindowLong(mainWindowHandle, GWL_HINSTANCE),
 				GetCurrentThreadId());
 			MessageBox::Show(S"error: claiming interface failed", S"LibUSB", MessageBoxButtons::OK,
 				MessageBoxIcon::Exclamation);
@@ -2539,11 +2540,11 @@ namespace JungleFlasher
 			usbState.handle3 = 0;
 			return 0;
 		}
-		method_415();
+		ReadX360UsbBadAssVersion();
 		return 1;
 	}
 
-	inline int Form1::method_422()
+	inline int Form1::CloseX360UsbPro()
 	{
 		if (!usbState.flag12)
 			return 1;
@@ -2566,7 +2567,7 @@ namespace JungleFlasher
 		return 1;
 	}
 
-	inline int Form1::method_423()
+	inline int Form1::CloseX360UsbBadAss()
 	{
 		if (!usbState.flag13)
 			return 1;
@@ -2589,7 +2590,7 @@ namespace JungleFlasher
 		return 1;
 	}
 
-	inline int Form1::method_424(unsigned char byte_0)
+	inline int Form1::SendX360UsbCommand(unsigned char byte_0)
 	{
 		char cmd[64] = {0};
 		char reply[64] = {0};
@@ -2617,7 +2618,7 @@ namespace JungleFlasher
 			cmd[0] = 0xFE;
 		else
 			return 0;
-		if (method_416(cmd, cmdLen, reply, replyLen) == 1)
+		if (TransferX360UsbPacket(cmd, cmdLen, reply, replyLen) == 1)
 		{
 			if (replyLen == 1 && reply[0] == cmd[0])
 				return 1;
@@ -2632,24 +2633,24 @@ namespace JungleFlasher
 {
 	using namespace System;
 
-	// A named mutex: method_0 is true when another instance holds it. The destructor compiles to Finalize,
-	// and the compiler adds __dtor (the reference's method_1: GC::SuppressFinalize, then Finalize).
-	__gc class Class0
+	// A named mutex: ResolveEmbeddedAssembly is true when another instance holds it. The destructor compiles to Finalize,
+	// and the compiler adds __dtor (the reference's ConfirmExit: GC::SuppressFinalize, then Finalize).
+	__gc class SingleInstanceMutex
 	{
 	private:
-		System::Threading::Mutex* mutex_0;
+		System::Threading::Mutex* instanceMutex;
 
 	public:
-		Class0(String* name)
+		SingleInstanceMutex(String* name)
 		{
-			mutex_0 = new System::Threading::Mutex(false, name);
+			instanceMutex = new System::Threading::Mutex(false, name);
 		}
 
-		~Class0()
+		~SingleInstanceMutex()
 		{
 			try
 			{
-				mutex_0->ReleaseMutex();
+				instanceMutex->ReleaseMutex();
 			}
 			catch (Exception* e)
 			{
@@ -2657,9 +2658,9 @@ namespace JungleFlasher
 			}
 		}
 
-		bool method_0()
+		bool IsAnotherInstanceRunning()
 		{
-			return !mutex_0->WaitOne(10, true);
+			return !instanceMutex->WaitOne(10, true);
 		}
 	};
 }
@@ -2667,12 +2668,12 @@ namespace JungleFlasher
 using namespace JungleFlasher;
 
 // Only one JungleFlasher runs: a second instance hands its command line (a file to load into the Source or
-// Target buffer, or into the key database, from the Explorer verbs method_12 registers) to the first one's
+// Target buffer, or into the key database, from the Explorer verbs RegisterBinFileVerbs registers) to the first one's
 // hidden "EasyToFind..." text boxes with WM_SETTEXT, brings it to the front and exits.
 int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow)   // smethod_89
 {
-	Class0* mutex = new Class0("{94374E65-3574-4fde-ABBD-4E943E70E8E8}");
-	if (mutex->method_0())
+	SingleInstanceMutex* mutex = new SingleInstanceMutex("{94374E65-3574-4fde-ABBD-4E943E70E8E8}");
+	if (mutex->IsAnotherInstanceRunning())
 	{
 		HWND hwnd = FindWindow(NULL, "JungleFlasher 0.1.96 Beta");
 		if (!hwnd)

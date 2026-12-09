@@ -21,13 +21,19 @@ match_il.py proves each method body; this tool checks everything around them, ro
   byte of each section outside the explained ranges (metadata, IL bodies, resources, strong-name
   signature, debug data). The end of .rdata after the metadata (CodeView record, vtfixup directory, RTTI,
   EH tables, import tables) is compared where it moved to: the obfuscator rewrote the metadata in place,
-  larger, and the release's PDB path is longer. Addresses and RVAs of it elsewhere move with it, and
-  addresses in .bss, whose layout is reported once, are counted with that;
+  larger, and the release's PDB path is longer (or ours is larger: longer names). Addresses and RVAs of it
+  elsewhere move with it, and addresses in .bss, whose layout is reported once, are counted with that.
+  Sections that moved whole (the same name and initialized size: .data, .rsrc and .reloc, pushed up by
+  whole pages when our .rdata is larger) are compared where they are, and the addresses and RVAs of them
+  (in code, data, FieldRVAs, vtfixups, relocations) move with them;
 * the headers: the PE header and the linker's rich header (the objects linked, by tool);
 * the assembly: name, version (AssemblyVersion("1.0.*") stamps the time of the build), flags, public key,
   assembly references (their hashes are of the build machine's framework files), assembly-level
   attributes, the manifest resources (names and content, against the reference, whose names jfref
-  restored).
+  restored). A form's resources that differ only in its components' names, renamed with their fields
+  (tools/renames.tsv), are listed as the readable names' and not counted: the renames the designer code's
+  strings show (a component's Name, its resources' names) must carry the same entries, and the rest (menu
+  items and the like, whose design-time entries alone carry their names) the same entries up to the name.
 
 The first divergence of each table is reported, with the reference's name (de4dot's) and ours. The
 optional .map (link /MAP) names our side of a differing native address and gives .bss's start.
@@ -505,9 +511,14 @@ class Program:
                 out.append('    ' + msg)
                 lo, hi = self.bss
                 if t == 'FieldRva' and len(xa) == len(xb) and all(
-                        x == y or (x[1] == y[1] and lo <= x[0] < hi and lo <= y[0] < hi) for x, y in zip(xa, xb)):
-                    out.append('    the rows that differ are zero-filled globals\' (.bss) addresses: the .bss layout, '
-                               'under Native layout')
+                        x == y or (x[1] == y[1] and (y[0] == x[0] + self.move(x[0]) or
+                                                     (self.bss_o[0] <= x[0] < self.bss_o[1] and lo <= y[0] < hi)))
+                        for x, y in zip(xa, xb)):
+                    out.append('    the rows that differ are globals\' addresses: %szero-filled globals\' (.bss), the '
+                               '.bss layout, under Native layout' % (
+                                   'moved with their section (%d), and ' % sum(
+                                       1 for x, y in zip(xa, xb) if x != y and self.move(x[0]) and
+                                       y[0] == x[0] + self.move(x[0])) if self.moves else ''))
                 elif t == 'Param' and not self.param_explained(xa, xb):
                     self.issue('tables', 'Param: ' + msg)
                 elif t == 'CustomAttribute' and self.ca_explained(xa, xb):
@@ -644,11 +655,24 @@ class Program:
         for sec, off, size, name in (cmap.groups if cmap else ()):
             if name == '.bss':
                 lo = c.dn.sections[sec - 1].VirtualAddress + off
+        # Sections that moved whole: the same name and initialized size, at another address. A larger .rdata
+        # (longer names in the metadata and the forms' resources) pushes .data, .rsrc and .reloc up by whole
+        # pages; what refers to them moves by the same amount.
+        self.moves = []  # (the release's start, end, how far ours is)
+        for s in o.dn.sections:
+            sc = next((x for x in c.dn.sections if x.Name == s.Name), None)
+            if sc and sc.VirtualAddress != s.VirtualAddress and sc.SizeOfRawData == s.SizeOfRawData:
+                self.moves.append((s.VirtualAddress, s.VirtualAddress + max(s.Misc_VirtualSize, s.SizeOfRawData),
+                                   sc.VirtualAddress - s.VirtualAddress))
         # the release's initialized data is the same size as ours (compared byte by byte); its .bss can end
         # elsewhere
         self.bss = (lo, data.VirtualAddress + data.Misc_VirtualSize)
         data_o = next(s for s in o.dn.sections if s.Name.rstrip(b'\0') == b'.data')
-        self.bss_o = (lo, data_o.VirtualAddress + data_o.Misc_VirtualSize)
+        dd = data.VirtualAddress - data_o.VirtualAddress
+        self.bss_o = (lo - dd, data_o.VirtualAddress + data_o.Misc_VirtualSize)
+        self.moved_fields = 0  # globals at the release's address moved with their section
+        self.relocs_same = False
+        self.renamed = []  # the readable names' differences (tools/renames.tsv): listed, not counted
         self.bss_fields = []   # (release field, its RVA, ours)
         self.bss_pointers = 0  # pointers into .bss, in the code and data, that differ
         self.bss_sizes = None  # (the release's .bss size, ours) when they differ
@@ -700,6 +724,19 @@ class Program:
         return {'md_o': a[0], 'md_c': b[0], 'start_o': a[1], 'start_c': b[1], 'cut': b[1] + k, 'imp_c': imp_c,
                 'end_c': end_c, 'd1': d1, 'd2': d2, 'gap_c': gap_c, 'path_o': a[2], 'path_c': b[2]}
 
+    def rdata_growth(self):
+        """How much larger our .rdata is on disk than the release's."""
+        so = next(s for s in self.o.dn.sections if s.Name.rstrip(b'\0') == b'.rdata')
+        sc = next(s for s in self.c.dn.sections if s.Name.rstrip(b'\0') == b'.rdata')
+        return sc.SizeOfRawData - so.SizeOfRawData
+
+    def move(self, rva):
+        """How far the release's rva is in ours if it is in a section that moved whole, else 0."""
+        for lo, hi, d in self.moves:
+            if lo <= rva < hi:
+                return d
+        return 0
+
     def tail_delta(self, rva):
         t = self.tail
         if t and t['start_c'] <= rva < t['cut']:
@@ -710,13 +747,18 @@ class Program:
 
     def classify(self, x, y):
         """Why the release's dword x differs from our y: 'tail', an address or RVA in the moved end of .rdata;
-        'bss', an address in .bss (whose layout differs); else None."""
+        'moved', an address or RVA in a section that moved whole; 'bss', an address in .bss (whose layout
+        differs); else None."""
         if x == y:
             return None
         for v in (y, y - self.base):  # as an RVA, as an address
             d = self.tail_delta(v)
             if d is not None and x == y + d:
                 return 'tail'
+        for xv, yv in ((x, y), (x - self.base, y - self.base)):
+            d = self.move(xv)
+            if d and yv == xv + d:
+                return 'moved'
         if self.bss[0] <= y - self.base < self.bss[1] and self.bss_o[0] <= x - self.base < self.bss_o[1]:
             return 'bss'
         return None
@@ -794,12 +836,16 @@ class Program:
             rb = c.fieldrva.get(b) if b else None
             if rb == rva:
                 same += 1
-            elif rb is not None and lo <= rva < hi and lo <= rb < hi:
+            elif rb is not None and self.move(rva) and rb == rva + self.move(rva):
+                same += 1
+                self.moved_fields += 1
+            elif rb is not None and self.bss_o[0] <= rva < self.bss_o[1] and lo <= rb < hi:
                 self.bss_fields.append((a, rva, b, rb))
             elif first is None:
                 first = (a, b, rva, rb)
-        out.append('  global (FieldRVA) addresses: %d of %d the same%s' % (
-            same, n, '; %d zero-filled ones (.bss) elsewhere, below' % len(self.bss_fields) if self.bss_fields else ''))
+        out.append('  global (FieldRVA) addresses: %d of %d the same%s%s' % (
+            same, n, ' (%d of them moved with their section)' % self.moved_fields if self.moved_fields else '',
+            '; %d zero-filled ones (.bss) elsewhere, below' % len(self.bss_fields) if self.bss_fields else ''))
         if first:
             msg = 'first different (by address): %s at %#x, ours (%s) at %s' % (
                 self.r.name('Field', first[0]), first[2], c.name('Field', first[1]) if first[1] else '-',
@@ -808,10 +854,11 @@ class Program:
             self.issue('native', 'globals: ' + msg)
         # vtfixups
         va, vb = Verifier.vtfixup_tokens(o), Verifier.vtfixup_tokens(c)
-        sa = [(s, self.mapdef('o', ('def', 'MethodDef', t & 0xFFFFFF))) for s, t in va]
+        sa = [(s + self.move(s), self.mapdef('o', ('def', 'MethodDef', t & 0xFFFFFF))) for s, t in va]
         sb = [(s, self.mapdef('c', ('def', 'MethodDef', t & 0xFFFFFF))) for s, t in vb]
         eq = sum(1 for x, y in zip(sa, sb) if x == y)
-        out.append('  vtfixup slots: release %d, ours %d; same slot address and method %d' % (len(sa), len(sb), eq))
+        out.append('  vtfixup slots: release %d, ours %d; same slot address and method %d%s' % (
+            len(sa), len(sb), eq, ' (the slots moved with their section)' if any(self.move(s) for s, _ in va) else ''))
         d = next((k for k, (x, y) in enumerate(zip(sa, sb)) if x != y), None)
         if d is None and len(sa) != len(sb):
             d = min(len(sa), len(sb))
@@ -888,20 +935,37 @@ class Program:
         if t:
             ex_o.append((t['md_o'], t['start_o'], 'CodeView record'))
             ex_c.append((t['md_c'], t['start_c'], 'CodeView record'))
-            out.append('  the end of .rdata after the metadata is ours moved by %#x (by %#x from %#x on, ours): the obfuscator rewrote the metadata in place, %#x bytes larger, and the CodeView record '
-                       'carries the build\'s PDB path (the release\'s %s, ours %s)' % (
-                           t['d1'], t['d2'], t['cut'], o.dn.net.struct.MetaDataSize - c.dn.net.struct.MetaDataSize,
+            clo, clc = o.dn.net.struct, c.dn.net.struct
+            md, rs = clo.MetaDataSize - clc.MetaDataSize, clo.ResourcesSize - clc.ResourcesSize
+            out.append('  the end of .rdata after the metadata is ours moved by %s (by %s from %#x on, ours): %s%s, and '
+                       'the CodeView record carries the build\'s PDB path (the release\'s %s, ours %s)' % (
+                           hexs(t['d1']), hexs(t['d2']), t['cut'],
+                           'the release\'s metadata is %#x bytes larger (the obfuscator rewrote it in place, larger)' % md
+                           if md >= 0 else 'our metadata is %#x bytes larger (our names are longer than the '
+                           'obfuscator\'s)' % -md,
+                           '' if not rs else ', and the managed resources before it %#x bytes larger in %s' % (
+                               abs(rs), 'the release' if rs > 0 else 'ours (longer component names)'),
                            t['path_o'], t['path_c']))
+        if self.moves:
+            names = [s.Name.rstrip(b'\0').decode() for s in o.dn.sections
+                     if any(lo == s.VirtualAddress for lo, _, _ in self.moves)]
+            ro = next(s for s in o.dn.sections if s.Name.rstrip(b'\0') == b'.rdata')
+            rc = next(s for s in c.dn.sections if s.Name.rstrip(b'\0') == b'.rdata')
+            out.append('  sections moved whole: %s, by %s in ours (.rdata is %#x bytes larger, %#x on disk), compared '
+                       'where they are, with the addresses and RVAs of them moved with them' % (
+                           ', '.join(names), ', '.join(sorted({'%#x' % d for _, _, d in self.moves})),
+                           rc.Misc_VirtualSize - ro.Misc_VirtualSize, rc.SizeOfRawData - ro.SizeOfRawData))
         mo, mc = mask(o, ex_o), mask(c, ex_c)
         # base relocations: the same places (ours in the moved end of .rdata moved with it)
         so = next((s for s in o.dn.sections if s.Name.rstrip(b'\0') == b'.reloc'), None)
         sc = next((s for s in c.dn.sections if s.Name.rstrip(b'\0') == b'.reloc'), None)
         odata = next((s.VirtualAddress for s in o.dn.sections if s.Name.rstrip(b'\0') == b'.odata'), None)
         if so and sc:
-            ra = self.relocations(o, so, odata)
+            ra = {(r + self.move(r), k) for r, k in self.relocations(o, so, odata)}
             rb = {(r + (self.tail_delta(r) or 0), k) for r, k in self.relocations(c, sc)}
             out.append('  base relocations: release %d (the obfuscator\'s section\'s left out), ours %d; the same '
                        'places %d' % (len(ra), len(rb), len(ra & rb)))
+            self.relocs_same = ra == rb
             if ra == rb:
                 mo[so.VirtualAddress][:] = b'\1' * len(mo[so.VirtualAddress])
                 mc[sc.VirtualAddress][:] = b'\1' * len(mc[sc.VirtualAddress])
@@ -909,15 +973,15 @@ class Program:
                 x = min(ra ^ rb)
                 self.issue('native', 'base relocations: %d of the release\'s, %d of ours not in the other; first at '
                            '%#x (%s)' % (len(ra - rb), len(rb - ra), x[0], 'release' if x in ra else 'ours'))
-        out.append('  image bytes at the same RVA (the moved end of .rdata at its place), outside metadata, IL bodies, '
-                   'resources, signature and debug data:')
+        out.append('  image bytes at the same RVA (the moved end of .rdata and sections moved whole at their places), '
+                   'outside metadata, IL bodies, resources, signature and debug data:')
         for s in o.dn.sections:
             name = s.Name.rstrip(b'\0').decode()
             if name == '.odata':
                 out.append('    %-7s the obfuscator\'s (its methods and string table)' % name)
                 continue
-            sc = c.sec(s.VirtualAddress)
-            if sc is None or sc.VirtualAddress != s.VirtualAddress or sc.Name != s.Name:
+            sc = next((x for x in c.dn.sections if x.Name == s.Name), None)
+            if sc is None or sc.VirtualAddress != s.VirtualAddress + self.move(s.VirtualAddress):
                 msg = 'section %s at %#x: not at the same address in ours' % (name, s.VirtualAddress)
                 out.append('    ' + msg)
                 self.issue('native', msg)
@@ -926,7 +990,7 @@ class Program:
             b = c.data[sc.PointerToRawData:sc.PointerToRawData + sc.SizeOfRawData]
             ka, kb = mo[s.VirtualAddress], mc[sc.VirtualAddress]
             n = min(len(a), len(b))
-            moved = t and s.VirtualAddress <= t['start_c'] < s.VirtualAddress + s.SizeOfRawData
+            moved = t and sc.VirtualAddress <= t['start_c'] < sc.VirtualAddress + sc.SizeOfRawData  # ours has the tail
             if moved:  # up to the metadata's end at the same RVA; the moved end below
                 n = min(n, min(t['md_o'], t['md_c']) - s.VirtualAddress)
             bad = [i for i in range(n) if a[i] != b[i] and not ka[i] and not (i < len(kb) and kb[i])]
@@ -946,7 +1010,10 @@ class Program:
             self.bss_pointers += counts['bss']
             if counts['tail']:
                 out.append('    %-7s %d addresses and RVAs of the moved end of .rdata, moved with it' % (name, counts['tail']))
+            if counts['moved']:
+                out.append('    %-7s %d addresses and RVAs of the sections moved whole, moved with them' % (name, counts['moved']))
             first = s.VirtualAddress + bad[0] if bad else None
+            dc = sc.VirtualAddress - s.VirtualAddress  # where ours is
             dump = os.environ.get('MATCH_PROGRAM_DUMP')
             if dump:  # the unexplained differing bytes, as runs (dwords around them), with our symbol
                 with open(os.path.join(dump, 'section%s.txt' % name), 'w', encoding='utf-8') as f:
@@ -957,31 +1024,36 @@ class Program:
                             j += 1
                         lo, hi = bad[k] & ~3, (bad[j] | 3) + 1
                         f.write('%#x %s %s%s\n' % (s.VirtualAddress + lo, bytes(a[lo:hi]).hex(), bytes(b[lo:hi]).hex(),
-                                                   self.where(s.VirtualAddress + lo, cmap)))
+                                                   self.where(s.VirtualAddress + lo, cmap, s.VirtualAddress + lo + dc)))
                         k = j + 1
             sizes = '' if (s.Misc_VirtualSize, s.SizeOfRawData) == (sc.Misc_VirtualSize, sc.SizeOfRawData) else \
                 ' (size %#x/%#x, ours %#x/%#x)' % (s.Misc_VirtualSize, s.SizeOfRawData, sc.Misc_VirtualSize, sc.SizeOfRawData)
-            if moved and s.SizeOfRawData == sc.SizeOfRawData and s.Misc_VirtualSize - sc.Misc_VirtualSize == t['d2']:
-                sizes = ''  # the moved end
+            if moved and s.Misc_VirtualSize - sc.Misc_VirtualSize == t['d2']:
+                sizes = ''  # the moved end (on disk, rounded up to the file alignment)
             if name == '.data' and sizes and s.SizeOfRawData == sc.SizeOfRawData:
                 # the initialized data the same size, the zero-filled end (.bss) not: the .bss layout's
-                self.bss_sizes = (s.VirtualAddress + s.Misc_VirtualSize - self.bss[0], self.bss[1] - self.bss[0])
+                self.bss_sizes = (s.VirtualAddress + s.Misc_VirtualSize - self.bss_o[0], self.bss[1] - self.bss[0])
                 sizes = ''
-            out.append('    %-7s %#08x: %7d unexplained differing bytes%s%s' % (
-                name, s.VirtualAddress, len(bad), sizes,
-                ', first at %#x%s' % (first, self.where(first, cmap)) if bad else ''))
+            if name == '.reloc' and sizes and self.relocs_same:
+                sizes = ''  # the same places, in other page blocks where the end of .rdata moved
+            out.append('    %-7s %#08x: %7d unexplained differing bytes%s%s%s' % (
+                name, s.VirtualAddress, len(bad), ' (ours at %#x)' % sc.VirtualAddress if dc else '', sizes,
+                ', first at %#x%s' % (first, self.where(first, cmap, first + dc)) if bad else ''))
             if bad or sizes:
                 self.issue('native', 'section %s: %d differing bytes%s%s' % (
-                    name, len(bad), sizes, ', first at %#x%s' % (first, self.where(first, cmap)) if bad else ''))
+                    name, len(bad), sizes, ', first at %#x%s' % (first, self.where(first, cmap, first + dc)) if bad else ''))
         for s in c.dn.sections:
-            if o.sec(s.VirtualAddress) is None or o.sec(s.VirtualAddress).Name != s.Name:
+            if not any(x.Name == s.Name for x in o.dn.sections):
                 name = s.Name.rstrip(b'\0').decode()
                 msg = 'section %s at %#x only in ours' % (name, s.VirtualAddress)
                 out.append('    ' + msg)
                 self.issue('native', msg)
 
-    def where(self, rva, cmap):
-        """What is at rva: the release's global or method there (by the reference's names), and our symbol."""
+    def where(self, rva, cmap, rva_c=None):
+        """What is at rva: the release's global or method there (by the reference's names), and our symbol (at
+        rva_c, where ours is in a section that moved whole)."""
+        if rva_c is None:
+            rva_c = rva
         r = self.r
         best = None
         for f, frva in r.fieldrva.items():
@@ -993,9 +1065,9 @@ class Program:
         s = ''
         if best and rva - best[0] < 0x10000:
             s = ' (release: %s+%#x' % (r.name(best[1], best[2]), rva - best[0])
-            s += '; ours: %s)' % cmap.at(rva) if cmap else ')'
+            s += '; ours: %s)' % cmap.at(rva_c) if cmap else ')'
         elif cmap:
-            s = ' (ours: %s)' % cmap.at(rva)
+            s = ' (ours: %s)' % cmap.at(rva_c)
         return s
 
     def headers(self, out):
@@ -1017,7 +1089,11 @@ class Program:
             x, y = getattr(o.dn.OPTIONAL_HEADER, f), getattr(c.dn.OPTIONAL_HEADER, f)
             if x != y:
                 diff.append(f)
-                if f not in explained:
+                if f == 'SizeOfInitializedData' and y - x == self.rdata_growth():
+                    out.append('  SizeOfInitializedData %#x, ours %#x: .rdata is %#x bytes larger on disk in ours' % (
+                        x, y, y - x))
+                    diff.pop()
+                elif f not in explained:
                     self.issue('headers', '%s %#x, ours %#x' % (f, x, y))
         out.append('  PE header: time stamp %s (the time of the build); %s' % (
             'the same' if o.dn.FILE_HEADER.TimeDateStamp == c.dn.FILE_HEADER.TimeDateStamp else 'differs',
@@ -1047,6 +1123,36 @@ class Program:
                 self.known_or_issue('headers', msg,
                                     k == (0x60, 3077) and 0 < rest_o.get(k, 0) - rest_c.get(k, 0) <= 2)
         out.append('')
+
+    def designer_renames(self):
+        """{our form's full name: {the reference's component name: ours}}, from the strings of the paired
+        InitializeComponent bodies (a component's Name, its resources' names "name.Property"), where they
+        differ; None for a form whose strings don't pair up one to one."""
+        if hasattr(self, '_designer_renames'):
+            return self._designer_renames
+        r, c, m = self.r, self.c, self.m
+        out = {}
+        for a, b in m.pairs['MethodDef'].items():
+            if str(r.row('MethodDef', a).Name) != 'InitializeComponent' or not r.row('MethodDef', a).Rva:
+                continue
+            sa = [r.us(v & 0xFFFFFF) for _, n, k, v, _ in cil.decode(r.body(a).code) if n == 'ldstr']
+            sb = [c.us(v & 0xFFFFFF) for _, n, k, v, _ in cil.decode(c.body(b).code) if n == 'ldstr']
+            owner = c.method_owner[b]
+            form = c.name('TypeDef', owner)
+            mp = {}
+            ok = len(sa) == len(sb)
+            for x, y in zip(sa, sb) if ok else ():
+                if x == y:
+                    continue
+                px, sx = (x.split('.', 1) + [''])[:2]
+                py, sy = (y.split('.', 1) + [''])[:2]
+                if sx != sy or mp.get(px, py) != py:
+                    ok = False
+                    break
+                mp[px] = py
+            out[form] = mp if ok else None
+        self._designer_renames = out
+        return out
 
     def assembly(self, out):
         o, r, c = self.o, self.r, self.c
@@ -1134,12 +1240,105 @@ class Program:
         for k in range(max(len(ra), len(rc))):
             x = ra[k] if k < len(ra) else None
             y = rc[k] if k < len(rc) else None
+            if x and y and x != y and x[:2] == y[:2] and x[2] and y[2]:
+                renamed = resources_renamed(x[2], y[2], self.designer_renames().get(y[0][:-len('.resources')], {}))
+                if renamed:
+                    msg = 'resource %d, %s: the same entries apart from %d of its %d components\' names (their ' \
+                          'design-time entries and resources, renamed with their fields: tools/renames.tsv)' % (
+                              k + 1, x[0], renamed[0], renamed[1])
+                    out.append('    ' + msg)
+                    self.renamed.append(('assembly', msg))
+                    continue
             if x != y:
                 msg = 'resource %d: reference %s, ours %s' % (k + 1, '%s (%d bytes)' % (x[0], len(x[2] or b'')) if x else '-',
                                                              '%s (%d bytes%s)' % (y[0], len(y[2] or b''), '' if not x or x[0] != y[0] else ', different content') if y else '-')
                 out.append('    ' + msg)
                 self.issue('assembly', msg)
         out.append('')
+
+
+def hexs(v):
+    """A signed hex number."""
+    return '-%#x' % -v if v < 0 else '%#x' % v
+
+
+def resource_entries(data):
+    """A .resources file's entries (ResourceReader, version 1 or 2): {name: (type name, the value's bytes)}."""
+    def u32(k):
+        return struct.unpack_from('<I', data, k)[0]
+
+    def i7(k):  # a 7-bit encoded int
+        v = shift = 0
+        while True:
+            b = data[k]
+            k += 1
+            v |= (b & 0x7F) << shift
+            shift += 7
+            if not b & 0x80:
+                return v, k
+    if u32(0) != 0xBEEFCACE:
+        return None
+    k = 12 + u32(8)
+    n, ntypes = u32(k + 4), u32(k + 8)
+    k += 12
+    types = []
+    for _ in range(ntypes):
+        ln, k = i7(k)
+        types.append(data[k:k + ln].decode('utf-8'))
+        k += ln
+    k = (k + 7) & ~7  # padded to 8 bytes
+    positions = struct.unpack_from('<%dI' % n, data, k + 4 * n)
+    data_start = u32(k + 8 * n)
+    names_start = k + 8 * n + 4
+    entries = []
+    for pos in positions:
+        ln, j = i7(names_start + pos)
+        entries.append((data[j:j + ln].decode('utf-16-le'), struct.unpack_from('<I', data, j + ln)[0]))
+    offsets = sorted(off for _, off in entries) + [len(data) - data_start]
+    out = {}
+    for name, off in entries:
+        end = offsets[bisect.bisect_right(offsets, off)]
+        ti, j = i7(data_start + off)
+        out[name] = (types[ti] if ti < len(types) else ti, bytes(data[j:data_start + end]))
+    return out
+
+
+def resources_renamed(a, b, known):
+    """If .resources b is a with some components renamed (each component's entries "name.Property" all moved
+    to one new name, with the same types and values), (how many were renamed, how many there are); else None.
+    known: {a's component name: b's}, the renames the designer code shows (its Name and resource strings),
+    whose entries must match exactly; the rest (components without a Name, such as menu items, whose
+    design-time entries alone carry their names) are matched by their entries."""
+    ea, eb = resource_entries(a), resource_entries(b)
+    if ea is None or eb is None or known is None:
+        return None
+
+    def groups(e):
+        g, rest = collections.defaultdict(dict), {}
+        for name, v in e.items():
+            if '.' in name and not name.startswith('$this.'):
+                prefix, prop = name.split('.', 1)
+                g[prefix][prop] = v
+            else:
+                rest[name] = v
+        return g, rest
+    ga, ra = groups(ea)
+    gb, rb = groups(eb)
+    if ra != rb:
+        return None
+    n = len(ga)
+    renamed = 0
+    for x, y in known.items():
+        if x not in ga or y not in gb:
+            continue  # a string that names no component with entries
+        if ga.pop(x) != gb.pop(y):
+            return None
+        renamed += x != y
+    sig = lambda g: collections.Counter(tuple(sorted(v.items())) for v in g.values())
+    if sig(ga) != sig(gb):
+        return None
+    renamed += sum(1 for p in ga if p not in gb)
+    return (renamed, n) if renamed else None
 
 
 class MapFile:
@@ -1191,10 +1390,11 @@ def main():
     p.headers(body)
     p.assembly(body)
     total = sum(len(v) for v in p.issues.values())
-    out.append('Summary: %s%s. Differences by area: %s.' % (
+    out.append('Summary: %s%s%s. Differences by area: %s.' % (
         'IDENTICAL to the release apart from what the obfuscator, the signing key, the build paths and times and '
         'the build machine did' if not total else '%d differences' % total,
         ', and %d known differences (listed at the end, not counted)' % len(p.known) if p.known else '',
+        ', and %d from the readable names (listed at the end, not counted)' % len(p.renamed) if p.renamed else '',
         ', '.join('%s %d' % (k, len(v)) for k, v in p.issues.items()) or 'none'))
     out.append('Definitions paired by position among those no code reaches: %s' % (
         ', '.join('%s %d' % kv for kv in n.items()) or 'none'))
@@ -1210,6 +1410,11 @@ def main():
         out.append('')
         out.append('Known differences (docs/DECOMPILATION.md, phase C; not counted):')
         for k, msg in p.known:
+            out.append('  [%s] %s' % (k, msg))
+    if p.renamed:
+        out.append('')
+        out.append('From the readable names (tools/renames.tsv; not counted):')
+        for k, msg in p.renamed:
             out.append('  [%s] %s' % (k, msg))
     with open(sys.argv[5], 'w', encoding='utf-8') as f:
         f.write('\n'.join(out) + '\n')

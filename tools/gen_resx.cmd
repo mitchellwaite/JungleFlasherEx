@@ -12,7 +12,7 @@ rem the VM's 3.4 (-S: without its site-packages).
 setlocal
 for %%f in (Common_Barcode DataBaseView Donate DumpFile FixSerial Form1 FreeKey Job_history KeyCR ProjectName Welcome WorkingFolder) do (
   if not exist work\res\JungleFlasher.%%f.resources (
-    echo work\res\JungleFlasher.%%f.resources is missing: generate it on the host ^(README, "The XP VM"^).
+    echo work\res\JungleFlasher.%%f.resources is missing: generate it on the host ^(docs\WORKBENCH.md, "The XP VM"^).
     exit /b 1
   )
   if exist src\JungleFlasher\%%f.resx (

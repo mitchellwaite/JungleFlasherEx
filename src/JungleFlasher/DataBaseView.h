@@ -10,7 +10,7 @@
 #using <System.Windows.Forms.dll>
 #using <System.Xml.dll>
 
-#include "Job_history.h"                       // button1_Click and dataGrid1_DoubleClick open it
+#include "Job_history.h"                       // jobHistoryButton_Click and recordsDataGrid_DoubleClick open it
 
 namespace JungleFlasher
 {
@@ -39,516 +39,516 @@ namespace JungleFlasher
 			__super::Dispose(disposing);
 		}
 
-	private: System::Windows::Forms::DataGrid* dataGrid1;
-	private: System::Data::DataSet* dataSet_0;
-	private: System::Data::DataTable* dataTable_0;
-	public: System::Data::DataColumn* dataColumn_0;
-	private: System::Data::DataColumn* dataColumn_1;
-	private: System::Data::DataColumn* dataColumn_2;
-	private: System::Data::DataColumn* dataColumn_3;
-	private: System::Data::DataColumn* dataColumn_4;
-	private: System::Data::DataColumn* dataColumn_5;
-	private: System::Data::DataColumn* dataColumn_6;
-	private: System::Data::DataColumn* dataColumn_7;
-	private: System::Data::DataColumn* dataColumn_8;
-	private: System::Data::DataColumn* dataColumn_9;
-	private: System::Data::DataColumn* dataColumn_10;
-	private: System::Data::DataColumn* dataColumn_11;
-	private: System::Data::DataColumn* dataColumn_12;
-	private: System::Windows::Forms::Label* label40;
-	private: System::Windows::Forms::Label* label44;
-	private: System::Windows::Forms::Label* label43;
-	private: System::Windows::Forms::Label* label41;
-	private: System::Windows::Forms::Label* label37;
-	public: System::Windows::Forms::TextBox* textBox15;
-	private: System::Windows::Forms::Label* label19;
-	private: System::Windows::Forms::TextBox* textBox9;
-	private: System::Windows::Forms::Label* label15;
-	private: System::Windows::Forms::Label* label7;
-	private: System::Windows::Forms::Label* label6;
-	private: System::Windows::Forms::Label* label5;
-	private: System::Windows::Forms::Label* label4;
-	private: System::Windows::Forms::Label* label3;
-	private: System::Windows::Forms::Label* label16;
-	private: System::Windows::Forms::Label* label8;
-	private: System::Windows::Forms::Label* label1;
-	private: System::Windows::Forms::Label* label2;
-	private: System::Windows::Forms::Label* label9;
-	private: System::Windows::Forms::Label* label10;
-	private: System::Windows::Forms::Button* button1;
-	private: System::Windows::Forms::GroupBox* groupBox1;
-	private: System::Windows::Forms::Label* label11;
-	private: System::Windows::Forms::ContextMenu* contextMenu_0;
-	private: System::Windows::Forms::MenuItem* menuItem_0;
-	private: System::Windows::Forms::TextBox* textBox1;
-	private: System::Data::DataTable* dataTable_1;
-	private: System::Data::DataColumn* dataColumn_13;
-	private: System::Windows::Forms::ToolTip* toolTip_0;
-	private: System::Windows::Forms::Button* button2;
-	public: System::Windows::Forms::TextBox* textBox2;
-	private: System::Windows::Forms::Button* button3;
-	private: System::Windows::Forms::Button* button4;
+	private: System::Windows::Forms::DataGrid* recordsDataGrid;
+	private: System::Data::DataSet* keyDatabaseDataSet;
+	private: System::Data::DataTable* recordsDataTable;
+	public: System::Data::DataColumn* idDataColumn;
+	private: System::Data::DataColumn* jobNameDataColumn;
+	private: System::Data::DataColumn* keyDataColumn;
+	private: System::Data::DataColumn* vendorDataColumn;
+	private: System::Data::DataColumn* modelDataColumn;
+	private: System::Data::DataColumn* revDataColumn;
+	private: System::Data::DataColumn* fileLocDataColumn;
+	private: System::Data::DataColumn* keyLocDataColumn;
+	private: System::Data::DataColumn* typeDataColumn;
+	private: System::Data::DataColumn* spoofDataColumn;
+	private: System::Data::DataColumn* osigDataColumn;
+	private: System::Data::DataColumn* createdDataColumn;
+	private: System::Data::DataColumn* updatedDataColumn;
+	private: System::Windows::Forms::Label* spoofedAsLabel;
+	private: System::Windows::Forms::Label* osigLabel;
+	private: System::Windows::Forms::Label* osigCaptionLabel;
+	private: System::Windows::Forms::Label* spoofedAsCaptionLabel;
+	private: System::Windows::Forms::Label* keyLocationLabel;
+	public: System::Windows::Forms::TextBox* fileLocationTextBox;
+	private: System::Windows::Forms::Label* dvdKeyAtCaptionLabel;
+	private: System::Windows::Forms::TextBox* dvdKeyTextBox;
+	private: System::Windows::Forms::Label* firmwareTypeCaptionLabel;
+	private: System::Windows::Forms::Label* modelLabel;
+	private: System::Windows::Forms::Label* vendorLabel;
+	private: System::Windows::Forms::Label* revCaptionLabel;
+	private: System::Windows::Forms::Label* modelCaptionLabel;
+	private: System::Windows::Forms::Label* vendorCaptionLabel;
+	private: System::Windows::Forms::Label* firmwareTypeLabel;
+	private: System::Windows::Forms::Label* revLabel;
+	private: System::Windows::Forms::Label* createdCaptionLabel;
+	private: System::Windows::Forms::Label* lastUpdatedCaptionLabel;
+	private: System::Windows::Forms::Label* createdLabel;
+	private: System::Windows::Forms::Label* lastUpdatedLabel;
+	private: System::Windows::Forms::Button* jobHistoryButton;
+	private: System::Windows::Forms::GroupBox* propertiesGroupBox;
+	private: System::Windows::Forms::Label* recordIdLabel;
+	private: System::Windows::Forms::ContextMenu* gridContextMenu;
+	private: System::Windows::Forms::MenuItem* deleteRecordMenuItem;
+	private: System::Windows::Forms::TextBox* jobSearchTextBox;
+	private: System::Data::DataTable* vendorListDataTable;
+	private: System::Data::DataColumn* vendorListDataColumn;
+	private: System::Windows::Forms::ToolTip* toolTip;
+	private: System::Windows::Forms::Button* openJobFileButton;
+	public: System::Windows::Forms::TextBox* jobNameTextBox;
+	private: System::Windows::Forms::Button* exportCsvButton;
+	private: System::Windows::Forms::Button* importCsvButton;
 	private: System::ComponentModel::IContainer* components;
-	public: int int_0;
+	public: int initialRecordId;
 
 	private:
 		void InitializeComponent(void)
 		{
 			this->components = new System::ComponentModel::Container();
 			System::Resources::ResourceManager *  resources = new System::Resources::ResourceManager(__typeof(JungleFlasher::DataBaseView));
-			this->dataGrid1 = new System::Windows::Forms::DataGrid();
-			this->contextMenu_0 = new System::Windows::Forms::ContextMenu();
-			this->menuItem_0 = new System::Windows::Forms::MenuItem();
-			this->dataTable_0 = new System::Data::DataTable();
-			this->dataColumn_0 = new System::Data::DataColumn();
-			this->dataColumn_1 = new System::Data::DataColumn();
-			this->dataColumn_2 = new System::Data::DataColumn();
-			this->dataColumn_3 = new System::Data::DataColumn();
-			this->dataColumn_4 = new System::Data::DataColumn();
-			this->dataColumn_5 = new System::Data::DataColumn();
-			this->dataColumn_6 = new System::Data::DataColumn();
-			this->dataColumn_7 = new System::Data::DataColumn();
-			this->dataColumn_8 = new System::Data::DataColumn();
-			this->dataColumn_9 = new System::Data::DataColumn();
-			this->dataColumn_10 = new System::Data::DataColumn();
-			this->dataColumn_11 = new System::Data::DataColumn();
-			this->dataColumn_12 = new System::Data::DataColumn();
-			this->dataSet_0 = new System::Data::DataSet();
-			this->dataTable_1 = new System::Data::DataTable();
-			this->dataColumn_13 = new System::Data::DataColumn();
-			this->label40 = new System::Windows::Forms::Label();
-			this->label44 = new System::Windows::Forms::Label();
-			this->label43 = new System::Windows::Forms::Label();
-			this->label41 = new System::Windows::Forms::Label();
-			this->label37 = new System::Windows::Forms::Label();
-			this->textBox15 = new System::Windows::Forms::TextBox();
-			this->label19 = new System::Windows::Forms::Label();
-			this->textBox9 = new System::Windows::Forms::TextBox();
-			this->label15 = new System::Windows::Forms::Label();
-			this->label7 = new System::Windows::Forms::Label();
-			this->label6 = new System::Windows::Forms::Label();
-			this->label5 = new System::Windows::Forms::Label();
-			this->label4 = new System::Windows::Forms::Label();
-			this->label3 = new System::Windows::Forms::Label();
-			this->label16 = new System::Windows::Forms::Label();
-			this->label8 = new System::Windows::Forms::Label();
-			this->label1 = new System::Windows::Forms::Label();
-			this->label2 = new System::Windows::Forms::Label();
-			this->label9 = new System::Windows::Forms::Label();
-			this->label10 = new System::Windows::Forms::Label();
-			this->button1 = new System::Windows::Forms::Button();
-			this->groupBox1 = new System::Windows::Forms::GroupBox();
-			this->button4 = new System::Windows::Forms::Button();
-			this->button3 = new System::Windows::Forms::Button();
-			this->button2 = new System::Windows::Forms::Button();
-			this->label11 = new System::Windows::Forms::Label();
-			this->textBox2 = new System::Windows::Forms::TextBox();
-			this->textBox1 = new System::Windows::Forms::TextBox();
-			this->toolTip_0 = new System::Windows::Forms::ToolTip(this->components);
-			(__try_cast<System::ComponentModel::ISupportInitialize *  >(this->dataGrid1))->BeginInit();
-			(__try_cast<System::ComponentModel::ISupportInitialize *  >(this->dataTable_0))->BeginInit();
-			(__try_cast<System::ComponentModel::ISupportInitialize *  >(this->dataSet_0))->BeginInit();
-			(__try_cast<System::ComponentModel::ISupportInitialize *  >(this->dataTable_1))->BeginInit();
-			this->groupBox1->SuspendLayout();
+			this->recordsDataGrid = new System::Windows::Forms::DataGrid();
+			this->gridContextMenu = new System::Windows::Forms::ContextMenu();
+			this->deleteRecordMenuItem = new System::Windows::Forms::MenuItem();
+			this->recordsDataTable = new System::Data::DataTable();
+			this->idDataColumn = new System::Data::DataColumn();
+			this->jobNameDataColumn = new System::Data::DataColumn();
+			this->keyDataColumn = new System::Data::DataColumn();
+			this->vendorDataColumn = new System::Data::DataColumn();
+			this->modelDataColumn = new System::Data::DataColumn();
+			this->revDataColumn = new System::Data::DataColumn();
+			this->fileLocDataColumn = new System::Data::DataColumn();
+			this->keyLocDataColumn = new System::Data::DataColumn();
+			this->typeDataColumn = new System::Data::DataColumn();
+			this->spoofDataColumn = new System::Data::DataColumn();
+			this->osigDataColumn = new System::Data::DataColumn();
+			this->createdDataColumn = new System::Data::DataColumn();
+			this->updatedDataColumn = new System::Data::DataColumn();
+			this->keyDatabaseDataSet = new System::Data::DataSet();
+			this->vendorListDataTable = new System::Data::DataTable();
+			this->vendorListDataColumn = new System::Data::DataColumn();
+			this->spoofedAsLabel = new System::Windows::Forms::Label();
+			this->osigLabel = new System::Windows::Forms::Label();
+			this->osigCaptionLabel = new System::Windows::Forms::Label();
+			this->spoofedAsCaptionLabel = new System::Windows::Forms::Label();
+			this->keyLocationLabel = new System::Windows::Forms::Label();
+			this->fileLocationTextBox = new System::Windows::Forms::TextBox();
+			this->dvdKeyAtCaptionLabel = new System::Windows::Forms::Label();
+			this->dvdKeyTextBox = new System::Windows::Forms::TextBox();
+			this->firmwareTypeCaptionLabel = new System::Windows::Forms::Label();
+			this->modelLabel = new System::Windows::Forms::Label();
+			this->vendorLabel = new System::Windows::Forms::Label();
+			this->revCaptionLabel = new System::Windows::Forms::Label();
+			this->modelCaptionLabel = new System::Windows::Forms::Label();
+			this->vendorCaptionLabel = new System::Windows::Forms::Label();
+			this->firmwareTypeLabel = new System::Windows::Forms::Label();
+			this->revLabel = new System::Windows::Forms::Label();
+			this->createdCaptionLabel = new System::Windows::Forms::Label();
+			this->lastUpdatedCaptionLabel = new System::Windows::Forms::Label();
+			this->createdLabel = new System::Windows::Forms::Label();
+			this->lastUpdatedLabel = new System::Windows::Forms::Label();
+			this->jobHistoryButton = new System::Windows::Forms::Button();
+			this->propertiesGroupBox = new System::Windows::Forms::GroupBox();
+			this->importCsvButton = new System::Windows::Forms::Button();
+			this->exportCsvButton = new System::Windows::Forms::Button();
+			this->openJobFileButton = new System::Windows::Forms::Button();
+			this->recordIdLabel = new System::Windows::Forms::Label();
+			this->jobNameTextBox = new System::Windows::Forms::TextBox();
+			this->jobSearchTextBox = new System::Windows::Forms::TextBox();
+			this->toolTip = new System::Windows::Forms::ToolTip(this->components);
+			(__try_cast<System::ComponentModel::ISupportInitialize *  >(this->recordsDataGrid))->BeginInit();
+			(__try_cast<System::ComponentModel::ISupportInitialize *  >(this->recordsDataTable))->BeginInit();
+			(__try_cast<System::ComponentModel::ISupportInitialize *  >(this->keyDatabaseDataSet))->BeginInit();
+			(__try_cast<System::ComponentModel::ISupportInitialize *  >(this->vendorListDataTable))->BeginInit();
+			this->propertiesGroupBox->SuspendLayout();
 			this->SuspendLayout();
 			// 
-			// dataGrid1
+			// recordsDataGrid
 			// 
-			this->dataGrid1->CaptionVisible = false;
-			this->dataGrid1->ContextMenu = this->contextMenu_0;
-			this->dataGrid1->DataMember = S"";
-			this->dataGrid1->HeaderForeColor = System::Drawing::SystemColors::ControlText;
-			this->dataGrid1->Location = System::Drawing::Point(16, 48);
-			this->dataGrid1->Name = S"dataGrid1";
-			this->dataGrid1->ParentRowsVisible = false;
-			this->dataGrid1->ReadOnly = true;
-			this->dataGrid1->Size = System::Drawing::Size(520, 278);
-			this->dataGrid1->TabIndex = 0;
-			this->dataGrid1->MouseDown += new System::Windows::Forms::MouseEventHandler(this, dataGrid1_MouseDown);
-			this->dataGrid1->DoubleClick += new System::EventHandler(this, dataGrid1_DoubleClick);
-			this->dataGrid1->MouseUp += new System::Windows::Forms::MouseEventHandler(this, dataGrid1_MouseUp);
-			this->dataGrid1->CurrentCellChanged += new System::EventHandler(this, dataGrid1_CurrentCellChanged);
+			this->recordsDataGrid->CaptionVisible = false;
+			this->recordsDataGrid->ContextMenu = this->gridContextMenu;
+			this->recordsDataGrid->DataMember = S"";
+			this->recordsDataGrid->HeaderForeColor = System::Drawing::SystemColors::ControlText;
+			this->recordsDataGrid->Location = System::Drawing::Point(16, 48);
+			this->recordsDataGrid->Name = S"recordsDataGrid";
+			this->recordsDataGrid->ParentRowsVisible = false;
+			this->recordsDataGrid->ReadOnly = true;
+			this->recordsDataGrid->Size = System::Drawing::Size(520, 278);
+			this->recordsDataGrid->TabIndex = 0;
+			this->recordsDataGrid->MouseDown += new System::Windows::Forms::MouseEventHandler(this, recordsDataGrid_MouseDown);
+			this->recordsDataGrid->DoubleClick += new System::EventHandler(this, recordsDataGrid_DoubleClick);
+			this->recordsDataGrid->MouseUp += new System::Windows::Forms::MouseEventHandler(this, recordsDataGrid_MouseUp);
+			this->recordsDataGrid->CurrentCellChanged += new System::EventHandler(this, recordsDataGrid_CurrentCellChanged);
 			// 
-			// contextMenu_0
+			// gridContextMenu
 			// 
 			System::Windows::Forms::MenuItem* __mcTemp__1[] = new System::Windows::Forms::MenuItem*[1];
-			__mcTemp__1[0] = this->menuItem_0;
-			this->contextMenu_0->MenuItems->AddRange(__mcTemp__1);
+			__mcTemp__1[0] = this->deleteRecordMenuItem;
+			this->gridContextMenu->MenuItems->AddRange(__mcTemp__1);
 			// 
-			// menuItem_0
+			// deleteRecordMenuItem
 			// 
-			this->menuItem_0->Index = 0;
-			this->menuItem_0->Text = S"Delete";
-			this->menuItem_0->Click += new System::EventHandler(this, menuItem_0_Click);
+			this->deleteRecordMenuItem->Index = 0;
+			this->deleteRecordMenuItem->Text = S"Delete";
+			this->deleteRecordMenuItem->Click += new System::EventHandler(this, deleteRecordMenuItem_Click);
 			// 
-			// dataTable_0
+			// recordsDataTable
 			// 
 			System::Data::DataColumn* __mcTemp__2[] = new System::Data::DataColumn*[13];
-			__mcTemp__2[0] = this->dataColumn_0;
-			__mcTemp__2[1] = this->dataColumn_1;
-			__mcTemp__2[2] = this->dataColumn_2;
-			__mcTemp__2[3] = this->dataColumn_3;
-			__mcTemp__2[4] = this->dataColumn_4;
-			__mcTemp__2[5] = this->dataColumn_5;
-			__mcTemp__2[6] = this->dataColumn_6;
-			__mcTemp__2[7] = this->dataColumn_7;
-			__mcTemp__2[8] = this->dataColumn_8;
-			__mcTemp__2[9] = this->dataColumn_9;
-			__mcTemp__2[10] = this->dataColumn_10;
-			__mcTemp__2[11] = this->dataColumn_11;
-			__mcTemp__2[12] = this->dataColumn_12;
-			this->dataTable_0->Columns->AddRange(__mcTemp__2);
-			this->dataTable_0->TableName = S"Table1";
+			__mcTemp__2[0] = this->idDataColumn;
+			__mcTemp__2[1] = this->jobNameDataColumn;
+			__mcTemp__2[2] = this->keyDataColumn;
+			__mcTemp__2[3] = this->vendorDataColumn;
+			__mcTemp__2[4] = this->modelDataColumn;
+			__mcTemp__2[5] = this->revDataColumn;
+			__mcTemp__2[6] = this->fileLocDataColumn;
+			__mcTemp__2[7] = this->keyLocDataColumn;
+			__mcTemp__2[8] = this->typeDataColumn;
+			__mcTemp__2[9] = this->spoofDataColumn;
+			__mcTemp__2[10] = this->osigDataColumn;
+			__mcTemp__2[11] = this->createdDataColumn;
+			__mcTemp__2[12] = this->updatedDataColumn;
+			this->recordsDataTable->Columns->AddRange(__mcTemp__2);
+			this->recordsDataTable->TableName = S"Table1";
 			// 
-			// dataColumn_0
+			// idDataColumn
 			// 
-			this->dataColumn_0->ColumnName = S"ID";
-			this->dataColumn_0->DataType = __typeof(System::Int32);
+			this->idDataColumn->ColumnName = S"ID";
+			this->idDataColumn->DataType = __typeof(System::Int32);
 			// 
-			// dataColumn_1
+			// jobNameDataColumn
 			// 
-			this->dataColumn_1->ColumnName = S"Job_Name";
+			this->jobNameDataColumn->ColumnName = S"Job_Name";
 			// 
-			// dataColumn_2
+			// keyDataColumn
 			// 
-			this->dataColumn_2->ColumnName = S"Key";
+			this->keyDataColumn->ColumnName = S"Key";
 			// 
-			// dataColumn_3
+			// vendorDataColumn
 			// 
-			this->dataColumn_3->ColumnName = S"Vendor";
+			this->vendorDataColumn->ColumnName = S"Vendor";
 			// 
-			// dataColumn_4
+			// modelDataColumn
 			// 
-			this->dataColumn_4->ColumnName = S"Model";
+			this->modelDataColumn->ColumnName = S"Model";
 			// 
-			// dataColumn_5
+			// revDataColumn
 			// 
-			this->dataColumn_5->ColumnName = S"Rev";
+			this->revDataColumn->ColumnName = S"Rev";
 			// 
-			// dataColumn_6
+			// fileLocDataColumn
 			// 
-			this->dataColumn_6->ColumnName = S"FileLoc";
+			this->fileLocDataColumn->ColumnName = S"FileLoc";
 			// 
-			// dataColumn_7
+			// keyLocDataColumn
 			// 
-			this->dataColumn_7->ColumnName = S"KeyLoc";
+			this->keyLocDataColumn->ColumnName = S"KeyLoc";
 			// 
-			// dataColumn_8
+			// typeDataColumn
 			// 
-			this->dataColumn_8->ColumnName = S"Type";
+			this->typeDataColumn->ColumnName = S"Type";
 			// 
-			// dataColumn_9
+			// spoofDataColumn
 			// 
-			this->dataColumn_9->ColumnName = S"Spoof";
+			this->spoofDataColumn->ColumnName = S"Spoof";
 			// 
-			// dataColumn_10
+			// osigDataColumn
 			// 
-			this->dataColumn_10->ColumnName = S"Osig";
+			this->osigDataColumn->ColumnName = S"Osig";
 			// 
-			// dataColumn_11
+			// createdDataColumn
 			// 
-			this->dataColumn_11->ColumnName = S"Created";
+			this->createdDataColumn->ColumnName = S"Created";
 			// 
-			// dataColumn_12
+			// updatedDataColumn
 			// 
-			this->dataColumn_12->ColumnName = S"Updated";
+			this->updatedDataColumn->ColumnName = S"Updated";
 			// 
-			// dataSet_0
+			// keyDatabaseDataSet
 			// 
-			this->dataSet_0->DataSetName = S"NewDataSet";
-			this->dataSet_0->Locale = new System::Globalization::CultureInfo(S"en-IE");
+			this->keyDatabaseDataSet->DataSetName = S"NewDataSet";
+			this->keyDatabaseDataSet->Locale = new System::Globalization::CultureInfo(S"en-IE");
 			System::Data::DataTable* __mcTemp__3[] = new System::Data::DataTable*[2];
-			__mcTemp__3[0] = this->dataTable_0;
-			__mcTemp__3[1] = this->dataTable_1;
-			this->dataSet_0->Tables->AddRange(__mcTemp__3);
+			__mcTemp__3[0] = this->recordsDataTable;
+			__mcTemp__3[1] = this->vendorListDataTable;
+			this->keyDatabaseDataSet->Tables->AddRange(__mcTemp__3);
 			// 
-			// dataTable_1
+			// vendorListDataTable
 			// 
 			System::Data::DataColumn* __mcTemp__4[] = new System::Data::DataColumn*[1];
-			__mcTemp__4[0] = this->dataColumn_13;
-			this->dataTable_1->Columns->AddRange(__mcTemp__4);
-			this->dataTable_1->TableName = S"Table2";
+			__mcTemp__4[0] = this->vendorListDataColumn;
+			this->vendorListDataTable->Columns->AddRange(__mcTemp__4);
+			this->vendorListDataTable->TableName = S"Table2";
 			// 
-			// dataColumn_13
+			// vendorListDataColumn
 			// 
-			this->dataColumn_13->ColumnName = S"Vendor";
+			this->vendorListDataColumn->ColumnName = S"Vendor";
 			// 
-			// label40
+			// spoofedAsLabel
 			// 
-			this->label40->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
-			this->label40->Location = System::Drawing::Point(312, 64);
-			this->label40->Name = S"label40";
-			this->label40->Size = System::Drawing::Size(208, 16);
-			this->label40->TabIndex = 49;
+			this->spoofedAsLabel->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
+			this->spoofedAsLabel->Location = System::Drawing::Point(312, 64);
+			this->spoofedAsLabel->Name = S"spoofedAsLabel";
+			this->spoofedAsLabel->Size = System::Drawing::Size(208, 16);
+			this->spoofedAsLabel->TabIndex = 49;
 			// 
-			// label44
+			// osigLabel
 			// 
-			this->label44->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
-			this->label44->Location = System::Drawing::Point(40, 64);
-			this->label44->Name = S"label44";
-			this->label44->Size = System::Drawing::Size(208, 16);
-			this->label44->TabIndex = 52;
+			this->osigLabel->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
+			this->osigLabel->Location = System::Drawing::Point(40, 64);
+			this->osigLabel->Name = S"osigLabel";
+			this->osigLabel->Size = System::Drawing::Size(208, 16);
+			this->osigLabel->TabIndex = 52;
 			// 
-			// label43
+			// osigCaptionLabel
 			// 
-			this->label43->Location = System::Drawing::Point(8, 64);
-			this->label43->Name = S"label43";
-			this->label43->Size = System::Drawing::Size(40, 16);
-			this->label43->TabIndex = 51;
-			this->label43->Text = S"OSIG:";
+			this->osigCaptionLabel->Location = System::Drawing::Point(8, 64);
+			this->osigCaptionLabel->Name = S"osigCaptionLabel";
+			this->osigCaptionLabel->Size = System::Drawing::Size(40, 16);
+			this->osigCaptionLabel->TabIndex = 51;
+			this->osigCaptionLabel->Text = S"OSIG:";
 			// 
-			// label41
+			// spoofedAsCaptionLabel
 			// 
-			this->label41->Location = System::Drawing::Point(248, 64);
-			this->label41->Name = S"label41";
-			this->label41->Size = System::Drawing::Size(88, 16);
-			this->label41->TabIndex = 50;
-			this->label41->Text = S"Spoofed As:";
+			this->spoofedAsCaptionLabel->Location = System::Drawing::Point(248, 64);
+			this->spoofedAsCaptionLabel->Name = S"spoofedAsCaptionLabel";
+			this->spoofedAsCaptionLabel->Size = System::Drawing::Size(88, 16);
+			this->spoofedAsCaptionLabel->TabIndex = 50;
+			this->spoofedAsCaptionLabel->Text = S"Spoofed As:";
 			// 
-			// label37
+			// keyLocationLabel
 			// 
-			this->label37->Location = System::Drawing::Point(384, 16);
-			this->label37->Name = S"label37";
-			this->label37->Size = System::Drawing::Size(60, 16);
-			this->label37->TabIndex = 48;
+			this->keyLocationLabel->Location = System::Drawing::Point(384, 16);
+			this->keyLocationLabel->Name = S"keyLocationLabel";
+			this->keyLocationLabel->Size = System::Drawing::Size(60, 16);
+			this->keyLocationLabel->TabIndex = 48;
 			// 
-			// textBox15
+			// fileLocationTextBox
 			// 
-			this->textBox15->BackColor = System::Drawing::SystemColors::Window;
-			this->textBox15->Location = System::Drawing::Point(8, 120);
-			this->textBox15->Name = S"textBox15";
-			this->textBox15->ReadOnly = true;
-			this->textBox15->Size = System::Drawing::Size(488, 20);
-			this->textBox15->TabIndex = 47;
-			this->textBox15->Text = S"";
+			this->fileLocationTextBox->BackColor = System::Drawing::SystemColors::Window;
+			this->fileLocationTextBox->Location = System::Drawing::Point(8, 120);
+			this->fileLocationTextBox->Name = S"fileLocationTextBox";
+			this->fileLocationTextBox->ReadOnly = true;
+			this->fileLocationTextBox->Size = System::Drawing::Size(488, 20);
+			this->fileLocationTextBox->TabIndex = 47;
+			this->fileLocationTextBox->Text = S"";
 			// 
-			// label19
+			// dvdKeyAtCaptionLabel
 			// 
-			this->label19->Location = System::Drawing::Point(312, 16);
-			this->label19->Name = S"label19";
-			this->label19->Size = System::Drawing::Size(72, 16);
-			this->label19->TabIndex = 46;
-			this->label19->Text = S"DVD Key @";
+			this->dvdKeyAtCaptionLabel->Location = System::Drawing::Point(312, 16);
+			this->dvdKeyAtCaptionLabel->Name = S"dvdKeyAtCaptionLabel";
+			this->dvdKeyAtCaptionLabel->Size = System::Drawing::Size(72, 16);
+			this->dvdKeyAtCaptionLabel->TabIndex = 46;
+			this->dvdKeyAtCaptionLabel->Text = S"DVD Key @";
 			// 
-			// textBox9
+			// dvdKeyTextBox
 			// 
-			this->textBox9->BackColor = System::Drawing::SystemColors::Window;
-			this->textBox9->Location = System::Drawing::Point(304, 40);
-			this->textBox9->Name = S"textBox9";
-			this->textBox9->ReadOnly = true;
-			this->textBox9->Size = System::Drawing::Size(224, 20);
-			this->textBox9->TabIndex = 45;
-			this->textBox9->Text = S"";
+			this->dvdKeyTextBox->BackColor = System::Drawing::SystemColors::Window;
+			this->dvdKeyTextBox->Location = System::Drawing::Point(304, 40);
+			this->dvdKeyTextBox->Name = S"dvdKeyTextBox";
+			this->dvdKeyTextBox->ReadOnly = true;
+			this->dvdKeyTextBox->Size = System::Drawing::Size(224, 20);
+			this->dvdKeyTextBox->TabIndex = 45;
+			this->dvdKeyTextBox->Text = S"";
 			// 
-			// label15
+			// firmwareTypeCaptionLabel
 			// 
-			this->label15->Location = System::Drawing::Point(160, 16);
-			this->label15->Name = S"label15";
-			this->label15->Size = System::Drawing::Size(120, 16);
-			this->label15->TabIndex = 43;
-			this->label15->Text = S"Firmware Type";
+			this->firmwareTypeCaptionLabel->Location = System::Drawing::Point(160, 16);
+			this->firmwareTypeCaptionLabel->Name = S"firmwareTypeCaptionLabel";
+			this->firmwareTypeCaptionLabel->Size = System::Drawing::Size(120, 16);
+			this->firmwareTypeCaptionLabel->TabIndex = 43;
+			this->firmwareTypeCaptionLabel->Text = S"Firmware Type";
 			// 
-			// label7
+			// modelLabel
 			// 
-			this->label7->Location = System::Drawing::Point(56, 40);
-			this->label7->Name = S"label7";
-			this->label7->Size = System::Drawing::Size(64, 16);
-			this->label7->TabIndex = 41;
+			this->modelLabel->Location = System::Drawing::Point(56, 40);
+			this->modelLabel->Name = S"modelLabel";
+			this->modelLabel->Size = System::Drawing::Size(64, 16);
+			this->modelLabel->TabIndex = 41;
 			// 
-			// label6
+			// vendorLabel
 			// 
-			this->label6->Location = System::Drawing::Point(8, 40);
-			this->label6->Name = S"label6";
-			this->label6->Size = System::Drawing::Size(72, 16);
-			this->label6->TabIndex = 40;
+			this->vendorLabel->Location = System::Drawing::Point(8, 40);
+			this->vendorLabel->Name = S"vendorLabel";
+			this->vendorLabel->Size = System::Drawing::Size(72, 16);
+			this->vendorLabel->TabIndex = 40;
 			// 
-			// label5
+			// revCaptionLabel
 			// 
-			this->label5->Location = System::Drawing::Point(120, 16);
-			this->label5->Name = S"label5";
-			this->label5->Size = System::Drawing::Size(32, 16);
-			this->label5->TabIndex = 39;
-			this->label5->Text = S"Rev";
+			this->revCaptionLabel->Location = System::Drawing::Point(120, 16);
+			this->revCaptionLabel->Name = S"revCaptionLabel";
+			this->revCaptionLabel->Size = System::Drawing::Size(32, 16);
+			this->revCaptionLabel->TabIndex = 39;
+			this->revCaptionLabel->Text = S"Rev";
 			// 
-			// label4
+			// modelCaptionLabel
 			// 
-			this->label4->Location = System::Drawing::Point(56, 16);
-			this->label4->Name = S"label4";
-			this->label4->Size = System::Drawing::Size(56, 16);
-			this->label4->TabIndex = 38;
-			this->label4->Text = S"Model ";
+			this->modelCaptionLabel->Location = System::Drawing::Point(56, 16);
+			this->modelCaptionLabel->Name = S"modelCaptionLabel";
+			this->modelCaptionLabel->Size = System::Drawing::Size(56, 16);
+			this->modelCaptionLabel->TabIndex = 38;
+			this->modelCaptionLabel->Text = S"Model ";
 			// 
-			// label3
+			// vendorCaptionLabel
 			// 
-			this->label3->Location = System::Drawing::Point(8, 16);
-			this->label3->Name = S"label3";
-			this->label3->Size = System::Drawing::Size(48, 16);
-			this->label3->TabIndex = 37;
-			this->label3->Text = S"Vendor";
+			this->vendorCaptionLabel->Location = System::Drawing::Point(8, 16);
+			this->vendorCaptionLabel->Name = S"vendorCaptionLabel";
+			this->vendorCaptionLabel->Size = System::Drawing::Size(48, 16);
+			this->vendorCaptionLabel->TabIndex = 37;
+			this->vendorCaptionLabel->Text = S"Vendor";
 			// 
-			// label16
+			// firmwareTypeLabel
 			// 
-			this->label16->Location = System::Drawing::Point(160, 40);
-			this->label16->Name = S"label16";
-			this->label16->Size = System::Drawing::Size(152, 24);
-			this->label16->TabIndex = 44;
+			this->firmwareTypeLabel->Location = System::Drawing::Point(160, 40);
+			this->firmwareTypeLabel->Name = S"firmwareTypeLabel";
+			this->firmwareTypeLabel->Size = System::Drawing::Size(152, 24);
+			this->firmwareTypeLabel->TabIndex = 44;
 			// 
-			// label8
+			// revLabel
 			// 
-			this->label8->Location = System::Drawing::Point(120, 40);
-			this->label8->Name = S"label8";
-			this->label8->Size = System::Drawing::Size(72, 16);
-			this->label8->TabIndex = 42;
+			this->revLabel->Location = System::Drawing::Point(120, 40);
+			this->revLabel->Name = S"revLabel";
+			this->revLabel->Size = System::Drawing::Size(72, 16);
+			this->revLabel->TabIndex = 42;
 			// 
-			// label1
+			// createdCaptionLabel
 			// 
-			this->label1->Location = System::Drawing::Point(8, 88);
-			this->label1->Name = S"label1";
-			this->label1->Size = System::Drawing::Size(48, 16);
-			this->label1->TabIndex = 54;
-			this->label1->Text = S"Created:";
+			this->createdCaptionLabel->Location = System::Drawing::Point(8, 88);
+			this->createdCaptionLabel->Name = S"createdCaptionLabel";
+			this->createdCaptionLabel->Size = System::Drawing::Size(48, 16);
+			this->createdCaptionLabel->TabIndex = 54;
+			this->createdCaptionLabel->Text = S"Created:";
 			// 
-			// label2
+			// lastUpdatedCaptionLabel
 			// 
-			this->label2->Location = System::Drawing::Point(248, 88);
-			this->label2->Name = S"label2";
-			this->label2->Size = System::Drawing::Size(88, 16);
-			this->label2->TabIndex = 55;
-			this->label2->Text = S"Last Updated:";
+			this->lastUpdatedCaptionLabel->Location = System::Drawing::Point(248, 88);
+			this->lastUpdatedCaptionLabel->Name = S"lastUpdatedCaptionLabel";
+			this->lastUpdatedCaptionLabel->Size = System::Drawing::Size(88, 16);
+			this->lastUpdatedCaptionLabel->TabIndex = 55;
+			this->lastUpdatedCaptionLabel->Text = S"Last Updated:";
 			// 
-			// label9
+			// createdLabel
 			// 
-			this->label9->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
-			this->label9->Location = System::Drawing::Point(56, 88);
-			this->label9->Name = S"label9";
-			this->label9->Size = System::Drawing::Size(200, 16);
-			this->label9->TabIndex = 56;
+			this->createdLabel->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
+			this->createdLabel->Location = System::Drawing::Point(56, 88);
+			this->createdLabel->Name = S"createdLabel";
+			this->createdLabel->Size = System::Drawing::Size(200, 16);
+			this->createdLabel->TabIndex = 56;
 			// 
-			// label10
+			// lastUpdatedLabel
 			// 
-			this->label10->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
-			this->label10->Location = System::Drawing::Point(336, 88);
-			this->label10->Name = S"label10";
-			this->label10->Size = System::Drawing::Size(168, 16);
-			this->label10->TabIndex = 57;
+			this->lastUpdatedLabel->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 8.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
+			this->lastUpdatedLabel->Location = System::Drawing::Point(336, 88);
+			this->lastUpdatedLabel->Name = S"lastUpdatedLabel";
+			this->lastUpdatedLabel->Size = System::Drawing::Size(168, 16);
+			this->lastUpdatedLabel->TabIndex = 57;
 			// 
-			// button1
+			// jobHistoryButton
 			// 
-			this->button1->FlatStyle = System::Windows::Forms::FlatStyle::System;
-			this->button1->Location = System::Drawing::Point(504, 88);
-			this->button1->Name = S"button1";
-			this->button1->Size = System::Drawing::Size(24, 16);
-			this->button1->TabIndex = 58;
-			this->button1->Text = S"...";
-			this->toolTip_0->SetToolTip(this->button1, S"Click to view all date info");
-			this->button1->Click += new System::EventHandler(this, button1_Click);
+			this->jobHistoryButton->FlatStyle = System::Windows::Forms::FlatStyle::System;
+			this->jobHistoryButton->Location = System::Drawing::Point(504, 88);
+			this->jobHistoryButton->Name = S"jobHistoryButton";
+			this->jobHistoryButton->Size = System::Drawing::Size(24, 16);
+			this->jobHistoryButton->TabIndex = 58;
+			this->jobHistoryButton->Text = S"...";
+			this->toolTip->SetToolTip(this->jobHistoryButton, S"Click to view all date info");
+			this->jobHistoryButton->Click += new System::EventHandler(this, jobHistoryButton_Click);
 			// 
-			// groupBox1
+			// propertiesGroupBox
 			// 
-			this->groupBox1->Controls->Add(this->button4);
-			this->groupBox1->Controls->Add(this->button3);
-			this->groupBox1->Controls->Add(this->button2);
-			this->groupBox1->Controls->Add(this->label40);
-			this->groupBox1->Controls->Add(this->label41);
-			this->groupBox1->Controls->Add(this->label44);
-			this->groupBox1->Controls->Add(this->label11);
-			this->groupBox1->Controls->Add(this->textBox9);
-			this->groupBox1->Controls->Add(this->label16);
-			this->groupBox1->Controls->Add(this->label8);
-			this->groupBox1->Controls->Add(this->label7);
-			this->groupBox1->Controls->Add(this->label1);
-			this->groupBox1->Controls->Add(this->label2);
-			this->groupBox1->Controls->Add(this->label9);
-			this->groupBox1->Controls->Add(this->label10);
-			this->groupBox1->Controls->Add(this->label3);
-			this->groupBox1->Controls->Add(this->label4);
-			this->groupBox1->Controls->Add(this->label5);
-			this->groupBox1->Controls->Add(this->label6);
-			this->groupBox1->Controls->Add(this->label15);
-			this->groupBox1->Controls->Add(this->button1);
-			this->groupBox1->Controls->Add(this->label19);
-			this->groupBox1->Controls->Add(this->textBox15);
-			this->groupBox1->Controls->Add(this->label37);
-			this->groupBox1->Controls->Add(this->label43);
-			this->groupBox1->FlatStyle = System::Windows::Forms::FlatStyle::System;
-			this->groupBox1->Location = System::Drawing::Point(8, 328);
-			this->groupBox1->Name = S"groupBox1";
-			this->groupBox1->Size = System::Drawing::Size(536, 184);
-			this->groupBox1->TabIndex = 59;
-			this->groupBox1->TabStop = false;
-			this->groupBox1->Text = S"Properties";
+			this->propertiesGroupBox->Controls->Add(this->importCsvButton);
+			this->propertiesGroupBox->Controls->Add(this->exportCsvButton);
+			this->propertiesGroupBox->Controls->Add(this->openJobFileButton);
+			this->propertiesGroupBox->Controls->Add(this->spoofedAsLabel);
+			this->propertiesGroupBox->Controls->Add(this->spoofedAsCaptionLabel);
+			this->propertiesGroupBox->Controls->Add(this->osigLabel);
+			this->propertiesGroupBox->Controls->Add(this->recordIdLabel);
+			this->propertiesGroupBox->Controls->Add(this->dvdKeyTextBox);
+			this->propertiesGroupBox->Controls->Add(this->firmwareTypeLabel);
+			this->propertiesGroupBox->Controls->Add(this->revLabel);
+			this->propertiesGroupBox->Controls->Add(this->modelLabel);
+			this->propertiesGroupBox->Controls->Add(this->createdCaptionLabel);
+			this->propertiesGroupBox->Controls->Add(this->lastUpdatedCaptionLabel);
+			this->propertiesGroupBox->Controls->Add(this->createdLabel);
+			this->propertiesGroupBox->Controls->Add(this->lastUpdatedLabel);
+			this->propertiesGroupBox->Controls->Add(this->vendorCaptionLabel);
+			this->propertiesGroupBox->Controls->Add(this->modelCaptionLabel);
+			this->propertiesGroupBox->Controls->Add(this->revCaptionLabel);
+			this->propertiesGroupBox->Controls->Add(this->vendorLabel);
+			this->propertiesGroupBox->Controls->Add(this->firmwareTypeCaptionLabel);
+			this->propertiesGroupBox->Controls->Add(this->jobHistoryButton);
+			this->propertiesGroupBox->Controls->Add(this->dvdKeyAtCaptionLabel);
+			this->propertiesGroupBox->Controls->Add(this->fileLocationTextBox);
+			this->propertiesGroupBox->Controls->Add(this->keyLocationLabel);
+			this->propertiesGroupBox->Controls->Add(this->osigCaptionLabel);
+			this->propertiesGroupBox->FlatStyle = System::Windows::Forms::FlatStyle::System;
+			this->propertiesGroupBox->Location = System::Drawing::Point(8, 328);
+			this->propertiesGroupBox->Name = S"propertiesGroupBox";
+			this->propertiesGroupBox->Size = System::Drawing::Size(536, 184);
+			this->propertiesGroupBox->TabIndex = 59;
+			this->propertiesGroupBox->TabStop = false;
+			this->propertiesGroupBox->Text = S"Properties";
 			// 
-			// button4
+			// importCsvButton
 			// 
-			this->button4->FlatStyle = System::Windows::Forms::FlatStyle::System;
-			this->button4->Location = System::Drawing::Point(312, 152);
-			this->button4->Name = S"button4";
-			this->button4->Size = System::Drawing::Size(80, 24);
-			this->button4->TabIndex = 62;
-			this->button4->Text = S"Import";
-			this->toolTip_0->SetToolTip(this->button4, S"Import KeyDB from CSV File");
-			this->button4->Click += new System::EventHandler(this, button4_Click);
+			this->importCsvButton->FlatStyle = System::Windows::Forms::FlatStyle::System;
+			this->importCsvButton->Location = System::Drawing::Point(312, 152);
+			this->importCsvButton->Name = S"importCsvButton";
+			this->importCsvButton->Size = System::Drawing::Size(80, 24);
+			this->importCsvButton->TabIndex = 62;
+			this->importCsvButton->Text = S"Import";
+			this->toolTip->SetToolTip(this->importCsvButton, S"Import KeyDB from CSV File");
+			this->importCsvButton->Click += new System::EventHandler(this, importCsvButton_Click);
 			// 
-			// button3
+			// exportCsvButton
 			// 
-			this->button3->FlatStyle = System::Windows::Forms::FlatStyle::System;
-			this->button3->Location = System::Drawing::Point(160, 152);
-			this->button3->Name = S"button3";
-			this->button3->Size = System::Drawing::Size(80, 24);
-			this->button3->TabIndex = 61;
-			this->button3->Text = S"Export";
-			this->toolTip_0->SetToolTip(this->button3, S"Export KeyDB to CSV file");
-			this->button3->Click += new System::EventHandler(this, button3_Click);
+			this->exportCsvButton->FlatStyle = System::Windows::Forms::FlatStyle::System;
+			this->exportCsvButton->Location = System::Drawing::Point(160, 152);
+			this->exportCsvButton->Name = S"exportCsvButton";
+			this->exportCsvButton->Size = System::Drawing::Size(80, 24);
+			this->exportCsvButton->TabIndex = 61;
+			this->exportCsvButton->Text = S"Export";
+			this->toolTip->SetToolTip(this->exportCsvButton, S"Export KeyDB to CSV file");
+			this->exportCsvButton->Click += new System::EventHandler(this, exportCsvButton_Click);
 			// 
-			// button2
+			// openJobFileButton
 			// 
-			this->button2->FlatStyle = System::Windows::Forms::FlatStyle::System;
-			this->button2->Location = System::Drawing::Point(504, 120);
-			this->button2->Name = S"button2";
-			this->button2->Size = System::Drawing::Size(24, 20);
-			this->button2->TabIndex = 60;
-			this->button2->Text = S"...";
-			this->toolTip_0->SetToolTip(this->button2, S"Open Job File");
-			this->button2->Click += new System::EventHandler(this, button2_Click);
+			this->openJobFileButton->FlatStyle = System::Windows::Forms::FlatStyle::System;
+			this->openJobFileButton->Location = System::Drawing::Point(504, 120);
+			this->openJobFileButton->Name = S"openJobFileButton";
+			this->openJobFileButton->Size = System::Drawing::Size(24, 20);
+			this->openJobFileButton->TabIndex = 60;
+			this->openJobFileButton->Text = S"...";
+			this->toolTip->SetToolTip(this->openJobFileButton, S"Open Job File");
+			this->openJobFileButton->Click += new System::EventHandler(this, openJobFileButton_Click);
 			// 
-			// label11
+			// recordIdLabel
 			// 
-			this->label11->Location = System::Drawing::Point(464, 16);
-			this->label11->Name = S"label11";
-			this->label11->Size = System::Drawing::Size(64, 16);
-			this->label11->TabIndex = 59;
-			this->label11->TextAlign = System::Drawing::ContentAlignment::TopRight;
+			this->recordIdLabel->Location = System::Drawing::Point(464, 16);
+			this->recordIdLabel->Name = S"recordIdLabel";
+			this->recordIdLabel->Size = System::Drawing::Size(64, 16);
+			this->recordIdLabel->TabIndex = 59;
+			this->recordIdLabel->TextAlign = System::Drawing::ContentAlignment::TopRight;
 			// 
-			// textBox2
+			// jobNameTextBox
 			// 
-			this->textBox2->BackColor = System::Drawing::SystemColors::Window;
-			this->textBox2->Location = System::Drawing::Point(272, 272);
-			this->textBox2->Name = S"textBox2";
-			this->textBox2->ReadOnly = true;
-			this->textBox2->Size = System::Drawing::Size(88, 20);
-			this->textBox2->TabIndex = 62;
-			this->textBox2->Text = S"Jobname";
+			this->jobNameTextBox->BackColor = System::Drawing::SystemColors::Window;
+			this->jobNameTextBox->Location = System::Drawing::Point(272, 272);
+			this->jobNameTextBox->Name = S"jobNameTextBox";
+			this->jobNameTextBox->ReadOnly = true;
+			this->jobNameTextBox->Size = System::Drawing::Size(88, 20);
+			this->jobNameTextBox->TabIndex = 62;
+			this->jobNameTextBox->Text = S"Jobname";
 			// 
-			// textBox1
+			// jobSearchTextBox
 			// 
-			this->textBox1->BackColor = System::Drawing::SystemColors::Window;
-			this->textBox1->Location = System::Drawing::Point(48, 16);
-			this->textBox1->Name = S"textBox1";
-			this->textBox1->Size = System::Drawing::Size(72, 20);
-			this->textBox1->TabIndex = 61;
-			this->textBox1->Text = S"";
-			this->toolTip_0->SetToolTip(this->textBox1, S"Type Job Name search string and press enter");
-			this->textBox1->KeyDown += new System::Windows::Forms::KeyEventHandler(this, textBox1_KeyDown);
-			this->textBox1->TextChanged += new System::EventHandler(this, textBox1_TextChanged);
+			this->jobSearchTextBox->BackColor = System::Drawing::SystemColors::Window;
+			this->jobSearchTextBox->Location = System::Drawing::Point(48, 16);
+			this->jobSearchTextBox->Name = S"jobSearchTextBox";
+			this->jobSearchTextBox->Size = System::Drawing::Size(72, 20);
+			this->jobSearchTextBox->TabIndex = 61;
+			this->jobSearchTextBox->Text = S"";
+			this->toolTip->SetToolTip(this->jobSearchTextBox, S"Type Job Name search string and press enter");
+			this->jobSearchTextBox->KeyDown += new System::Windows::Forms::KeyEventHandler(this, jobSearchTextBox_KeyDown);
+			this->jobSearchTextBox->TextChanged += new System::EventHandler(this, jobSearchTextBox_TextChanged);
 			// 
 			// DataBaseView
 			// 
 			this->AutoScaleBaseSize = System::Drawing::Size(5, 13);
 			this->ClientSize = System::Drawing::Size(554, 520);
-			this->Controls->Add(this->textBox1);
-			this->Controls->Add(this->groupBox1);
-			this->Controls->Add(this->dataGrid1);
-			this->Controls->Add(this->textBox2);
+			this->Controls->Add(this->jobSearchTextBox);
+			this->Controls->Add(this->propertiesGroupBox);
+			this->Controls->Add(this->recordsDataGrid);
+			this->Controls->Add(this->jobNameTextBox);
 			this->FormBorderStyle = System::Windows::Forms::FormBorderStyle::FixedSingle;
 			this->Icon = (__try_cast<System::Drawing::Icon *  >(resources->GetObject(S"$this.Icon")));
 			this->MaximizeBox = false;
@@ -557,16 +557,16 @@ namespace JungleFlasher
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterParent;
 			this->Text = S"Key DataBase Viewer";
 			this->Load += new System::EventHandler(this, DataBaseView_Load);
-			(__try_cast<System::ComponentModel::ISupportInitialize *  >(this->dataGrid1))->EndInit();
-			(__try_cast<System::ComponentModel::ISupportInitialize *  >(this->dataTable_0))->EndInit();
-			(__try_cast<System::ComponentModel::ISupportInitialize *  >(this->dataSet_0))->EndInit();
-			(__try_cast<System::ComponentModel::ISupportInitialize *  >(this->dataTable_1))->EndInit();
-			this->groupBox1->ResumeLayout(false);
+			(__try_cast<System::ComponentModel::ISupportInitialize *  >(this->recordsDataGrid))->EndInit();
+			(__try_cast<System::ComponentModel::ISupportInitialize *  >(this->recordsDataTable))->EndInit();
+			(__try_cast<System::ComponentModel::ISupportInitialize *  >(this->keyDatabaseDataSet))->EndInit();
+			(__try_cast<System::ComponentModel::ISupportInitialize *  >(this->vendorListDataTable))->EndInit();
+			this->propertiesGroupBox->ResumeLayout(false);
 			this->ResumeLayout(false);
 
 		}
 
-	private: void method_0()
+	private: void LoadKeyDatabase()
 	{
 		Microsoft::Win32::RegistryKey* dbKey;
 		String* indexText;
@@ -622,7 +622,7 @@ namespace JungleFlasher
 				else
 					fileLoc = String::Concat(key->GetValue(S"WorkingDir")->ToString(), S"\\");
 				key->Close();
-				row = dataTable_0->NewRow();
+				row = recordsDataTable->NewRow();
 				row->Item[S"ID"] = Convert::ToString(i);
 				row->Item[S"Job_Name"] = jobName;
 				row->Item[S"Key"] = keyText;
@@ -636,7 +636,7 @@ namespace JungleFlasher
 				row->Item[S"Osig"] = osig;
 				row->Item[S"Created"] = created;
 				row->Item[S"Updated"] = updated;
-				dataTable_0->Rows->Add(row);
+				recordsDataTable->Rows->Add(row);
 			}
 		}
 	}
@@ -649,8 +649,8 @@ namespace JungleFlasher
 		DataGridColumnStyle* colVendor;
 		DataGridColumnStyle* colModel;
 		DataGridColumnStyle* colRev;
-		method_0();
-		dataGrid1->DataSource = dataSet_0->Tables->Item[S"Table1"];
+		LoadKeyDatabase();
+		recordsDataGrid->DataSource = keyDatabaseDataSet->Tables->Item[S"Table1"];
 		tableStyle = new DataGridTableStyle();
 		tableStyle->MappingName = S"Table1";
 		colId = new DataGridTextBoxColumn();
@@ -684,100 +684,100 @@ namespace JungleFlasher
 		colRev->Width = 44;
 		tableStyle->RowHeadersVisible = false;
 		tableStyle->GridColumnStyles->Add(colRev);
-		dataGrid1->TableStyles->Add(tableStyle);
-		label6->DataBindings->Add(S"Text", dataTable_0, S"Vendor");
-		label7->DataBindings->Add(S"Text", dataTable_0, S"Model");
-		label8->DataBindings->Add(S"Text", dataTable_0, S"Rev");
-		label9->DataBindings->Add(S"Text", dataTable_0, S"Created");
-		label10->DataBindings->Add(S"Text", dataTable_0, S"Updated");
-		label11->DataBindings->Add(S"Text", dataTable_0, S"ID");
-		label16->DataBindings->Add(S"Text", dataTable_0, S"Type");
-		label37->DataBindings->Add(S"Text", dataTable_0, S"KeyLoc");
-		label40->DataBindings->Add(S"Text", dataTable_0, S"Spoof");
-		label44->DataBindings->Add(S"Text", dataTable_0, S"Osig");
-		textBox2->DataBindings->Add(S"Text", dataTable_0, S"Job_Name");
-		textBox9->DataBindings->Add(S"Text", dataTable_0, S"Key");
-		textBox15->DataBindings->Add(S"Text", dataTable_0, S"FileLoc");
-		if (int_0 > 0)
+		recordsDataGrid->TableStyles->Add(tableStyle);
+		vendorLabel->DataBindings->Add(S"Text", recordsDataTable, S"Vendor");
+		modelLabel->DataBindings->Add(S"Text", recordsDataTable, S"Model");
+		revLabel->DataBindings->Add(S"Text", recordsDataTable, S"Rev");
+		createdLabel->DataBindings->Add(S"Text", recordsDataTable, S"Created");
+		lastUpdatedLabel->DataBindings->Add(S"Text", recordsDataTable, S"Updated");
+		recordIdLabel->DataBindings->Add(S"Text", recordsDataTable, S"ID");
+		firmwareTypeLabel->DataBindings->Add(S"Text", recordsDataTable, S"Type");
+		keyLocationLabel->DataBindings->Add(S"Text", recordsDataTable, S"KeyLoc");
+		spoofedAsLabel->DataBindings->Add(S"Text", recordsDataTable, S"Spoof");
+		osigLabel->DataBindings->Add(S"Text", recordsDataTable, S"Osig");
+		jobNameTextBox->DataBindings->Add(S"Text", recordsDataTable, S"Job_Name");
+		dvdKeyTextBox->DataBindings->Add(S"Text", recordsDataTable, S"Key");
+		fileLocationTextBox->DataBindings->Add(S"Text", recordsDataTable, S"FileLoc");
+		if (initialRecordId > 0)
 		{
-			method_3(int_0);
-			dataGrid1->CurrentRowIndex = 0;
-			dataGrid1->Select(dataGrid1->CurrentRowIndex);
+			FilterByRecordId(initialRecordId);
+			recordsDataGrid->CurrentRowIndex = 0;
+			recordsDataGrid->Select(recordsDataGrid->CurrentRowIndex);
 		}
 	}
-	private: void button1_Click(System::Object* sender, System::EventArgs* e)
+	private: void jobHistoryButton_Click(System::Object* sender, System::EventArgs* e)
 	{
 		Job_history* history = new Job_history();
-		history->KeyNumber = Convert::ToInt32(label11->Text);
+		history->KeyNumber = Convert::ToInt32(recordIdLabel->Text);
 		history->ShowDialog(this);
 	}
-	private: void menuItem_0_Click(System::Object* sender, System::EventArgs* e)
+	private: void deleteRecordMenuItem_Click(System::Object* sender, System::EventArgs* e)
 	{
 		Microsoft::Win32::RegistryKey* key = Microsoft::Win32::Registry::CurrentUser->CreateSubKey(String::Concat(S"JF_KeyDB\\",
-			label11->Text));
+			recordIdLabel->Text));
 		key->SetValue(S"Deleted", S"1");
 		key->Close();
-		dataTable_0->Clear();
-		method_0();
+		recordsDataTable->Clear();
+		LoadKeyDatabase();
 	}
-	private: void dataGrid1_MouseUp(System::Object* sender, System::Windows::Forms::MouseEventArgs* e)
+	private: void recordsDataGrid_MouseUp(System::Object* sender, System::Windows::Forms::MouseEventArgs* e)
 	{
 		if (e->Button == MouseButtons::Left)
-			dataGrid1->Select(dataGrid1->CurrentRowIndex);
+			recordsDataGrid->Select(recordsDataGrid->CurrentRowIndex);
 	}
-	private: void dataGrid1_CurrentCellChanged(System::Object* sender, System::EventArgs* e)
+	private: void recordsDataGrid_CurrentCellChanged(System::Object* sender, System::EventArgs* e)
 	{
-		dataGrid1->Select(dataGrid1->CurrentRowIndex);
+		recordsDataGrid->Select(recordsDataGrid->CurrentRowIndex);
 	}
-	private: void dataGrid1_MouseDown(System::Object* sender, System::Windows::Forms::MouseEventArgs* e)
+	private: void recordsDataGrid_MouseDown(System::Object* sender, System::Windows::Forms::MouseEventArgs* e)
 	{
 		System::Windows::Forms::DataGrid::HitTestInfo* hit;
 		DataGridCell cell;
 		if (e->Button == MouseButtons::Right)
 		{
-			dataGrid1->UnSelect(dataGrid1->CurrentRowIndex);
-			hit = dataGrid1->HitTest(e->X, e->Y);
+			recordsDataGrid->UnSelect(recordsDataGrid->CurrentRowIndex);
+			hit = recordsDataGrid->HitTest(e->X, e->Y);
 			cell.RowNumber = hit->Row;
 			cell.ColumnNumber = hit->Column;
-			dataGrid1->CurrentCell = cell;
-			dataGrid1->CurrentRowIndex = hit->Row;
-			dataGrid1->Select(dataGrid1->CurrentRowIndex);
+			recordsDataGrid->CurrentCell = cell;
+			recordsDataGrid->CurrentRowIndex = hit->Row;
+			recordsDataGrid->Select(recordsDataGrid->CurrentRowIndex);
 		}
 	}
-	private: void method_1(System::Object* sender, System::EventArgs* e)
+	private: void HandleJobFilterEvent(System::Object* sender, System::EventArgs* e)
 	{
-		method_2();
+		FilterByJobName();
 	}
-	private: void method_2()
+	private: void FilterByJobName()
 	{
-		dataSet_0->Tables->Item[S"Table1"]->DefaultView->RowFilter = String::Format(S"Job_Name like '{0}%'", textBox1->Text);
-		if (dataSet_0->Tables->Item[S"Table1"]->DefaultView->Count == 0)
+		keyDatabaseDataSet->Tables->Item[S"Table1"]->DefaultView->RowFilter = String::Format(S"Job_Name like '{0}%'", jobSearchTextBox->Text);
+		if (keyDatabaseDataSet->Tables->Item[S"Table1"]->DefaultView->Count == 0)
 		{
 			MessageBox::Show(S"No matching Jobs Found", S"Filter", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
-			dataSet_0->Tables->Item[S"Table1"]->DefaultView->RowFilter = S"";
+			keyDatabaseDataSet->Tables->Item[S"Table1"]->DefaultView->RowFilter = S"";
 		}
 	}
-	private: void method_3(int int_1)
+	private: void FilterByRecordId(int int_1)
 	{
-		dataSet_0->Tables->Item[S"Table1"]->DefaultView->RowFilter = String::Format(S"ID = {0}", Convert::ToString(int_1));
-		if (dataSet_0->Tables->Item[S"Table1"]->DefaultView->Count == 0)
+		keyDatabaseDataSet->Tables->Item[S"Table1"]->DefaultView->RowFilter = String::Format(S"ID = {0}", Convert::ToString(int_1));
+		if (keyDatabaseDataSet->Tables->Item[S"Table1"]->DefaultView->Count == 0)
 		{
 			MessageBox::Show(S"No matching Jobs Found", S"Filter", MessageBoxButtons::OK, MessageBoxIcon::Asterisk);
-			dataSet_0->Tables->Item[S"Table1"]->DefaultView->RowFilter = S"";
+			keyDatabaseDataSet->Tables->Item[S"Table1"]->DefaultView->RowFilter = S"";
 		}
 	}
-	private: void textBox1_KeyDown(System::Object* sender, System::Windows::Forms::KeyEventArgs* e)
+	private: void jobSearchTextBox_KeyDown(System::Object* sender, System::Windows::Forms::KeyEventArgs* e)
 	{
 		if (e->KeyCode == Keys::Enter)
-			method_2();
+			FilterByJobName();
 	}
-	private: void dataGrid1_DoubleClick(System::Object* sender, System::EventArgs* e)
+	private: void recordsDataGrid_DoubleClick(System::Object* sender, System::EventArgs* e)
 	{
 		Job_history* history = new Job_history();
-		history->KeyNumber = Convert::ToInt32(label11->Text);
+		history->KeyNumber = Convert::ToInt32(recordIdLabel->Text);
 		history->ShowDialog(this);
 	}
-	private: void button2_Click(System::Object* sender, System::EventArgs* e)
+	private: void openJobFileButton_Click(System::Object* sender, System::EventArgs* e)
 	{
 		OpenFileDialog* dlg;
 		HWND hWnd;
@@ -790,14 +790,14 @@ namespace JungleFlasher
 				hWnd = FindWindowA("WindowsForms10.Window.8.app.0.378734a", 0);
 		}
 		hEdit = FindWindowExA(hWnd, 0, 0, "EasyToFindSource");
-		if (System::IO::File::Exists(textBox15->Text))
+		if (System::IO::File::Exists(fileLocationTextBox->Text))
 		{
 			SendMessageA(hEdit, WM_SETTEXT, 0,
-				(LPARAM)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(textBox15->Text));
+				(LPARAM)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(fileLocationTextBox->Text));
 			this->DialogResult = System::Windows::Forms::DialogResult::OK;
 			Close();
 		}
-		else if (System::IO::Directory::Exists(System::IO::Path::GetDirectoryName(textBox15->Text)))
+		else if (System::IO::Directory::Exists(System::IO::Path::GetDirectoryName(fileLocationTextBox->Text)))
 		{
 			dlg = new OpenFileDialog();
 			dlg->Filter = S"Firmware file (*.bin)|*.bin|All Files (*.*)|*.*";
@@ -806,7 +806,7 @@ namespace JungleFlasher
 			dlg->CheckFileExists = true;
 			dlg->CheckPathExists = true;
 			dlg->RestoreDirectory = false;
-			dlg->InitialDirectory = textBox15->Text;
+			dlg->InitialDirectory = fileLocationTextBox->Text;
 			if (dlg->ShowDialog() == DialogResult::OK)
 			{
 				SendMessageA(hEdit, WM_SETTEXT, 0,
@@ -816,7 +816,7 @@ namespace JungleFlasher
 			}
 		}
 	}
-	private: void method_4()
+	private: void ExportKeyDatabaseToCsv()
 	{
 		Microsoft::Win32::RegistryKey* dbKey;
 		String* indexText;
@@ -951,7 +951,7 @@ namespace JungleFlasher
 			fclose(file);
 		}
 	}
-	private: void method_5()
+	private: void ImportKeyDatabaseFromCsv()
 	{
 		OpenFileDialog* dlg;
 		String* path;
@@ -1052,17 +1052,17 @@ namespace JungleFlasher
 			Cursor = Cursors::Arrow;
 		}
 	}
-	private: void button4_Click(System::Object* sender, System::EventArgs* e)
+	private: void importCsvButton_Click(System::Object* sender, System::EventArgs* e)
 	{
-		method_5();
-		dataTable_0->Clear();
-		method_0();
+		ImportKeyDatabaseFromCsv();
+		recordsDataTable->Clear();
+		LoadKeyDatabase();
 	}
-	private: void button3_Click(System::Object* sender, System::EventArgs* e)
+	private: void exportCsvButton_Click(System::Object* sender, System::EventArgs* e)
 	{
-		method_4();
+		ExportKeyDatabaseToCsv();
 	}
-	private: void textBox1_TextChanged(System::Object* sender, System::EventArgs* e)
+	private: void jobSearchTextBox_TextChanged(System::Object* sender, System::EventArgs* e)
 	{
 	}
 	};

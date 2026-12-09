@@ -90,7 +90,7 @@ Exit: every method a phase-3 reader will touch has a meaningful name; the rebuil
 **Pilot (VS .NET 2003 in the XP VM). Done: 77 of 77 method bodies match, 37.5% of the program's IL.**
 
 1. Compiler: the VM's `cl` prints `13.10.3077` (RTM), what JungleFlasher was built with. `vm/` runs the
-   build there from this PC (README, "The XP VM").
+   build there from this PC (WORKBENCH.md, "The XP VM").
 2. Build settings recovered: `/clr /Od /MTd /Zi /EHsc`, linked with base relocations (ANALYSIS §8).
 3. Written in MC++ (`pilot/`), in three rounds. First: five global helpers, the whole `Job_history` form
    (designer `InitializeComponent` and a Load handler), and the MD5 class plus its `std::string` wrapper,

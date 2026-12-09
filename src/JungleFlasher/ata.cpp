@@ -32,7 +32,7 @@ unsigned short InPortWord(unsigned short port);
 void OutPortByte(unsigned short port, unsigned char value);
 void OutPortWord(unsigned short port, unsigned short value);
 
-// The texts of GStruct6's codes (PrintAtaErrorCode), defined first: the release's first types are its
+// The texts of AtaResult's codes (PrintAtaErrorCode), defined first: the release's first types are its
 // literals'. The compiler orders a unit's globals (their fields, and their addresses in .bss) by a hash of
 // their names: with this name the table follows usbState, as in the release.
 char *ataErrorMsg[3] = {"ATA command error", "incomplete packet write", "timed out while polling device state"};
@@ -110,7 +110,7 @@ int GetTime()                                                   // smethod_6
 
 // Polls register reg until (value & mask) == want; returns 1 (code 2) when ctx->timeout ms pass first.
 // The last value read goes to *status.
-int WaitReg(unsigned char *status, unsigned short reg, unsigned char mask, unsigned char want, GStruct3 *ctx)   // smethod_7
+int WaitReg(unsigned char *status, unsigned short reg, unsigned char mask, unsigned char want, AtaContext *ctx) // smethod_7
 {
 	unsigned char value;
 	DWORD start;
@@ -135,7 +135,7 @@ int WaitReg(unsigned char *status, unsigned short reg, unsigned char mask, unsig
 // (0 or 16: master or slave; 1 = leave as is), writes the registers in names and waits until BSY clears.
 // Returns 1 if the device reports an error (and reads the registers back for IDENTIFY DEVICE and READ
 // SECTORS) or on a timeout; else reads the registers out names.
-int AtaCommand(unsigned char cmd, unsigned char dev, GStruct4 *in, GStruct4 *out, unsigned char ready, GStruct3 *ctx)   // smethod_8
+int AtaCommand(unsigned char cmd, unsigned char dev, AtaTaskFile *in, AtaTaskFile *out, unsigned char ready, AtaContext *ctx) // smethod_8
 {
 	if (WaitReg(NULL, ctx->regs.altStatus, ready | 0x88, ready, ctx))
 	{
@@ -168,27 +168,27 @@ int AtaCommand(unsigned char cmd, unsigned char dev, GStruct4 *in, GStruct4 *out
 				WriteReg8(ctx->regs.lbaMid, in->lbaMid >> 8);
 			WriteReg8(ctx->regs.lbaMid, in->lbaMid);
 		}
-		if (in->flags & 16)
+		if (in->flags & 0x10)
 		{
 			if (in->flags & 0x80)
 				WriteReg8(ctx->regs.lbaHigh, in->lbaHigh >> 8);
 			WriteReg8(ctx->regs.lbaHigh, in->lbaHigh);
 		}
 	}
-	if (in && (in->flags & 32))
+	if (in && (in->flags & 0x20))
 	{
 		if (in->flags & 0x80)
 			WriteReg8(ctx->regs.device, in->device >> 8);
 		if (dev == 0)
 			WriteReg8(ctx->regs.device, in->device & ~0x10);
-		else if (dev == 16)
-			WriteReg8(ctx->regs.device, in->device | 16);
+		else if (dev == 0x10)
+			WriteReg8(ctx->regs.device, in->device | 0x10);
 		else
 			WriteReg8(ctx->regs.device, in->device);
 		if (WaitReg(NULL, ctx->regs.altStatus, ready | 0x88, ready, ctx))
 			return 1;
 	}
-	else if (dev != 1 && (ReadReg8(ctx->regs.device) & 16) != dev)
+	else if (dev != 1 && (ReadReg8(ctx->regs.device) & 0x10) != dev)
 	{
 		if (in && (in->flags & 0x80))
 			WriteReg8(ctx->regs.device, 0);
@@ -228,11 +228,11 @@ int AtaCommand(unsigned char cmd, unsigned char dev, GStruct4 *in, GStruct4 *out
 	}
 	if (out)
 	{
-		if (out->flags & 32)
+		if (out->flags & 0x20)
 			out->device = ReadReg8(ctx->regs.device);
 		if (out->flags & 1)
 			out->features = ReadReg8(ctx->regs.features);
-		if (out->flags & 16)
+		if (out->flags & 0x10)
 			out->lbaHigh = ReadReg8(ctx->regs.lbaHigh);
 		if (out->flags & 8)
 			out->lbaMid = ReadReg8(ctx->regs.lbaMid);
@@ -242,11 +242,11 @@ int AtaCommand(unsigned char cmd, unsigned char dev, GStruct4 *in, GStruct4 *out
 			out->count = ReadReg8(ctx->regs.count);
 		if (out->flags & 0x80)
 		{
-			if (out->flags & 32)
+			if (out->flags & 0x20)
 				out->device = out->device | (ReadReg8(ctx->regs.device) << 8);
 			if (out->flags & 1)
 				out->features = out->features | (ReadReg8(ctx->regs.features) << 8);
-			if (out->flags & 16)
+			if (out->flags & 0x10)
 				out->lbaHigh = out->lbaHigh | (ReadReg8(ctx->regs.lbaHigh) << 8);
 			if (out->flags & 8)
 				out->lbaMid = out->lbaMid | (ReadReg8(ctx->regs.lbaMid) << 8);
@@ -263,7 +263,7 @@ int AtaCommand(unsigned char cmd, unsigned char dev, GStruct4 *in, GStruct4 *out
 // asking (DRQ clear). len is the block size; 0 = the device's byte count (lbaHigh:lbaMid, ATAPI). The
 // width comes from ctx->mode; the X360USB (register 0) reads 64-byte blocks. Keeps the release's slips:
 // the 8-bit loop runs to n whatever len is, and the 32-bit mode reads memory at the port's address.
-int PioDataIn(void *buf, unsigned int *done, unsigned int total, unsigned int len, GStruct3 *ctx)   // smethod_9
+int PioDataIn(void *buf, unsigned int *done, unsigned int total, unsigned int len, AtaContext *ctx) // smethod_9
 {
 	unsigned char block[64] = {0};
 	unsigned int i, j, n, rem, blocks;
@@ -356,7 +356,7 @@ int PioDataIn(void *buf, unsigned int *done, unsigned int total, unsigned int le
 }
 
 // PioDataIn's counterpart: writes buf to the device; the X360USB (register 0) takes 56-byte blocks.
-int PioDataOut(void *buf, unsigned int *done, unsigned int total, unsigned int len, GStruct3 *ctx)  // smethod_10
+int PioDataOut(void *buf, unsigned int *done, unsigned int total, unsigned int len, AtaContext *ctx) // smethod_10
 {
 	unsigned char block[56] = {0};
 	unsigned int i, j, n, rem, blocks;
@@ -450,7 +450,7 @@ int PioDataOut(void *buf, unsigned int *done, unsigned int total, unsigned int l
 }
 
 // An ATA command without data (the second-last parameter is unused).
-int AtaNonData(unsigned char cmd, unsigned char dev, GStruct4 *in, GStruct4 *out, unsigned char ready, unsigned char unused, GStruct3 *ctx)   // smethod_11
+int AtaNonData(unsigned char cmd, unsigned char dev, AtaTaskFile *in, AtaTaskFile *out, unsigned char ready, unsigned char unused, AtaContext *ctx) // smethod_11
 {
 	int result;
 
@@ -459,7 +459,7 @@ int AtaNonData(unsigned char cmd, unsigned char dev, GStruct4 *in, GStruct4 *out
 }
 
 // An ATA command that reads data (the second-last parameter is unused).
-int AtaDataIn(unsigned char cmd, unsigned char dev, GStruct4 *in, GStruct4 *out, unsigned char ready, void *buf, unsigned int *done, unsigned int total, unsigned int len, unsigned char unused, GStruct3 *ctx)   // smethod_12
+int AtaDataIn(unsigned char cmd, unsigned char dev, AtaTaskFile *in, AtaTaskFile *out, unsigned char ready, void *buf, unsigned int *done, unsigned int total, unsigned int len, unsigned char unused, AtaContext *ctx) // smethod_12
 {
 	int result;
 
@@ -470,7 +470,7 @@ int AtaDataIn(unsigned char cmd, unsigned char dev, GStruct4 *in, GStruct4 *out,
 }
 
 // An ATA command that writes data (the second-last parameter is unused).
-int AtaDataOut(unsigned char cmd, unsigned char dev, GStruct4 *in, GStruct4 *out, unsigned char ready, void *buf, unsigned int *done, unsigned int total, unsigned int len, unsigned char unused, GStruct3 *ctx)  // smethod_13
+int AtaDataOut(unsigned char cmd, unsigned char dev, AtaTaskFile *in, AtaTaskFile *out, unsigned char ready, void *buf, unsigned int *done, unsigned int total, unsigned int len, unsigned char unused, AtaContext *ctx) // smethod_13
 {
 	int result;
 
@@ -482,17 +482,17 @@ int AtaDataOut(unsigned char cmd, unsigned char dev, GStruct4 *in, GStruct4 *out
 
 // Sends an ATAPI command: PACKET (0xA0) with the byte count limit byteCount (0 = none given), then the
 // cdbLen-byte CDB; waits until BSY clears. Returns 1 on an error (code 1: the CDB wasn't all taken).
-int AtapiPacket(unsigned char *cdb, unsigned int cdbLen, unsigned char dev, unsigned short byteCount, GStruct3 *ctx)   // smethod_14
+int AtapiPacket(unsigned char *cdb, unsigned int cdbLen, unsigned char dev, unsigned short byteCount, AtaContext *ctx) // smethod_14
 {
 	unsigned int done;
-	GStruct4 regs;
+	AtaTaskFile regs;
 
 	regs.flags = 3;
 	regs.features = 0;
 	regs.count = 0;
 	if (byteCount)
 	{
-		regs.flags = regs.flags | 24;
+		regs.flags = regs.flags | 0x18;
 		regs.lbaMid = byteCount & 0xFF;
 		regs.lbaHigh = byteCount >> 8;
 	}
@@ -524,7 +524,7 @@ int AtapiPacket(unsigned char *cdb, unsigned int cdbLen, unsigned char dev, unsi
 }
 
 // An ATAPI command without data (the fourth parameter is unused).
-int AtapiNonData(unsigned char *cdb, unsigned int cdbLen, unsigned char dev, unsigned char unused, GStruct3 *ctx)   // smethod_15
+int AtapiNonData(unsigned char *cdb, unsigned int cdbLen, unsigned char dev, unsigned char unused, AtaContext *ctx) // smethod_15
 {
 	int result;
 
@@ -533,7 +533,7 @@ int AtapiNonData(unsigned char *cdb, unsigned int cdbLen, unsigned char dev, uns
 }
 
 // An ATAPI command that reads data (the second-last parameter is unused).
-int AtapiDataIn(unsigned char *cdb, unsigned int cdbLen, unsigned char dev, unsigned short byteCount, void *buf, unsigned int *done, unsigned int total, unsigned char unused, GStruct3 *ctx)   // smethod_16
+int AtapiDataIn(unsigned char *cdb, unsigned int cdbLen, unsigned char dev, unsigned short byteCount, void *buf, unsigned int *done, unsigned int total, unsigned char unused, AtaContext *ctx) // smethod_16
 {
 	int result;
 
@@ -547,7 +547,7 @@ int AtapiDataIn(unsigned char *cdb, unsigned int cdbLen, unsigned char dev, unsi
 }
 
 // An ATAPI command that writes data (the second-last parameter is unused).
-int AtapiDataOut(unsigned char *cdb, unsigned int cdbLen, unsigned char dev, unsigned short byteCount, void *buf, unsigned int *done, unsigned int total, unsigned char unused, GStruct3 *ctx)  // smethod_17
+int AtapiDataOut(unsigned char *cdb, unsigned int cdbLen, unsigned char dev, unsigned short byteCount, void *buf, unsigned int *done, unsigned int total, unsigned char unused, AtaContext *ctx) // smethod_17
 {
 	int result;
 
@@ -566,7 +566,7 @@ void PrintAtaErrorCode(FILE *file, int code)                    // smethod_18
 }
 
 // Describes a command's result: its code, or the status and error registers.
-void PrintAtaResult(FILE *file, GStruct6 *result)              // smethod_19
+void PrintAtaResult(FILE *file, AtaResult *result)             // smethod_19
 {
 	unsigned char bit;
 
@@ -599,7 +599,7 @@ void PrintAtaResult(FILE *file, GStruct6 *result)              // smethod_19
 }
 
 // The registers of the channel at port base (the control block's port is unused: altStatus is base + 7).
-void SetAtaRegs(GStruct7 *regs, unsigned short base, unsigned short control)   // smethod_20
+void SetAtaRegs(AtaRegisters *regs, unsigned short base, unsigned short control) // smethod_20
 {
 	regs->altStatus = base + 7;
 	regs->command = base + 7;
@@ -614,11 +614,11 @@ void SetAtaRegs(GStruct7 *regs, unsigned short base, unsigned short control)   /
 	regs->status = base + 7;
 }
 
-void InitAtaContext(GStruct3 *ctx, unsigned short base, unsigned short control, unsigned char mode, unsigned int timeout)   // smethod_21
+void InitAtaContext(AtaContext *ctx, unsigned short base, unsigned short control, unsigned char mode, unsigned int timeout) // smethod_21
 {
 	SetAtaRegs(&ctx->regs, base, control);
 	ctx->mode = mode;
-	memset(&ctx->result, 0, sizeof(GStruct6));
+	memset(&ctx->result, 0, sizeof(AtaResult));
 	memset(&ctx->count, 0, 5);
 	ctx->timeout = timeout;
 }

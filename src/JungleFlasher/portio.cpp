@@ -25,7 +25,7 @@ struct PORT_WRITE_INPUT
 	};
 };
 
-GStruct101 portDriver;                                          // gstruct101_0: +4 its handle
+PortioDriver portDriver;                                        // gstruct101_0: +4 its handle
 
 int GetExeFolder(char* path)                                    // smethod_146
 {
@@ -183,7 +183,7 @@ unsigned int LastPciBus()                                       // smethod_157
 }
 
 // The ports of an ATA channel's command block registers, from its base port.
-void SetAtaPorts(GStruct121* regs, short base)                  // smethod_158
+void SetAtaPorts(AtaCommandBlockPorts* regs, short base)        // smethod_158
 {
 	regs->data = base;
 	regs->features = base + 1;

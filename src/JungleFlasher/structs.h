@@ -4,7 +4,7 @@
 
 #pragma once
 
-struct GStruct7                                 // an ATA channel's registers (ata.cpp's SetAtaRegs): X360USB register
+struct AtaRegisters                             // an ATA channel's registers (ata.cpp's SetAtaRegs): X360USB register
 {                                               // numbers or I/O ports
 	unsigned short data;                        // +0: base
 	unsigned short error;                       // +2: base + 1
@@ -18,19 +18,19 @@ struct GStruct7                                 // an ATA channel's registers (a
 	unsigned short command;                     // +18: base + 7
 	unsigned short altStatus;                   // +20: base + 7 too (SetAtaRegs ignores the control block's port)
 };
-struct GStruct6                                 // an ATA command's result (ata.cpp's PrintAtaResult)
+struct AtaResult                                // an ATA command's result (ata.cpp's PrintAtaResult)
 {
 	int code;                                   // +0: 0 = the device reported an error, 1 = incomplete packet write,
 	                                            // 2 = timed out (the index into ataErrorMsg)
 	unsigned char status;                       // +4: the status register
 	unsigned char error;                        // +5: the error register
 };
-struct GStruct3                                 // an ATA channel and its last command (ata.cpp)
+struct AtaContext                               // an ATA channel and its last command (ata.cpp)
 {
-	GStruct7 regs;                              // +0
+	AtaRegisters regs;                          // +0
 	unsigned char mode;                         // +22: data transfers: 0 = 32-bit memory reads, 1 = 16-bit (or the
 	                                            // X360USB's block transfer when regs.data is 0), else 8-bit
-	GStruct6 result;                            // +24
+	AtaResult result;                           // +24
 	unsigned char count;                        // +32: registers read back after an error or a diagnostic/reset
 	unsigned char lbaHigh;                      // +33
 	unsigned char lbaMid;                       // +34
@@ -38,7 +38,7 @@ struct GStruct3                                 // an ATA channel and its last c
 	unsigned char device;                       // +36
 	unsigned long timeout;                      // +40: ms
 };
-struct GStruct4                                 // the task file values of a command (ata.cpp's AtaCommand in and out)
+struct AtaTaskFile                              // the task file values of a command (ata.cpp's AtaCommand in and out)
 {
 	unsigned char flags;                        // +0: which registers: 1 features, 2 count, 4 lbaLow, 8 lbaMid,
 	                                            // 16 lbaHigh, 32 device; 0x80: 48-bit, high bytes first
@@ -49,7 +49,7 @@ struct GStruct4                                 // the task file values of a com
 	unsigned short lbaLow;                      // +10
 	unsigned short count;                       // +12
 };
-struct GStruct86                                // an ATA channel found (setupdi.cpp)
+struct AtaChannelInfo                           // an ATA channel found (setupdi.cpp)
 {
 	unsigned short port;                        // +0: the command block's base port (0x1F0, 0x170, a BAR)
 	unsigned char flag2;                        // +2
@@ -58,7 +58,7 @@ struct GStruct86                                // an ATA channel found (setupdi
 	char description[63];                       // +5: the controller's SPDRP_DEVICEDESC (given 1024 bytes)
 	unsigned long problem;                      // +68: its CM problem number
 };
-struct GStruct99                                // a serial port or USB device found (devinst.cpp)
+struct CommPortInfo                             // a serial port or USB device found (devinst.cpp)
 {
 	char portName[8];                           // +0: the port's PortName ("COMn")
 	int type;                                   // +8: the kind (devinst.cpp's FindCommPorts, ReadUsbLocation)
@@ -71,9 +71,9 @@ struct GStruct99                                // a serial port or USB device f
 	unsigned long parent;                       // +316: the parent DEVINST
 	unsigned long port;                         // +320: the USB hub port
 };
-extern GStruct99 usbDeviceList[20];                // devinst.cpp
+extern CommPortInfo usbDeviceList[20];             // devinst.cpp
 
-struct GStruct90                                // a firmware slot's information, 2392 bytes (Form1's slotPointers[3] point
+struct FirmwareSlot                             // a firmware slot's information, 2392 bytes (Form1's slotPointers[3] point
 {                                               // to malloc'd ones; struct121_0 is an array of them)
 	unsigned short type;                        // +0
 	unsigned short subtype;                     // +2
@@ -133,13 +133,13 @@ struct UsbState                                 // ns0.GStruct10: the X360USB PR
 };
 extern UsbState usbState;                       // ata.cpp
 
-struct GStruct101                               // the port I/O driver (portio.cpp's portDriver)
+struct PortioDriver                             // the port I/O driver (portio.cpp's portDriver)
 {
 	int field0;
 	void* handle;                               // +4
 };
 
-struct GStruct121                               // an ATA channel's command block register ports (SetAtaPorts; signed, as its base parameter)
+struct AtaCommandBlockPorts                     // an ATA channel's command block register ports (SetAtaPorts; signed, as its base parameter)
 {
 	short          data;                        // +0: base
 	short          error;                       // +2: base + 1

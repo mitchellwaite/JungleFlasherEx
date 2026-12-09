@@ -42,257 +42,257 @@ namespace JungleFlasher
 			__super::Dispose(disposing);
 		}
 
-	private: System::Windows::Forms::PictureBox* pictureBox1;
-	private: System::Windows::Forms::TextBox* textBox1;
-	private: System::Windows::Forms::GroupBox* groupBox1;
-	private: System::Windows::Forms::PictureBox* pictureBox2;
-	private: System::Windows::Forms::GroupBox* groupBox2;
-	private: System::Windows::Forms::TextBox* textBox2;
-	private: System::Windows::Forms::GroupBox* groupBox3;
-	private: System::Windows::Forms::PictureBox* pictureBox3;
-	private: System::Windows::Forms::TextBox* textBox3;
-	private: System::Windows::Forms::TextBox* textBox4;
-	private: System::Windows::Forms::GroupBox* groupBox4;
-	private: System::Windows::Forms::TextBox* textBox5;
-	private: System::Windows::Forms::Button* button1;
-	private: System::Windows::Forms::Button* button2;
-	private: System::Windows::Forms::ToolTip* toolTip_0;
+	private: System::Windows::Forms::PictureBox* laserExamplePictureBox;
+	private: System::Windows::Forms::TextBox* laserBarcodeTextBox;
+	private: System::Windows::Forms::GroupBox* laserGroupBox;
+	private: System::Windows::Forms::PictureBox* pcbExamplePictureBox;
+	private: System::Windows::Forms::GroupBox* pcbGroupBox;
+	private: System::Windows::Forms::TextBox* pcbLine1TextBox;
+	private: System::Windows::Forms::GroupBox* coverGroupBox;
+	private: System::Windows::Forms::PictureBox* coverBarcodePictureBox;
+	private: System::Windows::Forms::TextBox* coverBarcodeTextBox;
+	private: System::Windows::Forms::TextBox* pcbLine2TextBox;
+	private: System::Windows::Forms::GroupBox* hwVersionGroupBox;
+	private: System::Windows::Forms::TextBox* hwRevisionTextBox;
+	private: System::Windows::Forms::Button* okButton;
+	private: System::Windows::Forms::Button* cancelDialogButton;
+	private: System::Windows::Forms::ToolTip* toolTip;
 	private: System::ComponentModel::IContainer* components;
-	public: unsigned char* pByte_0;
-	public: unsigned char* pByte_1;
-	public: unsigned long uint_0;
-	public: unsigned int uint_1;
-	public: unsigned int uint_2;
-	public: bool bool_0;
-	public: bool bool_1;
-	public: bool bool_2;
-	public: bool bool_3;
-	public: bool bool_4;
-	public: System::String* string_0;
+	public: unsigned char* serialData;
+	public: unsigned char* firmwareImage;
+	public: unsigned long driveKeyOffset;
+	public: unsigned int firmwareType;
+	public: unsigned int firmwareSubtype;
+	public: bool isCoverBarcodeValid;
+	public: bool isLaserBarcodeValid;
+	public: bool isPcbLine1Valid;
+	public: bool isPcbLine2Valid;
+	public: bool isHwRevisionValid;
+	public: System::String* savedImagePath;
 
 	private:
 		void InitializeComponent(void)
 		{
 			this->components = new System::ComponentModel::Container();
 			System::Resources::ResourceManager *  resources = new System::Resources::ResourceManager(__typeof(JungleFlasher::FixSerial));
-			this->pictureBox1 = new System::Windows::Forms::PictureBox();
-			this->textBox1 = new System::Windows::Forms::TextBox();
-			this->groupBox1 = new System::Windows::Forms::GroupBox();
-			this->pictureBox2 = new System::Windows::Forms::PictureBox();
-			this->groupBox2 = new System::Windows::Forms::GroupBox();
-			this->textBox4 = new System::Windows::Forms::TextBox();
-			this->textBox2 = new System::Windows::Forms::TextBox();
-			this->groupBox3 = new System::Windows::Forms::GroupBox();
-			this->textBox3 = new System::Windows::Forms::TextBox();
-			this->pictureBox3 = new System::Windows::Forms::PictureBox();
-			this->groupBox4 = new System::Windows::Forms::GroupBox();
-			this->textBox5 = new System::Windows::Forms::TextBox();
-			this->button1 = new System::Windows::Forms::Button();
-			this->button2 = new System::Windows::Forms::Button();
-			this->toolTip_0 = new System::Windows::Forms::ToolTip(this->components);
-			this->groupBox1->SuspendLayout();
-			this->groupBox2->SuspendLayout();
-			this->groupBox3->SuspendLayout();
-			this->groupBox4->SuspendLayout();
+			this->laserExamplePictureBox = new System::Windows::Forms::PictureBox();
+			this->laserBarcodeTextBox = new System::Windows::Forms::TextBox();
+			this->laserGroupBox = new System::Windows::Forms::GroupBox();
+			this->pcbExamplePictureBox = new System::Windows::Forms::PictureBox();
+			this->pcbGroupBox = new System::Windows::Forms::GroupBox();
+			this->pcbLine2TextBox = new System::Windows::Forms::TextBox();
+			this->pcbLine1TextBox = new System::Windows::Forms::TextBox();
+			this->coverGroupBox = new System::Windows::Forms::GroupBox();
+			this->coverBarcodeTextBox = new System::Windows::Forms::TextBox();
+			this->coverBarcodePictureBox = new System::Windows::Forms::PictureBox();
+			this->hwVersionGroupBox = new System::Windows::Forms::GroupBox();
+			this->hwRevisionTextBox = new System::Windows::Forms::TextBox();
+			this->okButton = new System::Windows::Forms::Button();
+			this->cancelDialogButton = new System::Windows::Forms::Button();
+			this->toolTip = new System::Windows::Forms::ToolTip(this->components);
+			this->laserGroupBox->SuspendLayout();
+			this->pcbGroupBox->SuspendLayout();
+			this->coverGroupBox->SuspendLayout();
+			this->hwVersionGroupBox->SuspendLayout();
 			this->SuspendLayout();
 			// 
-			// pictureBox1
+			// laserExamplePictureBox
 			// 
-			this->pictureBox1->Image = (__try_cast<System::Drawing::Image *  >(resources->GetObject(S"pictureBox1.Image")));
-			this->pictureBox1->Location = System::Drawing::Point(24, 24);
-			this->pictureBox1->Name = S"pictureBox1";
-			this->pictureBox1->Size = System::Drawing::Size(32, 32);
-			this->pictureBox1->TabIndex = 0;
-			this->pictureBox1->TabStop = false;
-			this->toolTip_0->SetToolTip(this->pictureBox1, S"Click to see an Example");
-			this->pictureBox1->Click += new System::EventHandler(this, pictureBox1_Click);
-			this->pictureBox1->MouseEnter += new System::EventHandler(this, pictureBox1_MouseEnter);
-			this->pictureBox1->MouseLeave += new System::EventHandler(this, pictureBox1_MouseLeave);
+			this->laserExamplePictureBox->Image = (__try_cast<System::Drawing::Image *  >(resources->GetObject(S"laserExamplePictureBox.Image")));
+			this->laserExamplePictureBox->Location = System::Drawing::Point(24, 24);
+			this->laserExamplePictureBox->Name = S"laserExamplePictureBox";
+			this->laserExamplePictureBox->Size = System::Drawing::Size(32, 32);
+			this->laserExamplePictureBox->TabIndex = 0;
+			this->laserExamplePictureBox->TabStop = false;
+			this->toolTip->SetToolTip(this->laserExamplePictureBox, S"Click to see an Example");
+			this->laserExamplePictureBox->Click += new System::EventHandler(this, laserExamplePictureBox_Click);
+			this->laserExamplePictureBox->MouseEnter += new System::EventHandler(this, laserExamplePictureBox_MouseEnter);
+			this->laserExamplePictureBox->MouseLeave += new System::EventHandler(this, laserExamplePictureBox_MouseLeave);
 			// 
-			// textBox1
+			// laserBarcodeTextBox
 			// 
-			this->textBox1->Font = new System::Drawing::Font(S"Courier New", 12, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
-			this->textBox1->Location = System::Drawing::Point(16, 72);
-			this->textBox1->MaxLength = 16;
-			this->textBox1->Multiline = true;
-			this->textBox1->Name = S"textBox1";
-			this->textBox1->Size = System::Drawing::Size(48, 80);
-			this->textBox1->TabIndex = 4;
-			this->textBox1->Text = S"8G241076170514XX";
-			this->toolTip_0->SetToolTip(this->textBox1, S"Enter 16 digit barcode from drive laser, 4 x 4 ends in XX");
-			this->textBox1->TextChanged += new System::EventHandler(this, textBox1_TextChanged);
-			this->textBox1->Leave += new System::EventHandler(this, textBox1_Leave);
+			this->laserBarcodeTextBox->Font = new System::Drawing::Font(S"Courier New", 12, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
+			this->laserBarcodeTextBox->Location = System::Drawing::Point(16, 72);
+			this->laserBarcodeTextBox->MaxLength = 16;
+			this->laserBarcodeTextBox->Multiline = true;
+			this->laserBarcodeTextBox->Name = S"laserBarcodeTextBox";
+			this->laserBarcodeTextBox->Size = System::Drawing::Size(48, 80);
+			this->laserBarcodeTextBox->TabIndex = 4;
+			this->laserBarcodeTextBox->Text = S"8G241076170514XX";
+			this->toolTip->SetToolTip(this->laserBarcodeTextBox, S"Enter 16 digit barcode from drive laser, 4 x 4 ends in XX");
+			this->laserBarcodeTextBox->TextChanged += new System::EventHandler(this, laserBarcodeTextBox_TextChanged);
+			this->laserBarcodeTextBox->Leave += new System::EventHandler(this, laserBarcodeTextBox_Leave);
 			// 
-			// groupBox1
+			// laserGroupBox
 			// 
-			this->groupBox1->Controls->Add(this->pictureBox1);
-			this->groupBox1->Controls->Add(this->textBox1);
-			this->groupBox1->FlatStyle = System::Windows::Forms::FlatStyle::System;
-			this->groupBox1->Location = System::Drawing::Point(320, 16);
-			this->groupBox1->Name = S"groupBox1";
-			this->groupBox1->Size = System::Drawing::Size(80, 168);
-			this->groupBox1->TabIndex = 2;
-			this->groupBox1->TabStop = false;
-			this->groupBox1->Text = S"Laser";
+			this->laserGroupBox->Controls->Add(this->laserExamplePictureBox);
+			this->laserGroupBox->Controls->Add(this->laserBarcodeTextBox);
+			this->laserGroupBox->FlatStyle = System::Windows::Forms::FlatStyle::System;
+			this->laserGroupBox->Location = System::Drawing::Point(320, 16);
+			this->laserGroupBox->Name = S"laserGroupBox";
+			this->laserGroupBox->Size = System::Drawing::Size(80, 168);
+			this->laserGroupBox->TabIndex = 2;
+			this->laserGroupBox->TabStop = false;
+			this->laserGroupBox->Text = S"Laser";
 			// 
-			// pictureBox2
+			// pcbExamplePictureBox
 			// 
-			this->pictureBox2->Image = (__try_cast<System::Drawing::Image *  >(resources->GetObject(S"pictureBox2.Image")));
-			this->pictureBox2->Location = System::Drawing::Point(136, 32);
-			this->pictureBox2->Name = S"pictureBox2";
-			this->pictureBox2->Size = System::Drawing::Size(48, 48);
-			this->pictureBox2->TabIndex = 3;
-			this->pictureBox2->TabStop = false;
-			this->toolTip_0->SetToolTip(this->pictureBox2, S"Click to see an Example");
-			this->pictureBox2->Click += new System::EventHandler(this, pictureBox2_Click);
-			this->pictureBox2->MouseEnter += new System::EventHandler(this, pictureBox2_MouseEnter);
-			this->pictureBox2->MouseLeave += new System::EventHandler(this, pictureBox2_MouseLeave);
+			this->pcbExamplePictureBox->Image = (__try_cast<System::Drawing::Image *  >(resources->GetObject(S"pcbExamplePictureBox.Image")));
+			this->pcbExamplePictureBox->Location = System::Drawing::Point(136, 32);
+			this->pcbExamplePictureBox->Name = S"pcbExamplePictureBox";
+			this->pcbExamplePictureBox->Size = System::Drawing::Size(48, 48);
+			this->pcbExamplePictureBox->TabIndex = 3;
+			this->pcbExamplePictureBox->TabStop = false;
+			this->toolTip->SetToolTip(this->pcbExamplePictureBox, S"Click to see an Example");
+			this->pcbExamplePictureBox->Click += new System::EventHandler(this, pcbExamplePictureBox_Click);
+			this->pcbExamplePictureBox->MouseEnter += new System::EventHandler(this, pcbExamplePictureBox_MouseEnter);
+			this->pcbExamplePictureBox->MouseLeave += new System::EventHandler(this, pcbExamplePictureBox_MouseLeave);
 			// 
-			// groupBox2
+			// pcbGroupBox
 			// 
-			this->groupBox2->Controls->Add(this->textBox4);
-			this->groupBox2->Controls->Add(this->textBox2);
-			this->groupBox2->Controls->Add(this->pictureBox2);
-			this->groupBox2->FlatStyle = System::Windows::Forms::FlatStyle::System;
-			this->groupBox2->Location = System::Drawing::Point(16, 128);
-			this->groupBox2->Name = S"groupBox2";
-			this->groupBox2->Size = System::Drawing::Size(192, 96);
-			this->groupBox2->TabIndex = 4;
-			this->groupBox2->TabStop = false;
-			this->groupBox2->Text = S"PCB";
+			this->pcbGroupBox->Controls->Add(this->pcbLine2TextBox);
+			this->pcbGroupBox->Controls->Add(this->pcbLine1TextBox);
+			this->pcbGroupBox->Controls->Add(this->pcbExamplePictureBox);
+			this->pcbGroupBox->FlatStyle = System::Windows::Forms::FlatStyle::System;
+			this->pcbGroupBox->Location = System::Drawing::Point(16, 128);
+			this->pcbGroupBox->Name = S"pcbGroupBox";
+			this->pcbGroupBox->Size = System::Drawing::Size(192, 96);
+			this->pcbGroupBox->TabIndex = 4;
+			this->pcbGroupBox->TabStop = false;
+			this->pcbGroupBox->Text = S"PCB";
 			// 
-			// textBox4
+			// pcbLine2TextBox
 			// 
-			this->textBox4->Font = new System::Drawing::Font(S"Courier New", 12, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
-			this->textBox4->Location = System::Drawing::Point(16, 56);
-			this->textBox4->MaxLength = 8;
-			this->textBox4->Name = S"textBox4";
-			this->textBox4->Size = System::Drawing::Size(88, 26);
-			this->textBox4->TabIndex = 6;
-			this->textBox4->Text = S"00240924";
-			this->toolTip_0->SetToolTip(this->textBox4, S"Enter 8 digit third row of PCB label");
-			this->textBox4->TextChanged += new System::EventHandler(this, textBox4_TextChanged);
-			this->textBox4->Leave += new System::EventHandler(this, textBox4_Leave);
+			this->pcbLine2TextBox->Font = new System::Drawing::Font(S"Courier New", 12, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
+			this->pcbLine2TextBox->Location = System::Drawing::Point(16, 56);
+			this->pcbLine2TextBox->MaxLength = 8;
+			this->pcbLine2TextBox->Name = S"pcbLine2TextBox";
+			this->pcbLine2TextBox->Size = System::Drawing::Size(88, 26);
+			this->pcbLine2TextBox->TabIndex = 6;
+			this->pcbLine2TextBox->Text = S"00240924";
+			this->toolTip->SetToolTip(this->pcbLine2TextBox, S"Enter 8 digit third row of PCB label");
+			this->pcbLine2TextBox->TextChanged += new System::EventHandler(this, pcbLine2TextBox_TextChanged);
+			this->pcbLine2TextBox->Leave += new System::EventHandler(this, pcbLine2TextBox_Leave);
 			// 
-			// textBox2
+			// pcbLine1TextBox
 			// 
-			this->textBox2->Font = new System::Drawing::Font(S"Courier New", 12, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
-			this->textBox2->Location = System::Drawing::Point(16, 24);
-			this->textBox2->MaxLength = 10;
-			this->textBox2->Name = S"textBox2";
-			this->textBox2->Size = System::Drawing::Size(112, 26);
-			this->textBox2->TabIndex = 5;
-			this->textBox2->Text = S"S4P8731000";
-			this->toolTip_0->SetToolTip(this->textBox2, S"Enter 10 digit second row of PCB label");
-			this->textBox2->TextChanged += new System::EventHandler(this, textBox2_TextChanged);
-			this->textBox2->Leave += new System::EventHandler(this, textBox2_Leave);
+			this->pcbLine1TextBox->Font = new System::Drawing::Font(S"Courier New", 12, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
+			this->pcbLine1TextBox->Location = System::Drawing::Point(16, 24);
+			this->pcbLine1TextBox->MaxLength = 10;
+			this->pcbLine1TextBox->Name = S"pcbLine1TextBox";
+			this->pcbLine1TextBox->Size = System::Drawing::Size(112, 26);
+			this->pcbLine1TextBox->TabIndex = 5;
+			this->pcbLine1TextBox->Text = S"S4P8731000";
+			this->toolTip->SetToolTip(this->pcbLine1TextBox, S"Enter 10 digit second row of PCB label");
+			this->pcbLine1TextBox->TextChanged += new System::EventHandler(this, pcbLine1TextBox_TextChanged);
+			this->pcbLine1TextBox->Leave += new System::EventHandler(this, pcbLine1TextBox_Leave);
 			// 
-			// groupBox3
+			// coverGroupBox
 			// 
-			this->groupBox3->Controls->Add(this->textBox3);
-			this->groupBox3->Controls->Add(this->pictureBox3);
-			this->groupBox3->FlatStyle = System::Windows::Forms::FlatStyle::System;
-			this->groupBox3->Location = System::Drawing::Point(16, 16);
-			this->groupBox3->Name = S"groupBox3";
-			this->groupBox3->Size = System::Drawing::Size(288, 104);
-			this->groupBox3->TabIndex = 5;
-			this->groupBox3->TabStop = false;
-			this->groupBox3->Text = S"Cover";
+			this->coverGroupBox->Controls->Add(this->coverBarcodeTextBox);
+			this->coverGroupBox->Controls->Add(this->coverBarcodePictureBox);
+			this->coverGroupBox->FlatStyle = System::Windows::Forms::FlatStyle::System;
+			this->coverGroupBox->Location = System::Drawing::Point(16, 16);
+			this->coverGroupBox->Name = S"coverGroupBox";
+			this->coverGroupBox->Size = System::Drawing::Size(288, 104);
+			this->coverGroupBox->TabIndex = 5;
+			this->coverGroupBox->TabStop = false;
+			this->coverGroupBox->Text = S"Cover";
 			// 
-			// textBox3
+			// coverBarcodeTextBox
 			// 
-			this->textBox3->Font = new System::Drawing::Font(S"Courier New", 12, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
-			this->textBox3->Location = System::Drawing::Point(41, 24);
-			this->textBox3->MaxLength = 20;
-			this->textBox3->Name = S"textBox3";
-			this->textBox3->Size = System::Drawing::Size(206, 26);
-			this->textBox3->TabIndex = 3;
-			this->textBox3->Text = S"D608CG83290200BCZ   ";
-			this->toolTip_0->SetToolTip(this->textBox3, S"Enter 17 digit barcode from drive lid");
-			this->textBox3->TextChanged += new System::EventHandler(this, textBox3_TextChanged);
+			this->coverBarcodeTextBox->Font = new System::Drawing::Font(S"Courier New", 12, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
+			this->coverBarcodeTextBox->Location = System::Drawing::Point(41, 24);
+			this->coverBarcodeTextBox->MaxLength = 20;
+			this->coverBarcodeTextBox->Name = S"coverBarcodeTextBox";
+			this->coverBarcodeTextBox->Size = System::Drawing::Size(206, 26);
+			this->coverBarcodeTextBox->TabIndex = 3;
+			this->coverBarcodeTextBox->Text = S"D608CG83290200BCZ   ";
+			this->toolTip->SetToolTip(this->coverBarcodeTextBox, S"Enter 17 digit barcode from drive lid");
+			this->coverBarcodeTextBox->TextChanged += new System::EventHandler(this, coverBarcodeTextBox_TextChanged);
 			// 
-			// pictureBox3
+			// coverBarcodePictureBox
 			// 
-			this->pictureBox3->Image = (__try_cast<System::Drawing::Image *  >(resources->GetObject(S"pictureBox3.Image")));
-			this->pictureBox3->Location = System::Drawing::Point(14, 56);
-			this->pictureBox3->Name = S"pictureBox3";
-			this->pictureBox3->Size = System::Drawing::Size(260, 40);
-			this->pictureBox3->TabIndex = 0;
-			this->pictureBox3->TabStop = false;
+			this->coverBarcodePictureBox->Image = (__try_cast<System::Drawing::Image *  >(resources->GetObject(S"coverBarcodePictureBox.Image")));
+			this->coverBarcodePictureBox->Location = System::Drawing::Point(14, 56);
+			this->coverBarcodePictureBox->Name = S"coverBarcodePictureBox";
+			this->coverBarcodePictureBox->Size = System::Drawing::Size(260, 40);
+			this->coverBarcodePictureBox->TabIndex = 0;
+			this->coverBarcodePictureBox->TabStop = false;
 			// 
-			// groupBox4
+			// hwVersionGroupBox
 			// 
-			this->groupBox4->Controls->Add(this->textBox5);
-			this->groupBox4->FlatStyle = System::Windows::Forms::FlatStyle::System;
-			this->groupBox4->Location = System::Drawing::Point(224, 128);
-			this->groupBox4->Name = S"groupBox4";
-			this->groupBox4->Size = System::Drawing::Size(80, 56);
-			this->groupBox4->TabIndex = 6;
-			this->groupBox4->TabStop = false;
-			this->groupBox4->Text = S"HW Ver";
+			this->hwVersionGroupBox->Controls->Add(this->hwRevisionTextBox);
+			this->hwVersionGroupBox->FlatStyle = System::Windows::Forms::FlatStyle::System;
+			this->hwVersionGroupBox->Location = System::Drawing::Point(224, 128);
+			this->hwVersionGroupBox->Name = S"hwVersionGroupBox";
+			this->hwVersionGroupBox->Size = System::Drawing::Size(80, 56);
+			this->hwVersionGroupBox->TabIndex = 6;
+			this->hwVersionGroupBox->TabStop = false;
+			this->hwVersionGroupBox->Text = S"HW Ver";
 			// 
-			// textBox5
+			// hwRevisionTextBox
 			// 
-			this->textBox5->Font = new System::Drawing::Font(S"Courier New", 12, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
-			this->textBox5->Location = System::Drawing::Point(16, 16);
-			this->textBox5->MaxLength = 4;
-			this->textBox5->Name = S"textBox5";
-			this->textBox5->Size = System::Drawing::Size(48, 26);
-			this->textBox5->TabIndex = 7;
-			this->textBox5->Text = S"A0A1";
-			this->toolTip_0->SetToolTip(this->textBox5, S"Enter H/W rev from Lid label");
-			this->textBox5->TextChanged += new System::EventHandler(this, textBox5_TextChanged);
-			this->textBox5->Leave += new System::EventHandler(this, textBox5_Leave);
+			this->hwRevisionTextBox->Font = new System::Drawing::Font(S"Courier New", 12, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
+			this->hwRevisionTextBox->Location = System::Drawing::Point(16, 16);
+			this->hwRevisionTextBox->MaxLength = 4;
+			this->hwRevisionTextBox->Name = S"hwRevisionTextBox";
+			this->hwRevisionTextBox->Size = System::Drawing::Size(48, 26);
+			this->hwRevisionTextBox->TabIndex = 7;
+			this->hwRevisionTextBox->Text = S"A0A1";
+			this->toolTip->SetToolTip(this->hwRevisionTextBox, S"Enter H/W rev from Lid label");
+			this->hwRevisionTextBox->TextChanged += new System::EventHandler(this, hwRevisionTextBox_TextChanged);
+			this->hwRevisionTextBox->Leave += new System::EventHandler(this, hwRevisionTextBox_Leave);
 			// 
-			// button1
+			// okButton
 			// 
-			this->button1->DialogResult = System::Windows::Forms::DialogResult::OK;
-			this->button1->FlatStyle = System::Windows::Forms::FlatStyle::System;
-			this->button1->Location = System::Drawing::Point(224, 192);
-			this->button1->Name = S"button1";
-			this->button1->Size = System::Drawing::Size(80, 32);
-			this->button1->TabIndex = 1;
-			this->button1->Text = S"OK";
-			this->button1->Click += new System::EventHandler(this, button1_Click);
+			this->okButton->DialogResult = System::Windows::Forms::DialogResult::OK;
+			this->okButton->FlatStyle = System::Windows::Forms::FlatStyle::System;
+			this->okButton->Location = System::Drawing::Point(224, 192);
+			this->okButton->Name = S"okButton";
+			this->okButton->Size = System::Drawing::Size(80, 32);
+			this->okButton->TabIndex = 1;
+			this->okButton->Text = S"OK";
+			this->okButton->Click += new System::EventHandler(this, okButton_Click);
 			// 
-			// button2
+			// cancelDialogButton
 			// 
-			this->button2->DialogResult = System::Windows::Forms::DialogResult::Cancel;
-			this->button2->FlatStyle = System::Windows::Forms::FlatStyle::System;
-			this->button2->Location = System::Drawing::Point(320, 192);
-			this->button2->Name = S"button2";
-			this->button2->Size = System::Drawing::Size(80, 32);
-			this->button2->TabIndex = 2;
-			this->button2->Text = S"Cancel";
+			this->cancelDialogButton->DialogResult = System::Windows::Forms::DialogResult::Cancel;
+			this->cancelDialogButton->FlatStyle = System::Windows::Forms::FlatStyle::System;
+			this->cancelDialogButton->Location = System::Drawing::Point(320, 192);
+			this->cancelDialogButton->Name = S"cancelDialogButton";
+			this->cancelDialogButton->Size = System::Drawing::Size(80, 32);
+			this->cancelDialogButton->TabIndex = 2;
+			this->cancelDialogButton->Text = S"Cancel";
 			// 
 			// FixSerial
 			// 
-			this->AcceptButton = this->button1;
+			this->AcceptButton = this->okButton;
 			this->AutoScaleBaseSize = System::Drawing::Size(5, 13);
-			this->CancelButton = this->button2;
+			this->CancelButton = this->cancelDialogButton;
 			this->ClientSize = System::Drawing::Size(418, 240);
 			this->ControlBox = false;
-			this->Controls->Add(this->button2);
-			this->Controls->Add(this->button1);
-			this->Controls->Add(this->groupBox4);
-			this->Controls->Add(this->groupBox3);
-			this->Controls->Add(this->groupBox2);
-			this->Controls->Add(this->groupBox1);
+			this->Controls->Add(this->cancelDialogButton);
+			this->Controls->Add(this->okButton);
+			this->Controls->Add(this->hwVersionGroupBox);
+			this->Controls->Add(this->coverGroupBox);
+			this->Controls->Add(this->pcbGroupBox);
+			this->Controls->Add(this->laserGroupBox);
 			this->FormBorderStyle = System::Windows::Forms::FormBorderStyle::FixedSingle;
 			this->Icon = (__try_cast<System::Drawing::Icon *  >(resources->GetObject(S"$this.Icon")));
 			this->Name = S"FixSerial";
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterParent;
 			this->Text = S"Update Serial Info";
 			this->Load += new System::EventHandler(this, FixSerial_Load);
-			this->groupBox1->ResumeLayout(false);
-			this->groupBox2->ResumeLayout(false);
-			this->groupBox3->ResumeLayout(false);
-			this->groupBox4->ResumeLayout(false);
+			this->laserGroupBox->ResumeLayout(false);
+			this->pcbGroupBox->ResumeLayout(false);
+			this->coverGroupBox->ResumeLayout(false);
+			this->hwVersionGroupBox->ResumeLayout(false);
 			this->ResumeLayout(false);
 
 		}
 
-	public: System::String* method_0(unsigned char* pByte_2, unsigned int uint_3)
+	public: System::String* ConvertBytesToText(unsigned char* pByte_2, unsigned int uint_3)
 	{
 		String* hex;
 		String* text;
@@ -313,7 +313,7 @@ namespace JungleFlasher
 		}
 		return text;
 	}
-	public: int method_1(unsigned char* pByte_2, unsigned int uint_3)
+	public: int HasInvalidChars(unsigned char* pByte_2, unsigned int uint_3)
 	{
 		for (unsigned int i = 0; i < uint_3; i++)
 		{
@@ -333,40 +333,40 @@ namespace JungleFlasher
 	{
 		unsigned char ff[18] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
 			0xFF, 0xFF};
-		if (uint_1 == 5 && uint_2 == 1)
+		if (firmwareType == 5 && firmwareSubtype == 1)
 		{
-			memset(pByte_0 + 17, 32, 3);
-			memset(pByte_1 + 0x1FF11, 32, 3);
+			memset(serialData + 17, 32, 3);
+			memset(firmwareImage + 0x1FF11, 32, 3);
 		}
-		textBox3->Text = method_0(pByte_0, 20);
-		bool_0 = true;
-		textBox1->Text = method_0(pByte_0 + 24, 16);
-		if (memcmp(pByte_0 + 24, ff, 18))
-			bool_1 = true;
+		coverBarcodeTextBox->Text = ConvertBytesToText(serialData, 20);
+		isCoverBarcodeValid = true;
+		laserBarcodeTextBox->Text = ConvertBytesToText(serialData + 24, 16);
+		if (memcmp(serialData + 24, ff, 18))
+			isLaserBarcodeValid = true;
 		else
-			bool_1 = false;
-		textBox2->Text = method_0(pByte_0 + 44, 10);
-		if (memcmp(pByte_0 + 24, ff, 10))
-			bool_2 = true;
+			isLaserBarcodeValid = false;
+		pcbLine1TextBox->Text = ConvertBytesToText(serialData + 44, 10);
+		if (memcmp(serialData + 24, ff, 10))
+			isPcbLine1Valid = true;
 		else
-			bool_2 = false;
-		textBox4->Text = method_0(pByte_0 + 54, 8);
-		if (memcmp(pByte_0 + 54, ff, 8))
-			bool_3 = true;
+			isPcbLine1Valid = false;
+		pcbLine2TextBox->Text = ConvertBytesToText(serialData + 54, 8);
+		if (memcmp(serialData + 54, ff, 8))
+			isPcbLine2Valid = true;
 		else
-			bool_3 = false;
-		textBox5->Text = String::Concat(method_0(pByte_0 + 40, 2), method_0(pByte_0 + 76, 2));
-		bool_4 = true;
-		method_7();
+			isPcbLine2Valid = false;
+		hwRevisionTextBox->Text = String::Concat(ConvertBytesToText(serialData + 40, 2), ConvertBytesToText(serialData + 76, 2));
+		isHwRevisionValid = true;
+		UpdateOkButtonState();
 	}
-	private: void method_2()
+	private: void ApplyCoverBarcode()
 	{
 		unsigned char* p;
 		String* text;
 		unsigned char barcode[20];
-		bool_0 = false;
-		text = Convert::ToString(textBox3->Text);
-		if (textBox3->TextLength != 20)
+		isCoverBarcodeValid = false;
+		text = Convert::ToString(coverBarcodeTextBox->Text);
+		if (coverBarcodeTextBox->TextLength != 20)
 		{
 			hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
 			MessageBox::Show(String::Concat(S"Cover Barcode must be 20 chars ( 17 alpha-numeric and 3 spaces)", S"\n",
@@ -376,7 +376,7 @@ namespace JungleFlasher
 		}
 		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(text);
 		memset(barcode, 0, 20);
-		if (method_1(p, 20))
+		if (HasInvalidChars(p, 20))
 		{
 			hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
 			MessageBox::Show(String::Concat(S"Cover Barcode must be 20 chars.. ( 17 alpha-numeric and 3 spaces)", S"\n",
@@ -384,26 +384,26 @@ namespace JungleFlasher
 			UnhookWindowsHookEx(hMsgHook_ga);
 			return;
 		}
-		memcpy(pByte_0, p, 20);
-		memcpy(pByte_1 + 0x1FF00, p, 20);
-		if (uint_0 == 0xA030)
+		memcpy(serialData, p, 20);
+		memcpy(firmwareImage + 0x1FF00, p, 20);
+		if (driveKeyOffset == 0xA030)
 		{
-			memcpy(pByte_1 + 0x2E2A, p, 20);
-			memcpy(pByte_1 + 0x2C14, p, 20);
+			memcpy(firmwareImage + 0x2E2A, p, 20);
+			memcpy(firmwareImage + 0x2C14, p, 20);
 		}
-		button1->Enabled = false;
-		textBox3->Clear();
-		textBox3->Text = method_0(pByte_0, 20);
-		bool_0 = true;
-		method_7();
+		okButton->Enabled = false;
+		coverBarcodeTextBox->Clear();
+		coverBarcodeTextBox->Text = ConvertBytesToText(serialData, 20);
+		isCoverBarcodeValid = true;
+		UpdateOkButtonState();
 	}
-	private: void method_3()
+	private: void ApplyHardwareRevision()
 	{
 		unsigned char* p;
 		String* text;
-		bool_4 = false;
-		text = Convert::ToString(textBox5->Text);
-		if (textBox5->TextLength != 4)
+		isHwRevisionValid = false;
+		text = Convert::ToString(hwRevisionTextBox->Text);
+		if (hwRevisionTextBox->TextLength != 4)
 		{
 			hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
 			MessageBox::Show(String::Concat(S"Rev must be 4 chars", S"\n", S"e.g. [A0A1]"), S"H/W Rev", MessageBoxButtons::OK,
@@ -412,7 +412,7 @@ namespace JungleFlasher
 			return;
 		}
 		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(text);
-		if (method_1(p, 4))
+		if (HasInvalidChars(p, 4))
 		{
 			hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
 			MessageBox::Show(String::Concat(S"Rev must be 4 chars", S"\n", S"e.g. [A0A1]"), S"H/W Rev", MessageBoxButtons::OK,
@@ -420,28 +420,28 @@ namespace JungleFlasher
 			UnhookWindowsHookEx(hMsgHook_ga);
 			return;
 		}
-		memcpy(pByte_0 + 40, p, 2);
-		memcpy(pByte_0 + 76, p + 2, 2);
-		memcpy(pByte_1 + 0x1FF28, p, 2);
-		memcpy(pByte_1 + 0x1FF4C, p + 2, 2);
-		if (uint_0 == 0xA030)
+		memcpy(serialData + 40, p, 2);
+		memcpy(serialData + 76, p + 2, 2);
+		memcpy(firmwareImage + 0x1FF28, p, 2);
+		memcpy(firmwareImage + 0x1FF4C, p + 2, 2);
+		if (driveKeyOffset == 0xA030)
 		{
-			memcpy(pByte_1 + 0x2E26, p, 2);
-			memcpy(pByte_1 + 0x2E28, p + 2, 2);
+			memcpy(firmwareImage + 0x2E26, p, 2);
+			memcpy(firmwareImage + 0x2E28, p + 2, 2);
 		}
-		button1->Enabled = false;
-		textBox5->Clear();
-		textBox5->Text = String::Concat(method_0(pByte_0 + 40, 2), method_0(pByte_0 + 76, 2));
-		bool_4 = true;
-		method_7();
+		okButton->Enabled = false;
+		hwRevisionTextBox->Clear();
+		hwRevisionTextBox->Text = String::Concat(ConvertBytesToText(serialData + 40, 2), ConvertBytesToText(serialData + 76, 2));
+		isHwRevisionValid = true;
+		UpdateOkButtonState();
 	}
-	private: void method_4()
+	private: void ApplyLaserBarcode()
 	{
 		unsigned char* p;
 		String* text;
-		bool_1 = false;
-		text = Convert::ToString(textBox1->Text);
-		if (textBox1->TextLength != 16)
+		isLaserBarcodeValid = false;
+		text = Convert::ToString(laserBarcodeTextBox->Text);
+		if (laserBarcodeTextBox->TextLength != 16)
 		{
 			hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
 			MessageBox::Show(String::Concat(S"Laser Barcode must be 16 chars 4 lines of", S"\n", S"e.g. [8G241076170514XX]"),
@@ -450,7 +450,7 @@ namespace JungleFlasher
 			return;
 		}
 		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(text);
-		if (method_1(p, 16))
+		if (HasInvalidChars(p, 16))
 		{
 			hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
 			MessageBox::Show(String::Concat(S"Laser Barcode must be 16 chars 4 lines of", S"\n", S"e.g. [8G241076170514XX]"),
@@ -458,21 +458,21 @@ namespace JungleFlasher
 			UnhookWindowsHookEx(hMsgHook_ga);
 			return;
 		}
-		memcpy(pByte_0 + 24, p, 16);
-		memcpy(pByte_1 + 0x1FF18, p, 16);
-		button1->Enabled = false;
-		textBox1->Clear();
-		textBox1->Text = method_0(pByte_0 + 24, 16);
-		bool_1 = true;
-		method_7();
+		memcpy(serialData + 24, p, 16);
+		memcpy(firmwareImage + 0x1FF18, p, 16);
+		okButton->Enabled = false;
+		laserBarcodeTextBox->Clear();
+		laserBarcodeTextBox->Text = ConvertBytesToText(serialData + 24, 16);
+		isLaserBarcodeValid = true;
+		UpdateOkButtonState();
 	}
-	private: void method_5()
+	private: void ApplyPcbBarcodeLine1()
 	{
 		unsigned char* p;
 		String* text;
-		bool_2 = false;
-		text = Convert::ToString(textBox2->Text);
-		if (textBox2->TextLength != 10)
+		isPcbLine1Valid = false;
+		text = Convert::ToString(pcbLine1TextBox->Text);
+		if (pcbLine1TextBox->TextLength != 10)
 		{
 			hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
 			MessageBox::Show(String::Concat(S"PCB barcode first line must be 10 chars", S"\n", S"e.g. [S4P8731000]"),
@@ -481,7 +481,7 @@ namespace JungleFlasher
 			return;
 		}
 		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(text);
-		if (method_1(p, 10))
+		if (HasInvalidChars(p, 10))
 		{
 			hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
 			MessageBox::Show(String::Concat(S"PCB barcode first line must be 10 chars", S"\n", S"e.g. [S4P8731000]"),
@@ -489,21 +489,21 @@ namespace JungleFlasher
 			UnhookWindowsHookEx(hMsgHook_ga);
 			return;
 		}
-		memcpy(pByte_0 + 44, p, 10);
-		memcpy(pByte_1 + 0x1FF2C, p, 10);
-		button1->Enabled = false;
-		textBox2->Clear();
-		textBox2->Text = method_0(pByte_0 + 44, 10);
-		bool_2 = true;
-		method_7();
+		memcpy(serialData + 44, p, 10);
+		memcpy(firmwareImage + 0x1FF2C, p, 10);
+		okButton->Enabled = false;
+		pcbLine1TextBox->Clear();
+		pcbLine1TextBox->Text = ConvertBytesToText(serialData + 44, 10);
+		isPcbLine1Valid = true;
+		UpdateOkButtonState();
 	}
-	private: void method_6()
+	private: void ApplyPcbBarcodeLine2()
 	{
 		unsigned char* p;
 		String* text;
-		bool_3 = false;
-		text = Convert::ToString(textBox4->Text);
-		if (textBox4->TextLength != 8)
+		isPcbLine2Valid = false;
+		text = Convert::ToString(pcbLine2TextBox->Text);
+		if (pcbLine2TextBox->TextLength != 8)
 		{
 			hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
 			MessageBox::Show(String::Concat(S"PCB barcode second line must be 8 chars", S"\n", S"e.g. [00240924]"),
@@ -512,7 +512,7 @@ namespace JungleFlasher
 			return;
 		}
 		p = (unsigned char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(text);
-		if (method_1(p, 8))
+		if (HasInvalidChars(p, 8))
 		{
 			hMsgHook_ga = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
 			MessageBox::Show(String::Concat(S"PCB barcode second line must be 8 chars", S"\n", S"e.g. [00240924]"),
@@ -520,60 +520,60 @@ namespace JungleFlasher
 			UnhookWindowsHookEx(hMsgHook_ga);
 			return;
 		}
-		memcpy(pByte_0 + 54, p, 8);
-		pByte_0[62] = 0;
-		pByte_0[63] = 0;
-		memcpy(pByte_1 + 0x1FF36, p, 8);
-		pByte_1[0x1FF3E] = 0;
-		pByte_1[0x1FF3F] = 0;
-		button1->Enabled = false;
-		textBox4->Clear();
-		textBox4->Text = method_0(pByte_0 + 54, 8);
-		bool_3 = true;
-		method_7();
+		memcpy(serialData + 54, p, 8);
+		serialData[62] = 0;
+		serialData[63] = 0;
+		memcpy(firmwareImage + 0x1FF36, p, 8);
+		firmwareImage[0x1FF3E] = 0;
+		firmwareImage[0x1FF3F] = 0;
+		okButton->Enabled = false;
+		pcbLine2TextBox->Clear();
+		pcbLine2TextBox->Text = ConvertBytesToText(serialData + 54, 8);
+		isPcbLine2Valid = true;
+		UpdateOkButtonState();
 	}
-	private: void method_7()
+	private: void UpdateOkButtonState()
 	{
-		if (bool_0 & bool_1 & bool_2 & bool_3 & bool_4)
-			button1->Enabled = true;
+		if (isCoverBarcodeValid & isLaserBarcodeValid & isPcbLine1Valid & isPcbLine2Valid & isHwRevisionValid)
+			okButton->Enabled = true;
 		else
-			button1->Enabled = false;
+			okButton->Enabled = false;
 	}
-	private: void method_8(System::Object* sender, System::EventArgs* e)
+	private: void HandleCoverBarcodeLeave(System::Object* sender, System::EventArgs* e)
 	{
-		method_2();
+		ApplyCoverBarcode();
 	}
-	private: void textBox1_Leave(System::Object* sender, System::EventArgs* e)
+	private: void laserBarcodeTextBox_Leave(System::Object* sender, System::EventArgs* e)
 	{
-		method_4();
+		ApplyLaserBarcode();
 	}
-	private: void textBox2_Leave(System::Object* sender, System::EventArgs* e)
+	private: void pcbLine1TextBox_Leave(System::Object* sender, System::EventArgs* e)
 	{
-		method_5();
+		ApplyPcbBarcodeLine1();
 	}
-	private: void textBox4_Leave(System::Object* sender, System::EventArgs* e)
+	private: void pcbLine2TextBox_Leave(System::Object* sender, System::EventArgs* e)
 	{
-		method_6();
+		ApplyPcbBarcodeLine2();
 	}
-	private: void textBox5_Leave(System::Object* sender, System::EventArgs* e)
+	private: void hwRevisionTextBox_Leave(System::Object* sender, System::EventArgs* e)
 	{
-		method_3();
+		ApplyHardwareRevision();
 	}
-	private: void button1_Click(System::Object* sender, System::EventArgs* e)
+	private: void okButton_Click(System::Object* sender, System::EventArgs* e)
 	{
 		SaveFileDialog* dlg;
 		FILE* file;
 		String* path;
 		char* name;
-		method_2();
-		method_3();
-		method_4();
-		method_5();
-		method_6();
-		if (uint_1 == 5 && uint_2 == 1)
+		ApplyCoverBarcode();
+		ApplyHardwareRevision();
+		ApplyLaserBarcode();
+		ApplyPcbBarcodeLine1();
+		ApplyPcbBarcodeLine2();
+		if (firmwareType == 5 && firmwareSubtype == 1)
 		{
-			memset(pByte_0 + 17, 0, 3);
-			memset(pByte_1 + 0x1FF11, 0, 3);
+			memset(serialData + 17, 0, 3);
+			memset(firmwareImage + 0x1FF11, 0, 3);
 		}
 		dlg = new SaveFileDialog();
 		dlg->Filter = S"Firmware Images (*.bin)|*.bin|All Files (*.*)|*.*";
@@ -584,7 +584,7 @@ namespace JungleFlasher
 		{
 			path = System::IO::Path::GetFullPath(dlg->FileName);
 			name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
-			string_0 = dlg->FileName;
+			savedImagePath = dlg->FileName;
 			file = fopen(name, "wb");
 			if (!file)
 			{
@@ -593,33 +593,33 @@ namespace JungleFlasher
 				UnhookWindowsHookEx(hMsgHook_ga);
 				return;
 			}
-			fwrite(pByte_1, 0x40000, 1, file);
+			fwrite(firmwareImage, 0x40000, 1, file);
 			fclose(file);
 		}
 		else
 			this->DialogResult = System::Windows::Forms::DialogResult::Cancel;
 	}
-	private: void textBox3_TextChanged(System::Object* sender, System::EventArgs* e)
+	private: void coverBarcodeTextBox_TextChanged(System::Object* sender, System::EventArgs* e)
 	{
-		button1->Enabled = false;
+		okButton->Enabled = false;
 	}
-	private: void textBox2_TextChanged(System::Object* sender, System::EventArgs* e)
+	private: void pcbLine1TextBox_TextChanged(System::Object* sender, System::EventArgs* e)
 	{
-		button1->Enabled = false;
+		okButton->Enabled = false;
 	}
-	private: void textBox4_TextChanged(System::Object* sender, System::EventArgs* e)
+	private: void pcbLine2TextBox_TextChanged(System::Object* sender, System::EventArgs* e)
 	{
-		button1->Enabled = false;
+		okButton->Enabled = false;
 	}
-	private: void textBox5_TextChanged(System::Object* sender, System::EventArgs* e)
+	private: void hwRevisionTextBox_TextChanged(System::Object* sender, System::EventArgs* e)
 	{
-		button1->Enabled = false;
+		okButton->Enabled = false;
 	}
-	private: void textBox1_TextChanged(System::Object* sender, System::EventArgs* e)
+	private: void laserBarcodeTextBox_TextChanged(System::Object* sender, System::EventArgs* e)
 	{
-		button1->Enabled = false;
+		okButton->Enabled = false;
 	}
-	private: System::Void pictureBox2_Click(System::Object *  sender, System::EventArgs *  e)
+	private: System::Void pcbExamplePictureBox_Click(System::Object *  sender, System::EventArgs *  e)
 			 {
 				 try
 				 {
@@ -632,7 +632,7 @@ namespace JungleFlasher
 					 UnhookWindowsHookEx(hMsgHook_ga);
 				 }
 			 }
-	private: System::Void pictureBox1_Click(System::Object *  sender, System::EventArgs *  e)
+	private: System::Void laserExamplePictureBox_Click(System::Object *  sender, System::EventArgs *  e)
 			 {
 				 try
 				 {
@@ -645,19 +645,19 @@ namespace JungleFlasher
 					 UnhookWindowsHookEx(hMsgHook_ga);
 				 }
 			 }
-	private: void pictureBox2_MouseEnter(System::Object* sender, System::EventArgs* e)
+	private: void pcbExamplePictureBox_MouseEnter(System::Object* sender, System::EventArgs* e)
 	{
 		Cursor = Cursors::Hand;
 	}
-	private: void pictureBox2_MouseLeave(System::Object* sender, System::EventArgs* e)
+	private: void pcbExamplePictureBox_MouseLeave(System::Object* sender, System::EventArgs* e)
 	{
 		Cursor = Cursors::Arrow;
 	}
-	private: void pictureBox1_MouseEnter(System::Object* sender, System::EventArgs* e)
+	private: void laserExamplePictureBox_MouseEnter(System::Object* sender, System::EventArgs* e)
 	{
 		Cursor = Cursors::Hand;
 	}
-	private: void pictureBox1_MouseLeave(System::Object* sender, System::EventArgs* e)
+	private: void laserExamplePictureBox_MouseLeave(System::Object* sender, System::EventArgs* e)
 	{
 		Cursor = Cursors::Arrow;
 	}

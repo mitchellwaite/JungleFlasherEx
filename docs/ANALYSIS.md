@@ -1,6 +1,6 @@
 # What JungleFlasher.exe is made of
 
-Everything here comes from the two binaries (hashes in the README), using `tools/inspect_pe.py`
+Everything here comes from the two binaries (hashes in WORKBENCH.md), using `tools/inspect_pe.py`
 (outputs in `reports/inspect_*.txt`), `tools/verify_reference.py`, ildasm, ILSpy 9.0 and IDA 9.4.
 "Original" or "release" is the released 0.1.96 exe. The "de4dot build" is a deobfuscated copy made
 elsewhere with de4dot. The "reference" is the release with only the obfuscation undone, made here by
@@ -121,7 +121,7 @@ Result, checked by `verify_reference.py` against the release (`reports/verify_jf
 bodies have the release's IL, and all 870 are byte for byte the release's** (header, code, padding,
 exception sections) apart from token numbers. No header changes, no rewrites, no unexplained
 differences. Every image byte outside metadata and method bodies is identical, and section layout and
-image size are unchanged. jfref's output is deterministic (SHA-1 in the README).
+image size are unchanged. jfref's output is deterministic (SHA-1 in WORKBENCH.md).
 
 ## 6. Why ILSpy's C# project doesn't just work
 
@@ -197,7 +197,7 @@ behaviour:
 
 PEVerify `/md`, run on the de4dot-based rebuild, found nothing new: its metadata messages are a subset
 of the de4dot input's (the same 961 FieldRVA-field and 20 MemberRef notes; the input has 4 more). The
-rebuild hasn't been run (see the README warning).
+rebuild hasn't been run (see the warning in WORKBENCH.md).
 
 ## 8. The VS .NET 2003 pilot (`pilot/`, `tools/match_il.py`)
 

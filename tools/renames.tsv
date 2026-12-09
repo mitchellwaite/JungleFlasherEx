@@ -1,0 +1,1256 @@
+# The readable names given to de4dot's and the designer's default names (tools\rename_members.py applies
+# them). kind, class, old name, new name, what it is. Handlers of one component event are named the
+# designer's way, <component>_<Event>.
+type	-	Class0	SingleInstanceMutex	the named mutex WinMain uses to allow one JungleFlasher instance
+type	-	GStruct3	AtaContext	an ATA channel's registers, transfer mode, last command's result and timeout (InitAtaContext, ata.cpp)
+type	-	GStruct4	AtaTaskFile	the task file register values of an ATA command, in and out (AtaNonData, AtaDataIn)
+type	-	GStruct6	AtaResult	an ATA command's result: error code, status and error registers (PrintAtaResult)
+type	-	GStruct7	AtaRegisters	an ATA channel's register addresses: X360USB register numbers or I/O ports (SetAtaRegs)
+type	-	GStruct86	AtaChannelInfo	an ATA channel found on the PCI bus: base port, master/slave, controller description (channelList)
+type	-	GStruct90	FirmwareSlot	a loaded firmware buffer (Source, Target...): type, file, key, inquiry/identify/serial data, spoof, image
+type	-	GStruct99	CommPortInfo	a serial port or USB device found (usbDeviceList): port name, kind, descriptors, USB parent and port
+type	-	GStruct101	PortioDriver	the portio kernel driver's state (portDriver: its handle)
+type	-	GStruct121	AtaCommandBlockPorts	an ATA channel's command block register ports from its base (SetAtaPorts)
+field	Class0	mutex_0	instanceMutex	The named mutex ({94374E65-...}) that keeps JungleFlasher to one instance; released in the destructor
+method	Class0	method_0	IsAnotherInstanceRunning	True when another JungleFlasher instance already holds the single-instance mutex (WaitOne times out); WinMain then hands its command line to that instance
+field	Common_Barcode	bool_0	isBarcodeValid	True once the typed cover barcode passed validation; drives the OK button state
+field	Common_Barcode	pByte_0	coverBarcode	The validated 17-byte cover barcode (written by ApplyCoverBarcode; never allocated since that method is unused)
+control	Common_Barcode	button1	okButton	"OK" button (DialogResult OK, the AcceptButton)
+control	Common_Barcode	button2	cancelDialogButton	"Cancel" button (DialogResult Cancel, the CancelButton)
+control	Common_Barcode	groupBox3	coverGroupBox	"Cover" group box holding the barcode text box and label picture
+control	Common_Barcode	pictureBox3	coverBarcodePictureBox	Picture of the drive lid's barcode label, shown as a guide
+control	Common_Barcode	textBox3	coverBarcodeTextBox	17-char case (cover) barcode entry; Form1 reads it after OK to search or add a Key DB SerList entry
+control	Common_Barcode	toolTip_0	toolTip	The dialog's tool tip ("Enter 17 digit barcode from drive lid")
+method	Common_Barcode	method_0	ApplyCoverBarcode	Validates the 17-char cover barcode in the text box (length, letters/digits/spaces), copies it to the barcode buffer, shows it uppercased; never called
+method	Common_Barcode	method_1	UpdateOkButtonState	Enables the OK button only when the barcode has been validated
+method	Common_Barcode	method_2	ConvertBytesToText	Returns bytes as uppercase printable ASCII text, '?' for non-printable bytes
+method	Common_Barcode	method_3	HasInvalidChars	Returns 1 if any byte is not a letter, digit or space, else 0
+field	DataBaseView	int_0	initialRecordId	Key DB record ID to filter to on load (0 shows all); set by Form1 before ShowDialog
+control	DataBaseView	button1	jobHistoryButton	"..." button ("Click to view all date info"): Click opens Job_history for the selected record
+control	DataBaseView	button2	openJobFileButton	"..." button ("Open Job File"): Click sends the record's firmware file to Form1's EasyToFindSource box and closes with OK
+control	DataBaseView	button3	exportCsvButton	"Export" button ("Export KeyDB to CSV file"): Click runs ExportKeyDatabaseToCsv
+control	DataBaseView	button4	importCsvButton	"Import" button ("Import KeyDB from CSV File"): Click runs ImportKeyDatabaseFromCsv and reloads
+control	DataBaseView	contextMenu_0	gridContextMenu	The records grid's right-click menu (Delete)
+control	DataBaseView	dataColumn_0	idDataColumn	Records table column "ID" (Int32, the Key DB record number)
+control	DataBaseView	dataColumn_1	jobNameDataColumn	Records table column "Job_Name"
+control	DataBaseView	dataColumn_2	keyDataColumn	Records table column "Key" (the DVD key)
+control	DataBaseView	dataColumn_3	vendorDataColumn	Records table column "Vendor"
+control	DataBaseView	dataColumn_4	modelDataColumn	Records table column "Model"
+control	DataBaseView	dataColumn_5	revDataColumn	Records table column "Rev"
+control	DataBaseView	dataColumn_6	fileLocDataColumn	Records table column "FileLoc" (the job's last firmware file or working folder)
+control	DataBaseView	dataColumn_7	keyLocDataColumn	Records table column "KeyLoc" (where the key is in the image)
+control	DataBaseView	dataColumn_8	typeDataColumn	Records table column "Type" (firmware type)
+control	DataBaseView	dataColumn_9	spoofDataColumn	Records table column "Spoof" (drive spoofed as)
+control	DataBaseView	dataColumn_10	osigDataColumn	Records table column "Osig"
+control	DataBaseView	dataColumn_11	createdDataColumn	Records table column "Created"
+control	DataBaseView	dataColumn_12	updatedDataColumn	Records table column "Updated"
+control	DataBaseView	dataColumn_13	vendorListDataColumn	Table2's "Vendor" column; unused (unclear)
+control	DataBaseView	dataGrid1	recordsDataGrid	Grid of Key DB records (ID, job name, key, vendor, model, rev); MouseDown/MouseUp/CurrentCellChanged select the row, DoubleClick opens Job_history
+control	DataBaseView	dataSet_0	keyDatabaseDataSet	Data set holding the records table (Table1) and Table2
+control	DataBaseView	dataTable_0	recordsDataTable	"Table1": one row per Key DB record; the grid's data source and the property controls' binding source
+control	DataBaseView	dataTable_1	vendorListDataTable	"Table2" with a single Vendor column; never filled or shown (unclear)
+control	DataBaseView	groupBox1	propertiesGroupBox	"Properties" group box with the selected record's details and the Export/Import buttons
+control	DataBaseView	label1	createdCaptionLabel	Caption "Created:"
+control	DataBaseView	label2	lastUpdatedCaptionLabel	Caption "Last Updated:"
+control	DataBaseView	label3	vendorCaptionLabel	Caption "Vendor"
+control	DataBaseView	label4	modelCaptionLabel	Caption "Model "
+control	DataBaseView	label5	revCaptionLabel	Caption "Rev"
+control	DataBaseView	label6	vendorLabel	Shows the selected record's vendor (bound to "Vendor")
+control	DataBaseView	label7	modelLabel	Shows the selected record's model (bound to "Model")
+control	DataBaseView	label8	revLabel	Shows the selected record's revision (bound to "Rev")
+control	DataBaseView	label9	createdLabel	Shows the record's creation date (bound to "Created")
+control	DataBaseView	label10	lastUpdatedLabel	Shows the record's last update date (bound to "Updated")
+control	DataBaseView	label11	recordIdLabel	Shows the selected record's Key DB ID (bound to "ID"); read by Delete and Job History
+control	DataBaseView	label15	firmwareTypeCaptionLabel	Caption "Firmware Type"
+control	DataBaseView	label16	firmwareTypeLabel	Shows the selected record's firmware type (bound to "Type")
+control	DataBaseView	label19	dvdKeyAtCaptionLabel	Caption "DVD Key @" (followed by the key location label)
+control	DataBaseView	label37	keyLocationLabel	Shows where the key is in the image (bound to "KeyLoc"), after "DVD Key @"
+control	DataBaseView	label40	spoofedAsLabel	Shows the selected record's Spoof value (bound to "Spoof"), after "Spoofed As:"
+control	DataBaseView	label41	spoofedAsCaptionLabel	Caption "Spoofed As:"
+control	DataBaseView	label43	osigCaptionLabel	Caption "OSIG:"
+control	DataBaseView	label44	osigLabel	Shows the selected record's OSIG (bound to "Osig")
+control	DataBaseView	menuItem_0	deleteRecordMenuItem	"Delete" menu item: Click marks the selected record Deleted in the registry and reloads
+control	DataBaseView	textBox1	jobSearchTextBox	Job name search text ("Type Job Name search string and press enter"); KeyDown Enter filters the grid
+control	DataBaseView	textBox2	jobNameTextBox	Shows the selected record's job name (bound to "Job_Name"); Form1 reads it after OK
+control	DataBaseView	textBox9	dvdKeyTextBox	Shows the selected record's DVD key (bound to "Key")
+control	DataBaseView	textBox15	fileLocationTextBox	Shows the record's firmware file or folder (bound to "FileLoc"); Form1 takes the working folder from it after OK
+control	DataBaseView	toolTip_0	toolTip	The dialog's tool tip (date info, open job file, export, import, search hints)
+method	DataBaseView	button1_Click	jobHistoryButton_Click	handler, renamed with button1
+method	DataBaseView	button2_Click	openJobFileButton_Click	handler, renamed with button2
+method	DataBaseView	button3_Click	exportCsvButton_Click	handler, renamed with button3
+method	DataBaseView	button4_Click	importCsvButton_Click	handler, renamed with button4
+method	DataBaseView	dataGrid1_CurrentCellChanged	recordsDataGrid_CurrentCellChanged	handler, renamed with dataGrid1
+method	DataBaseView	dataGrid1_DoubleClick	recordsDataGrid_DoubleClick	handler, renamed with dataGrid1
+method	DataBaseView	dataGrid1_MouseDown	recordsDataGrid_MouseDown	handler, renamed with dataGrid1
+method	DataBaseView	dataGrid1_MouseUp	recordsDataGrid_MouseUp	handler, renamed with dataGrid1
+method	DataBaseView	menuItem_0_Click	deleteRecordMenuItem_Click	handler, renamed with menuItem_0
+method	DataBaseView	method_0	LoadKeyDatabase	Reads every non-deleted HKCU\JF_KeyDB\<n> record (key, vendor, model, rev, type, spoof, OSIG, dates, file) into the records table
+method	DataBaseView	method_1	HandleJobFilterEvent	EventHandler-shaped method hooked to nothing; applies the job name filter (unclear which event it was for)
+method	DataBaseView	method_2	FilterByJobName	Filters the grid to jobs whose name starts with the search text; resets the filter if none match
+method	DataBaseView	method_3	FilterByRecordId	Filters the grid to the record with the given Key DB ID; resets the filter if none match
+method	DataBaseView	method_4	ExportKeyDatabaseToCsv	Writes the whole Key DB (records plus SerList barcodes) to a KeyDB.csv chosen with a save dialog
+method	DataBaseView	method_5	ImportKeyDatabaseFromCsv	Reads a KeyDB.csv backup and appends its records, KeyList and SerList entries to the registry Key DB
+method	DataBaseView	textBox1_KeyDown	jobSearchTextBox_KeyDown	handler, renamed with textBox1
+method	DataBaseView	textBox1_TextChanged	jobSearchTextBox_TextChanged	handler, renamed with textBox1
+control	Donate	button1	yesButton	"Yes" button (DialogResult OK): Form1 then opens the donate web page
+control	Donate	button2	noButton	"No" button (DialogResult Cancel)
+control	Donate	container_0	components	The designer template's components container
+control	Donate	label1	messageLine3Label	Donation message line 3 ("appreciation and recognition of ...")
+control	Donate	label2	messageLine4Label	Donation message line 4 ("dedication that goes into developing ...")
+control	Donate	label3	messageLine5Label	Donation message line 5 ("featured application.")
+control	Donate	label10	messageLine1Label	Donation message line 1 ("As a heavy user of JungleFlasher, ...")
+control	Donate	label11	messageLine2Label	Donation message line 2 ("consider a donation to the dev Team, ...")
+control	Donate	pictureBox1	logoPictureBox	The dialog's picture (image resource) beside the donation message
+field	DumpFile	bool_0	isKeyLoaded	True once a valid Key.bin is loaded
+field	DumpFile	bool_1	isInquiryLoaded	True once a valid Inquiry.bin is loaded
+field	DumpFile	bool_2	isIdentifyLoaded	True once a valid Identify.bin is loaded
+field	DumpFile	bool_3	isSerialLoaded	True once a Serial.bin is loaded (its serial block then goes into the image)
+field	DumpFile	bool_4	useWorkingFolder	Set by Form1 when a working folder is set: the open dialogs start there
+field	DumpFile	pByte_0	identifyData	The 512-byte IDENTIFY data loaded from Identify.bin
+field	DumpFile	pByte_1	inquiryData	The 96-byte INQUIRY data loaded from Inquiry.bin
+field	DumpFile	pByte_2	dvdKeyData	The 16-byte DVD key loaded from Key.bin
+field	DumpFile	pByte_3	serialData	The 80-byte serial block loaded from Serial.bin
+field	DumpFile	pByte_4	dummyImage	The 256 KB dummy firmware image built by OK; Form1 saves and loads it
+field	DumpFile	string_0	unusedString	Public string field never read or written (unclear)
+field	DumpFile	string_1	workingFolder	Form1's working folder, the open dialogs' initial directory
+control	DumpFile	button1	okButton	"OK" button: Click builds the dummy firmware image from the loaded extracts
+control	DumpFile	button2	browseSerialButton	"..." button: Click opens an 80-byte Serial.bin (optional)
+control	DumpFile	button3	cancelDialogButton	"Cancel" button (DialogResult Cancel)
+control	DumpFile	button4	browseKeyButton	"..." button: Click opens a 16-byte Key.bin
+control	DumpFile	button5	browseInquiryButton	"..." button: Click opens and checks a 96-byte Inquiry.bin
+control	DumpFile	button7	browseIdentifyButton	"..." button: Click opens and checks a 512-byte Identify.bin
+control	DumpFile	container_0	components	The designer template's components container
+control	DumpFile	label1	inquiryFileCaptionLabel	Caption "Inquiry.bin"
+control	DumpFile	label2	identifyFileCaptionLabel	Caption "Identify.bin"
+control	DumpFile	label3	serialFileCaptionLabel	Caption "Serial.bin"
+control	DumpFile	label15	keyFileCaptionLabel	Caption "Key.bin"
+control	DumpFile	textBox1	identifyFileTextBox	Shows the loaded Identify.bin path (read-only); TextChanged updates the OK button
+control	DumpFile	textBox2	serialFileTextBox	Shows the loaded Serial.bin path (read-only)
+control	DumpFile	textBox5	inquiryFileTextBox	Shows the loaded Inquiry.bin path (read-only); TextChanged updates the OK button
+control	DumpFile	textBox8	keyFileTextBox	Shows the loaded Key.bin path (read-only); TextChanged updates the OK button
+method	DumpFile	button1_Click	okButton_Click	handler, renamed with button1
+method	DumpFile	button2_Click	browseSerialButton_Click	handler, renamed with button2
+method	DumpFile	button4_Click	browseKeyButton_Click	handler, renamed with button4
+method	DumpFile	button5_Click	browseInquiryButton_Click	handler, renamed with button5
+method	DumpFile	button7_Click	browseIdentifyButton_Click	handler, renamed with button7
+method	DumpFile	textBox1_TextChanged	identifyFileTextBox_TextChanged	handler, renamed with textBox1
+method	DumpFile	textBox5_TextChanged	inquiryFileTextBox_TextChanged	handler, renamed with textBox5
+method	DumpFile	textBox8_TextChanged	keyFileTextBox_TextChanged	handler, renamed with textBox8
+field	FixSerial	bool_0	isCoverBarcodeValid	True when the cover barcode is valid
+field	FixSerial	bool_1	isLaserBarcodeValid	True when the laser barcode is valid
+field	FixSerial	bool_2	isPcbLine1Valid	True when the first PCB barcode line is valid
+field	FixSerial	bool_3	isPcbLine2Valid	True when the second PCB barcode line is valid
+field	FixSerial	bool_4	isHwRevisionValid	True when the H/W revision is valid
+field	FixSerial	pByte_0	serialData	The source drive's 80-byte serial block being edited (Form1 copies it in)
+field	FixSerial	pByte_1	firmwareImage	Copy of the source firmware image (256 KB) the fixed serial info is written into and saved from
+field	FixSerial	string_0	savedImagePath	Path the fixed image was saved to; Form1 loads it after OK
+field	FixSerial	uint_0	driveKeyOffset	The image's key offset; at 0xA030 the barcode and revision are also written to the image's INQUIRY/IDENTIFY copies
+field	FixSerial	uint_1	firmwareType	The source slot's firmware type (4 or 5)
+field	FixSerial	uint_2	firmwareSubtype	The source slot's firmware subtype (type 5 subtype 1 pads the barcode with spaces)
+control	FixSerial	button1	okButton	"OK" button: Click applies all fields and saves the fixed image (dummy_fixed.bin)
+control	FixSerial	button2	cancelDialogButton	"Cancel" button (DialogResult Cancel)
+control	FixSerial	groupBox1	laserGroupBox	"Laser" group box
+control	FixSerial	groupBox2	pcbGroupBox	"PCB" group box
+control	FixSerial	groupBox3	coverGroupBox	"Cover" group box
+control	FixSerial	groupBox4	hwVersionGroupBox	"HW Ver" group box
+control	FixSerial	pictureBox1	laserExamplePictureBox	Laser label icon ("Click to see an Example"): Click opens IMAGE_094.jpg, MouseEnter/MouseLeave set the cursor
+control	FixSerial	pictureBox2	pcbExamplePictureBox	PCB label icon ("Click to see an Example"): Click opens IMAGE_095.jpg, MouseEnter/MouseLeave set the cursor
+control	FixSerial	pictureBox3	coverBarcodePictureBox	Picture of the drive lid's barcode label, shown as a guide
+control	FixSerial	textBox1	laserBarcodeTextBox	16-char laser barcode entry (4 lines of 4); Leave applies it, TextChanged disables OK
+control	FixSerial	textBox2	pcbLine1TextBox	10-char first PCB barcode line entry; Leave applies it, TextChanged disables OK
+control	FixSerial	textBox3	coverBarcodeTextBox	20-char cover barcode entry (17 alphanumerics and 3 spaces); TextChanged disables OK
+control	FixSerial	textBox4	pcbLine2TextBox	8-char second PCB barcode line entry; Leave applies it, TextChanged disables OK
+control	FixSerial	textBox5	hwRevisionTextBox	4-char H/W revision entry (e.g. A0A1); Leave applies it, TextChanged disables OK
+control	FixSerial	toolTip_0	toolTip	The dialog's tool tip (entry hints and "Click to see an Example")
+method	FixSerial	button1_Click	okButton_Click	handler, renamed with button1
+method	FixSerial	method_0	ConvertBytesToText	Returns bytes as uppercase printable ASCII text, '?' for non-printable bytes
+method	FixSerial	method_1	HasInvalidChars	Returns 1 if any byte is not a letter, digit or space, else 0
+method	FixSerial	method_2	ApplyCoverBarcode	Validates the 20-char cover barcode and writes it into the serial block and the image's serial copies
+method	FixSerial	method_3	ApplyHardwareRevision	Validates the 4-char H/W revision and writes it into the serial block and the image
+method	FixSerial	method_4	ApplyLaserBarcode	Validates the 16-char laser barcode and writes it into the serial block and the image
+method	FixSerial	method_5	ApplyPcbBarcodeLine1	Validates the 10-char first PCB barcode line and writes it into the serial block and the image
+method	FixSerial	method_6	ApplyPcbBarcodeLine2	Validates the 8-char second PCB barcode line and writes it into the serial block and the image
+method	FixSerial	method_7	UpdateOkButtonState	Enables the OK button only when all five fields are valid
+method	FixSerial	method_8	HandleCoverBarcodeLeave	EventHandler-shaped method hooked to nothing; applies the cover barcode (likely the cover box's missing Leave handler, unclear)
+method	FixSerial	pictureBox1_Click	laserExamplePictureBox_Click	handler, renamed with pictureBox1
+method	FixSerial	pictureBox1_MouseEnter	laserExamplePictureBox_MouseEnter	handler, renamed with pictureBox1
+method	FixSerial	pictureBox1_MouseLeave	laserExamplePictureBox_MouseLeave	handler, renamed with pictureBox1
+method	FixSerial	pictureBox2_Click	pcbExamplePictureBox_Click	handler, renamed with pictureBox2
+method	FixSerial	pictureBox2_MouseEnter	pcbExamplePictureBox_MouseEnter	handler, renamed with pictureBox2
+method	FixSerial	pictureBox2_MouseLeave	pcbExamplePictureBox_MouseLeave	handler, renamed with pictureBox2
+method	FixSerial	textBox1_Leave	laserBarcodeTextBox_Leave	handler, renamed with textBox1
+method	FixSerial	textBox1_TextChanged	laserBarcodeTextBox_TextChanged	handler, renamed with textBox1
+method	FixSerial	textBox2_Leave	pcbLine1TextBox_Leave	handler, renamed with textBox2
+method	FixSerial	textBox2_TextChanged	pcbLine1TextBox_TextChanged	handler, renamed with textBox2
+method	FixSerial	textBox3_TextChanged	coverBarcodeTextBox_TextChanged	handler, renamed with textBox3
+method	FixSerial	textBox4_Leave	pcbLine2TextBox_Leave	handler, renamed with textBox4
+method	FixSerial	textBox4_TextChanged	pcbLine2TextBox_TextChanged	handler, renamed with textBox4
+method	FixSerial	textBox5_Leave	hwRevisionTextBox_Leave	handler, renamed with textBox5
+method	FixSerial	textBox5_TextChanged	hwRevisionTextBox_TextChanged	handler, renamed with textBox5
+field	Form1	bool_0	vendorIntroFlag	unclear: cleared after each MTK vendor intro's serial-flash status read (method_198 to method_204), never set or read
+field	Form1	bool_1	isFormReady	false while Form1 loads or closes and during Intro / Device ID (button17_Click); when true, settings handlers act and detection messages are logged
+field	Form1	bool_2	hasBackupFolder	a backup folder is set (registry BackupFolder, Ctrl+F5); files then go to the working folder automatically
+field	Form1	bool_3	isHackerMode	registry HackerMode is "1" (set in Form1_Load, never read)
+field	Form1	bool_4	isKeyDbDisabled	registry NoKeepDB is "1": hides the Update d/b and Open Key d/b menu items and skips key database updates (method_27)
+field	Form1	bool_5	isUsbProAttached	an XECUTER X360USB PRO (USB 11D4:8333) is attached (method_410)
+field	Form1	bool_6	wasUsbProAttached	isUsbProAttached before WndProc's WM_DEVICECHANGE re-check, to log attach/removal
+field	Form1	bool_7	isUsbBadAssAttached	an XECUTER X360USB BAD ASS (USB 11D4:8337) is attached (method_411)
+field	Form1	bool_8	wasUsbBadAssAttached	isUsbBadAssAttached before WndProc's WM_DEVICECHANGE re-check
+field	Form1	bool_9	isUsbProReleased	unclear: set after X360USB PRO command 1 (often with 5 and 7) is sent, cleared after command 2 (around drive access)
+field	Form1	bool_10	isTargetSpoofed	the Target firmware has been spoofed from the Source (cleared when either buffer is cleared); else F/W Write warns
+field	Form1	bool_11	is0800FirmwareLoaded	a genuine 0800 (external-use) firmware was loaded (method_45), so F/W Write skips the not-spoofed warning
+field	Form1	int_0	ck3cpFound	1 when an Xecuter CK3-CP (LCD) is found among the COM ports, reset by method_145 (never read)
+field	Form1	int_1	ck3cpMenuLevel	the CK3-CP LCD menu's depth (0 home screen, 1 menu, 2 submenu, 3 action), moved by its buttons (method_167)
+field	Form1	int_2	ck3cpMenuIndex	the CK3-CP LCD menu's top-level position (1 MTK-Flash, 2 DVD-Key32, 3 Hitachi, 4 CK3...)
+field	Form1	int_3	ck3cpSubMenuIndex	the CK3-CP LCD menu's position within the top-level item ck3cpMenuIndex
+field	Form1	int_4	unusedInt4	unused (declared only)
+field	Form1	int_5	unusedInt5	unused (declared only)
+field	Form1	int_6	unusedInt6	unused (declared only)
+field	Form1	int_7	ck3cpDisplayThreadRunning	1 while the CK3-CP display thread (method_163) runs; method_152 waits for it to stop
+field	Form1	int_8	ck3cpButtonThreadRunning	the CK3-CP button thread's (method_161) running flag: cleared on EV_BREAK, method_152 waits on it; never set to 1
+field	Form1	int_9	selectedIoPortIndex	the I/O port list's (comboBox1) selected index, saved on change (never read)
+field	Form1	int_10	cdDriveCount	the number of CD/DVD drives Windows lists (method_359, method_360)
+field	Form1	int_11	previousCdDriveCount	cdDriveCount before a WM_DEVICECHANGE re-scan, to detect a new CD/DVD drive
+field	Form1	int_12	hitachiRevision	the Hitachi firmware revision chosen (32, 36, 47, 59, 79; registry HitRev); picks the RAM code
+field	Form1	int_13	hitachiTransferMethod	the Hitachi transfer method (0 Classic Ram Peek, 1 Ram Upload, 2 Mode Select, 3 Ram Poke; registry HitTran)
+field	Form1	int_14	hitachiOperation	the Hitachi operation chosen (0 dump, 1 keys, 2 spoof IDs, 3 hacked f/w, 4 restore stock, 5 fix checksum, 6 free flash)
+field	Form1	int_15	hitachiAccessMethod	how the Hitachi drive is reached: 0 Win32 API, 1 port I/O (radioButton17/18)
+field	Form1	pVoid_0	xtractorSwitchPortHandle	the COM port handle method_122 waits on for the USB Xtractor switch (EV_RING) to send DVDKey_32
+field	Form1	pVoid_1	ck3iPortHandle	the Xecuter CK3i's COM port handle (method_135), used for its power and tray IOCTLs
+field	Form1	pVoid_2	ck3cpPortHandle	the CK3-CP's COM port handle (method_151): LCD writes, button reads, settings
+field	Form1	ppVoid_0	unusedPointer	unused (declared only)
+field	Form1	string_0	formattedText	the text the hex/ASCII formatting helpers (method_5 to method_9: hex dump, hex string, printable text) leave for the caller to log or show
+field	Form1	string_1	ck3cpPortName	the CK3-CP's COM port name ("COMn") found in Form1_Load
+field	Form1	string_2	ck3cpLine1	the CK3-CP LCD's first line to display (menu, progress, "Jungle Flasher")
+field	Form1	string_3	ck3cpLine2	the CK3-CP LCD's second line to display
+field	Form1	string_4	ck3cpShownLine1	the first LCD line last sent to the CK3-CP (method_163 resends on change)
+field	Form1	string_5	ck3cpShownLine2	the second LCD line last sent to the CK3-CP
+field	Form1	string_6	ck3cpContrast	the CK3-CP LCD contrast (registry CK3CP_Cont, 0 to 100)
+field	Form1	string_7	ck3cpBacklight	the CK3-CP LCD backlight level (registry CK3CP_Back, 0 to 100)
+field	Form1	string_8	backupFolderPath	the backup folder (registry BackupFolder, set with the WorkingFolder dialog on Ctrl+F5)
+field	Form1	string_9	currentJobName	the job (project) name entered in ProjectName or picked from the key database; in the log title
+field	Form1	string_10	workingFolderPath	the job's working folder (backup folder + job name): default folder for saves, jf.log's location
+field	Form1	string_11	modCount	registry Mods: drives done (Ctrl+F7), every tenth shows the Donate dialog
+field	Form1	string_12	savedComPortIndex	the COM port list index saved in registry COMPort, reselected after enumeration
+field	Form1	string_13	lastSavedFilePath	the path of the last file written (key DB CSV, Inquiry/Identify/Serial/Key.bin, firmware); never read
+field	Form1	string_14	keyDbKeyText	the drive key (hex text) last verified against the drive and looked up in the KeyDB
+field	Form1	string_15	keyDbRecordIndex	the KeyDB record index of the verified key
+field	Form1	string_16	keyDbLastFile	the KeyDB record's LastFile (menuItem_21 loads it)
+field	Form1	string_17	keyDbWorkingDir	the KeyDB record's WorkingDir (menuItem_22 opens it)
+field	Form1	string_18	usbOnlySetting	registry DoUSBOnly / the USB Only check box: "1" uses only USB ports (PortIO unloaded)
+field	Form1	string_19	hitachiRevisionText	hitachiRevision as logged ("0046/0047", "Pre 78"...)
+field	Form1	string_20	hitachiTransferMethodText	hitachiTransferMethod's name as logged
+field	Form1	string_21	hitachiOperationText	hitachiOperation as logged ("Dumping f/w of"...)
+field	Form1	string_22	hitachiAccessMethodText	hitachiAccessMethod as logged ("Method via WIN32 API"/"Method over Port IO")
+field	Form1	string_23	usbProVersion	the X360USB PRO's firmware version ("major.minor"), shown in its labels
+field	Form1	string_24	usbBadAssVersion	the X360USB BAD ASS's firmware version, shown in its labels
+field	Form1	thread_0	ck3cpButtonThread	the thread that waits for CK3-CP button reports on its COM port (method_161)
+field	Form1	thread_1	ck3cpDisplayThread	the thread that sends the LCD lines to the CK3-CP when they change (method_163)
+control	Form1	axWebBrowser1	bannerWebBrowser	web browser on the right of the form showing jungleflasher.net/flash/loader.html (author's name axWebBrowser1; its resource name strings stay)
+control	Form1	axWebBrowser2	ircWebBrowser	web browser on the IRC Channel tab showing the jungleflasher.net chat pages (author's name axWebBrowser2; its resource name strings stay)
+control	Form1	button1	lo83InfoButton	"LO83info": extracts the key of an 83850c with LO83info, builds dummy.bin and opens it
+control	Form1	button2	dummyGenButton	"DummyGen": builds Dummy.bin from Inquiry.bin + Identify.bin + Key.bin
+control	Form1	button3	refreshDriveLettersButton	"Refresh": refreshes the Windows drive list
+control	Form1	button4	importKeyFileButton	"83 .key file": imports [barcode].bin.key, creates dummy.bin, saves and opens it
+control	Form1	button5	dvdKey32Button	"DVDKey32": extracts the key of a 74850c with DVDKey32, builds dummy.bin and opens it (delay context menu)
+control	Form1	button6	spoofSourceToTargetButton	"Spoof Source to Target": copies key, inquiry, identify and serial from Source to Target
+control	Form1	button7	liteOnEraseButton	"Lite-On Erase": erases a Lite-On through the intro-of-death
+control	Form1	button8	refreshComPortsButton	"...": refreshes the COM port list
+control	Form1	button9	mtkRefreshDriveButton	"..." on the MTK Flash 32 tab: refreshes the port and drive properties
+control	Form1	button10	keyRefreshDriveButton	"..." on the DVDKey 32 tab: refreshes the port and drive properties
+control	Form1	button11	sendModeBButton	"Send Mode-B": puts the Hitachi in mode B
+control	Form1	button12	unlock79Button	"79 Unlock" ("Execute" in manual mode): runs the 0079 unlock
+control	Form1	button13	mtkWriteFlashButton	"Write": erases and writes the Target buffer to the flash device
+control	Form1	button14	mtkEraseFlashButton	"Erase": erases the flash device
+control	Form1	button15	mtkReadFlashButton	"Read": reads the flash into the Source buffer
+control	Form1	button16	mtkOutroButton	"Outro / ATA Reset": leaves vendor mode, resets and inquires the drive
+control	Form1	button17	mtkIntroButton	" Intro / Device ID": enters vendor mode and reads the flash device info
+control	Form1	button18	benqUnlockButton	"Benq UnLock": sends the 49 magic keys that unlock a VAD6038
+control	Form1	button19	hitachiOpenTrayButton	"Open": opens the tray (START STOP UNIT over ATA)
+control	Form1	button20	hitachiCloseTrayButton	"Close": closes the tray
+control	Form1	button21	samsungUnlockButton	"Sammy UnLock": unlocks a stock Samsung MS28
+control	Form1	button22	queryDriveButton	"Query": inquires the drive at the selected drive letter
+control	Form1	button23	usModeBButton	"USmodeB": scans for the Hitachi over USB-to-SATA and sends USmodeB
+control	Form1	button24	unlock79PlayButton	"Play"/"Pause": plays or pauses the 79 unlock audio CD
+control	Form1	button25	hitachiRefreshDriveButton	"..." on the Hitachi tab: refreshes the port and drive properties
+control	Form1	button26	hitachiFlashButton	runs the selected flashing option; its text follows it (Read to Source, Auto Spoof, Fix Checksum...)
+control	Form1	button27	scanHardwareButton	"Scan": scans for hardware changes (re-enumerates devices)
+control	Form1	button28	dummyFromIXtremeButton	"Dummy from iXtreme": extracts the key from an iXtreme 1.5 flashed Lite-On
+control	Form1	button29	manualSpoofingButton	"Manual Spoofing": opens the FreeKey dialog on the Target buffer
+control	Form1	button30	ircConnectButton	"Connect": navigates the IRC browser to the support chat
+control	Form1	button31	ircDisconnectButton	"Disconnect": navigates the IRC browser to the leave page
+control	Form1	button32	dummyFromKeyDbButton	"Dummy from KeyDB": rebuilds Dummy.bin for a Lite-On whose key is in the key database
+control	Form1	button38	phatKeyButton	"PhatKey": extracts the key from a phat Lite-On, builds dummy.bin and opens it
+control	Form1	button39	slimKeyButton	"SlimKey": extracts the key from a slim Lite-On, builds dummy.bin and opens it
+control	Form1	button40	slimUnlockButton	"Slim UnLock": sends the unique password that unlocks a slim drive's SPI flash
+control	Form1	button41	openKeyDbButton	"Open KeyDb": opens the key database view
+control	Form1	button42	spiLockButton	"Lock Spi": locks/unlocks the external SPI flash; shows its status register (0x00, 0x8C)
+control	Form1	button43	ck3iPowerOnButton	"ON": powers the drive on through the CK3i
+control	Form1	button44	ck3iPowerOffButton	"OFF": powers the drive off through the CK3i
+control	Form1	button45	ck3iPowerCycleButton	"Cycle": power-cycles the drive through the CK3i
+control	Form1	button46	ck3iOpenTrayButton	"Open": opens the tray through the CK3i
+control	Form1	button47	ck3iCloseTrayButton	"Close": closes the tray through the CK3i
+control	Form1	button48	ck3iHalfTrayButton	"Half": half-opens the tray through the CK3i
+control	Form1	checkBox1	unlock79AutomaticCheckBox	"automatic": the 79 unlock plays the CD itself (unticked enables Play/Execute)
+control	Form1	checkBox2	keyNonIdePortsCheckBox	"Include non-IDE Ports" (SCSIAdapter class) on the DVDKey 32 tab, hidden (mirrors the MTK tab's)
+control	Form1	checkBox3	advancedViewCheckBox	"Advanced View": swaps the simple Source/Target tab controls for the advanced ones
+control	Form1	checkBox4	keyViaPortsOnlyCheckBox	"VIA ports Only" on the DVDKey 32 tab (mirrors the MTK tab's)
+control	Form1	checkBox5	doDeviceIdCheckBox	"Do Device ID" (hidden, registry doDevID): read the flash device ID when the drive is found in vendor mode
+control	Form1	checkBox6	usePortIoCheckBox	"Use Port I/O" (hidden behind the log); only ever unchecked by code; unclear
+control	Form1	checkBox7	intelChipsetCheckBox	"Intel" (hidden behind the log), toggled by Ctrl+F6: the Hitachi dump uses smaller transfers when ticked
+control	Form1	checkBox8	dummyBinOnlyCheckBox	"Dummy.bin Only": save only dummy.bin when reading a key
+control	Form1	checkBox9	kitFunctionsCheckBox	"Additional functions": enables the kit's extra functions (tray, power)
+control	Form1	checkBox10	mtkViaPortsOnlyCheckBox	"VIA ports Only" on the MTK Flash 32 tab (mirrors the DVDKey 32 tab's)
+control	Form1	checkBox11	mtkNonIdePortsCheckBox	"Include non-IDE Ports" on the MTK Flash 32 tab, hidden (mirrors the DVDKey 32 tab's)
+control	Form1	checkBox15	keyUsbOnlyCheckBox	"USB Only" on the DVDKey 32 tab (mirrors the MTK tab's)
+control	Form1	checkBox16	mtkUsbOnlyCheckBox	"USB Only" on the MTK Flash 32 tab (mirrors the DVDKey 32 tab's)
+control	Form1	comboBox1	ioPortComboBox	DVDKey 32 tab: the I/O port (ATA channel) selector all port-I/O code uses; the MTK and Hitachi port lists follow it
+control	Form1	comboBox7	mtkIoPortComboBox	MTK Flash 32 tab: the I/O port selector, kept in step with the DVDKey 32 and Hitachi ones
+control	Form1	comboBox10	comPortComboBox	the COM port (kit) selector
+control	Form1	comboBox13	hitachiIoPortComboBox	Hitachi tab: the I/O port selector, kept in step with the DVDKey 32 and MTK ones
+control	Form1	comboBox16	driveLetterComboBox	the Windows CD/DVD drive letter selector used by the Win API code (context menu: tray, remove, BurnMax)
+control	Form1	contextMenu_0	driveLetterContextMenu	context menu of the drive letter list: tray, remove/disable/enable drives, BurnMax
+control	Form1	contextMenu_1	targetContextMenu	context menu of the Target pages
+control	Form1	contextMenu_2	sourceContextMenu	context menu of the Source pages
+control	Form1	contextMenu_3	dvdKey32DelayContextMenu	context menu of the DVDKey32 button: the delay before reading (registry Delay32)
+control	Form1	contextMenu_4	keyRecordContextMenu	context menu of both Drive Properties groups: the drive's key database record
+control	Form1	contextMenu_5	kitContextMenu	context menu of Com Port Properties: the kit's tray and power commands
+control	Form1	contextMenu_6	halfTrayDelayContextMenu	context menu of the CK3i group: shows and adjusts the half-tray delay
+control	Form1	groupBox1	mtkDriveGroupBox	"Drive Properties" group on the MTK Flash 32 tab (key database context menu)
+control	Form1	groupBox2	comPortGroupBox	"Com Port Properties" group; its context menu drives the kit's tray and power
+control	Form1	groupBox3	mtkPortGroupBox	"Port Properties" group on the MTK Flash 32 tab
+control	Form1	groupBox4	driveKeyGroupBox	"Drive Key" group: the key read from the Lite-On drive
+control	Form1	groupBox5	transferMethodGroupBox	"Transfer Method" group: how the Hitachi is dumped/flashed
+control	Form1	groupBox6	flashChipGroupBox	"Flash Chip Properties" group: the drive's flash device
+control	Form1	groupBox7	xbox360ToolsGroupBox	"360 Tools" group: the unlock and erase buttons
+control	Form1	groupBox8	hitachiRevGroupBox	"Drive Revision" group: the Hitachi firmware revision
+control	Form1	groupBox9	mtkFlashingGroupBox	"Flashing Tasks" group on the MTK Flash 32 tab
+control	Form1	groupBox11	flashingOptionsGroupBox	"Flashing Options" group: what the Hitachi action button does
+control	Form1	groupBox12	sectorListGroupBox	"Sector List" group
+control	Form1	groupBox13	hitachiPortGroupBox	"Port Properties" group on the Hitachi tab
+control	Form1	groupBox14	unlock79GroupBox	"79 Unlock" group: unlocks a Hitachi 0079 with the audio CD
+control	Form1	groupBox15	hitachiDriveGroupBox	"Drive" group: the Windows drive letter list and its buttons
+control	Form1	groupBox16	keyDriveGroupBox	"Drive Properties" group on the DVDKey 32 tab (key database context menu)
+control	Form1	groupBox17	keyPortGroupBox	"Port Properties" group on the DVDKey 32 tab
+control	Form1	groupBox18	ck3iGroupBox	"CK3i" group (hidden until a CK3i kit is enabled): drive power and tray buttons
+control	Form1	label1	advTargetFirmwareTypeLabel	advanced Target page copy of the Target firmware type
+control	Form1	label2	advTargetFirmwareTypeCaptionLabel	caption "Firmware Type" on the advanced Target page
+control	Form1	label3	sourceVendorCaptionLabel	caption "Vendor" on the Source page
+control	Form1	label4	sourceModelCaptionLabel	caption "Model" on the Source page
+control	Form1	label5	sourceRevCaptionLabel	caption "Rev" on the Source page
+control	Form1	label6	sourceVendorLabel	shows the Source firmware's drive vendor (Samsung, Hitachi, Benq, Lite-On...)
+control	Form1	label7	sourceModelLabel	shows the Source firmware's drive model (TS-H943A, GDR3120L, DG-16D2S...)
+control	Form1	label8	sourceRevLabel	shows the Source firmware's revision (MS28, 0079, 83850C, 0225...)
+control	Form1	label9	targetRevLabel	shows the Target firmware's revision
+control	Form1	label10	targetModelLabel	shows the Target firmware's drive model
+control	Form1	label11	targetVendorLabel	shows the Target firmware's drive vendor
+control	Form1	label12	targetRevCaptionLabel	caption "Rev" on the Target page
+control	Form1	label13	targetModelCaptionLabel	caption "Model" on the Target page
+control	Form1	label14	targetVendorCaptionLabel	caption "Vendor" on the Target page
+control	Form1	label15	sourceFirmwareTypeCaptionLabel	caption "Firmware Type" on the Source page
+control	Form1	label16	sourceFirmwareTypeLabel	shows the Source firmware type text
+control	Form1	label17	targetFirmwareTypeLabel	shows the Target firmware type text
+control	Form1	label18	targetFirmwareTypeCaptionLabel	caption "Firmware Type" on the Target page
+control	Form1	label19	sourceKeyOffsetCaptionLabel	caption "DVD Key @" on the Source page
+control	Form1	label20	targetKeyOffsetCaptionLabel	caption "DVD Key @" on the Target page
+control	Form1	label21	advSourceKeyOffsetCaptionLabel	caption "DVD Key @" on the advanced Source page; set to "DVD Key *" when the key was added to the key database
+control	Form1	label22	advSourceFirmwareTypeLabel	advanced Source page copy of the Source firmware type
+control	Form1	label23	advSourceFirmwareTypeCaptionLabel	caption "Firmware Type" on the advanced Source page
+control	Form1	label24	advSourceRevLabel	advanced Source page copy of the Source firmware revision
+control	Form1	label25	advSourceModelLabel	advanced Source page copy of the Source drive model
+control	Form1	label26	advSourceVendorLabel	advanced Source page copy of the Source drive vendor
+control	Form1	label27	advSourceRevCaptionLabel	caption "Rev" on the advanced Source page
+control	Form1	label28	advSourceModelCaptionLabel	caption "Model" on the advanced Source page
+control	Form1	label29	advSourceVendorCaptionLabel	caption "Vendor" on the advanced Source page
+control	Form1	label30	advTargetRevLabel	advanced Target page copy of the Target firmware revision
+control	Form1	label31	advTargetModelLabel	advanced Target page copy of the Target drive model
+control	Form1	label32	advTargetVendorLabel	advanced Target page copy of the Target drive vendor
+control	Form1	label33	advTargetRevCaptionLabel	caption "Rev" on the advanced Target page
+control	Form1	label34	advTargetModelCaptionLabel	caption "Model" on the advanced Target page
+control	Form1	label35	advTargetVendorCaptionLabel	caption "Vendor" on the advanced Target page
+control	Form1	label36	advTargetKeyOffsetCaptionLabel	caption "DVD Key @" on the advanced Target page
+control	Form1	label37	sourceKeyOffsetLabel	shows the offset of the DVD key in the Source firmware (hex, or n/a)
+control	Form1	label38	advSourceKeyOffsetLabel	advanced Source page copy of the DVD key offset
+control	Form1	label39	advSourceSpoofOsigLabel	advanced Source page copy of the spoofed-as OSIG
+control	Form1	label40	sourceSpoofOsigLabel	shows the OSIG the Source firmware is spoofed as (bold, hidden if not spoofed)
+control	Form1	label41	sourceSpoofCaptionLabel	caption "Spoofed As:" on the Source page, shown only when the firmware is spoofed
+control	Form1	label42	advSourceSpoofCaptionLabel	caption "Spoofed As:" on the advanced Source page
+control	Form1	label43	sourceOsigCaptionLabel	caption "OSIG:" on the Source page
+control	Form1	label44	sourceOsigLabel	shows the Source firmware's OSIG (drive identification string) in brackets
+control	Form1	label45	advSourceOsigLabel	advanced Source page copy of the Source OSIG
+control	Form1	label46	advSourceOsigCaptionLabel	caption "OSIG:" on the advanced Source page
+control	Form1	label47	targetOsigCaptionLabel	caption "OSIG:" on the Target page
+control	Form1	label48	targetOsigLabel	shows the Target firmware's OSIG in brackets
+control	Form1	label49	targetSpoofCaptionLabel	caption "Spoofed As:" on the Target page, shown only when spoofed
+control	Form1	label50	targetSpoofOsigLabel	shows the OSIG the Target firmware is spoofed as (bold, hidden if not spoofed)
+control	Form1	label51	advTargetOsigCaptionLabel	caption "OSIG:" on the advanced Target page
+control	Form1	label52	advTargetSpoofCaptionLabel	caption "Spoofed As:" on the advanced Target page
+control	Form1	label53	advTargetOsigLabel	advanced Target page copy of the Target OSIG
+control	Form1	label54	advTargetSpoofOsigLabel	advanced Target page copy of the spoofed-as OSIG
+control	Form1	label55	targetKeyOffsetLabel	shows the offset of the DVD key in the Target firmware (hex, or n/a)
+control	Form1	label56	advTargetKeyOffsetLabel	advanced Target page copy of the Target DVD key offset
+control	Form1	label57	comPortCaptionLabel	caption "Com Port"
+control	Form1	label58	mtkDriveReservedLabel	shows the drive inquiry's reserved (vendor-specific) field
+control	Form1	label59	mtkDriveReservedCaptionLabel	caption "Reserved:" in the MTK Drive Properties
+control	Form1	label60	mtkDriveVendorCaptionLabel	caption "Vendor:" in the MTK Drive Properties
+control	Form1	label61	mtkDriveRevLabel	shows the drive's firmware revision
+control	Form1	label62	mtkDriveModelCaptionLabel	caption "Name:" in the MTK Drive Properties
+control	Form1	label63	comPortStatusCaptionLabel	caption "Status:" in Com Port Properties
+control	Form1	label64	comPortTypeCaptionLabel	caption "Type:" in Com Port Properties
+control	Form1	label65	comPortDeviceNameCaptionLabel	caption "Name:" in Com Port Properties
+control	Form1	label66	comPortNameCaptionLabel	caption "Port:" in Com Port Properties
+control	Form1	label67	mtkDriveRevCaptionLabel	caption "F/W Rev:" in the MTK Drive Properties
+control	Form1	label68	mtkDriveModelLabel	shows the drive's product name/model
+control	Form1	label69	driveKeyCaptionLabel	caption "Key:" in the Drive Key group
+control	Form1	label70	driveKeyStatusCaptionLabel	caption "Status:" in the Drive Key group
+control	Form1	label71	targetChecksumLabel	shows the Target firmware checksum
+control	Form1	label72	mtkDriveVendorLabel	shows the drive's vendor, or "No Drive Detected!" / "Drive in Vendor Mode!" (code tests these)
+control	Form1	label73	mtkIoPortCaptionLabel	caption "I/O Port" on the MTK Flash 32 tab
+control	Form1	label74	mtkPortDeviceCaptionLabel	caption "Device:" in the MTK Port Properties
+control	Form1	label75	mtkPortDeviceLabel	shows the port's controller description (or XECUTER X360USB and version)
+control	Form1	label76	mtkPortPositionLabel	shows the drive position on the port (Master, Slave)
+control	Form1	label77	flashNameCaptionLabel	caption "Name:" in Flash Chip Properties
+control	Form1	label78	flashSizeCaptionLabel	caption "Size:" in Flash Chip Properties
+control	Form1	label79	flashVendorIdCaptionLabel	caption "Vendor ID:" in Flash Chip Properties
+control	Form1	label80	flashTypeCaptionLabel	caption "Type:" in Flash Chip Properties
+control	Form1	label81	mtkPortChannelLabel	shows the port's channel (Primary, Secondary)
+control	Form1	label82	hitachiDriveVendorCaptionLabel	caption "Vendor:" in the Hitachi Port Properties
+control	Form1	label83	mtkPortTypeLabel	shows the port type (SATA, USB, IDE)
+control	Form1	label84	mtkPortAddressLabel	shows the selected port's I/O address
+control	Form1	label85	mtkPortAddressCaptionLabel	caption "I/O Address:" in the MTK Port Properties
+control	Form1	label86	mtkPortTypeCaptionLabel	caption "Type:" in the MTK Port Properties
+control	Form1	label87	driveKeyLabel	shows the DVD key read from the drive
+control	Form1	label88	driveKeyStatusLabel	shows whether the key read from the drive is Good or Bad
+control	Form1	label89	hitachiDriveModelCaptionLabel	caption "Name:" in the Hitachi Port Properties
+control	Form1	label90	hitachiDriveRevCaptionLabel	caption "F/W Rev:" in the Hitachi Port Properties
+control	Form1	label91	hitachiDriveReservedCaptionLabel	caption "Reserved:" in the Hitachi Port Properties
+control	Form1	label92	keyDriveReservedLabel	shows the drive inquiry's reserved (vendor-specific) field
+control	Form1	label93	keyDriveReservedCaptionLabel	caption "Reserved:" in the DVDKey 32 Drive Properties
+control	Form1	label94	keyDriveVendorCaptionLabel	caption "Vendor:" in the DVDKey 32 Drive Properties
+control	Form1	label95	mtkPortChannelCaptionLabel	caption "Channel:" in the MTK Port Properties
+control	Form1	label96	mtkPortPositionCaptionLabel	caption "Postion:" in the MTK Port Properties
+control	Form1	label97	hitachiDriveReservedLabel	shows the drive inquiry's reserved (vendor-specific) field
+control	Form1	label98	hitachiDriveRevLabel	shows the drive's firmware revision
+control	Form1	label99	hitachiDriveModelLabel	shows the drive's product name/model
+control	Form1	label100	hitachiDriveVendorLabel	shows the drive's vendor, or "No Drive Detected!" / "Drive in Vendor Mode!"
+control	Form1	label101	sourceChecksumLabel	shows the Source firmware checksum (0x%08X) for Hitachi firmware
+control	Form1	label102	comPortNameLabel	shows the selected COM port's name
+control	Form1	label103	comPortStatusLabel	shows the COM port check's status (Checking..., Not available, Ready)
+control	Form1	label104	comPortTypeLabel	shows the COM port's kit type (Standard, USB, Maximus Xtractor, Xecuter CK3...)
+control	Form1	label105	comPortDeviceNameLabel	shows the COM port device's description
+control	Form1	label106	keyDriveRevLabel	shows the drive's firmware revision
+control	Form1	label107	keyDriveModelCaptionLabel	caption "Name:" in the DVDKey 32 Drive Properties
+control	Form1	label108	keyDriveRevCaptionLabel	caption "F/W Rev:" in the DVDKey 32 Drive Properties
+control	Form1	label109	keyDriveModelLabel	shows the drive's product name/model (DG-16D5S, DVD-ROM DL10N...); code branches on it
+control	Form1	label110	keyDriveVendorLabel	shows the drive's vendor, or "No Drive Detected!" / "Drive in Vendor Mode!"
+control	Form1	label111	ioPortCaptionLabel	caption "I/O Port" on the DVDKey 32 tab
+control	Form1	label112	keyPortDeviceCaptionLabel	caption "Device:" in the DVDKey 32 Port Properties
+control	Form1	label113	keyPortDeviceLabel	shows the port's controller description (or XECUTER X360USB PRO/BAD ASS and version)
+control	Form1	label114	flashDeviceIdCaptionLabel	caption "Device ID:" in Flash Chip Properties
+control	Form1	label115	keyPortPositionLabel	shows the drive position on the port (Master, Slave)
+control	Form1	label116	keyPortChannelLabel	shows the port's channel (Primary, Secondary)
+control	Form1	label117	keyPortTypeLabel	shows the port type (SATA, USB, IDE)
+control	Form1	label118	flashVendorIdLabel	shows the flash chip's vendor ID (0xBF, 0x1F... code branches on it)
+control	Form1	label119	flashDeviceIdLabel	shows the flash chip's device ID
+control	Form1	label120	flashNameLabel	shows the flash chip's name ("Unknown type" stops flashing)
+control	Form1	label121	flashSizeLabel	shows the flash chip's size
+control	Form1	label122	flashTypeLabel	shows the flash type and status (Serial flash with status 0x73, Parallel flash...)
+control	Form1	label123	keyPortAddressLabel	shows the selected port's I/O address; the log quotes it as the port in use
+control	Form1	label124	keyPortAddressCaptionLabel	caption "I/O Address:" in the DVDKey 32 Port Properties
+control	Form1	label125	keyPortTypeCaptionLabel	caption "Type:" in the DVDKey 32 Port Properties
+control	Form1	label126	keyPortChannelCaptionLabel	caption "Channel:" in the DVDKey 32 Port Properties
+control	Form1	label127	keyPortPositionCaptionLabel	caption "Postion:" in the DVDKey 32 Port Properties
+control	Form1	label128	advSourceChecksumLabel	advanced Source page copy of the Source firmware checksum
+control	Form1	label129	advTargetChecksumLabel	advanced Target page copy of the Target firmware checksum
+control	Form1	label130	keyDvdKeyCaptionLabel	caption "DVD Key:" in the DVDKey 32 Drive Properties
+control	Form1	label131	keyDvdKeyStatusLabel	shows whether the drive's key is in the key database (Verified, Not Found)
+control	Form1	label132	mtkDvdKeyCaptionLabel	caption "DVD Key:" in the MTK Drive Properties
+control	Form1	label133	mtkDvdKeyStatusLabel	shows whether the drive's key is in the key database (Verified, Not Found)
+control	Form1	label135	kitStatusLabel	bold status line at the top right: the kit's state (xt2/CK3i/CK3-CP/X360USB: Enabled, Opening, Power Off...)
+control	Form1	linkLabel1	userGuideLinkLabel	"User Guide" link: downloads JungleFlasher.pdf
+control	Form1	linkLabel2	activateIsoLinkLabel	"activate.iso" link: downloads the disc that unlocks an iXtreme Samsung
+control	Form1	linkLabel3	unlock79CdLinkLabel	"Insert the 79 Unlock Audio CD." link: downloads 79_Unlock.rar
+control	Form1	linkLabel4	donateLinkLabel	"Donate" link on the Firmware tab (hidden)
+control	Form1	listBox5	sectorListBox	the list of flash sectors to be flashed
+control	Form1	menuItem_0	driveOpenTrayMenuItem	"Open": opens the tray of the selected drive letter
+control	Form1	menuItem_1	driveCloseTrayMenuItem	"Close": closes the tray of the selected drive letter
+control	Form1	menuItem_2	targetLoadFirmwareMenuItem	"Load f/w": loads a firmware file into the Target buffer
+control	Form1	menuItem_3	targetLoadIXtremeMenuItem	"Load iXtreme": loads iXtreme firmware into the Target buffer
+control	Form1	menuItem_4	targetClearMenuItem	"Clear Target": clears the Target buffer
+control	Form1	menuItem_5	sourceLoadFirmwareMenuItem	"Load f/w": loads a firmware file into the Source buffer
+control	Form1	menuItem_6	sourceClearMenuItem	"Clear Source": clears the Source buffer
+control	Form1	menuItem_7	sourceUpdateKeyDbMenuItem	"Update d/b": adds or updates the Source key in the key database
+control	Form1	menuItem_8	driveRemoveMenuItem	"Remove": removes the selected drive's device
+control	Form1	menuItem_9	driveDisableMenuItem	"Disable": disables the selected drive's device
+control	Form1	menuItem_10	enableAllCdromsMenuItem	"Enable All": enables all CD-ROM devices and refreshes the list
+control	Form1	menuItem_11	targetSaveDummyMenuItem	"Save Dummy": saves the Target as a dummy.bin
+control	Form1	menuItem_12	sourceOpenKeyDbMenuItem	"Open Key d/b": opens the key database view
+control	Form1	menuItem_13	sourceHistoryMenuItem	"History": shows the Source key's job history
+control	Form1	menuItem_14	dvdKey32NoDelayMenuItem	"No Delay" for DVDKey32 (disabled while selected)
+control	Form1	menuItem_15	dvdKey32Delay5MenuItem	"5 Secs" delay for DVDKey32
+control	Form1	menuItem_16	dvdKey32Delay10MenuItem	"10 Secs" delay for DVDKey32
+control	Form1	menuItem_17	dvdKey32Delay15MenuItem	"15 Secs" delay for DVDKey32
+control	Form1	menuItem_18	dvdKey32Delay20MenuItem	"20 Secs" delay for DVDKey32
+control	Form1	menuItem_19	sourceVerifyKeyMenuItem	"Verify Key": verifies the Source key against the drive
+control	Form1	menuItem_20	targetVerifyKeyMenuItem	"Verify Key": verifies the Target key against the drive
+control	Form1	menuItem_21	loadLastFileMenuItem	"Load Last File": loads the key record's last file into the Source buffer
+control	Form1	menuItem_22	openJobFolderMenuItem	"Open Job Folder": opens a file from the key record's working folder into the Source buffer
+control	Form1	menuItem_23	jobHistoryMenuItem	"Job History": shows the key record's job history
+control	Form1	menuItem_24	openKeyDbRecordMenuItem	"Open KeyDB": opens the key database view at the drive key record
+control	Form1	menuItem_25	kitOpenTrayMenuItem	"Open Tray" through the kit
+control	Form1	menuItem_26	kitCloseTrayMenuItem	"Close Tray" through the kit
+control	Form1	menuItem_27	kitHalfTrayMenuItem	"Half Tray" through the kit
+control	Form1	menuItem_28	kitPowerOnMenuItem	"Power On" through the kit
+control	Form1	menuItem_29	kitSeparatorMenuItem	separator between the kit's tray and power items
+control	Form1	menuItem_30	kitPowerOffMenuItem	"Power Off" through the kit
+control	Form1	menuItem_31	kitPowerCycleMenuItem	"Power Cycle" through the kit
+control	Form1	menuItem_32	targetWriteKeyMenuItem	"Write Key" (hidden unless enabled): writes the Target key to the drive
+control	Form1	menuItem_33	sourceAutoLtPlusMenuItem	"Auto LT-Plus": auto-loads LT-Plus for the Source and spoofs it into the Target
+control	Form1	menuItem_34	halfTrayDelayMenuItem	shows the current half-tray delay ("<n>mS", registry HalfTrayDelay)
+control	Form1	menuItem_35	halfTrayDelayUpMenuItem	"+ 50mS": adds 50 ms to the half-tray delay
+control	Form1	menuItem_36	halfTrayDelayDownMenuItem	"- 50mS": takes 50 ms off the half-tray delay
+control	Form1	menuItem_37	targetKeyCrMenuItem	"Key C/R" (hidden): opens the KeyCR dialog on the Target firmware
+control	Form1	menuItem_38	burnMaxMenuItem	"BurnMax" submenu (hidden): BurnMax patches for PC burners
+control	Form1	menuItem_39	burnMaxIhasAMenuItem	BurnMax "iHAS A"
+control	Form1	menuItem_40	burnMaxIhasBMenuItem	BurnMax "iHAS B"
+control	Form1	menuItem_41	burnMaxIhasCdMenuItem	BurnMax "iHAS C/D"
+control	Form1	menuItem_42	burnMaxIhasWMenuItem	BurnMax "iHAS W"
+control	Form1	menuItem_43	burnMaxScanMenuItem	BurnMax "Scan": dumps the drive's old/new BurnMax data to c:\BurnMax_*.bin
+control	Form1	menuItem_44	burnMaxDvr220lMenuItem	BurnMax "DVR-220L"
+control	Form1	menuItem_45	burnMaxSe208abMenuItem	BurnMax "TSST SE-208AB"
+control	Form1	menuItem_46	burnMaxDvr218lMenuItem	BurnMax "DVR-218L"
+control	Form1	menuItem_47	burnMaxDrw24b1ltMenuItem	BurnMax "DRW-24B1LT"
+control	Form1	menuItem_48	burnMaxSeparator1MenuItem	BurnMax submenu separator after eTAU108
+control	Form1	menuItem_49	burnMaxEtau108MenuItem	BurnMax "eTAU108"
+control	Form1	menuItem_50	burnMaxSeparator2MenuItem	BurnMax submenu separator after DVR-218L
+control	Form1	menuItem_51	burnMaxSeparator3MenuItem	BurnMax submenu separator after TSST SE-208AB
+control	Form1	menuItem_52	burnMaxSeparator4MenuItem	BurnMax submenu separator before Scan
+control	Form1	pictureBox1	donatePictureBox	donate image on the Firmware tab (hidden): "Help Support JungleFlasher Development!"
+control	Form1	pictureBox2	mtkVerifiedPictureBox	icon in the MTK Drive Properties shown when the key is verified; tooltip gives the key database record
+control	Form1	pictureBox3	sponsorPictureBox	sponsor banner image (modtraders.co.uk), shown when the banner page fails to load; click opens the site
+control	Form1	pictureBox4	ircDonatePictureBox	donate image on the IRC Channel tab (hidden)
+control	Form1	pictureBox5	keyVerifiedPictureBox	icon in the DVDKey 32 Drive Properties shown when the key is verified; tooltip gives the key database record
+control	Form1	pictureBox6	mtkNotFoundPictureBox	icon in the MTK Drive Properties shown when the key or barcode is not found
+control	Form1	pictureBox7	keyNotFoundPictureBox	icon in the DVDKey 32 Drive Properties shown when the key or barcode is not found
+control	Form1	pictureBox8	keyX360UsbFoundPictureBox	icon in the DVDKey 32 Port Properties shown when an X360USB PRO/BAD ASS is attached
+control	Form1	pictureBox9	mtkX360UsbFoundPictureBox	icon in the MTK Port Properties shown when an X360USB PRO/BAD ASS is attached
+control	Form1	pictureBox10	keyX360UsbMissingPictureBox	icon in the DVDKey 32 Port Properties shown when no X360USB is attached
+control	Form1	pictureBox11	mtkX360UsbMissingPictureBox	icon in the MTK Port Properties shown when no X360USB is attached
+control	Form1	radioButton1	hitachiRev32RadioButton	"40 / 32": Hitachi revision 0040/0032
+control	Form1	radioButton2	hitachiRev36RadioButton	"36": Hitachi revision 0036
+control	Form1	radioButton3	hitachiRev47RadioButton	"47 / 46": Hitachi revision 0047/0046
+control	Form1	radioButton4	hitachiRev59RadioButton	"59 / 58": Hitachi revision 0059/0058
+control	Form1	radioButton5	hitachiRev79RadioButton	"79 / 78": Hitachi revision 0079/0078 (limits the transfer methods)
+control	Form1	radioButton6	manualSpoofRadioButton	"Manual Spoof": dump, spoof manually, flash the differing sectors
+control	Form1	radioButton7	autoSpoofRadioButton	"Auto Spoof": dump, spoof from Source, flash the differing sectors
+control	Form1	radioButton8	flashLtPlusRadioButton	"Flash LT-Plus": dump, load the latest iXtreme, flash the sector list
+control	Form1	radioButton9	restoreFirmwareRadioButton	"Restore Firmware": dump, load stock, flash the sector list, fix the checksum
+control	Form1	radioButton10	setChecksumRadioButton	"Set Checksum": flash the checksum if incorrect or the master
+control	Form1	radioButton11	dumpDriveRadioButton	"Dump Drive": dump and save the flash image
+control	Form1	radioButton12	ramPokeTransferRadioButton	"Ram Poke": talk via vendor poke commands
+control	Form1	radioButton13	modeSelectTransferRadioButton	"Mode Select": talk via MODE SELECT commands (supports USB)
+control	Form1	radioButton14	ramUploadTransferRadioButton	"Ram Upload": talk via vendor RAM upload commands
+control	Form1	radioButton15	classicTransferRadioButton	"Classic": dump via the classic RAM peek vendor command
+control	Form1	radioButton16	freeFlashRadioButton	"Free Flash" (disabled unless unlocked): flash anything, checks can be ignored
+control	Form1	radioButton17	useWinApiRadioButton	"Use Win API": talk to the Hitachi through its Windows drive letter
+control	Form1	radioButton18	usePortIoRadioButton	"Use Port IO": talk to the Hitachi through port I/O
+control	Form1	radioButton19	slimCommandsRadioButton	"Slim": use the newer slim MTK vendor commands
+control	Form1	radioButton20	phatCommandsRadioButton	"Phat": use the legacy MTK vendor commands
+control	Form1	radioButton21	slim2CommandsRadioButton	"Slim2" (hidden until enabled): the second set of slim MTK vendor commands
+control	Form1	tabControl1	sourceTabControl	Firmware tab: the simple view's Source tab control (hidden when Advanced View is ticked)
+control	Form1	tabControl2	targetTabControl	Firmware tab: the simple view's Target tab control (hidden when Advanced View is ticked)
+control	Form1	tabControl3	advSourceTabControl	Firmware tab: the advanced view's Source tab control (Source, Inquiry, Identify, Drive Serial pages)
+control	Form1	tabControl4	advTargetTabControl	Firmware tab: the advanced view's Target tab control (Target, Inquiry, Identify, Drive Serial pages)
+control	Form1	tabControl5	mainTabControl	the main tab control: Firmware, DVDKey 32, MTK Flash 32, Hitachi, IRC Channel tabs
+control	Form1	tabPage1	advTargetTabPage	"Target" page of the advanced view (copy of the simple Target page)
+control	Form1	tabPage2	targetInquiryTabPage	"Inquiry" page of the advanced Target view
+control	Form1	tabPage3	advSourceTabPage	"Source" page of the advanced view (copy of the simple Source page)
+control	Form1	tabPage4	targetIdentifyTabPage	"Identify" page of the advanced Target view
+control	Form1	tabPage5	ircTabPage	"IRC Channel" tab page
+control	Form1	tabPage7	sourceInquiryTabPage	"Inquiry" page of the advanced Source view
+control	Form1	tabPage9	sourceTabPage	"Source" page of the simple view: the Source buffer's file, drive, key, OSIG; drop target, Source context menu
+control	Form1	tabPage10	targetTabPage	"Target" page of the simple view: the Target buffer's file, drive, key, OSIG; drop target, Target context menu
+control	Form1	tabPage11	sourceIdentifyTabPage	"Identify" page of the advanced Source view
+control	Form1	tabPage12	sourceSerialTabPage	"Drive Serial" page of the advanced Source view
+control	Form1	tabPage13	targetSerialTabPage	"Drive Serial" page of the advanced Target view
+control	Form1	textBox1	advTargetKeyTextBox	advanced Target page copy of the Target DVD key
+control	Form1	textBox2	targetInquiryTextBox	read-only multiline: the Target firmware's INQUIRY data
+control	Form1	textBox3	advSourceKeyTextBox	advanced Source page copy of the Source DVD key
+control	Form1	textBox4	targetIdentifyTextBox	read-only multiline: the Target firmware's IDENTIFY data
+control	Form1	textBox5	targetCommandTextBox	hidden "EasyToFindTarget" box: a second instance sets its text to a file to load as Target
+control	Form1	textBox6	logTextBox	the log: read-only multiline text box every operation appends to; double-click opens it in Notepad
+control	Form1	textBox7	sourceInquiryTextBox	read-only multiline: the Source firmware's INQUIRY data
+control	Form1	textBox8	advSourceHiddenTextBox	hidden, unused text box on the advanced Source page (below the visible area); unclear
+control	Form1	textBox9	sourceKeyTextBox	read-only: the Source firmware's DVD key in hex
+control	Form1	textBox10	sourceIdentifyTextBox	read-only multiline: the Source firmware's IDENTIFY data
+control	Form1	textBox11	targetKeyTextBox	read-only: the Target firmware's DVD key in hex; TextChanged warns about known bad keys
+control	Form1	textBox12	sourceSerialTextBox	read-only multiline: the Source drive serial; double-click opens the serial editor (for Dummy.bin)
+control	Form1	textBox13	targetSerialTextBox	read-only multiline: the Target drive serial
+control	Form1	textBox14	sourceHiddenTextBox	hidden, unused text box on the Source page (below the visible area); unclear
+control	Form1	textBox15	sourcePathTextBox	read-only: full path of the file loaded into the Source buffer
+control	Form1	textBox16	advSourcePathTextBox	advanced Source page copy of the Source file path
+control	Form1	textBox17	targetPathTextBox	read-only: full path of the file loaded into (or saved from) the Target buffer
+control	Form1	textBox18	advTargetPathTextBox	advanced Target page copy of the Target file path
+control	Form1	textBox19	sourceCommandTextBox	hidden "EasyToFindSource" box: a second instance sets its text (WM_SETTEXT) to a file to load as Source, or DoDVDKey/DoBadFlash
+control	Form1	textBox20	keyDbUpdateCommandTextBox	hidden "EasyToFindUpdate" box: a second instance sets its text to a file whose key updates the key database
+control	Form1	toolTip_0	mainToolTip	the form's tooltip component; also shows the key database result on the key status icons
+method	Form1	button10_Click	keyRefreshDriveButton_Click	handler, renamed with button10
+method	Form1	button11_Click	sendModeBButton_Click	handler, renamed with button11
+method	Form1	button12_Click	unlock79Button_Click	handler, renamed with button12
+method	Form1	button13_Click	mtkWriteFlashButton_Click	handler, renamed with button13
+method	Form1	button14_Click	mtkEraseFlashButton_Click	handler, renamed with button14
+method	Form1	button15_Click	mtkReadFlashButton_Click	handler, renamed with button15
+method	Form1	button16_Click	mtkOutroButton_Click	handler, renamed with button16
+method	Form1	button17_Click	mtkIntroButton_Click	handler, renamed with button17
+method	Form1	button18_Click	benqUnlockButton_Click	handler, renamed with button18
+method	Form1	button19_Click	hitachiOpenTrayButton_Click	handler, renamed with button19
+method	Form1	button1_Click	lo83InfoButton_Click	handler, renamed with button1
+method	Form1	button20_Click	hitachiCloseTrayButton_Click	handler, renamed with button20
+method	Form1	button21_Click	samsungUnlockButton_Click	handler, renamed with button21
+method	Form1	button22_Click	queryDriveButton_Click	handler, renamed with button22
+method	Form1	button23_Click	usModeBButton_Click	handler, renamed with button23
+method	Form1	button24_Click	unlock79PlayButton_Click	handler, renamed with button24
+method	Form1	button25_Click	hitachiRefreshDriveButton_Click	handler, renamed with button25
+method	Form1	button26_Click	hitachiFlashButton_Click	handler, renamed with button26
+method	Form1	button27_Click	scanHardwareButton_Click	handler, renamed with button27
+method	Form1	button28_Click	dummyFromIXtremeButton_Click	handler, renamed with button28
+method	Form1	button29_Click	manualSpoofingButton_Click	handler, renamed with button29
+method	Form1	button2_Click	dummyGenButton_Click	handler, renamed with button2
+method	Form1	button30_Click	ircConnectButton_Click	handler, renamed with button30
+method	Form1	button31_Click	ircDisconnectButton_Click	handler, renamed with button31
+method	Form1	button32_Click	dummyFromKeyDbButton_Click	handler, renamed with button32
+method	Form1	button38_Click	phatKeyButton_Click	handler, renamed with button38
+method	Form1	button39_Click	slimKeyButton_Click	handler, renamed with button39
+method	Form1	button3_Click	refreshDriveLettersButton_Click	handler, renamed with button3
+method	Form1	button40_Click	slimUnlockButton_Click	handler, renamed with button40
+method	Form1	button41_Click	openKeyDbButton_Click	handler, renamed with button41
+method	Form1	button42_Click	spiLockButton_Click	handler, renamed with button42
+method	Form1	button43_Click	ck3iPowerOnButton_Click	handler, renamed with button43
+method	Form1	button44_Click	ck3iPowerOffButton_Click	handler, renamed with button44
+method	Form1	button45_Click	ck3iPowerCycleButton_Click	handler, renamed with button45
+method	Form1	button46_Click	ck3iOpenTrayButton_Click	handler, renamed with button46
+method	Form1	button47_Click	ck3iCloseTrayButton_Click	handler, renamed with button47
+method	Form1	button48_Click	ck3iHalfTrayButton_Click	handler, renamed with button48
+method	Form1	button4_Click	importKeyFileButton_Click	handler, renamed with button4
+method	Form1	button5_Click	dvdKey32Button_Click	handler, renamed with button5
+method	Form1	button6_Click	spoofSourceToTargetButton_Click	handler, renamed with button6
+method	Form1	button7_Click	liteOnEraseButton_Click	handler, renamed with button7
+method	Form1	button8_Click	refreshComPortsButton_Click	handler, renamed with button8
+method	Form1	button9_Click	mtkRefreshDriveButton_Click	handler, renamed with button9
+method	Form1	checkBox10_CheckedChanged	mtkViaPortsOnlyCheckBox_CheckedChanged	handler, renamed with checkBox10
+method	Form1	checkBox11_CheckedChanged	mtkNonIdePortsCheckBox_CheckedChanged	handler, renamed with checkBox11
+method	Form1	checkBox15_CheckedChanged	keyUsbOnlyCheckBox_CheckedChanged	handler, renamed with checkBox15
+method	Form1	checkBox16_CheckedChanged	mtkUsbOnlyCheckBox_CheckedChanged	handler, renamed with checkBox16
+method	Form1	checkBox1_CheckedChanged	unlock79AutomaticCheckBox_CheckedChanged	handler, renamed with checkBox1
+method	Form1	checkBox2_CheckedChanged	keyNonIdePortsCheckBox_CheckedChanged	handler, renamed with checkBox2
+method	Form1	checkBox3_CheckedChanged	advancedViewCheckBox_CheckedChanged	handler, renamed with checkBox3
+method	Form1	checkBox4_CheckedChanged	keyViaPortsOnlyCheckBox_CheckedChanged	handler, renamed with checkBox4
+method	Form1	checkBox9_CheckedChanged	kitFunctionsCheckBox_CheckedChanged	handler, renamed with checkBox9
+method	Form1	checkBox9_EnabledChanged	kitFunctionsCheckBox_EnabledChanged	handler, renamed with checkBox9
+method	Form1	comboBox10_SelectedIndexChanged	comPortComboBox_SelectedIndexChanged	handler, renamed with comboBox10
+method	Form1	comboBox13_SelectedIndexChanged	hitachiIoPortComboBox_SelectedIndexChanged	handler, renamed with comboBox13
+method	Form1	comboBox1_SelectedIndexChanged	ioPortComboBox_SelectedIndexChanged	handler, renamed with comboBox1
+method	Form1	comboBox7_SelectedIndexChanged	mtkIoPortComboBox_SelectedIndexChanged	handler, renamed with comboBox7
+method	Form1	linkLabel1_LinkClicked	userGuideLinkLabel_LinkClicked	handler, renamed with linkLabel1
+method	Form1	linkLabel2_LinkClicked	activateIsoLinkLabel_LinkClicked	handler, renamed with linkLabel2
+method	Form1	linkLabel3_LinkClicked	unlock79CdLinkLabel_LinkClicked	handler, renamed with linkLabel3
+method	Form1	linkLabel4_LinkClicked	donateLinkLabel_LinkClicked	handler, renamed with linkLabel4
+method	Form1	menuItem_0_Click	driveOpenTrayMenuItem_Click	handler, renamed with menuItem_0
+method	Form1	menuItem_10_Click	enableAllCdromsMenuItem_Click	handler, renamed with menuItem_10
+method	Form1	menuItem_11_Click	targetSaveDummyMenuItem_Click	handler, renamed with menuItem_11
+method	Form1	menuItem_12_Click	sourceOpenKeyDbMenuItem_Click	handler, renamed with menuItem_12
+method	Form1	menuItem_13_Click	sourceHistoryMenuItem_Click	handler, renamed with menuItem_13
+method	Form1	menuItem_14_Click	dvdKey32NoDelayMenuItem_Click	handler, renamed with menuItem_14
+method	Form1	menuItem_15_Click	dvdKey32Delay5MenuItem_Click	handler, renamed with menuItem_15
+method	Form1	menuItem_16_Click	dvdKey32Delay10MenuItem_Click	handler, renamed with menuItem_16
+method	Form1	menuItem_17_Click	dvdKey32Delay15MenuItem_Click	handler, renamed with menuItem_17
+method	Form1	menuItem_18_Click	dvdKey32Delay20MenuItem_Click	handler, renamed with menuItem_18
+method	Form1	menuItem_19_Click	sourceVerifyKeyMenuItem_Click	handler, renamed with menuItem_19
+method	Form1	menuItem_1_Click	driveCloseTrayMenuItem_Click	handler, renamed with menuItem_1
+method	Form1	menuItem_20_Click	targetVerifyKeyMenuItem_Click	handler, renamed with menuItem_20
+method	Form1	menuItem_21_Click	loadLastFileMenuItem_Click	handler, renamed with menuItem_21
+method	Form1	menuItem_22_Click	openJobFolderMenuItem_Click	handler, renamed with menuItem_22
+method	Form1	menuItem_23_Click	jobHistoryMenuItem_Click	handler, renamed with menuItem_23
+method	Form1	menuItem_24_Click	openKeyDbRecordMenuItem_Click	handler, renamed with menuItem_24
+method	Form1	menuItem_25_Click	kitOpenTrayMenuItem_Click	handler, renamed with menuItem_25
+method	Form1	menuItem_26_Click	kitCloseTrayMenuItem_Click	handler, renamed with menuItem_26
+method	Form1	menuItem_27_Click	kitHalfTrayMenuItem_Click	handler, renamed with menuItem_27
+method	Form1	menuItem_28_Click	kitPowerOnMenuItem_Click	handler, renamed with menuItem_28
+method	Form1	menuItem_2_Click	targetLoadFirmwareMenuItem_Click	handler, renamed with menuItem_2
+method	Form1	menuItem_30_Click	kitPowerOffMenuItem_Click	handler, renamed with menuItem_30
+method	Form1	menuItem_31_Click	kitPowerCycleMenuItem_Click	handler, renamed with menuItem_31
+method	Form1	menuItem_32_Click	targetWriteKeyMenuItem_Click	handler, renamed with menuItem_32
+method	Form1	menuItem_33_Click	sourceAutoLtPlusMenuItem_Click	handler, renamed with menuItem_33
+method	Form1	menuItem_35_Click	halfTrayDelayUpMenuItem_Click	handler, renamed with menuItem_35
+method	Form1	menuItem_36_Click	halfTrayDelayDownMenuItem_Click	handler, renamed with menuItem_36
+method	Form1	menuItem_37_Click	targetKeyCrMenuItem_Click	handler, renamed with menuItem_37
+method	Form1	menuItem_39_Click	burnMaxIhasAMenuItem_Click	handler, renamed with menuItem_39
+method	Form1	menuItem_3_Click	targetLoadIXtremeMenuItem_Click	handler, renamed with menuItem_3
+method	Form1	menuItem_40_Click	burnMaxIhasBMenuItem_Click	handler, renamed with menuItem_40
+method	Form1	menuItem_41_Click	burnMaxIhasCdMenuItem_Click	handler, renamed with menuItem_41
+method	Form1	menuItem_42_Click	burnMaxIhasWMenuItem_Click	handler, renamed with menuItem_42
+method	Form1	menuItem_43_Click	burnMaxScanMenuItem_Click	handler, renamed with menuItem_43
+method	Form1	menuItem_44_Click	burnMaxDvr220lMenuItem_Click	handler, renamed with menuItem_44
+method	Form1	menuItem_45_Click	burnMaxSe208abMenuItem_Click	handler, renamed with menuItem_45
+method	Form1	menuItem_46_Click	burnMaxDvr218lMenuItem_Click	handler, renamed with menuItem_46
+method	Form1	menuItem_47_Click	burnMaxDrw24b1ltMenuItem_Click	handler, renamed with menuItem_47
+method	Form1	menuItem_49_Click	burnMaxEtau108MenuItem_Click	handler, renamed with menuItem_49
+method	Form1	menuItem_4_Click	targetClearMenuItem_Click	handler, renamed with menuItem_4
+method	Form1	menuItem_5_Click	sourceLoadFirmwareMenuItem_Click	handler, renamed with menuItem_5
+method	Form1	menuItem_6_Click	sourceClearMenuItem_Click	handler, renamed with menuItem_6
+method	Form1	menuItem_7_Click	sourceUpdateKeyDbMenuItem_Click	handler, renamed with menuItem_7
+method	Form1	menuItem_8_Click	driveRemoveMenuItem_Click	handler, renamed with menuItem_8
+method	Form1	menuItem_9_Click	driveDisableMenuItem_Click	handler, renamed with menuItem_9
+method	Form1	method_0	ResolveEmbeddedAssembly	AppDomain AssemblyResolve handler (hooked in the constructor): loads the AxInterop/Interop.SHDocVw assemblies from the exe's manifest resources
+method	Form1	method_1	ConfirmExit	unused (EventHandler signature, not hooked): asks "Do you want to exit?", then saves settings and log and calls Application::Exit
+method	Form1	method_2	InstallPortioDriver	writes portio32.sys/portio64.sys (per CPU architecture) to a temp file if not beside the exe, installs and starts the PORTIO64 driver, logs the result
+method	Form1	method_3	ShowWelcomeDialog	unused: shows the Welcome dialog
+method	Form1	method_4	SaveSettingsAndSessionLog	saves window position and options to HKCU\JungleFlasher, shuts down COM/X360USB devices, appends the session log to jf.log (working folder or a chosen file)
+method	Form1	method_5	FormatHexDump	formats a byte buffer as a hex dump (address, hex bytes, ASCII column) into string_0; args: data, length, base address
+method	Form1	method_6	FormatHexString	formats bytes as a contiguous uppercase hex string into string_0 (third argument unused)
+method	Form1	method_7	FormatAsciiText32	formats 32 bytes as printable ASCII (others as spaces) into string_0; used for the firmware version name
+method	Form1	method_8	FormatAsciiText28	formats 28 bytes (an osig) as printable ASCII (others as spaces) into string_0; unused
+method	Form1	method_9	FormatAsciiText	formats N bytes as printable ASCII (others as spaces) into string_0
+method	Form1	method_10	ParseHexValue	parses a hex string into an N-byte little-endian buffer (last digit = low nibble of byte 0); returns 1 on a non-hex character
+method	Form1	method_11	LoadSponsorBanner	thread started by Form1_Load when not a sponsor: shows axWebBrowser1 in place of pictureBox3 and navigates to the jungleflasher.net loader page (DPI-dependent)
+method	Form1	method_12	RegisterBinFileVerbs	Ctrl+F1: registers Explorer verbs for .bin files (JF Source, JF Target, JF Update DB, Open) in HKCR
+method	Form1	method_13	UnregisterBinFileVerbs	Ctrl+F2: deletes the .bin Explorer verbs that RegisterBinFileVerbs added
+method	Form1	method_14	DisableMtkFlashButtons	disables the MTK Flash 32 tab's buttons (Read, Write, Erase, Lite-On Erase, Intro/Outro, unlocks, Lock Spi); signals the X360USB (command 2) on a USB channel
+method	Form1	method_15	EnableMtkFlashButtons	re-enables the MTK Flash 32 tab's buttons (Lock Spi only if it has a caption)
+method	Form1	method_16	EnableHitachiOptions	enables the Hitachi tab's Flashing Options, Port Properties and 79 Unlock group boxes
+method	Form1	method_17	DisableHitachiOptions	disables the Hitachi tab's Flashing Options, Port Properties and 79 Unlock group boxes
+method	Form1	method_18	DisableDvdKeyButtons	disables the DVDKey 32 tab's buttons (LO83info, DummyGen, .key file, DVDKey32, dummies, PhatKey, SlimKey); signals the X360USB on a USB channel
+method	Form1	method_19	EnableDvdKeyButtons	re-enables the DVDKey 32 tab's buttons
+method	Form1	method_20	LoadChatPage	thread started by Form1_Load: navigates axWebBrowser2 to the jungleflasher.net chat page (jf196u.html with an X360USB PRO, else jf196.html)
+method	Form1	method_21	NextKeyDatabaseIndex	increments and returns HKCU\JF_KeyDB\Index (1 when absent): the next key database entry number
+method	Form1	method_22	GetOrAddKeyDatabaseIndex	returns a DVD key's entry number from JF_KeyDB\KeyList (adding a new one if missing) and records the Source drive's serial/barcode in SerList
+method	Form1	method_23	SaveKeyDatabaseEntry	writes the Source firmware's key, location, vendor, model, osig, spoof, job and folder to JF_KeyDB\<n>, or updates its dates if present
+method	Form1	method_24	ShowKeyDatabaseInNotepad	Ctrl+F12: formats every JF_KeyDB entry as a text report and shows it in a new Notepad window
+method	Form1	method_25	ExportKeyDatabaseCsv	unused: writes every JF_KeyDB entry (with its serial from SerList) to a chosen CSV file
+method	Form1	method_26	ImportKeyDatabaseCsv	unused: reads a key database CSV into HKCU\JF_KeyDB_Import (entries, KeyList, SerList)
+method	Form1	method_27	AddSourceKeyToDatabase	adds or updates the Source firmware's DVD key (textBox9) in the key database unless NoKeepDB is set; Ctrl+F10 and after loading a Source
+method	Form1	method_28	ShowJobHistory	opens the Job_history dialog for the Source key's database entry; called by the History menu item
+method	Form1	method_29	AllocateSlotBuffers	allocates and zeroes the four firmware slot structures and their 256 KB image buffers ("SetupFI")
+method	Form1	method_30	IdentifyHitachiFirmware	sums the Hitachi image's 0xB000-0x1B000 words and maps the checksum to a GDR3120L firmware version index (0 if unknown)
+method	Form1	method_31	ParseFirmwareImage	parses a slot's firmware image: drive type/model, inquiry, identify, osig, spoof, DVD key, serial, firmware version; returns 0 fail, 1 ok, 2 decrypted Hitachi (reparse), 3 Kreon
+method	Form1	method_32	PermuteWordBits	reorders the 32 bits of a word by a permutation table (helper of the Hitachi firmware cipher)
+method	Form1	method_33	PermuteByteBits	reorders a byte's 8 bits by a bit-index table
+method	Form1	method_34	DecodeLtuKey	decodes the DVD key stored at 0x1EFF0 in LTU (DG-16D5S) firmware: bit permutation then XOR
+method	Form1	method_35	EncodeLtuKey	encodes a DVD key for LTU firmware (XOR then bit permutation), the inverse of DecodeLtuKey
+method	Form1	method_36	LoadFirmwareFile	loads a firmware file into a slot (0 Source, 1 Target, 5 Source without follow-up), logs its MD5, parses it and shows it
+method	Form1	method_37	LoadFirmwareBuffer	loads a firmware image from a memory buffer into a slot (optional file name), parses it and shows it
+method	Form1	method_38	ShowSourceFirmwareInfo	shows the Source slot's key, offset, osig, spoof, checksum, path, make/model/revision, version, inquiry, identify and serial; enables Source actions
+method	Form1	method_39	ShowSourceKreonInfo	shows a Kreon Source firmware's osig, path, model, revision, inquiry and identify
+method	Form1	method_40	ClearSourceFirmwareInfo	clears the Source firmware fields and disables Source actions (spoof, Save Drive Key, Source menu items)
+method	Form1	method_41	ShowTargetFirmwareInfo	shows the Target slot's key, offset, osig, spoof, checksum, path, make/model/revision, version, inquiry, identify and serial; enables Target actions
+method	Form1	method_42	ShowKreonTargetInfo	fills the Target tab (vendor Samsung, model/rev from the OSIG, firmware type, inquiry, identify) for Kreon firmware (parse result 3)
+method	Form1	method_43	ClearTargetFields	clears the Target tab's key, OSIG, path, model, inquiry, identify and serial fields and disables the Target buttons and menu items
+method	Form1	method_44	ReadFirmwareImageFile	reads a 256 KB firmware file into slotData[slot].image; message boxes if missing or the wrong size
+method	Form1	method_45	ReportGenuineFirmware	looks up a firmware file's MD5 and logs which genuine iXtreme/LT/Kreon firmware it is; warns about 0800 firmware; returns 1 for Kreon
+method	Form1	method_46	SpoofTargetFromSource	copies the Source slot's DVD key, key sector, serial, inquiry/identify and spoof OSIG into the Target slot (Spoof Source to Target)
+method	Form1	method_47	ApplyTargetInfoToImage	writes the Target slot's inquiry, identify, DVD key, serial and spoof block into the Target firmware image, per drive type
+method	Form1	method_48	CheckSourceSerialInfo	warns when a loaded Lite-On dummy.bin is missing drive-specific serial info and offers to repair it from the drive barcodes
+method	Form1	method_49	AutoLoadLtPlusTarget	picks the LT-Plus firmware from the firmware folder that matches the Source drive, checks its MD5 and loads it as Target
+method	Form1	method_50	OpenSourceFirmwareFile	clears the Source fields, asks for a firmware file (default Orig.bin) and loads it into the given slot
+method	Form1	method_51	CreateDummyBin	DummyGen: runs the DumpFile dialog, saves its image as dummy.bin and loads that as Source
+method	Form1	method_52	RepairSourceSerial	opens the FixSerial dialog on the Source Lite-On serial block and reloads the fixed dummy.bin as Source
+method	Form1	method_53	ListSamsungKeySectorKeys	logs the DVD keys stored in the Samsung firmware's key sector 0x4000 and how many there are
+method	Form1	method_54	RepairSamsungKeySector	Sammy-Un-Lock repair: finds the last good key in sector 0x4000, offers to revert to it, saves SAM-OFW-Fixed.bin and loads it
+method	Form1	method_55	OpenTargetFirmwareFile	asks for a firmware file (default ix16.bin) and loads it into the Target slot
+method	Form1	method_56	OpenLtPlusFirmwareFile	asks for an LT-Plus file from the firmware folder and loads it into the Target slot (Target menu Load iXtreme, Ctrl+F4)
+method	Form1	method_57	ReadKeyFromModePage25	MODE SENSE(10) page 0x25 on the selected port; copies the 16 key bytes it returns, fails if blank
+method	Form1	method_58	SaveTargetFirmware	saves the Target firmware image (Hit/Benq/Sam/Lite_CFW.bin), and for Hitachi optionally an encrypted copy
+method	Form1	method_59	SaveDummyFromLiteonTarget	builds a dummy.bin from the Target Lite-On slot's key and serial with stock inquiry/identify and saves it (Target menu Save Dummy)
+method	Form1	method_60	RunDvdKey32	DVDKey32 (button and DoDVDKey): runs the DVDKey32 extraction, then the additional USB functions if enabled
+method	Form1	method_61	ExtractDvdKey32Files	DVDKey32 extraction: reads the drive key, inquiry, Lite-On inquiry, identify and serial, saves them, then optionally Lite-On Erase
+method	Form1	method_62	ReadDriveKeyViaComPort	DVDKey32 key read: sends the key request over the I/O port and reads the drive key from the COM port, then verifies it
+method	Form1	method_63	ReadAndSaveInquiry	reads the drive's 96-byte INQUIRY into the drive slot and saves it as Inquiry.bin
+method	Form1	method_64	ReadAndSaveSlimInquiry	reads the drive's 116-byte INQUIRY (with serial) into the drive slot and saves Inquiry.bin
+method	Form1	method_65	ReadLiteonSecretInquiry	sends Lite-On's secret INQUIRY (PLDS in the CDB), aborts if not Lite-On, stores it in the drive slot
+method	Form1	method_66	ReadAndSaveIdentify	reads IDENTIFY PACKET DEVICE into the drive slot and saves it as Identify.bin
+method	Form1	method_67	ReadAndSaveSerialBlock	builds the 80-byte Lite-On serial block from INQUIRY and BENQ vendor reads and saves it as Serial.bin
+method	Form1	method_68	SaveSlimSerialBlock	marks bytes 20-23 of the drive slot's serial block 0xFF and saves the 224-byte block as Serial.bin (SlimKey)
+method	Form1	method_69	ReadDriveSerialFromInquiry	reads INQUIRY on the selected port and stores its 20-byte drive serial (barcode) in the drive slot; 0 if no drive
+method	Form1	method_70	ExtractSlimKey	SlimKey: optionally unlocks the slim drive, reads and verifies its key, grabs and verifies the key sector, then the serial info
+method	Form1	method_71	VerifyExtractedKeySector9504	checks the grabbed key sector's scattered key bytes (9504/0272 layout) against the drive slot's key
+method	Form1	method_72	VerifySourceKeySector9504	checks the Source image's key sector 0x2A000 (9504/0272 layout) against its key at 0xA030
+method	Form1	method_73	VerifyExtractedKeySector0225	checks the grabbed key sector against the drive slot's key with the 0225 AES scheme
+method	Form1	method_74	VerifySourceKeySector0225	checks the Source image's key sector 0x2A000 against its key with the 0225 AES scheme
+method	Form1	method_75	VerifyExtractedKeySector0401	checks the grabbed key sector against the drive slot's key with the 0401 AES scheme
+method	Form1	method_76	VerifySourceKeySector0401	checks the Source image's key sector 0x2A000 against its key with the 0401 AES scheme
+method	Form1	method_77	VerifyExtractedKeySector1071	checks the grabbed key sector against the drive slot's key with the 1071 AES scheme
+method	Form1	method_78	VerifySourceKeySector1071	checks the Source image's key sector 0x2A000 against its key with the 1071 AES scheme
+method	Form1	method_79	DecryptKeySector0225	decrypts the DVD key from a slot image's key sector 0x2A000 with the 0225 AES scheme
+method	Form1	method_80	DecryptKeySector0401	decrypts the DVD key from a slot image's key sector 0x2A000 with the 0401 AES scheme
+method	Form1	method_81	DecryptKeySector1071	decrypts the DVD key from a slot image's key sector 0x2A000 with the 1071 AES scheme
+method	Form1	method_82	ReadSlimInquiry	reads the drive's 116-byte INQUIRY, logs it and stores it in the drive slot
+method	Form1	method_83	ReadSlimInquirySerial	reads the 116-byte INQUIRY and copies its trailing 20 serial bytes to the caller's buffer
+method	Form1	method_84	ReadDriveIdentify	reads IDENTIFY PACKET DEVICE, logs it and stores it in the drive slot
+method	Form1	method_85	ComputeSlimUnlockPassword	AES-encrypts the drive serial (INQUIRY bytes 96-111) into the Slim-Un-Lock password (non-D5S drives)
+method	Form1	method_86	ComputeSlimUnlockPasswordD5S	AES-encrypts the drive serial into the DG-16D5S Slim-Un-Lock password
+method	Form1	method_87	SendSlimUnlockPassword	sends the Slim-Un-Lock password with the PLDS vendor command (non-D5S drives)
+method	Form1	method_88	SendSlimUnlockPasswordD5S	sends the DG-16D5S Slim-Un-Lock password with the PLDS vendor command
+method	Form1	method_89	AesEncryptCbcBlock	XORs a 16-byte block with the IV and AES-128 encrypts it (one CBC step)
+method	Form1	method_90	AesDecryptCbcBlock	AES-128 decrypts a 16-byte block and XORs it with the IV (one CBC step)
+method	Form1	method_91	ReadDriveBlockSecure	reads 16 bytes of drive memory (space, page, offset) through the AES-wrapped MODE SELECT/SENSE page 0x21 exchange
+method	Form1	method_92	SendSecurePage24Command	sends the AES-wrapped page 0x24 command used before grabbing flash sector 0x3E000; exact effect unclear
+method	Form1	method_93	ReadSecureModePage	sends an AES-wrapped request to a given mode page and returns its 16-byte answer (used for drive hashing, page 0x23)
+method	Form1	method_94	MatchSlimDriveHashes	SlimKey: compares the drive's first four 16-byte hash blocks with known sets, marks the Dummy image (0x3F000-0x3F003, 0x1F000), logs "Unknown Hash N" and returns 0 on no match
+method	Form1	method_95	RunPhatKeyExtraction	PhatKey button's job (button38): checks the drive, extracts the key (ReadPhatKey), saves Key.bin, reads drive info, builds Dummy.bin, then LO-Erase if the target key verifies
+method	Form1	method_96	ReadPhatKeyFromDrive	reads 256 bytes through the port registers (or X360USB page 82), takes the key at +97/+98, prompts about the CK3i/probe power cycle, verifies it and stores it in slot 2
+method	Form1	method_97	RunSlimKeyExtraction	SlimKey button's job (button39): checks the drive, SlimKey extraction, saves Key.bin, reads inquiry/identify/serial, hashes the drive, builds the slim Dummy.bin
+method	Form1	method_98	CreateDummyFromIxtreme	"Dummy from iXtreme" button's job (button28; CK3-CP menu too): gets the key from iXtreme firmware, saves Key.bin, reads drive info, builds Dummy.bin, then LO-Erase if verified
+method	Form1	method_99	RequestIxtremeDriveKey	sends iXtreme's DVD key request (INQUIRY with 'IX' 01) and stores the returned drive key and its 18 extra bytes in slot 2
+method	Form1	method_100	CreateDummyFromDriveInfo	unused: like CreateDummyFromIxtreme without requesting a key; reads the drive's inquiry/identify/serial and builds Dummy.bin from slot 2's current key
+method	Form1	method_101	RunLo83InfoExtraction	LO83info button's job (button1; CK3-CP menu too): checks for a Lite-On 83 v1, reads the LO83info keys (nForce590 variant per registry), decrypts and verifies the key, builds Dummy.bin
+method	Form1	method_102	CreateDummyFromKeyDb	"Dummy from KeyDB" button's job (button32; CK3-CP menu too): finds the Lite-On barcode or scans KeyDB for a matching key, reads drive info, builds Dummy.bin
+method	Form1	method_103	ReadLo83InfoKeys	sends the LO83info request over port I/O (half-tray power-up, 0xA8 packets, then 'FD 0E BENQ' vendor reads) and stores the 112 bytes of Lite-On key data in slot 2
+method	Form1	method_104	ReadLo83InfoKeysNforce590	same as ReadLo83InfoKeys for the Nforce590 registry setting (16-byte CDB, 120-byte read, extra data-register reads)
+method	Form1	method_105	DecryptLo83InfoDriveKey	picks one of the five LO83info AES keys by inquiry byte 57, decrypts the drive key, XORs the IV, verifies it and shows it
+method	Form1	method_106	VerifyDriveKeyWithNforceOption	unused: verifies a drive key with VerifyDriveKey, or with the nForce590 variant when the Nforce590 registry value is set
+method	Form1	method_107	VerifyDriveKey	verifies a 16-byte drive key against the drive: slim method for DG-16D5S (label109 model), phat method otherwise; 1 if it matches
+method	Form1	method_108	VerifyPhatDriveKey	key verification by mode-page 0x3B challenge: AES-encrypts "Jungle Flasher"/"Commadore 4 ever" with the key, MODE SELECT then MODE SENSE, checks the answer
+method	Form1	method_109	VerifySlimDriveKey	slim (DG-16D5S) key verification: derives a session key, sends the mode-page 0x28 challenge with a MAC of "GENUINE XBOX ODD", checks the answer
+method	Form1	method_110	DeriveSlimSessionKey	derives a 16-byte key by 128 rounds of AES over a bit-shifted counter fed from the second block's bits (used by VerifySlimDriveKey)
+method	Form1	method_111	DeriveAndLogNewDriveKey	unused: same derivation as DeriveSlimSessionKey, logs the result as "New drive key is:"
+method	Form1	method_112	ComputeSlimAuthMac	two-step AES of a 16-byte block under two keys with XOR feed-forward; makes the MAC in the slim key challenge
+method	Form1	method_113	ShiftBlockLeftOneBit	shifts a 16-byte big-endian block left by one bit in place
+method	Form1	method_114	VerifyDriveKeyNforce590	mode-page 0x3B key verification for the Nforce590 setting (16-byte CDBs, 64/68-byte transfers)
+method	Form1	method_115	ScanKeyDbForDriveKey	tests every key in the registry KeyDB against the drive (Esc aborts); on a match sets the key-found icons, tooltips, KeyDB menu items and record fields
+method	Form1	method_116	SaveKeyBin	writes slot 2's 16-byte drive key to Key.bin in the job folder, or asks for a file name
+method	Form1	method_117	BuildDummyBin	builds the 256 KB Dummy image from slot 2's identify, inquiry, Lite-On inquiry, source tag, key and serial, then saves it
+method	Form1	method_118	BuildSlimDummyBin	SlimKey variant of BuildDummyBin: keeps the hash markers and 0xE0 serial bytes, then saves it
+method	Form1	method_119	LoadLo83KeyFile	"83 .key file" button's job (button4): opens a 304-byte LO83info .key file into slot 2 and builds Dummy.bin from it
+method	Form1	method_120	BuildDummyBinFromLo83Key	builds the Dummy image from a loaded LO83info .key file (its inquiry, serial and key plus stock Lite-On 83 identify/inquiry), then saves it
+method	Form1	method_121	SaveDummyBin	saves slot 2's image as Dummy.bin (Dummy_N.bin if taken) in the job folder or via a dialog, then loads it as firmware
+method	Form1	method_122	WaitForUsbXtractorSwitch	thread: waits for the USB Xtractor switch (ring signal on its COM port), then posts "DoDVDKey" to start a DVD key extraction
+method	Form1	method_123	StartUsbXtractorSwitchThread	starts the WaitForUsbXtractorSwitch thread
+method	Form1	method_124	ArmUsbXtractorSwitch	unused: if Additional functions is on and the COM device is a USB Xtractor, checks its port and starts the switch thread
+method	Form1	method_125	SendXt2Command	sends a "@U<cmd>@" command to the 360 Xtractor 2 over its COM port (19200 baud), shows "xt2: ..." status, checks the "OK" answer
+method	Form1	method_126	OpenTrayViaComDevice	opens the drive tray through the selected COM device (Xtractor 2, CK3-CP or CK3i) when Additional functions is on
+method	Form1	method_127	CloseTrayViaComDevice	closes the drive tray through the selected COM device (Xtractor 2, CK3-CP or CK3i)
+method	Form1	method_128	HalfTrayViaComDevice	half tray through the COM device: opens the tray, waits HalfTrayDelay ms, power cycles the drive; 1 if a device did it
+method	Form1	method_129	PowerOnViaComDevice	powers the drive on through the selected COM device (Xtractor 2, CK3-CP or CK3i)
+method	Form1	method_130	PowerOffViaComDevice	powers the drive off through the selected COM device (Xtractor 2, CK3-CP or CK3i)
+method	Form1	method_131	PowerCycleViaComDevice	power cycles the drive (off, 250 ms, on) through the selected COM device
+method	Form1	method_132	DelayedPowerOnViaComDevice	thread: waits 250 ms, then powers the drive on through the COM device (after a power off)
+method	Form1	method_133	DelayedPowerCycleViaComDevice	thread: power cycles the drive with a 500 ms off time through the COM device (used by Lite-On erase)
+method	Form1	method_134	IsComDevicePowerControlEnabled	1 if Additional functions is on and the COM device can switch drive power/tray (Xtractor 2, CK3-CP or CK3i)
+method	Form1	method_135	OpenCk3iPort	opens the Xecuter CK3i's COM port handle (device type 9)
+method	Form1	method_136	EnableCk3i	CK3i enable: IOCTL 0x222054 = 1, drive power on line, clears GPIO bit 0
+method	Form1	method_137	DisableCk3i	CK3i disable (unchecking Additional functions, closing): IOCTL 0x222054 = 0, power line off, sets GPIO bit 0
+method	Form1	method_138	CloseCk3iPort	closes the CK3i's COM port handle
+method	Form1	method_139	ClearCk3iGpio0	clears bit 0 of the CK3i's GPIO latch (purpose unclear)
+method	Form1	method_140	SetCk3iGpio0	sets bit 0 of the CK3i's GPIO latch (purpose unclear)
+method	Form1	method_141	PowerOnViaCk3i	clears GPIO bit 1 on the CK3i: drive power on
+method	Form1	method_142	PowerOffViaCk3i	sets GPIO bit 1 on the CK3i: drive power off
+method	Form1	method_143	OpenTrayViaCk3i	CK3i tray-open line on (IOCTL 0x22205C = 1)
+method	Form1	method_144	CloseTrayViaCk3i	CK3i tray-open line off (IOCTL 0x22205C = 0): closes the tray
+method	Form1	method_145	EnumerateComPorts	finds the COM ports, classifies each device (USB Xtractor, 360 Xtractor/2, CK3 Pro, CK3CP, CK3i, Lizard) and fills comboBox10; returns the count
+method	Form1	method_146	CheckComPortStatus	opens the selected COM port to test it, shows "Checking..." then "Ready"/"Not available" in label103 (plus a fax-modem joke)
+method	Form1	method_147	IsComPortAvailable	unused: silently tests whether the selected COM port opens and records it
+method	Form1	method_148	UpdateComDeviceInfo	shows the selected COM device's port, type and description, enables Additional functions per type and, on the DVDKey32 tab, starts the device's functions
+method	Form1	method_149	RescanComPortsSilently	unused event handler: re-enumerates the COM ports like button8_Click but without the "no comports" message box
+method	Form1	method_150	ShowTrayPowerControls	shows the tray/power buttons group (groupBox18), enables the CK3i and shows the HalfTrayDelay in its menu
+method	Form1	method_151	ConnectCk3cp	opens the CK3-CP's COM port (9600 baud), applies saved contrast/backlight, shows the title on its LCD and starts its button and LCD threads
+method	Form1	method_152	DisconnectCk3cp	switches the CK3-CP to manual mode, saves contrast/backlight, shows " XECUTER CK3-CP ", stops its threads and closes its port
+method	Form1	method_153	WriteCk3cpLcdText	sends the two LCD lines (string_2, string_3) to the CK3-CP
+method	Form1	method_154	ReadCk3cpButtons	reads the CK3-CP's button report and passes a pressed button to HandleCk3cpMenuButton; 1 if one was pressed
+method	Form1	method_155	AckCk3cpButtons	sends 0xFE 0x0A to the CK3-CP after reading its buttons and before a command (unclear: acknowledge/poll)
+method	Form1	method_156	ShowCk3cpFirmwareVersion	asks the CK3-CP for its firmware version (0xFE 05) and shows it on the LCD
+method	Form1	method_157	ReadCk3cpBacklight	unused: reads the CK3-CP's backlight level (0xFE 04) into string_7
+method	Form1	method_158	ReadCk3cpContrast	unused: reads the CK3-CP's contrast level (0xFE 03) into string_6
+method	Form1	method_159	SetCk3cpBacklight	sets the CK3-CP's LCD backlight level (0xFE 02 value)
+method	Form1	method_160	SetCk3cpContrast	sets the CK3-CP's LCD contrast level (0xFE 01 value)
+method	Form1	method_161	WatchCk3cpButtons	thread: waits for data from the CK3-CP and handles its button presses until a break
+method	Form1	method_162	RestoreCk3cpLcdTitleLater	after 1.5 s, restores the CK3-CP LCD's "Jungle Flasher / Ver" title if the first line hasn't changed
+method	Form1	method_163	RefreshCk3cpLcdLoop	thread: every 200 ms sends the LCD lines to the CK3-CP when they change, ends after " XECUTER CK3-CP "
+method	Form1	method_164	SendCk3cpDriveCommand	sends a CK3-CP tray/power command (1 open, 2 close, 10 power off, 11 power on) and shows "CK3-CP: ..." status
+method	Form1	method_165	ClearComDeviceStatusLater	thread: after 1.5 s clears the COM device status label (label135) if its text hasn't changed
+method	Form1	method_166	SetCk3cpMode	puts the CK3-CP in software mode (17) or manual mode (18) and shows the status
+method	Form1	method_167	HandleCk3cpMenuButton	handles a CK3-CP button press: navigates its LCD menu (MTK-Flash, DVD-Key32, Hitachi, CK3-CP), runs the chosen action, adjusts backlight/contrast
+method	Form1	method_168	UpdatePortIoOptionAndWarn	enables "Use Port IO" for a VIA channel with status Code 39 and warns about it, else disables it (after "VIA ports Only")
+method	Form1	method_169	UpdatePortIoOption	enables "Use Port IO" for a channel with status Code 39, else disables it and selects "Use Win API" (at startup)
+method	Form1	method_170	EnumerateIoPorts	enumerates the drive I/O ports (X360USB adapters, PCI ATA or VIA SATA channels) into comboBox1/7/13; returns the count
+method	Form1	method_171	BytesToHexString	Formats bytes as an "0x"-prefixed uppercase hex string (port addresses, checksums); third parameter unused
+method	Form1	method_172	IdentifySelectedDrive	Identifies the drive on the selected port: vendor-mode check, ATA check, INQUIRY into the vendor/model/revision labels, make detection and KeyDB barcode lookup; returns 0 none, 1 not found, 2 key verified
+method	Form1	method_173	IdentifyDriveForKeyDbDummy	Variant of IdentifySelectedDrive for "Dummy from KeyDB": inquiry, then Lite-On barcode lookup in KeyDB, prompting for the case barcode when the DG-16D2S common barcode is found
+method	Form1	method_174	DetectAtaHardDisk	Sends ATA IDENTIFY DEVICE (0xEC); if a non-ATAPI device answers, shows its model/firmware/serial and disables the drive buttons; returns 1 then
+method	Form1	method_175	SendAtapiDeviceReset	Sends ATA DEVICE RESET (0x08) to the drive on the selected port (used for the X360USB BadAss channel)
+method	Form1	method_176	BytesToAsciiString	Converts bytes to a string, printable ASCII kept and other bytes shown as spaces (inquiry/identify fields, barcode)
+method	Form1	method_177	ApplySelectedPort	Applies comboBox1's port selection: syncs the port combo boxes, opens/closes the X360USB PRO/BadAss, shows SATA/USB/IDE, channel, master/slave, controller and port address, then identifies the drive
+method	Form1	method_178	DetectDriveMake	Probes the drive as Hitachi, Hitachi 78/79, Samsung, BenQ, Slim Lite-On (DG-16D4S/DG-16D5S) or Lite-On, logs it and selects the Phat/Slim/Slim2 radio button
+method	Form1	method_179	DetectHitachiAndCheckKeyDb	Sends the Hitachi read-key command (E7 'HIT'); if it answers, verifies the key and looks it up in the KeyDB KeyList; returns 1 when the drive is Hitachi
+method	Form1	method_180	DetectHitachi78Or79	Sends the Hitachi Mode B command (E7 'HIT' 30 90 90 D0 01); returns 1 if accepted (Hitachi 78/79 firmware)
+method	Form1	method_181	DetectSamsungAndCheckKeyDb	Sends the Samsung read-key command (FF 08 05...); if it answers, verifies the key and looks it up in the KeyDB KeyList; returns 1 when the drive is Samsung
+method	Form1	method_182	DetectBenqDrive	Sends the BenQ vendor command (FD 0F 'BENQ'); returns 1 if accepted (not on the X360USB BadAss channel)
+method	Form1	method_183	DetectLiteOnDrive	Sends a Lite-On INQUIRY with 'PLDS' in the CDB; returns 1 if the reply echoes 'PLDS'
+method	Form1	method_184	DetectSlimDG16D4S	INQUIRY; returns 1 if the product is DG-16D4S (Slim Lite-On)
+method	Form1	method_185	DetectSlimDG16D5S	INQUIRY; returns 1 if the product is DG-16D5S (Slim2 Lite-On)
+method	Form1	method_186	UnlockBenqDrive	Benq UnLock (button18): sends the encrypted magic key blocks, then Vendor Intro (0x73) and Device ID, then auto-flash if a backup folder is set
+method	Form1	method_187	AutoFlashBenq	After BenQ unlock: dumps and saves the BenQ flash, asks to erase and flash the target buffer, writes it and verifies the write
+method	Form1	method_188	AutoFlashLiteOnPhat	After Intro on a Phat Lite-On (status 0x72): dumps the flash, requires 7485 firmware, saves it, asks, erases, writes the target buffer and verifies
+method	Form1	method_189	UnlockSlimDrive	Slim UnLock for the DG-16D4S (Slim): identifies, sends the inquiry-derived password, then Slim vendor intro and Device ID; returns 1 on success
+method	Form1	method_190	UnlockSlim2Drive	Slim UnLock for the DG-16D5S (Slim2): identifies, sends the inquiry-derived password, then Slim2 vendor intro and Device ID; returns 1 on success
+method	Form1	method_191	UnlockSamsungDrive	Sammy UnLock (button21): three-stage Samsung MS28 unlock, then Vendor Intro (0x70) and Device ID, then auto-flash if a backup folder is set
+method	Form1	method_192	SaveSamsungDriveKey	Reads the DVD key from a Samsung drive and saves it as <key>.bin (Shift+Ctrl+F1)
+method	Form1	method_193	AutoFlashSamsung	After Samsung unlock: dumps and saves the Samsung flash, asks to erase and flash the target buffer, writes it and verifies the write
+method	Form1	method_194	WriteDriveKey	"Write Key" menu item: writes the target buffer's DVD key to the drive, choosing the DG-16D5S or the default method
+method	Form1	method_195	WriteDriveKeyDefault	Writes the target buffer's DVD key to the drive with a two-stage MODE SELECT(10) vendor page (0xFB/0x30)
+method	Form1	method_196	WriteDriveKeySlim2	Writes the target buffer's DVD key to a DG-16D5S (Slim2) with one MODE SELECT(10) vendor page (0xAB/0x10)
+method	Form1	method_197	CheckDriveLetterConflict	Before Intro: if the selected drive also has a Windows drive letter, warns and offers to disable that drive letter
+method	Form1	method_198	SendVendorIntroAndDeviceId	" Intro / Device ID" (button17): vendor intro for the drive type, retry loop (CK3 power cycle or user power cycle), MRA prompts, Device ID, flash chip info, auto-flash
+method	Form1	method_199	ScanVendorIntroCodes	Unused: brute-forces vendor intro command/LBA-low pairs until the drive returns status 0x70/0x72/0x73
+method	Form1	method_200	SendIntroDeviceIdSlim	Slim (DG-16D4S) vendor intro waiting for status 0x72, with retry, then Device ID and flash chip info; returns 1 on success
+method	Form1	method_201	SendIntroDeviceIdSlim2	Slim2 (DG-16D5S) vendor intro waiting for status 0x72, with retry, then Device ID and flash chip info; returns 1 on success
+method	Form1	method_202	SendBasicVendorIntro	Intro / Device ID without the CK3 power cycle or auto-flash (Ctrl+F3, CK3 menu Intro-DevID): vendor intro, retry on user prompt, Device ID, flash chip info
+method	Form1	method_203	SendPhatKeyVendorIntro	Vendor intro for PhatKey extraction: waits for status 0x52 (Probe 3 / MPX01); returns 1 on 0x52
+method	Form1	method_204	TryPhatKeyExtraction	Unused: sends one vendor intro and, on status 0x52, runs the PhatKey extraction
+method	Form1	method_205	QueryFlashDeviceId	Silently reads the vendor-mode status and flash Device ID and shows the flash chip info (drive already in vendor mode, "Do Device ID" checked)
+method	Form1	method_206	IdentifyFlashChip	Decodes a flash manufacturer/device ID into chip name and size, shows and logs them, marks the drive as in vendor mode; returns 1 for an unknown chip
+method	Form1	method_207	SendLiteOnErase	Lite-On Erase (button7): checks the target buffer and key, sends the LO-Erase command, waits for status 0x72, Device ID, then auto-writes if a backup folder is set
+method	Form1	method_208	AutoFlashAfterLiteOnErase	After Lite-On Erase: writes the Lite-On target buffer to flash, verifies it and updates the CK3 display
+method	Form1	method_209	SendVendorOutro	Outro / ATA Reset (button16): sends the vendor outro, clears the flash info and Spi lock button, then re-identifies the drive
+method	Form1	method_210	ReadDriveFlash	Read (button15): dumps the flash, Slim drives via ReadFlashSlimOnline, others via ReadFlashByStatus
+method	Form1	method_211	ReadFlashByStatus	Reads the vendor status and dumps and saves the flash as Samsung (0x70), BenQ (0x73) or Lite-On (0x72)
+method	Form1	method_212	ReadFlashSlimOnline	Slim Read: authorises with the drive key, patches sector 0x3E000 for the on-line dump (md5-checked), dumps the flash, restores and verifies the sector, saves the dump
+method	Form1	method_213	WriteOnlineDumpSector	Unused: erases sector 0x3E000 and writes it blank with the on-line-dump block at 0x800
+method	Form1	method_214	DumpSlimFlashBanks	On-line dump of a Slim flash: reads the four banks with FD 0F 'PLDS' commands, optionally substitutes sector 0x3E000, stores the image in the source buffer
+method	Form1	method_215	SendBlankSlimPassword	Sends the Slim 'PLDS' 'w' password command with an all-zero password (Shift+Ctrl+F9); purpose unclear
+method	Form1	method_216	EraseDriveFlash	Erase (button14): erases the flash with the Slim, Slim2 or by-status procedure
+method	Form1	method_217	EraseFlashByStatus	Asks, reads the vendor status and erases and blank-checks the flash as Samsung (0x70), BenQ (0x73) or Lite-On (0x72)
+method	Form1	method_218	EraseFlashSlim	Asks, checks status 0x72 and erases a Slim (DG-16D4S) flash chip
+method	Form1	method_219	EraseFlashSlim2	Asks, checks status 0x72 and erases a Slim2 (DG-16D5S) flash chip
+method	Form1	method_220	ToggleSpiLock	"Lock Spi" (button42) for non-Slim drives: locks (0x8C) or unlocks the Spi status register, per the button's text
+method	Form1	method_221	ToggleSpiLockSlim	"Lock Spi" (button42) for Slim drives: locks (0x8C) or unlocks the Spi status register, per the button's text
+method	Form1	method_222	WriteDriveFlash	Write (button13): writes the target buffer to flash with the Slim, Slim2 or by-status procedure
+method	Form1	method_223	WriteFlashByStatus	Reads the vendor status and writes the target buffer as Samsung (0x70), BenQ (0x73) or Lite-On (0x72) firmware, checking its type, then verifies
+method	Form1	method_224	WriteSlimFirmware	Write button (Slim): checks status 0x72, SPI lock and a Slim target, patches sector 0x3E000, erases and writes the target buffer, verifies, then restores and verifies the original 0x3E000 sector
+method	Form1	method_225	WriteSlim2Firmware	Write button (Slim2): checks status 0x72, SPI lock and a Slim2 target, erases and writes the target buffer with Slim2 vendor commands, optional verify
+method	Form1	method_226	ForceWriteFirmwareFromFile	Ctrl+Write (button13): clears the target, loads a firmware file into it and writes it to the flash chip by status (0x70 parallel, 0x73, 0x72 per Phat/Slim/Slim2) without spoof checks
+method	Form1	method_227	LoadFirmwareFileForWrite	asks for a firmware file (firmware folder, firm.bin) and loads it into the target buffer for Ctrl+Write; returns 1 if one was chosen
+method	Form1	method_228	WritePhatVendorByte	Phat vendor command 0x01: writes a byte to a drive address over port I/O and waits for the expected status
+method	Form1	method_229	ReadPhatVendorByte	Phat vendor command 0x00: reads a byte from a drive address over port I/O; returns 1 on timeout or Escape
+method	Form1	method_230	ReadPhatVendorDword	Phat vendor command 0x02: reads 4 bytes from a drive address through the data register; unused, unclear
+method	Form1	method_231	ExecPhatSpiCommand	Phat vendor commands 0x04/0x05: runs the SPI command staged in the drive buffer with the given out/in lengths and waits for status
+method	Form1	method_232	WaitPhatSpiStatus	polls the SPI status register (RDSR) with Phat vendor commands until it equals the wanted value (status 0x73 or 0x72 drive); Escape aborts
+method	Form1	method_233	PeekPhatVendorByte	Phat vendor command 0x00 without Escape/timeout result: returns the byte at a drive address; unused
+method	Form1	method_234	WriteSlimVendorByte	Slim vendor command 0x68: writes a byte to a drive address over port I/O and waits for the expected status
+method	Form1	method_235	ReadSlimVendorByte	Slim vendor command 0x91: reads a byte from a drive address over port I/O; returns 1 on success
+method	Form1	method_236	ExecSlimSpiCommand	Slim vendor command 0x1B: runs the SPI command staged in the drive buffer with the given out/in lengths
+method	Form1	method_237	WaitSlimSpiStatus	polls the SPI status register (RDSR) with Slim vendor commands until it equals the wanted value; Escape aborts
+method	Form1	method_238	PromptUnlockSlimSpi	reads the Slim SPI status; if S/W protected asks to clear it and retries the Slim unlock until it succeeds or Escape; unused
+method	Form1	method_239	UpdateSlimSpiLockButton	reads the SPI status with Slim vendor commands, logs it and sets the Lock Spi button to 0x8C or 0x00 with its tooltip
+method	Form1	method_240	UpdateSlim2SpiLockButton	reads the SPI status with Slim2 vendor commands, logs it and sets the Lock Spi button to 0x8C or 0x00 with its tooltip
+method	Form1	method_241	UpdatePhatSpiLockButton	reads the SPI status with Phat vendor commands, logs it and sets the Lock Spi button to 0x8C or 0x00 with its tooltip
+method	Form1	method_242	WriteSlim2VendorByte	Slim2 vendor command 0x52: writes a byte to a drive address over port I/O and waits for the expected status
+method	Form1	method_243	ReadSlim2VendorByte	Slim2 vendor command 0x1F: reads a byte from a drive address over port I/O; returns 1 on success
+method	Form1	method_244	ExecSlim2SpiCommand	Slim2 vendor command 0xC2: runs the SPI command staged in the drive buffer with the given out/in lengths
+method	Form1	method_245	WaitSlim2SpiStatus	polls the SPI status register (RDSR) with Slim2 vendor commands until it equals the wanted value; Escape aborts
+method	Form1	method_246	WriteParallelFlashByte	writes a byte to a 24-bit parallel flash address (status 0x70 drive) over port I/O
+method	Form1	method_247	ReadParallelFlashByte	reads a byte from a 24-bit parallel flash address (status 0x70 drive) over port I/O; returns 1 on success
+method	Form1	method_248	WaitForDriveStatus	selects the drive and polls its status register until it equals the given value; unused
+method	Form1	method_249	PeekParallelFlashByte	returns the byte at a 24-bit parallel flash address, no timeout result; unused
+method	Form1	method_250	SendVendorIntroForModel	sends the Lite-On vendor intro for the selected model (Phat, Slim or Slim2 radio) and returns the drive status
+method	Form1	method_251	SendVendorOutroForModel	sends the Lite-On vendor outro and ATA reset for the selected model (Slim, Slim2, else Phat) and returns the status
+method	Form1	method_252	SendPhatVendorIntro	Phat vendor intro (0x2A, command 0x80) over port I/O; returns the drive status
+method	Form1	method_253	SendSlimVendorIntro	Slim vendor intro (0xD9, command 0x89) over port I/O; returns the drive status
+method	Form1	method_254	SendSlim2VendorIntro	Slim2 vendor intro (0x79, command 0x8D) over port I/O; returns the drive status
+method	Form1	method_255	SendCustomVendorIntro	sends a vendor intro with a given LBA-low value and command (used to scan for intro codes); returns the status
+method	Form1	method_256	ReadSlimDriveKey	reads the 256-byte key block from a Slim drive (port I/O or USB), decodes the DVD key into the read slot's key; 0 if the block is blank
+method	Form1	method_257	SendLiteonEraseAndGetStatus	sends the Lite-On-Erase command (0x2E, command 0x80) and returns the status; unused
+method	Form1	method_258	SendPhatVendorOutro	Phat vendor outro (command 0x81) then ATA reset; returns the drive status
+method	Form1	method_259	SendSlimVendorOutro	Slim vendor outro (command 0xF0) then ATA reset; returns the drive status
+method	Form1	method_260	SendSlim2VendorOutro	Slim2 vendor outro (command 0xBE) then ATA reset; returns the drive status
+method	Form1	method_261	GetPortStatus	logs "Getting Status from port" and returns the drive status register of the selected port
+method	Form1	method_262	SaveSamsungDump	saves the 256 KB read buffer as SAM-OFW.bin (auto-numbered in the dump folder or via a save dialog) and loads it as the source
+method	Form1	method_263	SaveBenqDump	saves the 256 KB read buffer as BENQ-OFW.bin (auto-numbered in the dump folder or via a save dialog) and loads it as the source
+method	Form1	method_264	SaveLiteonDump	saves the 256 KB read buffer as Lite-OFW.bin (auto-numbered in the dump folder or via a save dialog) and loads it as the source
+method	Form1	method_265	UsbReadPhatVendorBytes	X360USB command 'P': reads bytes from a drive address with Phat vendor commands; unused
+method	Form1	method_266	UsbReadPhatSpiPage	X360USB command 'S': reads the 256-byte SPI data buffer (a flash page) with Phat vendor commands
+method	Form1	method_267	UsbReadPhatSpiPageAlt	X360USB command 'c': variant of the Phat 256-byte page read with a 294-byte reply; unused, unclear
+method	Form1	method_268	UsbReadPhatKeyBlock	X360USB command 0x93: reads the 256-byte Phat key block (PhatKey extract)
+method	Form1	method_269	UsbWritePhatVendorBytes	X360USB command 'Q': writes bytes to a drive address with Phat vendor commands
+method	Form1	method_270	UsbWritePhatSpiPage	X360USB command 'T': programs a 256-byte flash page with Phat vendor commands
+method	Form1	method_271	UsbWritePhatSpiPageAlt	X360USB command 'd': variant of the Phat page program with a 264-byte request; unused, unclear
+method	Form1	method_272	UsbExecPhatSpiCommand	X360USB command 'R': runs the staged SPI command with Phat vendor commands and the given lengths
+method	Form1	method_273	UsbReadSlimVendorBytes	X360USB command 'p': reads bytes from a drive address with Slim vendor commands; unused
+method	Form1	method_274	UsbReadSlimSpiPage	X360USB command 's': reads the 256-byte SPI data buffer (a flash page) with Slim vendor commands
+method	Form1	method_275	UsbReadSlimSpiPageAlt	X360USB command 0x83: variant of the Slim 256-byte page read with a 294-byte reply; unused, unclear
+method	Form1	method_276	UsbReadSlimKeyBlock	X360USB command 0x94: reads the 256-byte Slim key block
+method	Form1	method_277	UsbWriteSlimVendorBytes	X360USB command 'q': writes bytes to a drive address with Slim vendor commands
+method	Form1	method_278	UsbWriteSlimSpiPage	X360USB command 't': programs a 256-byte flash page with Slim vendor commands
+method	Form1	method_279	UsbExecSlimSpiCommand	X360USB command 'r': runs the staged SPI command with Slim vendor commands and the given lengths
+method	Form1	method_280	UsbReadSlim2VendorBytes	X360USB command 0x80: reads bytes from a drive address with Slim2 vendor commands; unused
+method	Form1	method_281	UsbReadSlim2SpiPage	X360USB command 0x85: reads the 256-byte SPI data buffer (a flash page) with Slim2 vendor commands
+method	Form1	method_282	UsbReadSlim2SpiPageAlt	X360USB command 0x86: variant of the Slim2 256-byte page read with a 294-byte reply; unused, unclear
+method	Form1	method_283	UsbWriteSlim2VendorBytes	X360USB command 0x81: writes bytes to a drive address with Slim2 vendor commands
+method	Form1	method_284	UsbWriteSlim2SpiPage	X360USB command 0x87: programs a 256-byte flash page with Slim2 vendor commands
+method	Form1	method_285	UsbExecSlim2SpiCommand	X360USB command 0x82: runs the staged SPI command with Slim2 vendor commands and the given lengths
+method	Form1	method_286	UsbReadParallelFlashBytes	X360USB command 'U': reads bytes at bank/page/offset of the parallel flash (status 0x70)
+method	Form1	method_287	UsbWriteParallelFlashBytes	X360USB command 'V': writes bytes at bank/page/offset of the parallel flash (status 0x70)
+method	Form1	method_288	UsbReadParallelFlashPage	X360USB command 'W': reads a 256-byte parallel flash page; unused
+method	Form1	method_289	UsbWriteParallelFlashPage	X360USB command 'X': writes a 256-byte parallel flash page; unused
+method	Form1	method_290	ReadParallelFlashId	reads the parallel flash manufacturer/device ID (software ID entry 0x90, exit 0xF0)
+method	Form1	method_291	ReadParallelFlashChip	reads the 4 banks of the parallel flash (USB or port I/O) into the read buffer; 1 on failure or Escape
+method	Form1	method_292	EraseParallelFlashChip	sends the parallel flash chip erase sequence and shows progress dots
+method	Form1	method_293	CheckParallelFlashBlank	reads the parallel flash and checks every byte is 0xFF; returns 1 if blank
+method	Form1	method_294	EraseParallelFlashBank	sector-erases the 64 KB parallel flash bank given by number
+method	Form1	method_295	WriteParallelFlashBank	programs one 64 KB bank of the target buffer to the parallel flash; unused
+method	Form1	method_296	WriteParallelFlashChip	erases and programs all 4 banks of the target buffer to the parallel flash (page 0 of each bank last)
+method	Form1	method_297	ReadSpi73FlashId	reads the SPI flash ID on a status 0x73 drive; unprotects SST 0xBF43 parts
+method	Form1	method_298	ReadSpi73FlashChip	reads the 256 KB SPI flash of a status 0x73 drive (USB or port I/O) into the read buffer
+method	Form1	method_299	EraseSpi73FlashChip	sends write enable and the chip erase command (by flash maker) to a status 0x73 SPI flash
+method	Form1	method_300	SendSpi73WriteEnable	sends the SPI write enable (0x06) to a status 0x73 drive (USB or port I/O); unused
+method	Form1	method_301	UnprotectSpi73SstFlash	clears the block protection of an SST SPI flash on a status 0x73 drive (EWSR 0x50, WRSR 0)
+method	Form1	method_302	WriteSpi73FlashChip	programs the target buffer page by page to the SPI flash of a status 0x73 drive
+method	Form1	method_303	ProbeSpiFlashIdAndModel	reads the status 0x72 SPI flash ID with the selected model's commands, falls back to the others and selects the matching Phat/Slim/Slim2 radio
+method	Form1	method_304	ReadPhatSpiFlashId	reads the status 0x72 SPI flash ID with Phat vendor commands
+method	Form1	method_305	ReadSlimSpiFlashId	reads the status 0x72 SPI flash ID with Slim vendor commands
+method	Form1	method_306	ReadSlim2SpiFlashId	reads the status 0x72 SPI flash ID with Slim2 vendor commands
+method	Form1	method_307	ReadSpiFlashChipForModel	reads the status 0x72 SPI flash with the selected model's commands (Slim, Slim2, else Phat)
+method	Form1	method_308	ReadPhatSpiFlashChip	reads the 256 KB status 0x72 SPI flash with Phat vendor commands (USB or port I/O) into the read buffer
+method	Form1	method_309	ReadSlimSpiFlashChip	reads the 256 KB status 0x72 SPI flash with Slim vendor commands (USB or port I/O) into the read buffer
+method	Form1	method_310	ReadSlim2SpiFlashChip	reads the 256 KB status 0x72 SPI flash with Slim2 vendor commands (USB or port I/O) into the read buffer
+method	Form1	method_311	ErasePhatSpiFlashChip	sends write enable and chip erase (by flash maker) with Phat vendor commands
+method	Form1	method_312	EraseSlimSpiFlashChip	sends write enable and chip erase (by flash maker) with Slim vendor commands
+method	Form1	method_313	EraseSlim2SpiFlashChip	sends write enable and chip erase (by flash maker) with Slim2 vendor commands
+method	Form1	method_314	LockPhatSpiStatus	sets the SPI status register to 0x8C (lock) with Phat vendor commands unless already locked; returns 1 if locked
+method	Form1	method_315	UnlockPhatSpiStatus	clears the SPI status register with Phat vendor commands, shows it and sets the Lock Spi button to 0x00; returns 1 on success
+method	Form1	method_316	UnprotectPhatSstFlash	clears the block protection of an SST SPI flash with Phat vendor commands (EWSR 0x50, WRSR 0)
+method	Form1	method_317	ReadPhatSpiStatus	returns the SPI status register read with Phat vendor commands
+method	Form1	method_318	SendSpiWriteEnableForModel	sends the SPI write enable for the selected model (Slim, else Phat); unused
+method	Form1	method_319	SendPhatSpiWriteEnable	sends the SPI write enable (0x06) with Phat vendor commands (USB or port I/O)
+method	Form1	method_320	SendSlimSpiWriteEnable	sends the SPI write enable (0x06) with Slim vendor commands (USB or port I/O)
+method	Form1	method_321	UnlockSlimSpiStatus	after a Slim intro status check, clears the SPI status register with Slim vendor commands, updates the Lock Spi button and beeps; returns 1 on success
+method	Form1	method_322	LockSlimSpiStatus	sets the SPI status register to 0x8C (lock) with Slim vendor commands unless already locked; returns 1 if locked
+method	Form1	method_323	ReadSlimSpiStatus	returns the SPI status register read with Slim vendor commands
+method	Form1	method_324	ClearSlimSpiStatus	clears the SPI status register with Slim vendor commands, no UI; returns 1 if it reads back 0
+method	Form1	method_325	ReadSlim2SpiStatus	returns the SPI status register read with Slim2 vendor commands
+method	Form1	method_326	WritePhatSpiFlashChip	programs the target buffer page by page to the status 0x72 SPI flash with Phat vendor commands (USB or port I/O)
+method	Form1	method_327	WriteSlimSpiFlashChip	programs the target buffer page by page to the status 0x72 SPI flash with Slim vendor commands (USB or port I/O)
+method	Form1	method_328	WriteSlim2SpiFlashChip	programs the target buffer page by page to the status 0x72 SPI flash with Slim2 vendor commands (USB or port I/O)
+method	Form1	method_329	EraseSlimSpiSector3E000	sends write enable and a 4 KB sector erase of 0x3E000 with Slim vendor commands
+method	Form1	method_330	WriteSlimSpiSector3E000	programs the given 4 KB buffer to sector 0x3E000 with Slim vendor commands; returns 1 on success
+method	Form1	method_331	SendHitachiModeBAndInquiry	Send Mode-B: prompts, sends the Hitachi Mode-B command until accepted, reads the Inquiry and selects the firmware version radio, then loads the tray
+method	Form1	method_332	RemoveSelectedWindowsDrive	Removes the CD/DVD drive selected in comboBox16 (RemoveDriveByLetter), logs the result and refreshes the drive list; drive-list context menu "Remove"
+method	Form1	method_333	EnableAllCdroms	Enables all CD-ROM devices (EnableCdromDevices) and refreshes the drive list; drive-list context menu "Enable All"
+method	Form1	method_334	DisableSelectedWindowsDrive	Disables the CD/DVD drive selected in comboBox16 (DisableDriveByLetter) and refreshes the drive list; drive-list context menu "Disable"
+method	Form1	method_335	DisableWindowsDriveLetter	Disables the drive whose letter starts the given string; used when a port-I/O drive also has a Windows drive letter
+method	Form1	method_336	SendModeBAndRescan	"Send Mode-B" (button11): sends Hitachi Mode-B over port I/O (method_331), toggling X360USB power around it in Win API mode, then rescans for the Hitachi drive
+method	Form1	method_337	OpenTrayPortIo	Ejects the tray (START STOP UNIT, LoEj) of the drive on the selected I/O port over port I/O; "Open" button (button19)
+method	Form1	method_338	CloseTrayPortIo	Closes the tray (START STOP UNIT, load) of the drive on the selected I/O port over port I/O; "Close" button (button20)
+method	Form1	method_339	CheckDriveReadyPortIo	Sends TEST UNIT READY and REQUEST SENSE over port I/O; returns 0 if the drive is ready with no sense error (unused)
+method	Form1	method_340	OpenTrayWinApi	Ejects the tray of the selected Windows CD/DVD drive via SCSI pass-through; drive-list context menu "Open"
+method	Form1	method_341	CloseTrayWinApi	Closes the tray of the selected Windows CD/DVD drive via SCSI pass-through; drive-list context menu "Close"
+method	Form1	method_342	EnableBurnMaxIhasB	Writes the BurnMax RAM patch (vendor F1 01 commands) to the selected drive; BurnMax menu "iHAS B"
+method	Form1	method_343	EnableBurnMaxIhasCD	Writes the BurnMax RAM patch (vendor F1 01 commands) to the selected drive; BurnMax menu "iHAS C/D"
+method	Form1	method_344	EnableBurnMaxIhasW	Writes the BurnMax RAM patch (vendor DF 84 commands) to the selected drive; BurnMax menu "iHAS W"
+method	Form1	method_345	EnableBurnMaxEtau108	Writes the BurnMax RAM patch (vendor DF 84 commands, 15 bytes) to the selected drive; BurnMax menu "eTAU108"
+method	Form1	method_346	EnableBurnMaxIhasA	Writes the BurnMax RAM patch (vendor F1 01 commands) to the selected drive; BurnMax menu "iHAS A"
+method	Form1	method_347	EnableBurnMaxDvr218L	Writes the BurnMax RAM patch (vendor F1 01 commands) to the selected drive; BurnMax menu "DVR-218L"
+method	Form1	method_348	EnableBurnMaxDvr220L	Writes the BurnMax RAM patch (vendor F1 01 commands) to the selected drive; BurnMax menu "DVR-220L"
+method	Form1	method_349	EnableBurnMaxTsstSe208ab	Writes the BurnMax RAM patch (vendor F1 01 commands) to the selected drive; BurnMax menu "TSST SE-208AB"
+method	Form1	method_350	EnableBurnMaxDrw24b1lt	Writes the BurnMax RAM patch (vendor F1 01 commands, 15 bytes) to the selected drive; BurnMax menu "DRW-24B1LT"
+method	Form1	method_351	DumpBurnMaxOldMemory	Reads drive memory 0x8000-0x8FFF with vendor DF 85 commands into c:\BurnMax_old.bin; first half of BurnMax menu "Scan"
+method	Form1	method_352	DumpBurnMaxNewMemory	Reads drive memory 0x8000-0x8FFF byte by byte with vendor F1 02 commands into c:\BurnMax_new.bin; second half of BurnMax menu "Scan"
+method	Form1	method_353	ReadLayer1PhysicalFormat	Sends READ DVD STRUCTURE (layer 1, format 0, 2052 bytes) to the selected Windows drive and logs the hex (unused)
+method	Form1	method_354	ReadLayerBoundaryInfo	Sends READ DVD STRUCTURE format 0x20 (layer boundary, 12 bytes) to the selected Windows drive and logs the hex (unused)
+method	Form1	method_355	RequestSenseWinApi	Sends REQUEST SENSE to the selected Windows drive via SCSI pass-through and logs the sense data (unused)
+method	Form1	method_356	LoadHitachiDumpToSource	Saves the Hitachi flash dump and loads it into the Source buffer ("Loading Hitachi Dump to Source Buffer")
+method	Form1	method_357	LoadHitachiDumpToTarget	Saves the Hitachi flash dump and loads it into the Target buffer (unused)
+method	Form1	method_358	SaveAndLoadHitachiDump	Writes the dumped Hitachi flash to Hit-OFW.bin (auto-numbered or via a save dialog), then loads it into the given buffer (0 source, 1 target)
+method	Form1	method_359	ListCdDvdDrives	Enumerates drive letters, sends INQUIRY to each CD/DVD drive, fills comboBox16, selects a Hitachi GDR3120L and logs the drive counts; at startup
+method	Form1	method_360	RefreshCdDvdDriveList	Same enumeration as ListCdDvdDrives without logging; refreshes comboBox16 after device changes and drive remove/disable/enable
+method	Form1	method_361	ScanForHitachiDrive	Logs each drive letter's type, INQUIRYs CD/DVD drives into comboBox16 and selects the first Hitachi GDR3120L; returns 1 if one was found ("Refresh", button3)
+method	Form1	method_362	SendModeBViaWinApi	Sends Hitachi Mode-B (E7 'HIT0') to the selected Windows drive, retrying until it opens (Esc aborts), then INQUIRYs it; "USmodeB" (button23)
+method	Form1	method_363	QuerySelectedDriveInquiry	Sends INQUIRY to the selected Windows drive, logs it and selects the Hitachi revision radio button; "Query" (button22)
+method	Form1	method_364	RunHitachiOperation	Runs the selected Hitachi operation (dump, flash keys, spoof IDs, LT-Plus, restore stock, fix checksum, free flash); button26
+method	Form1	method_365	AutoLoadLtPlusFirmware	Picks the LT-Plus firmware file for the stock revision/checksum, checks its MD5 and loads it into Target; returns 1 on failure or non-stock
+method	Form1	method_366	AutoLoadStockFirmware	Picks the stock orig*.bin firmware for the revision, checks its MD5 and loads it into Target; returns 1 on failure
+method	Form1	method_367	ReportHitachiRevision	Logs "Drive is rev ..." for a revision checksum; returns 1 if the revision is undetermined
+method	Form1	method_368	SelectHitachiRevisionRadio	Checks the Hitachi revision radio button (40/32, 36, 47/46, 59/58, 79/78) matching a revision checksum
+method	Form1	method_369	FindLtPlusSectorDiffs	Lists 4K flash sectors differing between two images for an LT-Plus flash (0x3E000 first, key sector skipped) into listBox5; returns the count
+method	Form1	method_370	FindAllSectorDiffs	Lists every 4K flash sector differing between two images into listBox5; returns the count
+method	Form1	method_371	FindRestoreSectorDiffs	Lists 4K flash sectors differing between two images for a stock restore (from 0x6000, special sectors last) into listBox5; returns the count
+method	Form1	method_372	FindFreeFlashSectorDiffs	Lists differing 4K flash sectors for a free flash, asking before including the key sector 0x4000; returns the count
+method	Form1	method_373	CalculateFirmwareChecksum	Computes the Hitachi firmware checksum (0x6000-0x3E7FF), logs calculated and stored values, returns the calculated one
+method	Form1	method_374	CalculateRevisionChecksum	Sums firmware words 0xB000-0x1AFFF into the value that identifies the Hitachi firmware revision
+method	Form1	method_375	SectorDiffers	Returns 1 if the 4K sector at an offset differs between two images
+method	Form1	method_376	ReadHitachiOptions	Reads the Hitachi revision, transfer method, operation and interface radio buttons into int_12-int_15 and their log strings
+method	Form1	method_377	CopySourceKeyToTarget	Copies the key sector, DVD key and serial from the Source buffer to Target and updates the key and serial text boxes
+method	Form1	method_378	UpdateTransferMethodOptions	Enables/checks the Hitachi transfer-method radio buttons to suit the selected revision, operation and interface
+method	Form1	method_379	RunUnlock79	Runs the 79 Unlock (manual execute or automatic) over Win API or port I/O; button12 ("Execute"/"79 Unlock")
+method	Form1	method_380	StopDiscWinApi	Sends START STOP UNIT (stop) to the selected Windows drive and waits if a disc was spinning, before a Hitachi operation
+method	Form1	method_381	EjectDiscIfPresentPortIo	Checks the drive on the selected I/O port with REQUEST SENSE and ejects the tray if a disc is present, before a Hitachi operation
+method	Form1	method_382	UnlockHitachiDrive	For revisions 47/59, unlocks the Hitachi drive via Win API or port I/O as selected; returns 1 on failure
+method	Form1	method_383	UnlockHitachiDriveWinApi	Pokes the 47/59 unlock code into drive RAM and runs it (E7 'HIT' CC, MODE SELECT 'HL') via SCSI pass-through
+method	Form1	method_384	UnlockHitachiDrivePortIo	Pokes the 47/59 unlock code into drive RAM and runs it (E7 'HIT' CC, MODE SELECT 'HL') over port I/O
+method	Form1	method_385	PlayPauseUnlock79CdWinApi	Plays or pauses the 79Unlock audio CD on the selected Windows drive per button24's "Play"/"Pause" text
+method	Form1	method_386	PlayPauseUnlock79CdPortIo	Plays or pauses the 79Unlock audio CD on the drive on the selected I/O port per button24's "Play"/"Pause" text
+method	Form1	method_387	ExecuteUnlock79WinApi	Manual 79 Unlock via Win API: MODE SELECT execute mode, then E7 'HIT' 3B 07 to run the code in RAM
+method	Form1	method_388	ExecuteUnlock79PortIo	Manual 79 Unlock over port I/O: MODE SELECT execute mode, then E7 'HIT' 3B 07 to run the code in RAM
+method	Form1	method_389	AutoUnlock79WinApi	Automatic 79 Unlock via Win API: plays the 79Unlock CD, pauses after Delay79 ms, ejects, then runs the code in RAM
+method	Form1	method_390	AutoUnlock79PortIo	Automatic 79 Unlock over port I/O: plays the 79Unlock CD, pauses after Delay79 ms, ejects, then runs the code in RAM
+method	Form1	method_391	EncryptHitachiFirmware	encrypts a buffer the Hitachi way (XOR 0x8B8B8B8B then bit permutation) before flashing or saving encrypted f/w; also used on BenQ magic-key blocks
+method	Form1	method_392	DecryptHitachiFirmware	inverse of EncryptHitachiFirmware: decrypts an "Encrypted Hitachi f/w" image
+method	Form1	method_393	DumpHitachiFlash	dumps Hitachi flash into slot 2 by the selected transfer method (Ram Upload/Mode Select/Ram Poke) over Win API or Port IO
+method	Form1	method_394	DumpHitachiFlashClassicWinApi	Classic Ram Peek dump (E7 'HIT' 01 memory reads) through SCSI pass-through on the selected drive letter
+method	Form1	method_395	DumpHitachiFlashClassicPortIo	Classic Ram Peek dump (E7 'HIT' 01 memory reads) over port I/O ATAPI on the selected channel
+method	Form1	method_396	DumpHitachiFlashRamUploadWinApi	Ram Upload dump: uploads the read routine (E7 'HIT' 3B 06), runs it (3B 07), via SCSI pass-through
+method	Form1	method_397	DumpHitachiMemoryToFile	unused debug variant of the Ram Upload Win API dump that writes the data to c:\ram.bin (reads the start chunk each pass)
+method	Form1	method_398	DumpHitachiFlashRamUploadPortIo	Ram Upload dump (E7 'HIT' 3B 06/07) over port I/O ATAPI
+method	Form1	method_399	DumpHitachiFlashRamPokeWinApi	Ram Poke dump: pokes the read routine byte by byte (E7 'HIT' CC), runs it with MODE SELECT(10) 'HL', via SCSI pass-through
+method	Form1	method_400	DumpHitachiFlashRamPokePortIo	Ram Poke dump (E7 'HIT' CC pokes, MODE SELECT 'HL' execute) over port I/O ATAPI
+method	Form1	method_401	DumpHitachiFlashModeSelectWinApi	Mode Select dump: uploads the read routine with MODE SELECT(10) 'HL' and runs it, via SCSI pass-through
+method	Form1	method_402	DumpHitachiFlashModeSelectPortIo	Mode Select dump (MODE SELECT(10) 'HL' upload and execute) over port I/O ATAPI
+method	Form1	method_403	FlashHitachiSector	flashes one Hitachi flash sector by the selected transfer method and interface (note: maps Mode Select to the Ram Poke flasher and Ram Poke to the Mode Select one)
+method	Form1	method_404	FlashHitachiSectorRamUploadWinApi	builds the flash header+code+sector buffer, uploads it (E7 'HIT' 3B 06) and executes it, via SCSI pass-through
+method	Form1	method_405	FlashHitachiSectorRamUploadPortIo	same Ram Upload sector flash over port I/O ATAPI
+method	Form1	method_406	FlashHitachiSectorRamPokeWinApi	sector flash by poking the flash buffer byte by byte (E7 'HIT' CC) then MODE SELECT 'HL' execute, via SCSI pass-through
+method	Form1	method_407	FlashHitachiSectorRamPokePortIo	same Ram Poke sector flash over port I/O ATAPI
+method	Form1	method_408	FlashHitachiSectorModeSelectWinApi	sector flash by uploading the buffer in MODE SELECT(10) 'HL' chunks then executing it, via SCSI pass-through
+method	Form1	method_409	FlashHitachiSectorModeSelectPortIo	same Mode Select chunked sector flash over port I/O ATAPI
+method	Form1	method_410	DetectX360UsbPro	looks for the XECUTER X360USB PRO (USB 11D4:8333) with libusb, sets its found flags and the USB status pictures
+method	Form1	method_411	DetectX360UsbBadAss	looks for the XECUTER X360USB BAD ASS (USB 11D4:8337), sets its found flags and the USB status pictures
+method	Form1	method_412	LogX360UsbProVersion	queries the X360USB PRO's version, logs "Version x.y" and keeps it in string_23
+method	Form1	method_413	LogX360UsbBadAssVersion	queries the X360USB BAD ASS's version, logs it and keeps it in string_24
+method	Form1	method_414	ReadX360UsbProVersion	queries the X360USB PRO's version into string_23 without logging (called on open)
+method	Form1	method_415	ReadX360UsbBadAssVersion	queries the X360USB BAD ASS's version into string_24 without logging (called on open)
+method	Form1	method_416	TransferX360UsbPacket	bulk-writes a command packet to the active X360USB device (PRO or BAD ASS, opening it if needed) and reads the reply
+method	Form1	method_417	TransferX360UsbBadAssPacket	bulk-writes a command packet to the X360USB BAD ASS (opening it if needed) and reads the reply
+method	Form1	method_418	WriteX360UsbReg16	writes a 16-bit value to an X360USB register (command reg+16), checks the echo; unused
+method	Form1	method_419	ReadX360UsbReg16	reads a register's two bytes from the X360USB (command reg+32) into a buffer; unused
+method	Form1	method_420	OpenX360UsbPro	opens the X360USB PRO with libusb (set configuration, claim interface), reads its version, sends command 2
+method	Form1	method_421	OpenX360UsbBadAss	opens the X360USB BAD ASS with libusb (set configuration, claim interface), reads its version
+method	Form1	method_422	CloseX360UsbPro	releases the interface and closes the X360USB PRO's libusb handle
+method	Form1	method_423	CloseX360UsbBadAss	releases the interface and closes the X360USB BAD ASS's libusb handle
+method	Form1	method_424	SendX360UsbCommand	sends a one-byte X360USB control command (codes 1, 2, 5-11; 88 sends 9) and checks the echoed byte
+method	Form1	pictureBox3_Click	sponsorPictureBox_Click	handler, renamed with pictureBox3
+method	Form1	pictureBox3_MouseEnter	sponsorPictureBox_MouseEnter	handler, renamed with pictureBox3
+method	Form1	pictureBox3_MouseLeave	sponsorPictureBox_MouseLeave	handler, renamed with pictureBox3
+method	Form1	pictureBox4_Click	ircDonatePictureBox_Click	handler, renamed with pictureBox4
+method	Form1	radioButton10_CheckedChanged	setChecksumRadioButton_CheckedChanged	handler, renamed with radioButton10
+method	Form1	radioButton11_CheckedChanged	dumpDriveRadioButton_CheckedChanged	handler, renamed with radioButton11
+method	Form1	radioButton16_CheckedChanged	freeFlashRadioButton_CheckedChanged	handler, renamed with radioButton16
+method	Form1	radioButton18_CheckedChanged	usePortIoRadioButton_CheckedChanged	handler, renamed with radioButton18
+method	Form1	radioButton19_CheckedChanged	slimCommandsRadioButton_CheckedChanged	handler, renamed with radioButton19
+method	Form1	radioButton5_CheckedChanged	hitachiRev79RadioButton_CheckedChanged	handler, renamed with radioButton5
+method	Form1	radioButton6_CheckedChanged	manualSpoofRadioButton_CheckedChanged	handler, renamed with radioButton6
+method	Form1	radioButton7_CheckedChanged	autoSpoofRadioButton_CheckedChanged	handler, renamed with radioButton7
+method	Form1	radioButton8_CheckedChanged	flashLtPlusRadioButton_CheckedChanged	handler, renamed with radioButton8
+method	Form1	radioButton9_CheckedChanged	restoreFirmwareRadioButton_CheckedChanged	handler, renamed with radioButton9
+method	Form1	tabControl5_SelectedIndexChanged	mainTabControl_SelectedIndexChanged	handler, renamed with tabControl5
+method	Form1	tabPage12_DragDrop	sourceSerialTabPage_DragDrop	handler, renamed with tabPage12
+method	Form1	tabPage12_DragEnter	sourceSerialTabPage_DragEnter	handler, renamed with tabPage12
+method	Form1	tabPage13_DragDrop	targetSerialTabPage_DragDrop	handler, renamed with tabPage13
+method	Form1	tabPage13_DragEnter	targetSerialTabPage_DragEnter	handler, renamed with tabPage13
+method	Form1	textBox11_TextChanged	targetKeyTextBox_TextChanged	handler, renamed with textBox11
+method	Form1	textBox12_DoubleClick	sourceSerialTextBox_DoubleClick	handler, renamed with textBox12
+method	Form1	textBox19_TextChanged	sourceCommandTextBox_TextChanged	handler, renamed with textBox19
+method	Form1	textBox20_TextChanged	keyDbUpdateCommandTextBox_TextChanged	handler, renamed with textBox20
+method	Form1	textBox5_TextChanged	targetCommandTextBox_TextChanged	handler, renamed with textBox5
+method	Form1	textBox6_DoubleClick	logTextBox_DoubleClick	handler, renamed with textBox6
+field	FreeKey	bool_4	useWorkingFolder	Set by Form1 when a working folder is set: the open dialogs start there
+field	FreeKey	pByte_0	dvdKeyData	The 16-byte DVD key (Form1 passes the target's in and copies it back)
+field	FreeKey	pByte_1	inquiryData	The 96-byte INQUIRY data to spoof (Form1 passes it in and copies it back)
+field	FreeKey	pByte_2	identifyData	The 0xB4-byte IDENTIFY data to spoof (Form1 passes it in and copies it back)
+field	FreeKey	pByte_3	unusedBuffer	Public byte pointer never read or written (unclear)
+field	FreeKey	pByte_4	liteonBarcode	The 20-byte Lite-On drive barcode
+field	FreeKey	pByte_5	hwRevision	The 4-byte H/W revision
+field	FreeKey	string_0	workingFolder	Form1's working folder, the open dialogs' initial directory
+field	FreeKey	string_1	lastSourceName	Name of the last loaded file, or "Typed Key"; written only
+field	FreeKey	string_2	formattedText	Output of FormatAsciiText and FormatHexText
+control	FreeKey	button1	okButton	"OK" button (DialogResult OK); enabled when key, barcode, revision and OSIG are valid; its Click handler is empty
+control	FreeKey	button2	checkKeyButton	"Check" button: Click applies the typed key
+control	FreeKey	button3	cancelDialogButton	"Cancel" button (DialogResult Cancel)
+control	FreeKey	button4	loadKeyButton	"Load key.bin" button: Click loads a 16-byte key file
+control	FreeKey	button5	checkBarcodeButton	"Check" button: Click applies the Lite-On barcode and H/W revision
+control	FreeKey	button6	loadInquiryButton	"Load bin file" button: Click loads a 96-byte Inquiry.bin for its barcode and revision
+control	FreeKey	comboBox1	spoofDriveComboBox	Drive (OSIG) to spoof as; SelectedIndexChanged loads that drive's INQUIRY/IDENTIFY strings
+control	FreeKey	groupBox1	osigGroupBox	"OSIG:" group box (current and spoofed-as drive)
+control	FreeKey	groupBox2	driveKeyGroupBox	"Drive Key" group box
+control	FreeKey	groupBox3	liteonBarcodeGroupBox	"Lite-On Barcode" group box, enabled for Lite-On spoofs
+control	FreeKey	label2	spoofedAsLabel	Shows the drive spoofed as (after "Spoofed As:")
+control	FreeKey	label3	currentDriveLabel	Shows the key's current drive (after "Current:")
+control	FreeKey	label4	currentCaptionLabel	Caption "Current:"
+control	FreeKey	label5	spoofedAsCaptionLabel	Caption "Spoofed As:"
+control	FreeKey	textBox1	driveKeyTextBox	DVD key as 32 hex chars; Form1 fills it; KeyPress enables Check, Leave applies it
+control	FreeKey	textBox2	liteonBarcodeTextBox	20-char Lite-On drive barcode; Form1 fills it; KeyPress enables Check, Leave applies it
+control	FreeKey	textBox3	inquiryFileTextBox	Shows the loaded inquiry file's path (read-only)
+control	FreeKey	textBox4	hwRevisionTextBox	4-char H/W revision (e.g. A0A1); KeyPress enables Check, Leave applies it
+control	FreeKey	textBox8	keyFileTextBox	Shows the loaded key file's path (read-only)
+control	FreeKey	toolTip_0	toolTip	The dialog's tool tip (group box hints)
+method	FreeKey	button1_Click	okButton_Click	handler, renamed with button1
+method	FreeKey	button2_Click	checkKeyButton_Click	handler, renamed with button2
+method	FreeKey	button4_Click	loadKeyButton_Click	handler, renamed with button4
+method	FreeKey	button5_Click	checkBarcodeButton_Click	handler, renamed with button5
+method	FreeKey	button6_Click	loadInquiryButton_Click	handler, renamed with button6
+method	FreeKey	comboBox1_SelectedIndexChanged	spoofDriveComboBox_SelectedIndexChanged	handler, renamed with comboBox1
+method	FreeKey	method_1	ParseHexString	Parses a hex string into a byte buffer (cleared first); returns 1 on a non-hex char
+method	FreeKey	method_2	FormatAsciiText	Formats bytes as uppercase printable ASCII (space for others) into the formatted text field
+method	FreeKey	method_3	FormatHexText	Formats bytes as an uppercase hex string into the formatted text field
+method	FreeKey	method_4	ApplyTypedDriveKey	Validates the 32 hex chars typed in the key box and stores them as the 16-byte DVD key
+method	FreeKey	method_5	HasInvalidChars	Returns 1 if any byte is not a letter, digit or space, else 0
+method	FreeKey	method_6	ApplyLiteonBarcode	Validates the 20-char Lite-On barcode and writes it into the INQUIRY and IDENTIFY data
+method	FreeKey	method_7	ApplyHardwareRevision	Validates the 4-char H/W revision and writes it into the INQUIRY data
+method	FreeKey	method_8	HandleDriveKeyMouseEvent	MouseEventHandler-shaped method hooked to nothing; applies the typed key (unclear which event)
+method	FreeKey	textBox1_KeyPress	driveKeyTextBox_KeyPress	handler, renamed with textBox1
+method	FreeKey	textBox1_Leave	driveKeyTextBox_Leave	handler, renamed with textBox1
+method	FreeKey	textBox1_TextChanged	driveKeyTextBox_TextChanged	handler, renamed with textBox1
+method	FreeKey	textBox2_KeyPress	liteonBarcodeTextBox_KeyPress	handler, renamed with textBox2
+method	FreeKey	textBox2_Leave	liteonBarcodeTextBox_Leave	handler, renamed with textBox2
+method	FreeKey	textBox4_KeyPress	hwRevisionTextBox_KeyPress	handler, renamed with textBox4
+method	FreeKey	textBox4_Leave	hwRevisionTextBox_Leave	handler, renamed with textBox4
+control	Job_history	listBox1	historyListBox	Lists the key record's Created, numbered Date and Last Update entries
+field	KeyCR	bool_0	isKeyLoaded	True once a valid Key.bin is loaded
+field	KeyCR	bool_1	isCrLoaded	True once a valid C-R.bin is loaded
+field	KeyCR	bool_2	unusedFlag1	Public bool never read or written (unclear)
+field	KeyCR	bool_3	unusedFlag2	Public bool never read or written (unclear)
+field	KeyCR	bool_4	useWorkingFolder	Set by Form1 when a working folder is set: the open dialogs start there
+field	KeyCR	pByte_0	rghImage	256 KB buffer holding the RGH exports (key at 0x1EFF0, C-R at 0x2D900); Form1 copies them into the target image
+field	KeyCR	pByte_1	unusedBuffer	Public byte pointer never read or written (unclear)
+field	KeyCR	string_0	workingFolder	Form1's working folder, the open dialogs' initial directory
+control	KeyCR	button1	okButton	"OK" button (DialogResult OK), enabled when both files are loaded
+control	KeyCR	button3	cancelDialogButton	"Cancel" button (DialogResult Cancel)
+control	KeyCR	button4	browseKeyButton	"..." button: Click opens a 16-byte Key.bin
+control	KeyCR	button5	browseCrButton	"..." button: Click opens a 9538-byte C-R.bin
+control	KeyCR	container_0	components	The designer template's components container
+control	KeyCR	label1	crFileCaptionLabel	Caption "C-R.bin"; its Click handler is empty
+control	KeyCR	label15	keyFileCaptionLabel	Caption "Key.bin"
+control	KeyCR	textBox5	crFileTextBox	Shows the loaded C-R.bin path; accepts a dropped file (DragEnter/DragDrop); TextChanged updates OK
+control	KeyCR	textBox8	keyFileTextBox	Shows the loaded Key.bin path; accepts a dropped file (DragEnter/DragDrop); TextChanged updates OK
+method	KeyCR	button4_Click	browseKeyButton_Click	handler, renamed with button4
+method	KeyCR	button5_Click	browseCrButton_Click	handler, renamed with button5
+method	KeyCR	label1_Click	crFileCaptionLabel_Click	handler, renamed with label1
+method	KeyCR	textBox5_DragDrop	crFileTextBox_DragDrop	handler, renamed with textBox5
+method	KeyCR	textBox5_DragEnter	crFileTextBox_DragEnter	handler, renamed with textBox5
+method	KeyCR	textBox5_TextChanged	crFileTextBox_TextChanged	handler, renamed with textBox5
+method	KeyCR	textBox8_DragDrop	keyFileTextBox_DragDrop	handler, renamed with textBox8
+method	KeyCR	textBox8_DragEnter	keyFileTextBox_DragEnter	handler, renamed with textBox8
+method	KeyCR	textBox8_TextChanged	keyFileTextBox_TextChanged	handler, renamed with textBox8
+control	ProjectName	button1	okButton	"OK" button (DialogResult OK)
+control	ProjectName	button3	cancelDialogButton	"Cancel" button (DialogResult Cancel)
+control	ProjectName	container_0	components	The designer template's components container
+control	ProjectName	textBox1	jobNameTextBox	Job name entry; Form1 makes the job's working folder from it
+field	Welcome	timer_0	closeTimer	Static timer that closes the welcome splash after 4 seconds
+control	Welcome	container_0	components	The designer template's components container
+control	Welcome	groupBox1	frameGroupBox	Captionless group box framing the splash (holds the picture)
+control	Welcome	label1	titleLabel	Title caption "JungleFlasher 0.1.96 b"
+control	Welcome	linkLabel2	supportLinkLabel	"For Support join #JungleFlasher on EFnet" link; LinkClicked opens the IRC channel
+control	Welcome	pictureBox1	logoPictureBox	The splash's 32x32 picture (image resource)
+method	Welcome	linkLabel2_LinkClicked	supportLinkLabel_LinkClicked	handler, renamed with linkLabel2
+method	Welcome	method_0	OpenSupportChannel	Marks the support link visited and opens irc://irc.efnet.org/JungleFlasher
+method	Welcome	method_1	HandleCloseTimerTick	The close timer's Tick handler (hooked in Welcome_Load): stops the timer and closes the splash
+control	WorkingFolder	button1	okButton	"OK" button (DialogResult OK)
+control	WorkingFolder	button3	cancelDialogButton	"Cancel" button (DialogResult Cancel)
+control	WorkingFolder	button4	browseFolderButton	"..." button: Click picks the folder with a FolderBrowserDialog
+control	WorkingFolder	container_0	components	The designer template's components container
+control	WorkingFolder	textBox8	folderPathTextBox	The working (backup) folder path; Form1 reads and writes it
+method	WorkingFolder	button4_Click	browseFolderButton_Click	handler, renamed with button4
+field	Form1	pGstruct11_0	mainWindowHandle	the main window's handle (FindWindow by its title in Form1_Load), whose instance the message-box hooks use
+method	Form1	axWebBrowser_0_NavigateError	bannerWebBrowser_NavigateError	handler of bannerWebBrowser.NavigateError (named after de4dot's field name)
+method	Form1	axWebBrowser_0_NavigateComplete2	bannerWebBrowser_NavigateComplete2	handler of bannerWebBrowser.NavigateComplete2 (named after de4dot's field name)
+method	Form1	axWebBrowser_0_NewWindow3	bannerWebBrowser_NewWindow3	handler of bannerWebBrowser.NewWindow3 (named after de4dot's field name)
+method	Form1	axWebBrowser_1_NavigateError	ircWebBrowser_NavigateError	handler of ircWebBrowser.NavigateError (named after de4dot's field name)
+method	Form1	axWebBrowser_1_NewWindow3	ircWebBrowser_NewWindow3	handler of ircWebBrowser.NewWindow3 (named after de4dot's field name)

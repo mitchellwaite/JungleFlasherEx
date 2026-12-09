@@ -35,141 +35,141 @@ namespace JungleFlasher
 	protected:
 		void Dispose(Boolean disposing)
 		{
-			if (disposing && container_0)
+			if (disposing && components)
 			{
-				container_0->Dispose();
+				components->Dispose();
 			}
 			__super::Dispose(disposing);
 		}
 
-	private: System::Windows::Forms::Label* label1;
-	private: System::Windows::Forms::Label* label15;
-	private: System::Windows::Forms::Button* button3;
-	private: System::Windows::Forms::Button* button1;
-	private: System::Windows::Forms::TextBox* textBox8;
-	private: System::Windows::Forms::TextBox* textBox5;
-	private: System::Windows::Forms::Button* button4;
-	private: System::Windows::Forms::Button* button5;
-	private: System::ComponentModel::Container* container_0;
-	public: unsigned char* pByte_0;
-	public: unsigned char* pByte_1;
-	public: bool bool_0;
-	public: bool bool_1;
-	public: bool bool_2;
-	public: bool bool_3;
-	public: bool bool_4;
-	public: System::String* string_0;
+	private: System::Windows::Forms::Label* crFileCaptionLabel;
+	private: System::Windows::Forms::Label* keyFileCaptionLabel;
+	private: System::Windows::Forms::Button* cancelDialogButton;
+	private: System::Windows::Forms::Button* okButton;
+	private: System::Windows::Forms::TextBox* keyFileTextBox;
+	private: System::Windows::Forms::TextBox* crFileTextBox;
+	private: System::Windows::Forms::Button* browseKeyButton;
+	private: System::Windows::Forms::Button* browseCrButton;
+	private: System::ComponentModel::Container* components;
+	public: unsigned char* rghImage;
+	public: unsigned char* unusedBuffer;
+	public: bool isKeyLoaded;
+	public: bool isCrLoaded;
+	public: bool unusedFlag1;
+	public: bool unusedFlag2;
+	public: bool useWorkingFolder;
+	public: System::String* workingFolder;
 
 	private:
 		void InitializeComponent(void)
 		{
-			this->label1 = new System::Windows::Forms::Label();
-			this->label15 = new System::Windows::Forms::Label();
-			this->button3 = new System::Windows::Forms::Button();
-			this->button1 = new System::Windows::Forms::Button();
-			this->textBox8 = new System::Windows::Forms::TextBox();
-			this->textBox5 = new System::Windows::Forms::TextBox();
-			this->button4 = new System::Windows::Forms::Button();
-			this->button5 = new System::Windows::Forms::Button();
+			this->crFileCaptionLabel = new System::Windows::Forms::Label();
+			this->keyFileCaptionLabel = new System::Windows::Forms::Label();
+			this->cancelDialogButton = new System::Windows::Forms::Button();
+			this->okButton = new System::Windows::Forms::Button();
+			this->keyFileTextBox = new System::Windows::Forms::TextBox();
+			this->crFileTextBox = new System::Windows::Forms::TextBox();
+			this->browseKeyButton = new System::Windows::Forms::Button();
+			this->browseCrButton = new System::Windows::Forms::Button();
 			this->SuspendLayout();
 			// 
-			// label1
+			// crFileCaptionLabel
 			// 
-			this->label1->Location = System::Drawing::Point(64, 73);
-			this->label1->Name = S"label1";
-			this->label1->Size = System::Drawing::Size(88, 16);
-			this->label1->TabIndex = 48;
-			this->label1->Text = S"C-R.bin";
-			this->label1->Click += new System::EventHandler(this, label1_Click);
+			this->crFileCaptionLabel->Location = System::Drawing::Point(64, 73);
+			this->crFileCaptionLabel->Name = S"crFileCaptionLabel";
+			this->crFileCaptionLabel->Size = System::Drawing::Size(88, 16);
+			this->crFileCaptionLabel->TabIndex = 48;
+			this->crFileCaptionLabel->Text = S"C-R.bin";
+			this->crFileCaptionLabel->Click += new System::EventHandler(this, crFileCaptionLabel_Click);
 			// 
-			// label15
+			// keyFileCaptionLabel
 			// 
-			this->label15->Location = System::Drawing::Point(64, 25);
-			this->label15->Name = S"label15";
-			this->label15->Size = System::Drawing::Size(88, 16);
-			this->label15->TabIndex = 47;
-			this->label15->Text = S"Key.bin";
+			this->keyFileCaptionLabel->Location = System::Drawing::Point(64, 25);
+			this->keyFileCaptionLabel->Name = S"keyFileCaptionLabel";
+			this->keyFileCaptionLabel->Size = System::Drawing::Size(88, 16);
+			this->keyFileCaptionLabel->TabIndex = 47;
+			this->keyFileCaptionLabel->Text = S"Key.bin";
 			// 
-			// button3
+			// cancelDialogButton
 			// 
-			this->button3->DialogResult = System::Windows::Forms::DialogResult::Cancel;
-			this->button3->FlatStyle = System::Windows::Forms::FlatStyle::System;
-			this->button3->Location = System::Drawing::Point(136, 128);
-			this->button3->Name = S"button3";
-			this->button3->Size = System::Drawing::Size(80, 24);
-			this->button3->TabIndex = 46;
-			this->button3->Text = S"Cancel";
+			this->cancelDialogButton->DialogResult = System::Windows::Forms::DialogResult::Cancel;
+			this->cancelDialogButton->FlatStyle = System::Windows::Forms::FlatStyle::System;
+			this->cancelDialogButton->Location = System::Drawing::Point(136, 128);
+			this->cancelDialogButton->Name = S"cancelDialogButton";
+			this->cancelDialogButton->Size = System::Drawing::Size(80, 24);
+			this->cancelDialogButton->TabIndex = 46;
+			this->cancelDialogButton->Text = S"Cancel";
 			// 
-			// button1
+			// okButton
 			// 
-			this->button1->DialogResult = System::Windows::Forms::DialogResult::OK;
-			this->button1->Enabled = false;
-			this->button1->FlatStyle = System::Windows::Forms::FlatStyle::System;
-			this->button1->Location = System::Drawing::Point(288, 128);
-			this->button1->Name = S"button1";
-			this->button1->Size = System::Drawing::Size(80, 24);
-			this->button1->TabIndex = 45;
-			this->button1->Text = S"OK";
+			this->okButton->DialogResult = System::Windows::Forms::DialogResult::OK;
+			this->okButton->Enabled = false;
+			this->okButton->FlatStyle = System::Windows::Forms::FlatStyle::System;
+			this->okButton->Location = System::Drawing::Point(288, 128);
+			this->okButton->Name = S"okButton";
+			this->okButton->Size = System::Drawing::Size(80, 24);
+			this->okButton->TabIndex = 45;
+			this->okButton->Text = S"OK";
 			// 
-			// textBox8
+			// keyFileTextBox
 			// 
-			this->textBox8->AllowDrop = true;
-			this->textBox8->Location = System::Drawing::Point(64, 41);
-			this->textBox8->Name = S"textBox8";
-			this->textBox8->ReadOnly = true;
-			this->textBox8->Size = System::Drawing::Size(424, 20);
-			this->textBox8->TabIndex = 42;
-			this->textBox8->Text = S"";
-			this->textBox8->DragDrop += new System::Windows::Forms::DragEventHandler(this, textBox8_DragDrop);
-			this->textBox8->TextChanged += new System::EventHandler(this, textBox8_TextChanged);
-			this->textBox8->DragEnter += new System::Windows::Forms::DragEventHandler(this, textBox8_DragEnter);
+			this->keyFileTextBox->AllowDrop = true;
+			this->keyFileTextBox->Location = System::Drawing::Point(64, 41);
+			this->keyFileTextBox->Name = S"keyFileTextBox";
+			this->keyFileTextBox->ReadOnly = true;
+			this->keyFileTextBox->Size = System::Drawing::Size(424, 20);
+			this->keyFileTextBox->TabIndex = 42;
+			this->keyFileTextBox->Text = S"";
+			this->keyFileTextBox->DragDrop += new System::Windows::Forms::DragEventHandler(this, keyFileTextBox_DragDrop);
+			this->keyFileTextBox->TextChanged += new System::EventHandler(this, keyFileTextBox_TextChanged);
+			this->keyFileTextBox->DragEnter += new System::Windows::Forms::DragEventHandler(this, keyFileTextBox_DragEnter);
 			// 
-			// textBox5
+			// crFileTextBox
 			// 
-			this->textBox5->AllowDrop = true;
-			this->textBox5->Location = System::Drawing::Point(64, 89);
-			this->textBox5->Name = S"textBox5";
-			this->textBox5->ReadOnly = true;
-			this->textBox5->Size = System::Drawing::Size(424, 20);
-			this->textBox5->TabIndex = 39;
-			this->textBox5->Text = S"";
-			this->textBox5->DragDrop += new System::Windows::Forms::DragEventHandler(this, textBox5_DragDrop);
-			this->textBox5->TextChanged += new System::EventHandler(this, textBox5_TextChanged);
-			this->textBox5->DragEnter += new System::Windows::Forms::DragEventHandler(this, textBox5_DragEnter);
+			this->crFileTextBox->AllowDrop = true;
+			this->crFileTextBox->Location = System::Drawing::Point(64, 89);
+			this->crFileTextBox->Name = S"crFileTextBox";
+			this->crFileTextBox->ReadOnly = true;
+			this->crFileTextBox->Size = System::Drawing::Size(424, 20);
+			this->crFileTextBox->TabIndex = 39;
+			this->crFileTextBox->Text = S"";
+			this->crFileTextBox->DragDrop += new System::Windows::Forms::DragEventHandler(this, crFileTextBox_DragDrop);
+			this->crFileTextBox->TextChanged += new System::EventHandler(this, crFileTextBox_TextChanged);
+			this->crFileTextBox->DragEnter += new System::Windows::Forms::DragEventHandler(this, crFileTextBox_DragEnter);
 			// 
-			// button4
+			// browseKeyButton
 			// 
-			this->button4->FlatStyle = System::Windows::Forms::FlatStyle::System;
-			this->button4->Location = System::Drawing::Point(16, 41);
-			this->button4->Name = S"button4";
-			this->button4->Size = System::Drawing::Size(36, 20);
-			this->button4->TabIndex = 41;
-			this->button4->Text = S"...";
-			this->button4->Click += new System::EventHandler(this, button4_Click);
+			this->browseKeyButton->FlatStyle = System::Windows::Forms::FlatStyle::System;
+			this->browseKeyButton->Location = System::Drawing::Point(16, 41);
+			this->browseKeyButton->Name = S"browseKeyButton";
+			this->browseKeyButton->Size = System::Drawing::Size(36, 20);
+			this->browseKeyButton->TabIndex = 41;
+			this->browseKeyButton->Text = S"...";
+			this->browseKeyButton->Click += new System::EventHandler(this, browseKeyButton_Click);
 			// 
-			// button5
+			// browseCrButton
 			// 
-			this->button5->FlatStyle = System::Windows::Forms::FlatStyle::System;
-			this->button5->Location = System::Drawing::Point(16, 89);
-			this->button5->Name = S"button5";
-			this->button5->Size = System::Drawing::Size(36, 20);
-			this->button5->TabIndex = 40;
-			this->button5->Text = S"...";
-			this->button5->Click += new System::EventHandler(this, button5_Click);
+			this->browseCrButton->FlatStyle = System::Windows::Forms::FlatStyle::System;
+			this->browseCrButton->Location = System::Drawing::Point(16, 89);
+			this->browseCrButton->Name = S"browseCrButton";
+			this->browseCrButton->Size = System::Drawing::Size(36, 20);
+			this->browseCrButton->TabIndex = 40;
+			this->browseCrButton->Text = S"...";
+			this->browseCrButton->Click += new System::EventHandler(this, browseCrButton_Click);
 			// 
 			// KeyCR
 			// 
 			this->AutoScaleBaseSize = System::Drawing::Size(5, 13);
 			this->ClientSize = System::Drawing::Size(504, 166);
 			this->ControlBox = false;
-			this->Controls->Add(this->label1);
-			this->Controls->Add(this->label15);
-			this->Controls->Add(this->button3);
-			this->Controls->Add(this->button1);
-			this->Controls->Add(this->textBox8);
-			this->Controls->Add(this->textBox5);
-			this->Controls->Add(this->button4);
-			this->Controls->Add(this->button5);
+			this->Controls->Add(this->crFileCaptionLabel);
+			this->Controls->Add(this->keyFileCaptionLabel);
+			this->Controls->Add(this->cancelDialogButton);
+			this->Controls->Add(this->okButton);
+			this->Controls->Add(this->keyFileTextBox);
+			this->Controls->Add(this->crFileTextBox);
+			this->Controls->Add(this->browseKeyButton);
+			this->Controls->Add(this->browseCrButton);
 			this->MaximizeBox = false;
 			this->MinimizeBox = false;
 			this->Name = S"KeyCR";
@@ -181,10 +181,10 @@ namespace JungleFlasher
 
 		}
 
-	private: void label1_Click(System::Object* sender, System::EventArgs* e)
+	private: void crFileCaptionLabel_Click(System::Object* sender, System::EventArgs* e)
 	{
 	}
-	private: void button4_Click(System::Object* sender, System::EventArgs* e)
+	private: void browseKeyButton_Click(System::Object* sender, System::EventArgs* e)
 	{
 		OpenFileDialog* dlg;
 		FILE* file;
@@ -192,7 +192,7 @@ namespace JungleFlasher
 		int size;
 		char* name;
 		unsigned char key[16];
-		bool_0 = false;
+		isKeyLoaded = false;
 		dlg = new OpenFileDialog();
 		dlg->Filter = S"Key file (*.bin)|*.bin|All Files (*.*)|*.*";
 		dlg->FileName = S"Key.bin";
@@ -200,8 +200,8 @@ namespace JungleFlasher
 		dlg->CheckFileExists = true;
 		dlg->CheckPathExists = true;
 		dlg->RestoreDirectory = false;
-		if (bool_4)
-			dlg->InitialDirectory = string_0;
+		if (useWorkingFolder)
+			dlg->InitialDirectory = workingFolder;
 		if (dlg->ShowDialog() == DialogResult::OK)
 		{
 			path = System::IO::Path::GetFullPath(dlg->FileName);
@@ -212,8 +212,8 @@ namespace JungleFlasher
 				hKeyCRHook_e = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
 				MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
 				UnhookWindowsHookEx(hKeyCRHook_e);
-				textBox8->Text = "";
-				bool_0 = false;
+				keyFileTextBox->Text = "";
+				isKeyLoaded = false;
 				return;
 			}
 			fseek(file, 0, SEEK_END);
@@ -225,8 +225,8 @@ namespace JungleFlasher
 				MessageBox::Show(S"Key file should be 16 bytes", S"Loading File", MessageBoxButtons::OK);
 				UnhookWindowsHookEx(hKeyCRHook_e);
 				fclose(file);
-				textBox8->Text = "";
-				bool_0 = false;
+				keyFileTextBox->Text = "";
+				isKeyLoaded = false;
 				return;
 			}
 			if (fread(key, 16, 1, file) != 1)
@@ -235,17 +235,17 @@ namespace JungleFlasher
 				MessageBox::Show(S"Key file should be 16 bytes", S"Loading File", MessageBoxButtons::OK);
 				UnhookWindowsHookEx(hKeyCRHook_e);
 				fclose(file);
-				textBox8->Text = "";
-				bool_0 = false;
+				keyFileTextBox->Text = "";
+				isKeyLoaded = false;
 				return;
 			}
-			bool_0 = true;
-			textBox8->Text = dlg->FileName;
-			memcpy(pByte_0 + 0x1EFF0, key, 16);
+			isKeyLoaded = true;
+			keyFileTextBox->Text = dlg->FileName;
+			memcpy(rghImage + 0x1EFF0, key, 16);
 			fclose(file);
 		}
 	}
-	private: void button5_Click(System::Object* sender, System::EventArgs* e)
+	private: void browseCrButton_Click(System::Object* sender, System::EventArgs* e)
 	{
 		OpenFileDialog* dlg;
 		FILE* file;
@@ -253,7 +253,7 @@ namespace JungleFlasher
 		int size;
 		char* name;
 		unsigned char cr[9538];
-		bool_1 = false;
+		isCrLoaded = false;
 		dlg = new OpenFileDialog();
 		dlg->Filter = S"CR File (*.bin)|*.bin|All Files (*.*)|*.*";
 		dlg->FileName = S"C-R.bin";
@@ -261,8 +261,8 @@ namespace JungleFlasher
 		dlg->CheckFileExists = true;
 		dlg->CheckPathExists = true;
 		dlg->RestoreDirectory = false;
-		if (bool_4)
-			dlg->InitialDirectory = string_0;
+		if (useWorkingFolder)
+			dlg->InitialDirectory = workingFolder;
 		if (dlg->ShowDialog() == DialogResult::OK)
 		{
 			path = System::IO::Path::GetFullPath(dlg->FileName);
@@ -273,8 +273,8 @@ namespace JungleFlasher
 				hKeyCRHook_e = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
 				MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
 				UnhookWindowsHookEx(hKeyCRHook_e);
-				textBox5->Text = "";
-				bool_1 = false;
+				crFileTextBox->Text = "";
+				isCrLoaded = false;
 				return;
 			}
 			fseek(file, 0, SEEK_END);
@@ -286,8 +286,8 @@ namespace JungleFlasher
 				MessageBox::Show(S"CR file should be 9538 bytes", S"Loading File", MessageBoxButtons::OK);
 				UnhookWindowsHookEx(hKeyCRHook_e);
 				fclose(file);
-				textBox5->Text = "";
-				bool_1 = false;
+				crFileTextBox->Text = "";
+				isCrLoaded = false;
 				return;
 			}
 			if (fread(cr, 9538, 1, file) != 1)
@@ -296,37 +296,37 @@ namespace JungleFlasher
 				MessageBox::Show(S"CR file should be 9538 bytes", S"Loading File", MessageBoxButtons::OK);
 				UnhookWindowsHookEx(hKeyCRHook_e);
 				fclose(file);
-				textBox5->Text = "";
-				bool_1 = false;
+				crFileTextBox->Text = "";
+				isCrLoaded = false;
 				return;
 			}
-			bool_1 = true;
-			textBox5->Text = dlg->FileName;
-			memcpy(pByte_0 + 0x2D900, cr, 9538);
+			isCrLoaded = true;
+			crFileTextBox->Text = dlg->FileName;
+			memcpy(rghImage + 0x2D900, cr, 9538);
 			fclose(file);
 		}
 	}
-	private: void textBox8_TextChanged(System::Object* sender, System::EventArgs* e)
+	private: void keyFileTextBox_TextChanged(System::Object* sender, System::EventArgs* e)
 	{
-		if (bool_0 && bool_1)
-			button1->Enabled = true;
+		if (isKeyLoaded && isCrLoaded)
+			okButton->Enabled = true;
 		else
-			button1->Enabled = false;
+			okButton->Enabled = false;
 	}
-	private: void textBox5_TextChanged(System::Object* sender, System::EventArgs* e)
+	private: void crFileTextBox_TextChanged(System::Object* sender, System::EventArgs* e)
 	{
-		if (bool_0 && bool_1)
-			button1->Enabled = true;
+		if (isKeyLoaded && isCrLoaded)
+			okButton->Enabled = true;
 		else
-			button1->Enabled = false;
+			okButton->Enabled = false;
 	}
 	private: void KeyCR_Load(System::Object* sender, System::EventArgs* e)
 	{
-		if (pByte_0)
-			free(pByte_0);
-		pByte_0 = (unsigned char*)malloc(0x40000);
+		if (rghImage)
+			free(rghImage);
+		rghImage = (unsigned char*)malloc(0x40000);
 	}
-	private: void textBox8_DragEnter(System::Object* sender, System::Windows::Forms::DragEventArgs* e)
+	private: void keyFileTextBox_DragEnter(System::Object* sender, System::Windows::Forms::DragEventArgs* e)
 	{
 		String* files[];
 		if (e->Data->GetDataPresent(DataFormats::FileDrop))
@@ -337,7 +337,7 @@ namespace JungleFlasher
 		if (files->Length > 1)
 			e->Effect = DragDropEffects::None;
 	}
-	private: void textBox5_DragEnter(System::Object* sender, System::Windows::Forms::DragEventArgs* e)
+	private: void crFileTextBox_DragEnter(System::Object* sender, System::Windows::Forms::DragEventArgs* e)
 	{
 		String* files[];
 		if (e->Data->GetDataPresent(DataFormats::FileDrop))
@@ -348,7 +348,7 @@ namespace JungleFlasher
 		if (files->Length > 1)
 			e->Effect = DragDropEffects::None;
 	}
-	private: void textBox8_DragDrop(System::Object* sender, System::Windows::Forms::DragEventArgs* e)
+	private: void keyFileTextBox_DragDrop(System::Object* sender, System::Windows::Forms::DragEventArgs* e)
 	{
 		String* files[];
 		String* path;
@@ -356,8 +356,8 @@ namespace JungleFlasher
 		int size;
 		char* name;
 		unsigned char key[16];
-		bool_0 = false;
-		textBox8->Clear();
+		isKeyLoaded = false;
+		keyFileTextBox->Clear();
 		files = __try_cast<String*[]>(e->Data->GetData(DataFormats::FileDrop));
 		path = files[0];
 		path = System::IO::Path::GetFullPath(files[0]);
@@ -368,8 +368,8 @@ namespace JungleFlasher
 			hKeyCRHook_e = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
 			MessageBox::Show(files[0], S"Can't open file", MessageBoxButtons::OK);
 			UnhookWindowsHookEx(hKeyCRHook_e);
-			textBox8->Text = "";
-			bool_0 = false;
+			keyFileTextBox->Text = "";
+			isKeyLoaded = false;
 			return;
 		}
 		fseek(file, 0, SEEK_END);
@@ -381,8 +381,8 @@ namespace JungleFlasher
 			MessageBox::Show(S"Key file should be 16 bytes", S"Loading File", MessageBoxButtons::OK);
 			UnhookWindowsHookEx(hKeyCRHook_e);
 			fclose(file);
-			textBox8->Text = "";
-			bool_0 = false;
+			keyFileTextBox->Text = "";
+			isKeyLoaded = false;
 			return;
 		}
 		if (fread(key, 16, 1, file) != 1)
@@ -391,16 +391,16 @@ namespace JungleFlasher
 			MessageBox::Show(S"Key file should be 16 bytes", S"Loading File", MessageBoxButtons::OK);
 			UnhookWindowsHookEx(hKeyCRHook_e);
 			fclose(file);
-			textBox8->Text = "";
-			bool_0 = false;
+			keyFileTextBox->Text = "";
+			isKeyLoaded = false;
 			return;
 		}
-		bool_0 = true;
-		textBox8->Text = files[0];
-		memcpy(pByte_0 + 0x1EFF0, key, 16);
+		isKeyLoaded = true;
+		keyFileTextBox->Text = files[0];
+		memcpy(rghImage + 0x1EFF0, key, 16);
 		fclose(file);
 	}
-	private: void textBox5_DragDrop(System::Object* sender, System::Windows::Forms::DragEventArgs* e)
+	private: void crFileTextBox_DragDrop(System::Object* sender, System::Windows::Forms::DragEventArgs* e)
 	{
 		String* files[];
 		String* path;
@@ -408,8 +408,8 @@ namespace JungleFlasher
 		int size;
 		char* name;
 		unsigned char cr[9538];
-		bool_1 = false;
-		textBox5->Clear();
+		isCrLoaded = false;
+		crFileTextBox->Clear();
 		files = __try_cast<String*[]>(e->Data->GetData(DataFormats::FileDrop));
 		path = files[0];
 		path = System::IO::Path::GetFullPath(files[0]);
@@ -420,8 +420,8 @@ namespace JungleFlasher
 			hKeyCRHook_e = SetWindowsHookExA(WH_CBT, &CBTProcRgh, 0, GetCurrentThreadId());
 			MessageBox::Show(files[0], S"Can't open file", MessageBoxButtons::OK);
 			UnhookWindowsHookEx(hKeyCRHook_e);
-			textBox5->Text = "";
-			bool_1 = false;
+			crFileTextBox->Text = "";
+			isCrLoaded = false;
 			return;
 		}
 		fseek(file, 0, SEEK_END);
@@ -433,8 +433,8 @@ namespace JungleFlasher
 			MessageBox::Show(S"CR file should be 9538 bytes", S"Loading File", MessageBoxButtons::OK);
 			UnhookWindowsHookEx(hKeyCRHook_e);
 			fclose(file);
-			textBox5->Text = "";
-			bool_1 = false;
+			crFileTextBox->Text = "";
+			isCrLoaded = false;
 			return;
 		}
 		if (fread(cr, 9538, 1, file) != 1)
@@ -443,13 +443,13 @@ namespace JungleFlasher
 			MessageBox::Show(S"CR file should be 9538 bytes", S"Loading File", MessageBoxButtons::OK);
 			UnhookWindowsHookEx(hKeyCRHook_e);
 			fclose(file);
-			textBox5->Text = "";
-			bool_1 = false;
+			crFileTextBox->Text = "";
+			isCrLoaded = false;
 			return;
 		}
-		bool_1 = true;
-		textBox5->Text = files[0];
-		memcpy(pByte_0 + 0x2D900, cr, 9538);
+		isCrLoaded = true;
+		crFileTextBox->Text = files[0];
+		memcpy(rghImage + 0x2D900, cr, 9538);
 		fclose(file);
 	}
 	};

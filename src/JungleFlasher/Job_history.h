@@ -45,7 +45,7 @@ namespace JungleFlasher
 			}
 			__super::Dispose(disposing);
 		}
-	private: System::Windows::Forms::ListBox *  listBox1;
+	private: System::Windows::Forms::ListBox *  historyListBox;
 
 	private:
 		/// <summary>
@@ -63,21 +63,21 @@ namespace JungleFlasher
 		void InitializeComponent(void)
 		{
 			System::Resources::ResourceManager *  resources = new System::Resources::ResourceManager(__typeof(JungleFlasher::Job_history));
-			this->listBox1 = new System::Windows::Forms::ListBox();
+			this->historyListBox = new System::Windows::Forms::ListBox();
 			this->SuspendLayout();
 			// 
-			// listBox1
+			// historyListBox
 			// 
-			this->listBox1->Location = System::Drawing::Point(16, 16);
-			this->listBox1->Name = S"listBox1";
-			this->listBox1->Size = System::Drawing::Size(264, 173);
-			this->listBox1->TabIndex = 0;
+			this->historyListBox->Location = System::Drawing::Point(16, 16);
+			this->historyListBox->Name = S"historyListBox";
+			this->historyListBox->Size = System::Drawing::Size(264, 173);
+			this->historyListBox->TabIndex = 0;
 			// 
 			// Job_history
 			// 
 			this->AutoScaleBaseSize = System::Drawing::Size(5, 13);
 			this->ClientSize = System::Drawing::Size(298, 216);
-			this->Controls->Add(this->listBox1);
+			this->Controls->Add(this->historyListBox);
 			this->FormBorderStyle = System::Windows::Forms::FormBorderStyle::FixedSingle;
 			this->Icon = (__try_cast<System::Drawing::Icon *  >(resources->GetObject(S"$this.Icon")));
 			this->MaximizeBox = false;
@@ -100,12 +100,12 @@ namespace JungleFlasher
 				 num = Convert::ToString(KeyNumber);
 				 key = Registry::CurrentUser->CreateSubKey(String::Concat(S"JF_KeyDB\\", num));
 				 if (key->GetValue("Created"))
-					 listBox1->Items->Add(String::Concat(S"Created", S"\t\t", key->GetValue("Created")->ToString()));
+					 historyListBox->Items->Add(String::Concat(S"Created", S"\t\t", key->GetValue("Created")->ToString()));
 				 while (1)
 				 {
 					 if (!key->GetValue(String::Concat(S"Date", Convert::ToString(i))))
 						 break;
-					 listBox1->Items->Add(String::Concat(Convert::ToString(i), S"\t\t", key->GetValue(String::Concat(S"Date", Convert::ToString(i)))->ToString()));
+					 historyListBox->Items->Add(String::Concat(Convert::ToString(i), S"\t\t", key->GetValue(String::Concat(S"Date", Convert::ToString(i)))->ToString()));
 					 i++;
 				 }
 				 if (key->GetValue(String::Concat(S"Date", Convert::ToString(i - 1))))
@@ -117,9 +117,9 @@ namespace JungleFlasher
 				 else
 					 updated = S"x";
 				 if (String::Compare(lastDate, updated) == 0)
-					 listBox1->Items->RemoveAt(i - 1);
+					 historyListBox->Items->RemoveAt(i - 1);
 				 if (key->GetValue(S"Updated"))
-					 listBox1->Items->Add(String::Concat(S"Last Update", S"\t", key->GetValue(S"Updated")->ToString()));
+					 historyListBox->Items->Add(String::Concat(S"Last Update", S"\t", key->GetValue(S"Updated")->ToString()));
 			 }
 	};
 }
