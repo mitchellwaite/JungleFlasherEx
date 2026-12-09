@@ -15,6 +15,9 @@ obj/
 *.suo
 # VS .NET 2003's designer copies the project's interop references here when it opens the forms.
 src/JungleFlasher/temp/
+src/temp/*.dll
+# Local notes, not part of the repository.
+docs/AUDIT.md
 # The solution's output ($(SolutionDir)Debug) and the project's intermediate files (Debug).
 src/Debug/
 src/JungleFlasher/Debug/
