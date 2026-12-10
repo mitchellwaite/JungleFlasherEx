@@ -1,7 +1,10 @@
 # CLAUDE.md: JungleFlasher decompilation workbench
 
-Decompiling JungleFlasher 0.1.96 (mixed-mode MC++, VS .NET 2003, .NET 1.1) into MC++ source whose
-compiled IL is identical to the release's, function by function.
+JungleFlasher 0.1.96 (mixed-mode MC++, VS .NET 2003, .NET 1.1), decompiled into MC++ source whose
+compiled IL is identical to the release's, function by function. The tag `0.1.96b-reference` is the
+last source that matches the release; since then `master` is JungleFlasherEx 0.1.97, modified at the
+user's requests (docs/STATUS.md). This branch, `vs2010`, builds it with VS 2010, the first step toward
+C++/CLI.
 
 ## Status
 
@@ -14,11 +17,11 @@ of a session, and keep it current when a phase ends or a modification is made.
    with "not picked up", ask the user to open `Z:\GitHub\JungleFlasherDecomp\vm\runner.cmd` in the VM.
 2. `work/` (the reference, IL, ILSpy's C#, the venv) persists on this PC; regenerate it with `build.ps1`
    and `decompile.ps1` (docs/WORKBENCH.md) only if it's missing. The build itself needs only `src/`.
-3. Rebuild and match to see where things stand (docs/WORKBENCH.md, "The XP VM"): the summary and the progress
-   table at the top of the match report.
+3. Rebuild and match to see where things stand (docs/WORKBENCH.md, "The XP VM"): the summary and the
+   progress table at the top of the match report.
 
-On the branch `vs2010`, the build is VS 2010 on this PC (docs/WORKBENCH.md, "The VS 2010 build"), so step 1
-isn't needed, and `match_il.py` can't read its builds yet (docs/STATUS.md).
+On the branch `vs2010`, the build is VS 2010 on this PC (docs/WORKBENCH.md, "The VS 2010 build"), so
+step 1 isn't needed, and `match_il.py` can't read its builds yet (docs/STATUS.md).
 
 ## Commits
 
@@ -29,12 +32,16 @@ isn't needed, and `match_il.py` can't read its builds yet (docs/STATUS.md).
   changes uncommitted. No commits per function, per batch or per session.
 - **No new branches unless the user explicitly asks for one** (the user's rule, 2026-12-09). The user is
   the only one working here: make changes on `master`, not on a feature branch, whatever the task,
-  phase or modification (phase E step 5's "modify on a branch" included).
+  phase or modification. The one other branch, `vs2010` (the user's request, 2026-12-09), is the VS
+  2010 build and the move to C++/CLI: work on it only when the user asks for that work.
+- **CLAUDE.md is kept on both `master` and `vs2010`** (the user's request, 2026-12-10): a change to its
+  rules, or to anything else the two share, goes on both branches, one commit on each. The lines about
+  `vs2010`'s own build stay on `vs2010`.
 - The repository is private and stays that way: `src/` is a reconstruction of JungleFlasher's source
   (designer code and field declarations included) and, since the user chose a self-contained project
   (2026-12-08), the data it builds from: the forms' `.resx`, the byte arrays and data tables and the
-  Win32 resources. `work/` (the reference, IL, decompiled
-  C#, the venv, the builds) is git-ignored and never committed.
+  Win32 resources. `work/` (the reference, IL, decompiled C#, the venv, the builds) and
+  `docs/AUDIT.md` are git-ignored and never committed.
 - Commit messages end with a `Co-Authored-By: <model name> <noreply@anthropic.com>` trailer naming the
   model in use.
 
@@ -45,8 +52,12 @@ isn't needed, and `match_il.py` can't read its builds yet (docs/STATUS.md).
 - `docs/STATUS.md`: what is done, how it was proven, the modifications to `src/`, and what is next.
 - `docs/WORKBENCH.md`: what the workbench is, how to build and run everything, the XP VM.
 - `docs/DECOMPILATION.md`: the plan for matching the whole program, the per-function workflow and the
-  playbook of rules for writing MC++ that VS .NET 2003 compiles to the reference's IL. Start there.
+  playbook of rules for writing MC++ that VS .NET 2003 compiles to the reference's IL. Read it before
+  writing or changing source.
 - `docs/ANALYSIS.md` §8: what the pilot found, in detail. `docs/PLAN.md`: the overall plan.
+  `docs/FEASIBILITY.md`: what "matching" can mean, judged before the work began.
+- `docs/AUDIT.md`: the security audit the modifications cite (local notes, git-ignored).
+- `reports/`: the match reports, of the matched build (the tag `0.1.96b-reference`).
 
 ## Environment
 
@@ -67,12 +78,17 @@ isn't needed, and `match_il.py` can't read its builds yet (docs/STATUS.md).
 
 ## Rules
 
-- **Files the program writes keep their format** (the user's rule, 2026-12-09): a modification doesn't
-  change the format of what JungleFlasher writes to disk, e.g. the key database's CSV export, header
-  included. Ask before changing anything that ends up in such a file. The log's (`jf.log`) session
-  banner saying JungleFlasherEx 0.1.97 is the user's OK (2026-12-09).
+- **Data files keep their format; log files may change** (the user's rule, 2026-12-09, narrowed
+  2026-12-10). A modification doesn't change the format of the data JungleFlasher saves: the key
+  database's CSV export (header included), the dumps and key files (`.bin`: firmware, `Key.bin`,
+  `Inquiry.bin`, `Identify.bin`, `Serial.bin`, `Dummy.bin` and the like), and the key database and
+  settings it keeps in the registry (`HKCU\JF_KeyDB`, `HKCU\JungleFlasher`). Ask before changing anything
+  that ends up in them. Logs are free to change: `jf.log` and a saved session log can gain, lose or
+  reword lines (the JungleFlasherEx 0.1.97 banner and the SPI write errors are such changes).
 - **"Matching" means** (user's words): identical to the deobfuscated code/IL, "so we know we're not
-  breaking things". Readability and C#/C++ cleanup come later.
+  breaking things". Readability and C#/C++ cleanup come later. A modification is checked against a
+  build of the commit before it: only the methods it means to change may differ (DECOMPILATION.md,
+  phase E step 5).
 - Never run the original or the rebuilt JungleFlasher on this PC: `Form1_Load` can install the
   embedded portio kernel driver. Use a VM or a spare PC, and ask first.
 - Never use guest credentials or vmrun guest operations for the VM, and don't edit `vm/runner.cmd`
