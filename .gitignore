@@ -21,13 +21,8 @@ docs/AUDIT.md
 # The solution's output ($(SolutionDir)Debug) and the project's intermediate files (Debug).
 src/Debug/
 src/JungleFlasher/Debug/
-# The VS 2010 project's output and intermediate files ($(SolutionDir)vs2010\Debug, vs2010\Debug).
-src/vs2010/
-src/JungleFlasher/vs2010/
-# VS 2010's IntelliSense database and its project converter's report.
+# VS 2010's IntelliSense database.
 *.sdf
 *.opensdf
 ipch/
-src/UpgradeLog*.XML
-src/_UpgradeReport_Files/
 __pycache__/

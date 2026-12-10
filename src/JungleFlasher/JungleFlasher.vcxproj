@@ -1,5 +1,23 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!--
+    The VS 2010 build, written by hand (not with VS 2010's converter) from the VS .NET 2003 project,
+    JungleFlasher.vcproj on master. Each setting is the 2003 project's, apart from what VS 2010 can't do the
+    2003 way:
+    - /clr:oldSyntax: the Managed Extensions syntax the sources are written in.
+    - /EHa (2003: /EHsc): VS 2010 rejects /EHs with /clr (D8016).
+    - /MDd (2003: /MTd): VS 2010 rejects the static CRT with /clr (D8016). The exe needs
+      msvcr100d.dll and msvcp100d.dll.
+    - .NET 4.0: the only framework the v100 toolset targets.
+    - _CRT_SECURE_NO_WARNINGS: silences VS 2005's deprecation of sprintf, fopen, strtok and the like (C4996),
+      about 250 warnings the 2003 build never gave. The code is unchanged.
+    And what keeps the program as the 2003 build made it:
+    - No generated manifest: the release's own (in JungleFlasher.res, with the administrator prompt and Common
+      Controls 6) stays the only one.
+    - No ASLR or DEP flags (VS 2010's defaults; the 2003 linker had neither).
+    - /CLRTHREADATTRIBUTE:STA: under .NET 2.0 and later the main thread is MTA by the time WinMain sets
+      ApartmentState, which no longer changes it.
+  -->
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
       <Configuration>Debug</Configuration>
@@ -10,42 +28,41 @@
     <ProjectGuid>{5E134691-CF30-4671-A66D-A1D6EA701AF4}</ProjectGuid>
     <RootNamespace>JungleFlasher</RootNamespace>
     <Keyword>ManagedCProj</Keyword>
+    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
+    <!-- The 2003 build's references only: no implicit System.Core (MSBuild adds it for .NET 3.5 and later). -->
+    <AddAdditionalExplicitAssemblyReferences>false</AddAdditionalExplicitAssemblyReferences>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <CharacterSet>MultiByte</CharacterSet>
     <CLRSupport>OldSyntax</CLRSupport>
+    <PlatformToolset>v100</PlatformToolset>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="ExtensionSettings">
   </ImportGroup>
-  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="PropertySheets">
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
-  <PropertyGroup>
-    <_ProjectFileVersion>10.0.30319.1</_ProjectFileVersion>
-    <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(SolutionDir)vs2010\$(Configuration)\</OutDir>
-    <IntDir Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">vs2010\$(Configuration)\</IntDir>
-    <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</LinkIncremental>
-    <GenerateManifest Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</GenerateManifest>
-    <EmbedManifest Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</EmbedManifest>
-    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
-    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" />
-    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <OutDir>$(SolutionDir)$(Configuration)\</OutDir>
+    <IntDir>$(Configuration)\</IntDir>
+    <TargetName>JungleFlasher</TargetName>
+    <LinkIncremental>true</LinkIncremental>
+    <GenerateManifest>false</GenerateManifest>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <Optimization>Disabled</Optimization>
-      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MinimalRebuild>false</MinimalRebuild>
       <ExceptionHandling>Async</ExceptionHandling>
       <BasicRuntimeChecks>Default</BasicRuntimeChecks>
       <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
       <BufferSecurityCheck>false</BufferSecurityCheck>
-      <PrecompiledHeader>
-      </PrecompiledHeader>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <WarningLevel>Level3</WarningLevel>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
     </ClCompile>
@@ -59,6 +76,8 @@
       <MapFileName>$(OutDir)JungleFlasher.map</MapFileName>
       <SubSystem>Windows</SubSystem>
       <FixedBaseAddress>false</FixedBaseAddress>
+      <RandomizedBaseAddress>false</RandomizedBaseAddress>
+      <DataExecutionPrevention>false</DataExecutionPrevention>
       <AssemblyDebug>true</AssemblyDebug>
       <CLRThreadAttribute>STAThreadingAttribute</CLRThreadAttribute>
     </Link>
@@ -68,30 +87,11 @@
     </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <Reference Include="mscorlib">
-      <CopyLocalSatelliteAssemblies>true</CopyLocalSatelliteAssemblies>
-      <ReferenceOutputAssembly>true</ReferenceOutputAssembly>
-    </Reference>
-    <Reference Include="System">
-      <CopyLocalSatelliteAssemblies>true</CopyLocalSatelliteAssemblies>
-      <ReferenceOutputAssembly>true</ReferenceOutputAssembly>
-    </Reference>
-    <Reference Include="System.Data">
-      <CopyLocalSatelliteAssemblies>true</CopyLocalSatelliteAssemblies>
-      <ReferenceOutputAssembly>true</ReferenceOutputAssembly>
-    </Reference>
-    <Reference Include="System.Drawing">
-      <CopyLocalSatelliteAssemblies>true</CopyLocalSatelliteAssemblies>
-      <ReferenceOutputAssembly>true</ReferenceOutputAssembly>
-    </Reference>
-    <Reference Include="System.Windows.Forms">
-      <CopyLocalSatelliteAssemblies>true</CopyLocalSatelliteAssemblies>
-      <ReferenceOutputAssembly>true</ReferenceOutputAssembly>
-    </Reference>
-    <Reference Include="System.Xml">
-      <CopyLocalSatelliteAssemblies>true</CopyLocalSatelliteAssemblies>
-      <ReferenceOutputAssembly>true</ReferenceOutputAssembly>
-    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AssemblyInfo.cpp" />
@@ -120,12 +120,7 @@
     <ClCompile Include="WorkingFolder.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <CustomBuildStep Include="libusb0.def">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
-    </CustomBuildStep>
-    <None Include="form1_data.inc" />
-    <None Include="freekey_arrays.inc" />
-    <None Include="setupdi_arrays.inc" />
+    <None Include="libusb0.def" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="cfgmgr.h" />
@@ -162,6 +157,9 @@
     <ClInclude Include="scsi.h" />
     <ClInclude Include="structs.h" />
     <ClInclude Include="usb.h" />
+    <ClInclude Include="form1_data.inc" />
+    <ClInclude Include="freekey_arrays.inc" />
+    <ClInclude Include="setupdi_arrays.inc" />
     <ClInclude Include="Welcome.h">
       <FileType>CppForm</FileType>
     </ClInclude>
@@ -170,53 +168,55 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="JungleFlasher.res" />
-  </ItemGroup>
-  <ItemGroup>
+    <!-- Each form's resources, named as the 2003 build named them (JungleFlasher.<form>.resources). -->
     <EmbeddedResource Include="Common_Barcode.resx">
       <DependentUpon>Common_Barcode.h</DependentUpon>
-      <LogicalName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">JungleFlasher.Common_Barcode.resources</LogicalName>
+      <ManifestResourceName>JungleFlasher.Common_Barcode</ManifestResourceName>
     </EmbeddedResource>
     <EmbeddedResource Include="DataBaseView.resx">
       <DependentUpon>DataBaseView.h</DependentUpon>
-      <LogicalName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">JungleFlasher.DataBaseView.resources</LogicalName>
+      <ManifestResourceName>JungleFlasher.DataBaseView</ManifestResourceName>
     </EmbeddedResource>
     <EmbeddedResource Include="DumpFile.resx">
       <DependentUpon>DumpFile.h</DependentUpon>
-      <LogicalName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">JungleFlasher.DumpFile.resources</LogicalName>
+      <ManifestResourceName>JungleFlasher.DumpFile</ManifestResourceName>
     </EmbeddedResource>
     <EmbeddedResource Include="FixSerial.resx">
       <DependentUpon>FixSerial.h</DependentUpon>
-      <LogicalName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">JungleFlasher.FixSerial.resources</LogicalName>
+      <ManifestResourceName>JungleFlasher.FixSerial</ManifestResourceName>
     </EmbeddedResource>
     <EmbeddedResource Include="Form1.resx">
       <DependentUpon>Form1.h</DependentUpon>
-      <LogicalName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">JungleFlasher.Form1.resources</LogicalName>
+      <ManifestResourceName>JungleFlasher.Form1</ManifestResourceName>
     </EmbeddedResource>
     <EmbeddedResource Include="FreeKey.resx">
       <DependentUpon>FreeKey.h</DependentUpon>
-      <LogicalName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">JungleFlasher.FreeKey.resources</LogicalName>
+      <ManifestResourceName>JungleFlasher.FreeKey</ManifestResourceName>
     </EmbeddedResource>
     <EmbeddedResource Include="Job_history.resx">
       <DependentUpon>Job_history.h</DependentUpon>
-      <LogicalName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">JungleFlasher.Job_history.resources</LogicalName>
+      <ManifestResourceName>JungleFlasher.Job_history</ManifestResourceName>
     </EmbeddedResource>
     <EmbeddedResource Include="KeyCR.resx">
       <DependentUpon>KeyCR.h</DependentUpon>
-      <LogicalName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">JungleFlasher.KeyCR.resources</LogicalName>
+      <ManifestResourceName>JungleFlasher.KeyCR</ManifestResourceName>
     </EmbeddedResource>
     <EmbeddedResource Include="ProjectName.resx">
       <DependentUpon>ProjectName.h</DependentUpon>
-      <LogicalName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">JungleFlasher.ProjectName.resources</LogicalName>
+      <ManifestResourceName>JungleFlasher.ProjectName</ManifestResourceName>
     </EmbeddedResource>
     <EmbeddedResource Include="Welcome.resx">
       <DependentUpon>Welcome.h</DependentUpon>
-      <LogicalName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">JungleFlasher.Welcome.resources</LogicalName>
+      <ManifestResourceName>JungleFlasher.Welcome</ManifestResourceName>
     </EmbeddedResource>
     <EmbeddedResource Include="WorkingFolder.resx">
       <DependentUpon>WorkingFolder.h</DependentUpon>
-      <LogicalName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">JungleFlasher.WorkingFolder.resources</LogicalName>
+      <ManifestResourceName>JungleFlasher.WorkingFolder</ManifestResourceName>
     </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The release's Win32 resources (version, icon, manifest), linked in as the 2003 build does. -->
+    <Resource Include="JungleFlasher.res" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

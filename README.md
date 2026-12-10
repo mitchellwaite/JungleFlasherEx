@@ -5,8 +5,9 @@ console's DVD drives (Hitachi, Samsung, BenQ and Lite-On). It's what repairers u
 a console. It was released without source and is no longer maintained.
 
 This repository is its source, reconstructed from the released binary. It's Managed Extensions for
-C++ (MC++) with Windows Forms, built with Visual Studio .NET 2003 for .NET Framework 1.1, the same
-toolchain as the original.
+C++ (MC++) with Windows Forms. On `master` it builds with Visual Studio .NET 2003 for .NET Framework
+1.1, the same toolchain as the original. On this branch, `vs2010`, it builds with Visual Studio 2010
+for .NET Framework 4.0, the first step toward C++/CLI.
 
 ## Status
 
@@ -35,27 +36,28 @@ descriptive names.
 
 ## Building
 
-Prerequisites:
+This branch builds with Visual Studio 2010 (`master` has the Visual Studio .NET 2003 build). Prerequisites:
 
-- Windows XP (a virtual machine is fine). Visual Studio .NET 2003 isn't supported on later versions.
-- Visual Studio .NET 2003 with Visual C++, which installs the .NET Framework 1.1 and its SDK. The
-  release was built with its original compiler, `cl` 13.10.3077. Service Pack 1 replaces that with a
-  newer `cl`, which may produce different code.
+- Visual Studio 2010 with Visual C++, which installs the .NET Framework 4.0. The build here used the RTM
+  compiler, `cl` 16.00.30319.01.
 
 Everything the build needs is in `src/`. There is only a `Debug` configuration, because the release
 was a Debug build.
 
-From the command line, open the Visual Studio .NET 2003 Command Prompt. Alternatively, run
-`vsvars32.bat` from Visual Studio's `Common7\Tools` folder. Then, from the repository root:
+From the command line, open the Visual Studio 2010 Command Prompt. Alternatively, run
+`vcvarsall.bat x86` from Visual Studio's `VC` folder. Then, from the repository root:
 
 ```
-devenv src\JungleFlasher.sln /rebuild Debug
+msbuild src\JungleFlasher.sln /t:Rebuild /p:Configuration=Debug /p:Platform=Win32
 ```
 
 In Visual Studio, open `src\JungleFlasher.sln` and choose Build > Rebuild Solution.
 
-Either way the output is `src\Debug\JungleFlasher.exe`, with its `.pdb` and `.map`. A full build takes
-a few minutes.
+Either way the output is `src\Debug\JungleFlasher.exe`, with its `.pdb` and `.map`. To run it, a PC
+needs the .NET Framework 4.0 or later and Visual Studio 2010's debug runtime, `msvcr100d.dll` and
+`msvcp100d.dll` (in Visual Studio's `VC\redist\Debug_NonRedist\x86`, for test machines only), next to
+the exe. [docs/WORKBENCH.md](docs/WORKBENCH.md), "The VS 2010 build", lists how the project differs
+from the 2003 one.
 
 If you save a form in the designer, it rewrites the form's `.resx`. Restore the file with git unless
 you meant to change a resource.

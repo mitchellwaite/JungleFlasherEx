@@ -79,7 +79,7 @@ boundary.
 | `tools/pairs.txt` | Which of our definitions is which in the reference where the names differ: the anchors for `match_il.py` and `match_program.py` |
 | `tools/renames.tsv` | The readable names (2026-12-09): de4dot's and the designer's default names, the names that replaced them, and what each one is |
 | `tools/form1_data.txt`, `tools/freekey_locals.txt` | The lists `gen_globals.py` and `gen_arrays.py` need to regenerate `form1_data.inc` and `freekey_arrays.inc` byte for byte from the reference (names, not data) |
-| `src/JungleFlasher/` | The project (`JungleFlasher.vcproj`): one translation unit per group of global functions and per form (the forms' classes in their headers, as the designer saved them), the forms' `.resx`, the data the sources include (`*.inc`), the Win32 resources (`JungleFlasher.res`) and `libusb0.def` (the two SHDocVw interop assemblies too, until the browser controls were removed, 2026-12-09). The IDE builds into `src\Debug`. XP VM only. |
+| `src/JungleFlasher/` | The project (`JungleFlasher.vcproj`; on the branch `vs2010`, `JungleFlasher.vcxproj`, built with VS 2010 on this PC: "The VS 2010 build"): one translation unit per group of global functions and per form (the forms' classes in their headers, as the designer saved them), the forms' `.resx`, the data the sources include (`*.inc`), the Win32 resources (`JungleFlasher.res`) and `libusb0.def` (the two SHDocVw interop assemblies too, until the browser controls were removed, 2026-12-09). The IDE builds into `src\Debug`. XP VM only. |
 | `tools/gen_resx.cmd` | Writes a missing form `.resx` into the project from `work\res` (`resgen`, then `tools/resx_language.py`). The 12 `.resx` in the project are its output, which compiles to the release's resources. |
 | `tools/resx_language.py` | Writes a form's `$this.Language` into its `.resx` as the release's serialized bytes, which `resgen` would write by display name and compile to other bytes (DECOMPILATION.md, phase E) |
 | `tools/cil.py` | Minimal CIL instruction decoder used by `verify_reference.py` |
@@ -127,6 +127,7 @@ The runner only runs job files that appear in `vm\jobs\`. Close its window to st
 mapped to a drive letter in XP (for example `Z:\GitHub\JungleFlasherDecomp`), run `runner.cmd` from
 there; it works out the workbench path from its own location.
 
+(On the branch `vs2010`, `src/` builds with VS 2010 on this PC instead: "The VS 2010 build", below.)
 `src/` is built in the VM and checked here against the reference and the release. The build reads
 nothing outside `src/`: the inputs taken from the reference and the release are in it (the byte arrays,
 the data globals, the forms' resources, the Win32 resources). The
@@ -189,6 +190,25 @@ renames some of `FreeKey_Load`'s arrays; neither holds data.) The class headers 
 (phase A: `gen_class.py --all`, with `designer_to_mcpp.py`'s `InitializeComponent`) and are edited by
 hand since: a stub is replaced by its method in place.
 `reports/pilot_match.txt` is the pilot's last report, from before `pilot/` became `src/`.
+
+### The VS 2010 build (branch `vs2010`)
+
+On the branch `vs2010`, VS 2010 (`cl` 16.00.30319.01, RTM) is the only build, for the .NET Framework
+4.0, on this PC rather than in the VM: `src\JungleFlasher.sln` is a VS 2010 solution and its project is
+`src\JungleFlasher\JungleFlasher.vcxproj`. The VS .NET 2003 solution and project, and the VM's build of
+`src/` above, are `master`'s. The `.vcxproj` is written by hand from the 2003 `JungleFlasher.vcproj`,
+not by VS 2010's converter; the comment at its top lists each setting that differs from the 2003
+project, and why.
+
+```powershell
+cmd /c '"C:\Program Files (x86)\Microsoft Visual Studio 10.0\VC\vcvarsall.bat" x86 && msbuild src\JungleFlasher.sln /t:Rebuild /p:Configuration=Debug /p:Platform=Win32'
+```
+
+It writes `src\Debug\JungleFlasher.exe` (with its `.pdb` and `.map`), and its intermediate files to
+`src\JungleFlasher\Debug`, as the 2003 build did. Besides what the 2003 build needs, the exe needs the
+.NET Framework 4.0 or later and VS 2010's debug runtime, `msvcr100d.dll` and `msvcp100d.dll` (in VS
+2010's `VC\redist\Debug_NonRedist\x86`, for test machines only), next to it or installed.
+`match_il.py` can't read a VS 2010 build yet (docs/STATUS.md).
 
 > **Don't run the rebuilt (or original) JungleFlasher on your main PC casually.** Depending on its saved
 > settings (`HKCU\JungleFlasher`), `Form1_Load` extracts an embedded `portio32.sys`/`portio64.sys` and

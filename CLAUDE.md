@@ -17,6 +17,9 @@ of a session, and keep it current when a phase ends or a modification is made.
 3. Rebuild and match to see where things stand (docs/WORKBENCH.md, "The XP VM"): the summary and the progress
    table at the top of the match report.
 
+On the branch `vs2010`, the build is VS 2010 on this PC (docs/WORKBENCH.md, "The VS 2010 build"), so step 1
+isn't needed, and `match_il.py` can't read its builds yet (docs/STATUS.md).
+
 ## Commits
 
 - **Never commit without the user's approval** (the user's rule, 2026-12-08). When a piece of work is
@@ -52,7 +55,12 @@ of a session, and keep it current when a phase ends or a modification is made.
   `Z:\GitHub` in the guest. `.\vm\vm.ps1 '<command>' -TimeoutSec N` runs a command there with the
   workbench as its current directory and returns its output and exit code.
 - **Host:** Python is `work\venv\Scripts\python.exe` (dnfile etc.); ildasm and ilasm paths are in
-  `build.ps1`; IDA Pro 9.4 is installed (headless only).
+  `build.ps1`; IDA Pro 9.4 is installed (headless only). VS 2010 (`cl` 16.00.30319.01, RTM) is
+  installed here too: on the branch `vs2010`, `src\JungleFlasher.sln` is a VS 2010 solution, built on
+  this PC, not in the VM (docs/WORKBENCH.md, "The VS 2010 build").
+- **Editing `src/`:** the sources are Windows-1252 with mixed CRLF and LF line endings (`Form1.h` has
+  both). Change them byte for byte (the venv's Python, binary mode): Git Bash's `sed -i` strips every CR,
+  and the Edit tool refuses files that aren't UTF-8.
 - **Inputs:** the release and the de4dot build on `Y:` (paths and SHA-1s in docs/WORKBENCH.md).
 - Write files that contain backslashes (`.cmd` scripts, Windows paths) with the file tools, not with
   shell `printf`/heredocs: those have turned `\b` and `\e` into control characters before.

@@ -49,9 +49,8 @@ extern HHOOK hDumpFileHook;                     // pGstruct14_6 (DumpFile.cpp)
 // JungleFlasher's two asserts (WaitForUsbXtractorSwitch, WatchCk3cpButtons) carry its own Form1.h path and line numbers.
 #define JF_FORM1_H "c:\\documents and settings\\administrator\\my documents\\visual studio projects\\podges\\jungleflasher\\jungleflasher\\Form1.h"
 #define JF_ASSERT(e, line) (void)((e) || (_assert(#e, JF_FORM1_H, line), 0))
-#if _MSC_VER >= 1400   // VS 2005 and later: <assert.h> declares only _wassert, but the CRT still exports _assert
+// <assert.h> declares only _wassert since VS 2005, but the CRT still exports _assert.
 extern "C" _CRTIMP void __cdecl _assert(const char *, const char *, unsigned);
-#endif
 // The least time a flash chip's status wait (Wait*SpiStatus) lasts. The waits count their checks, and on a fast
 // PC, over the X360USB PRO above all, the count ran out before a chip erase had finished.
 #define JF_SPI_WAIT_MS 30000

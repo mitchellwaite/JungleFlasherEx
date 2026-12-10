@@ -103,23 +103,37 @@ Keep this file current when a phase ends or a modification is made.
   the first port, as `COMPort`'s -1 already did; what is saved is unchanged. The VS 2003 build: 0 errors,
   the same 38 warnings. Against a build of the commit before it: only `Form1_Load` changed, the other
   847 bodies identical. Not yet run.
-- **On branch `vs2010`: a VS 2010 build** (2026-12-09, the user's request; kept off `master` until the
-  user takes it up). VS 2010's converter wrote `src\JungleFlasher\JungleFlasher.vcxproj` and rewrote
-  `src\JungleFlasher.sln` in VS 2010's format. So on this branch VS .NET 2003 and the VM's
-  `devenv src\JungleFlasher.sln` can't open the solution; `master` keeps the 2003 one. Fixed in the `.vcxproj`:
-  `/EHa` (the converter wrote `/EHsc`, which `/clr:oldSyntax` rejects, D8016), the forms' resource names
-  (it had put `$(IntDir)` in front of them), and the output goes to `src\vs2010\Debug` and
-  `src\JungleFlasher\vs2010\Debug`, apart from the VS 2003 build's. Also no generated manifest: VS
-  2010's own `asInvoker` manifest replaced the release's from `JungleFlasher.res`, losing the
-  administrator prompt and the Common Controls 6 styles. And `/CLRTHREADATTRIBUTE:STA`: under .NET 2.0+
-  the main thread is MTA before `WinMain`'s `ApartmentState = STA` runs, so that setting does nothing,
-  and drag and drop's registration failed. In `src/`: the 213 designer hookups
-  are written `(this, &Form::handler)` again (VS 2010 rejects `(this, handler)` with C3867). The user
-  chose this over a build-time rewrite, knowing that the VS 2003 designer reports "Invalid identifier"
-  on that form. `Form1.h` declares `_assert` when `_MSC_VER >= 1400`, and under the same test
-  `WinMain` sets `Control::CheckForIllegalCrossThreadCalls = false`. Worker threads set control text, and
-  .NET 2.0+ throws on that under a debugger, which .NET 1.1 never checked (the user's call). MSBuild 4.0 builds it for
-  .NET 4.0 with 0 errors. Not checked yet: the VS 2003 build of this branch's `src/`. Same IL is
-  expected, as it was before phase E step 4.
-- **Next, the user's call:** check the renamed forms in the designer; more modifications (phase E step
-  5, on `master`), phase D, or fitting `.bss` (build path length, per-unit `typedef`s, global names by bucket).
+- **On branch `vs2010`: phase 1 of the move to C++/CLI, a VS 2010 build** (2026-12-09, the user's plan:
+  phase 1 builds `src/` with VS 2010; phase 2, once the user has checked phase 1, converts it to C++/CLI).
+  The branch's first attempt (commit `35ab6a6`, made with VS 2010's converter) was dropped at the user's
+  request, after master was merged in (`a610d9a`). This one is written by hand: `src\JungleFlasher.sln` is
+  a VS 2010 solution and `src\JungleFlasher\JungleFlasher.vcxproj` (and `.filters`) its project, building
+  into `src\Debug` as the 2003 build did. The branch builds with VS 2010 only (the user's call): the 2003
+  solution and `JungleFlasher.vcproj` are gone from it and stay on `master` (docs/WORKBENCH.md, "The VS
+  2010 build"). The project has the 2003 project's settings except
+  where VS 2010 can't do it the 2003 way: `/clr:oldSyntax`; `/EHa`, not `/EHsc` (D8016); `/MDd`, not
+  `/MTd` (VS 2010 refuses the static CRT with `/clr`, so the exe needs `msvcr100d.dll` and
+  `msvcp100d.dll`); .NET 4.0. Added: `_CRT_SECURE_NO_WARNINGS`, for some 250 C4996 deprecation warnings
+  on `sprintf`, `fopen` and the like. Kept as the 2003 build makes the program: no generated manifest (the
+  release's, with the administrator prompt and Common Controls 6, is the only one), no ASLR or DEP flag,
+  no implicit `System.Core` reference, the same 11 resource names; and `/CLRTHREADATTRIBUTE:STA`, since
+  under .NET 2.0+ `WinMain`'s `ApartmentState = STA` no longer changes the main thread. Source changes: the
+  213 designer hookups are written `(this, &Form::handler)` (VS 2010 rejects `(this, handler)`, C3867),
+  as the first attempt did, which the user accepted knowing the VS 2003 designer then reports "Invalid
+  identifier"; `Form1.h` declares `_assert` (VS 2010's `<assert.h>` declares only `_wassert`); and
+  `WinMain` sets `Control::CheckForIllegalCrossThreadCalls = false` (the user's call on the first attempt:
+  worker threads set control text, which .NET 2.0+ checks under a debugger). Proof: VS 2010 (`cl`
+  16.00.30319.01) builds it with 0 errors and 34 warnings (C4244, C4309, C4018, and D9035 for the
+  deprecated `/clr:oldSyntax`); its exe has the 2003 build's assembly references, resource names and
+  single manifest, and `STAThread` on its entry point. Before the 2003 build was dropped, the last two
+  changes were under `#if _MSC_VER >= 1400` and the 2003 solution still beside the new one: VS 2003 built
+  that source with 0 errors and the same 38 warnings, and against master's 2003 build
+  (`work/baseline_vs2010`) all 848 bodies were identical (the two exes differ in 76 bytes), so the
+  hookups' new spelling changes no IL. Not compared
+  yet: the VS 2010 build's IL with the 2003 build's. `match_il.py` stops on the VS 2010 exe (a method
+  body at an RVA in no section, `verify_reference.py` line 151), and phase 2's proof, old syntax against
+  C++/CLI with VS 2010, needs it to read VS 2010 builds. Not yet run.
+- **Next, the user's call:** on `vs2010`, the user checks phase 1 (the VS 2010 build), then phase 2,
+  C++/CLI, starting with `match_il.py` reading VS 2010 builds. Also open: check the renamed forms in the
+  designer; more modifications (phase E step 5, on `master`), phase D, or fitting `.bss` (build path
+  length, per-unit `typedef`s, global names by bucket).
