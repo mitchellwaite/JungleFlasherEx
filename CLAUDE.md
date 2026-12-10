@@ -3,8 +3,8 @@
 JungleFlasher 0.1.96 (mixed-mode MC++, VS .NET 2003, .NET 1.1), decompiled into MC++ source whose
 compiled IL is identical to the release's, function by function. The tag `0.1.96b-reference` is the
 last source that matches the release; since then `master` is JungleFlasherEx 0.1.97, modified at the
-user's requests (docs/STATUS.md). This branch, `vs2010`, builds it with VS 2010, the first step toward
-C++/CLI.
+user's requests (docs/STATUS.md). This branch, `vs2010`, is that source ported to C++/CLI and built with
+VS 2010, toward a modern .NET.
 
 ## Status
 
@@ -21,7 +21,9 @@ of a session, and keep it current when a phase ends or a modification is made.
    progress table at the top of the match report.
 
 On the branch `vs2010`, the build is VS 2010 on this PC (docs/WORKBENCH.md, "The VS 2010 build"), so
-step 1 isn't needed, and `match_il.py` can't read its builds yet (docs/STATUS.md).
+step 1 isn't needed, and `match_il.py` can't read its builds yet (docs/STATUS.md). `tools/compare_builds.py`
+compares two of its builds, a change against the commit before it; the sources are C++/CLI, and
+DECOMPILATION.md phase D lists what C++/CLI does differently from MC++.
 
 ## Commits
 

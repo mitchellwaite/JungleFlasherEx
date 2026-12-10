@@ -4,10 +4,12 @@ JungleFlasher 0.1.96 is the Xbox 360 tool for reading, flashing and spoofing the
 console's DVD drives (Hitachi, Samsung, BenQ and Lite-On). It's what repairers use to pair a drive with
 a console. It was released without source and is no longer maintained.
 
-This repository is its source, reconstructed from the released binary. It's Managed Extensions for
-C++ (MC++) with Windows Forms. On `master` it builds with Visual Studio .NET 2003 for .NET Framework
-1.1, the same toolchain as the original. On this branch, `vs2010`, it builds with Visual Studio 2010
-for .NET Framework 4.0, the first step toward C++/CLI.
+This repository is its source, reconstructed from the released binary. On `master` it's Managed
+Extensions for C++ (MC++) with Windows Forms, built with Visual Studio .NET 2003 for .NET Framework 1.1,
+the same toolchain as the original. On this branch, `vs2010`, it's C++/CLI, built with Visual Studio
+2010 for .NET Framework 4.0, a step toward a modern .NET. The port changed the syntax only: compared
+method by method with the MC++ build, the compiled code does the same, and docs/STATUS.md lists the few
+places where it is written differently.
 
 ## Status
 

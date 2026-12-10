@@ -19,7 +19,7 @@ namespace JungleFlasher
 	using namespace System::Data;
 	using namespace System::Drawing;
 
-	public __gc class ProjectName : public System::Windows::Forms::Form
+	public ref class ProjectName : public System::Windows::Forms::Form
 	{
 	public:
 		ProjectName(void)
@@ -28,27 +28,26 @@ namespace JungleFlasher
 		}
 
 	protected:
-		void Dispose(Boolean disposing)
+		~ProjectName()
 		{
-			if (disposing && components)
+			if (components)
 			{
-				components->Dispose();
+				delete components;
 			}
-			__super::Dispose(disposing);
 		}
 
-	private: System::Windows::Forms::Button* cancelDialogButton;
-	private: System::Windows::Forms::Button* okButton;
-	public: System::Windows::Forms::TextBox* jobNameTextBox;
-	private: System::ComponentModel::Container* components;
+	private: System::Windows::Forms::Button^ cancelDialogButton;
+	private: System::Windows::Forms::Button^ okButton;
+	public: System::Windows::Forms::TextBox^ jobNameTextBox;
+	private: System::ComponentModel::Container^ components;
 
 	private:
 		void InitializeComponent(void)
 		{
-			System::Resources::ResourceManager *  resources = new System::Resources::ResourceManager(__typeof(JungleFlasher::ProjectName));
-			this->cancelDialogButton = new System::Windows::Forms::Button();
-			this->okButton = new System::Windows::Forms::Button();
-			this->jobNameTextBox = new System::Windows::Forms::TextBox();
+			System::Resources::ResourceManager^  resources = gcnew System::Resources::ResourceManager(JungleFlasher::ProjectName::typeid);
+			this->cancelDialogButton = gcnew System::Windows::Forms::Button();
+			this->okButton = gcnew System::Windows::Forms::Button();
+			this->jobNameTextBox = gcnew System::Windows::Forms::TextBox();
 			this->SuspendLayout();
 			// 
 			// cancelDialogButton
@@ -56,28 +55,28 @@ namespace JungleFlasher
 			this->cancelDialogButton->DialogResult = System::Windows::Forms::DialogResult::Cancel;
 			this->cancelDialogButton->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->cancelDialogButton->Location = System::Drawing::Point(32, 48);
-			this->cancelDialogButton->Name = S"cancelDialogButton";
+			this->cancelDialogButton->Name = "cancelDialogButton";
 			this->cancelDialogButton->Size = System::Drawing::Size(80, 24);
 			this->cancelDialogButton->TabIndex = 3;
-			this->cancelDialogButton->Text = S"Cancel";
+			this->cancelDialogButton->Text = "Cancel";
 			// 
 			// okButton
 			// 
 			this->okButton->DialogResult = System::Windows::Forms::DialogResult::OK;
 			this->okButton->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->okButton->Location = System::Drawing::Point(128, 48);
-			this->okButton->Name = S"okButton";
+			this->okButton->Name = "okButton";
 			this->okButton->Size = System::Drawing::Size(80, 24);
 			this->okButton->TabIndex = 2;
-			this->okButton->Text = S"OK";
+			this->okButton->Text = "OK";
 			// 
 			// jobNameTextBox
 			// 
 			this->jobNameTextBox->Location = System::Drawing::Point(24, 16);
-			this->jobNameTextBox->Name = S"jobNameTextBox";
+			this->jobNameTextBox->Name = "jobNameTextBox";
 			this->jobNameTextBox->Size = System::Drawing::Size(192, 20);
 			this->jobNameTextBox->TabIndex = 1;
-			this->jobNameTextBox->Text = S"";
+			this->jobNameTextBox->Text = "";
 			// 
 			// ProjectName
 			// 
@@ -90,16 +89,16 @@ namespace JungleFlasher
 			this->Controls->Add(this->cancelDialogButton);
 			this->Controls->Add(this->okButton);
 			this->FormBorderStyle = System::Windows::Forms::FormBorderStyle::FixedSingle;
-			this->Icon = (__try_cast<System::Drawing::Icon *  >(resources->GetObject(S"$this.Icon")));
-			this->Name = S"ProjectName";
+			this->Icon = (safe_cast<System::Drawing::Icon^  >(resources->GetObject("$this.Icon")));
+			this->Name = "ProjectName";
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterParent;
-			this->Text = S"Enter Job Name";
-			this->Load += new System::EventHandler(this, &ProjectName::ProjectName_Load);
+			this->Text = "Enter Job Name";
+			this->Load += gcnew System::EventHandler(this, &ProjectName::ProjectName_Load);
 			this->ResumeLayout(false);
 
 		}
 
-	private: void ProjectName_Load(System::Object* sender, System::EventArgs* e)
+	private: void ProjectName_Load(System::Object^ sender, System::EventArgs^ e)
 	{
 	}
 	};

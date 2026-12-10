@@ -19,7 +19,7 @@ namespace JungleFlasher
 	using namespace System::Data;
 	using namespace System::Drawing;
 
-	public __gc class Welcome : public System::Windows::Forms::Form
+	public ref class Welcome : public System::Windows::Forms::Form
 	{
 	public:
 		Welcome(void)
@@ -28,72 +28,71 @@ namespace JungleFlasher
 		}
 
 	protected:
-		void Dispose(Boolean disposing)
+		~Welcome()
 		{
-			if (disposing && components)
+			if (components)
 			{
-				components->Dispose();
+				delete components;
 			}
-			__super::Dispose(disposing);
 		}
 
-	private: System::Windows::Forms::Label* titleLabel;
-	private: System::Windows::Forms::LinkLabel* supportLinkLabel;
-	private: static System::Windows::Forms::Timer* closeTimer;
-	private: System::Windows::Forms::GroupBox* frameGroupBox;
-	private: System::Windows::Forms::PictureBox* logoPictureBox;
-	private: System::ComponentModel::Container* components;
+	private: System::Windows::Forms::Label^ titleLabel;
+	private: System::Windows::Forms::LinkLabel^ supportLinkLabel;
+	private: static System::Windows::Forms::Timer^ closeTimer;
+	private: System::Windows::Forms::GroupBox^ frameGroupBox;
+	private: System::Windows::Forms::PictureBox^ logoPictureBox;
+	private: System::ComponentModel::Container^ components;
 
 	private:
 		void InitializeComponent(void)
 		{
-			System::Resources::ResourceManager *  resources = new System::Resources::ResourceManager(__typeof(JungleFlasher::Welcome));
-			this->titleLabel = new System::Windows::Forms::Label();
-			this->supportLinkLabel = new System::Windows::Forms::LinkLabel();
-			this->frameGroupBox = new System::Windows::Forms::GroupBox();
-			this->logoPictureBox = new System::Windows::Forms::PictureBox();
+			System::Resources::ResourceManager^  resources = gcnew System::Resources::ResourceManager(JungleFlasher::Welcome::typeid);
+			this->titleLabel = gcnew System::Windows::Forms::Label();
+			this->supportLinkLabel = gcnew System::Windows::Forms::LinkLabel();
+			this->frameGroupBox = gcnew System::Windows::Forms::GroupBox();
+			this->logoPictureBox = gcnew System::Windows::Forms::PictureBox();
 			this->frameGroupBox->SuspendLayout();
 			this->SuspendLayout();
 			// 
 			// titleLabel
 			// 
 			this->titleLabel->BackColor = System::Drawing::SystemColors::Control;
-			this->titleLabel->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 15.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
+			this->titleLabel->Font = gcnew System::Drawing::Font("Microsoft Sans Serif", 15.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->titleLabel->ForeColor = System::Drawing::SystemColors::ControlText;
 			this->titleLabel->Location = System::Drawing::Point(29, 24);
-			this->titleLabel->Name = S"titleLabel";
+			this->titleLabel->Name = "titleLabel";
 			this->titleLabel->Size = System::Drawing::Size(282, 40);
 			this->titleLabel->TabIndex = 1;
-			this->titleLabel->Text = S"JungleFlasherEx 0.1.97 b";
+			this->titleLabel->Text = "JungleFlasherEx 0.1.97 b";
 			this->titleLabel->TextAlign = System::Drawing::ContentAlignment::MiddleCenter;
 			// 
 			// supportLinkLabel
 			// 
 			this->supportLinkLabel->BackColor = System::Drawing::Color::Transparent;
-			this->supportLinkLabel->Font = new System::Drawing::Font(S"Microsoft Sans Serif", 11.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
+			this->supportLinkLabel->Font = gcnew System::Drawing::Font("Microsoft Sans Serif", 11.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->supportLinkLabel->Location = System::Drawing::Point(18, 80);
-			this->supportLinkLabel->Name = S"supportLinkLabel";
+			this->supportLinkLabel->Name = "supportLinkLabel";
 			this->supportLinkLabel->Size = System::Drawing::Size(344, 16);
 			this->supportLinkLabel->TabIndex = 5;
 			this->supportLinkLabel->TabStop = true;
-			this->supportLinkLabel->Text = S"For Support join #JungleFlasher on EFnet";
+			this->supportLinkLabel->Text = "For Support join #JungleFlasher on EFnet";
 			this->supportLinkLabel->TextAlign = System::Drawing::ContentAlignment::MiddleCenter;
-			this->supportLinkLabel->LinkClicked += new System::Windows::Forms::LinkLabelLinkClickedEventHandler(this, &Welcome::supportLinkLabel_LinkClicked);
+			this->supportLinkLabel->LinkClicked += gcnew System::Windows::Forms::LinkLabelLinkClickedEventHandler(this, &Welcome::supportLinkLabel_LinkClicked);
 			// 
 			// frameGroupBox
 			// 
 			this->frameGroupBox->Controls->Add(this->logoPictureBox);
 			this->frameGroupBox->Location = System::Drawing::Point(3, -2);
-			this->frameGroupBox->Name = S"frameGroupBox";
+			this->frameGroupBox->Name = "frameGroupBox";
 			this->frameGroupBox->Size = System::Drawing::Size(375, 128);
 			this->frameGroupBox->TabIndex = 6;
 			this->frameGroupBox->TabStop = false;
 			// 
 			// logoPictureBox
 			// 
-			this->logoPictureBox->Image = (__try_cast<System::Drawing::Image *  >(resources->GetObject(S"logoPictureBox.Image")));
+			this->logoPictureBox->Image = (safe_cast<System::Drawing::Image^  >(resources->GetObject("logoPictureBox.Image")));
 			this->logoPictureBox->Location = System::Drawing::Point(320, 32);
-			this->logoPictureBox->Name = S"logoPictureBox";
+			this->logoPictureBox->Name = "logoPictureBox";
 			this->logoPictureBox->Size = System::Drawing::Size(32, 32);
 			this->logoPictureBox->TabIndex = 0;
 			this->logoPictureBox->TabStop = false;
@@ -108,38 +107,38 @@ namespace JungleFlasher
 			this->Controls->Add(this->titleLabel);
 			this->Controls->Add(this->frameGroupBox);
 			this->FormBorderStyle = System::Windows::Forms::FormBorderStyle::None;
-			this->Icon = (__try_cast<System::Drawing::Icon *  >(resources->GetObject(S"$this.Icon")));
+			this->Icon = (safe_cast<System::Drawing::Icon^  >(resources->GetObject("$this.Icon")));
 			this->MaximizeBox = false;
 			this->MinimizeBox = false;
-			this->Name = S"Welcome";
+			this->Name = "Welcome";
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterParent;
-			this->Text = S"Welcome";
-			this->Load += new System::EventHandler(this, &Welcome::Welcome_Load);
+			this->Text = "Welcome";
+			this->Load += gcnew System::EventHandler(this, &Welcome::Welcome_Load);
 			this->frameGroupBox->ResumeLayout(false);
 			this->ResumeLayout(false);
 
 		}
 
-	private: void supportLinkLabel_LinkClicked(System::Object* sender, System::Windows::Forms::LinkLabelLinkClickedEventArgs* e)
+	private: void supportLinkLabel_LinkClicked(System::Object^ sender, System::Windows::Forms::LinkLabelLinkClickedEventArgs^ e)
 	{
 		OpenSupportChannel();
 	}
 	private: void OpenSupportChannel()
 	{
 		supportLinkLabel->LinkVisited = true;
-		System::Diagnostics::Process::Start(S"irc://irc.efnet.org/JungleFlasher");
+		System::Diagnostics::Process::Start("irc://irc.efnet.org/JungleFlasher");
 	}
-	private: void Welcome_Load(System::Object* sender, System::EventArgs* e)
+	private: void Welcome_Load(System::Object^ sender, System::EventArgs^ e)
 	{
-		closeTimer->Tick += new System::EventHandler(this, &Welcome::HandleCloseTimerTick);
+		closeTimer->Tick += gcnew System::EventHandler(this, &Welcome::HandleCloseTimerTick);
 		closeTimer->Interval = 4000;
 		closeTimer->Start();
 	}
-	private: void HandleCloseTimerTick(System::Object* sender, System::EventArgs* e)
+	private: void HandleCloseTimerTick(System::Object^ sender, System::EventArgs^ e)
 	{
 		closeTimer->Stop();
 		Close();
 	}
-	public: static Welcome() { closeTimer = new System::Windows::Forms::Timer(); }
+	public: static Welcome() { closeTimer = gcnew System::Windows::Forms::Timer(); }
 	};
 }

@@ -305,6 +305,41 @@ DDKs: VS .NET 2003's Platform SDK lacks `cfg.h` and `ntddscsi.h`; `src/` declare
 
 PLAN phases 3A (conversion) and 4 (differential tests against the IL-identical rebuild).
 
+**The conversion** (branch `vs2010`, 2026-12-10; docs/STATUS.md has the counts and the proof). VS 2010
+compiled both the MC++ (`/clr:oldSyntax`) and the C++/CLI (`/clr`), so comparing the two builds
+(`tools/compare_builds.py`, `reports/cppcli_port.txt`) shows what the language change did and nothing
+else. `tools/port_cppcli.py` is the conversion. What C++/CLI does differently from MC++, and how `src/`
+is written so that the program does what it did (write new code the same way, and check a change with
+`compare_builds.py` against a build of the commit before):
+
+- **`==` and `!=` on handles call the type's operator.** On two `String^` that is `String::op_Equality`,
+  which compares the text; MC++ compared the pointers. Where the release compares references, `src/`
+  says so: `(Object^)a == (Object^)b` (the same IL as MC++'s, `ceq`/`beq`, and no C4130). To compare
+  text, `String::Equals` or `==` on `String^`. The same goes for `Type^` (`Type::op_Equality` since .NET
+  4.0) and `Delegate^`.
+- **A null handle is `nullptr`.** A `0` or `NULL` is an error for a typed handle (C2440, C2446) and an
+  `Int32` boxed into an `Object^` (C4965, which the project makes an error), so `GetValue(...) == 0` would
+  compare with a boxed zero.
+- **Overrides say so:** `virtual void WndProc(Message% m) override`. A method with a base's signature and
+  no `override` is a new method (C4485, "'new' is assumed"), which the framework never calls. A pointer to
+  a value type, MC++'s `Message*`, is a tracking reference, `Message%`.
+- **`~T` is `Dispose`, `!T` the finalizer.** C++/CLI reserves `Dispose`: a form's cleanup is its destructor
+  (`~Form1() { if (components) delete components; }`), and the compiler writes `Dispose(bool)` from it, and
+  a `try`/`fault` around the constructor that disposes the form if the constructor throws. MC++'s `~T` was
+  the finalizer: `SingleInstanceMutex`'s is `!SingleInstanceMutex` now.
+- **Managed enums don't convert to `int`** (`answer = (int)MessageBox::Show(...)`), and in a form the
+  names `DialogResult` and `MouseButtons` are the form's properties: the enums are written
+  `System::Windows::Forms::DialogResult::OK`. The default indexed property is `x->default[i]` (MC++:
+  `x->Item[i]`).
+- **String literals.** `"..."` where a `String^` is wanted is an `ldstr`. MC++ made some narrow literals a
+  `String` at run time from their bytes (`newobj String(int8*)`, with the run-time ANSI code page): all
+  234 are ASCII, so the text is the same. `String::Concat` of 5 or more strings takes a `string[]` (MC++
+  called the vararg `Concat(object, object, object, object, ...)`, which .NET Core and later don't have);
+  C++/CLI builds the array before it evaluates what precedes the `Concat` in the expression, harmless for
+  the field loads `src/` has there but not for a call. A one-argument `Concat` is `Concat(object)`, the
+  release's call (MC++ in VS 2010 picked .NET 4.0's `Concat<char>(IEnumerable<char>)`).
+- **Casts.** `safe_cast<T^>` is `castclass`, as `__try_cast` was, but not on an upcast, which can't fail.
+
 ### Phase E: a project to modify (the user's request; steps 2 to 4 done 2026-12-08, the tag 2026-12-09)
 
 Goal: a known good starting point for changing JungleFlasher. That is source that matches the release,

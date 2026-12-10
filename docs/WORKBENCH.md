@@ -79,13 +79,15 @@ boundary.
 | `tools/pairs.txt` | Which of our definitions is which in the reference where the names differ: the anchors for `match_il.py` and `match_program.py` |
 | `tools/renames.tsv` | The readable names (2026-12-09): de4dot's and the designer's default names, the names that replaced them, and what each one is |
 | `tools/form1_data.txt`, `tools/freekey_locals.txt` | The lists `gen_globals.py` and `gen_arrays.py` need to regenerate `form1_data.inc` and `freekey_arrays.inc` byte for byte from the reference (names, not data) |
-| `src/JungleFlasher/` | The project (`JungleFlasher.vcproj`; on the branch `vs2010`, `JungleFlasher.vcxproj`, built with VS 2010 on this PC: "The VS 2010 build"): one translation unit per group of global functions and per form (the forms' classes in their headers, as the designer saved them), the forms' `.resx`, the data the sources include (`*.inc`), the Win32 resources (`JungleFlasher.res`) and `libusb0.def` (the two SHDocVw interop assemblies too, until the browser controls were removed, 2026-12-09). The IDE builds into `src\Debug`. XP VM only. |
+| `src/JungleFlasher/` | The project (`JungleFlasher.vcproj`; on the branch `vs2010`, `JungleFlasher.vcxproj`, C++/CLI built with VS 2010 on this PC: "The VS 2010 build"): one translation unit per group of global functions and per form (the forms' classes in their headers, as the designer saved them), the forms' `.resx`, the data the sources include (`*.inc`), the Win32 resources (`JungleFlasher.res`) and `libusb0.def` (the two SHDocVw interop assemblies too, until the browser controls were removed, 2026-12-09). The IDE builds into `src\Debug`. XP VM only. |
 | `tools/gen_resx.cmd` | Writes a missing form `.resx` into the project from `work\res` (`resgen`, then `tools/resx_language.py`). The 12 `.resx` in the project are its output, which compiles to the release's resources. |
 | `tools/resx_language.py` | Writes a form's `$this.Language` into its `.resx` as the release's serialized bytes, which `resgen` would write by display name and compile to other bytes (DECOMPILATION.md, phase E) |
 | `tools/cil.py` | Minimal CIL instruction decoder used by `verify_reference.py` |
 | `tools/inspect_pe.py` | PE, Rich-header, CLR and metadata summary of a mixed-mode exe |
 | `tools/rewrite_il.py` | Replaces the 141 native methods and the 24 native pointers so ilasm can assemble the IL |
 | `tools/il_compare.py` | Method-by-method comparison of two ildasm listings |
+| `tools/compare_builds.py` | Compares two VS 2010 builds of `src/` method by method from their ildasm listings, normalizing what differs without changing what runs (line numbers, offsets, tokens, the local numbering, the forms MC++ and C++/CLI give one call); on the branch `vs2010`, the proof of the C++/CLI port (`reports/cppcli_port.txt`) and of later changes |
+| `tools/port_cppcli.py` | Ported `src/` from MC++ to C++/CLI (branch `vs2010`, phase 2): rewrites the syntax in code only, byte for byte, then applies its list of hand fixes, each checked for how many times it applies |
 | `tools/ida_crt_startup.py` | IDA 9.4 headless script that maps the native CRT startup to WinMain and the initializers |
 | `tools/jfdecomp/` | Console front end for ILSpy's `WholeProjectDecompiler` (ILSpy itself is GUI-only) |
 | `vm/` | Runs commands in the Windows XP VM (VS .NET 2003) over a VMware shared folder: `runner.cmd` in the guest, `vm.ps1` on the host. See "The XP VM" below. |
@@ -209,6 +211,32 @@ It writes `src\Debug\JungleFlasher.exe` (with its `.pdb` and `.map`), and its in
 .NET Framework 4.0 or later and VS 2010's debug runtime, `msvcr100d.dll` and `msvcp100d.dll` (in VS
 2010's `VC\redist\Debug_NonRedist\x86`, for test machines only), next to it or installed.
 `match_il.py` can't read a VS 2010 build yet (docs/STATUS.md).
+
+The sources are C++/CLI, compiled with `/clr` (phase 2, docs/STATUS.md; DECOMPILATION.md phase D has
+what to watch for when writing them). `tools/port_cppcli.py` made them from the MC++ sources of the commit
+before. To see that the port gives the same sources again, check out that commit's `src/JungleFlasher/*.h`
+and `*.cpp` and run it on them:
+
+```powershell
+work\venv\Scripts\python.exe tools\port_cppcli.py (Get-ChildItem src\JungleFlasher\*.h, src\JungleFlasher\*.cpp).FullName
+```
+
+`tools/compare_builds.py` compares two VS 2010 builds method by method from their ildasm listings: the
+proof that a change to `src/` changed only what it meant to. Keep a build of the commit before the change,
+disassemble both, and compare (here `work\cppcli_old`, phase 1's
+`/clr:oldSyntax` build, against the C++/CLI build; `reports\cppcli_port.txt` is that comparison):
+
+```powershell
+& "${env:ProgramFiles(x86)}\Microsoft SDKs\Windows\v10.0A\bin\NETFX 4.8 Tools\ildasm.exe" /nobar /utf8 /out=work\cppcli_new\jf.il work\cppcli_new\JungleFlasher.exe
+```
+
+```powershell
+work\venv\Scripts\python.exe tools\compare_builds.py work\cppcli_old\jf.il work\cppcli_new\jf.il reports\cppcli_port.txt work\cppcli_compare_details.txt
+```
+
+The summary counts each normalization (things that differ without changing what runs, listed at the top
+of the tool) and lists every method that still differs; the details file has their diffs. Methods are
+paired by name, so the two builds need the same names.
 
 > **Don't run the rebuilt (or original) JungleFlasher on your main PC casually.** Depending on its saved
 > settings (`HKCU\JungleFlasher`), `Form1_Load` extracts an embedded `portio32.sys`/`portio64.sys` and

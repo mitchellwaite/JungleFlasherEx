@@ -131,9 +131,52 @@ Keep this file current when a phase ends or a modification is made.
   (`work/baseline_vs2010`) all 848 bodies were identical (the two exes differ in 76 bytes), so the
   hookups' new spelling changes no IL. Not compared
   yet: the VS 2010 build's IL with the 2003 build's. `match_il.py` stops on the VS 2010 exe (a method
-  body at an RVA in no section, `verify_reference.py` line 151), and phase 2's proof, old syntax against
-  C++/CLI with VS 2010, needs it to read VS 2010 builds. Not yet run.
-- **Next, the user's call:** on `vs2010`, the user checks phase 1 (the VS 2010 build), then phase 2,
-  C++/CLI, starting with `match_il.py` reading VS 2010 builds. Also open: check the renamed forms in the
-  designer; more modifications (phase E step 5, on `master`), phase D, or fitting `.bss` (build path
-  length, per-unit `typedef`s, global names by bucket).
+  body at an RVA in no section, `verify_reference.py` line 151). Phase 2 found one difference from the
+  2003 build all the same (below): 48 one-argument `String::Concat` calls. Not yet run.
+- **On branch `vs2010`: phase 2, the port to C++/CLI** (2026-12-10, the user's request: C++/CLI so that it
+  can move to a modern .NET, changing nothing the program does). `src/` is C++/CLI, built by VS 2010 with
+  `/clr` (was `/clr:oldSyntax`). `tools/port_cppcli.py` made the port: run on phase 1's sources, it gives
+  these, every rule and hand fix counted. The syntax: 7,202 `S""` literals written `""`, 1,563 `*` handles
+  `^`, 1,030 `new` `gcnew`, 58 managed arrays `array<T^>^`, 38 `__try_cast` `safe_cast`, 11 `__typeof`
+  `::typeid`, 12 `__gc class` `ref class`, 21 `->Item[]` `->default[]`. What C++/CLI requires besides: the
+  forms' `Dispose(bool)` written as destructors (C++/CLI reserves `Dispose` and writes it from `~Form`),
+  `SingleInstanceMutex`'s destructor as a finalizer (`!T`; MC++'s `~T` was the finalizer), `WndProc`
+  marked `virtual ... override` with a `Message%` (unmarked, it would be a new method, not an override),
+  80 enums named in full (a form's `DialogResult` and `MouseButtons` properties hide the enums), 79
+  `(int)` casts of `MessageBox::Show`'s result (enums don't convert to `int`), 27 null handles written
+  `nullptr` (a `0` is an error for a typed handle and a boxed `Int32` for an `Object^`: the project makes
+  the boxing warning, C4965, an error). VS 2010 builds it with 0 errors and phase 1's warnings, plus
+  C4461 (a finalizer without a destructor, as the class always was).
+  **Found and kept:** C++/CLI's `==` and `!=` on two `String^` compare the text (`String::op_Equality`);
+  MC++ compared references. The release compares 17 strings by reference: a control's `Text` (or
+  `currentJobName`) with `""`, `"0xBF"` or `"0x1F"`, in `Form1_Load`, `Form1_KeyDown`,
+  `SaveKeyDatabaseEntry`, the three SPI chip erases and six of the drive-letter commands (`ReadLayer1PhysicalFormat`
+  and the like). The port writes them `(Object^)a == (Object^)"x"`, the release's comparison and the
+  same IL. The author probably meant the text (by reference, the answer depends on which string object
+  the control hands back, not on what it says); changing that is a modification, for the user to decide.
+  **Proof:** `tools/compare_builds.py` compares phase 1's build with this one, both VS 2010, method by
+  method after normalizing what changes without changing what runs (the tool lists each normalization;
+  the report counts them): `reports/cppcli_port.txt`. Of 1,173 methods, 1,131 are identical (647 but for
+  `hidebysig`, which C++/CLI puts on every method), and the other 42 differ only in these ways:
+  - the destructors: each form's compiler-written `Dispose(bool)` calls `~Form` (which disposes
+    `components`) and then `Form::Dispose(true)` in a `finally`; each form's constructor disposes the form
+    if `InitializeComponent` throws (`try`/`fault`); `SingleInstanceMutex::Finalize` calls `Dispose(false)`,
+    which runs the old finalizer's body unchanged, and MC++'s `__dtor` (never called) is gone;
+  - 48 one-argument `String::Concat` calls (17 methods) are the release's `Concat(object)` again: phase
+    1's `/clr:oldSyntax` had made them .NET 4.0's `Concat<char>(IEnumerable<char>)`, which throws on a
+    null where `Concat(object)` returns `""` (every argument is a literal, so neither ever did);
+  - `DataBaseView::InitializeComponent`'s 8 `castclass ISupportInitialize` are gone: they were upcasts,
+    which can't fail.
+  Normalized, and counted in the report: 234 narrow literals that MC++ made a `String` at run time
+  (`newobj String(int8*)`) are an `ldstr` of the same ASCII text; the 96 `String::Concat` of 5 or more
+  strings call `Concat(string[])`, not the vararg `Concat(object, object, object, object, ...)`, which
+  .NET Core and later don't have; in 47 of them C++/CLI builds the array before it loads the control the
+  result goes to (`logTextBox` and the like), loads that change nothing. The manifest gains
+  `TargetFramework(".NETFramework,Version=v4.0")`; the data differ only in addresses (C++ runtime
+  type information, vtables) and in the native copies of the 234 literals, now unused. Not yet run; the
+  VS 2010 designer not tried on the forms (it may not read the `__mcTemp__` arrays, kept for their IL).
+- **Next, the user's call:** on `vs2010`, run the C++/CLI build (in a VM: it installs the portio driver);
+  decide about the 17 reference comparisons; then the move to a modern .NET (a newer Visual Studio, .NET
+  Framework 4.8 or .NET), checked the same way with `compare_builds.py`. Also open: check the renamed
+  forms in the designer; more modifications (phase E step 5, on `master`), phase D, or fitting `.bss`
+  (build path length, per-unit `typedef`s, global names by bucket).

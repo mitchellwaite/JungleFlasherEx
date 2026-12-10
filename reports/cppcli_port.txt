@@ -1,0 +1,325 @@
+old: work/cppcli_old/jf.il
+new: work/cppcli_new/jf.il
+
+Normalizations (old / new):
+  .language directive dropped                                                                               1 / 0
+  Concat temporaries (string[]) left out of .locals                                                         0 / 96
+  String::Concat of 5+ strings: vararg Concat(object x4, ...) (old) or Concat(string[]) (new), compared as one call     96 / 96
+    of which the array is built before loads that precede the Concat (C++/CLI), compared in the order MC++ ran them      0 / 47
+  native enum written as its type, compared as int32                                                       34 / 73
+  native literal made a String at run time (newobj String(int8*)), compared as ldstr                      234 / 0
+
+Methods: 1173 in old, 1185 in new
+  identical:                     484
+  identical but for flags +hidebysig: 647
+  body or signature different:  41
+  only in old:                   1
+  only in new:                   13
+
+Different bodies or signatures (diffs in the details file):
+  JungleFlasher.Common_Barcode::.ctor
+  JungleFlasher.Common_Barcode::Dispose
+  JungleFlasher.Job_history::.ctor
+  JungleFlasher.Job_history::Dispose
+  JungleFlasher.DataBaseView::.ctor
+  JungleFlasher.DataBaseView::Dispose
+  JungleFlasher.DataBaseView::InitializeComponent
+  JungleFlasher.DumpFile::.ctor
+  JungleFlasher.DumpFile::Dispose
+  JungleFlasher.FixSerial::.ctor
+  JungleFlasher.FixSerial::Dispose
+  JungleFlasher.Welcome::.ctor
+  JungleFlasher.Welcome::Dispose
+  JungleFlasher.FreeKey::.ctor
+  JungleFlasher.FreeKey::Dispose
+  JungleFlasher.ProjectName::.ctor
+  JungleFlasher.ProjectName::Dispose
+  JungleFlasher.WorkingFolder::.ctor
+  JungleFlasher.WorkingFolder::Dispose
+  JungleFlasher.KeyCR::.ctor
+  JungleFlasher.KeyCR::Dispose
+  JungleFlasher.Form1::.ctor
+  JungleFlasher.Form1::Dispose
+  JungleFlasher.Form1::AutoLoadLtPlusTarget
+  JungleFlasher.Form1::manualSpoofingButton_Click
+  JungleFlasher.Form1::ExtractSlimKey
+  JungleFlasher.Form1::RunSlimKeyExtraction
+  JungleFlasher.Form1::HandleCk3cpMenuButton
+  JungleFlasher.Form1::ReadFlashSlimOnline
+  JungleFlasher.Form1::WriteSlimFirmware
+  JungleFlasher.Form1::EraseParallelFlashChip
+  JungleFlasher.Form1::EraseSpi73FlashChip
+  JungleFlasher.Form1::ErasePhatSpiFlashChip
+  JungleFlasher.Form1::EraseSlimSpiFlashChip
+  JungleFlasher.Form1::EraseSlim2SpiFlashChip
+  JungleFlasher.Form1::EraseSlimSpiSector3E000
+  JungleFlasher.Form1::WriteSlimSpiSector3E000
+  JungleFlasher.Form1::RunHitachiOperation
+  JungleFlasher.Form1::AutoLoadLtPlusFirmware
+  JungleFlasher.Form1::AutoLoadStockFirmware
+  JungleFlasher.SingleInstanceMutex::Finalize
+Only in old:
+  JungleFlasher.SingleInstanceMutex::'{dtor}'
+Only in new:
+  JungleFlasher.Common_Barcode::'~Common_Barcode'
+  JungleFlasher.Job_history::'~Job_history'
+  JungleFlasher.DataBaseView::'~DataBaseView'
+  JungleFlasher.DumpFile::'~DumpFile'
+  JungleFlasher.FixSerial::'~FixSerial'
+  JungleFlasher.Welcome::'~Welcome'
+  JungleFlasher.FreeKey::'~FreeKey'
+  JungleFlasher.ProjectName::'~ProjectName'
+  JungleFlasher.WorkingFolder::'~WorkingFolder'
+  JungleFlasher.KeyCR::'~KeyCR'
+  JungleFlasher.Form1::'~Form1'
+  JungleFlasher.SingleInstanceMutex::'!SingleInstanceMutex'
+  JungleFlasher.SingleInstanceMutex::Dispose
+Concat arrays built before loads that precede the Concat (new), 47 places in 15 methods; the loads moved:
+  JungleFlasher.Form1::ParseFirmwareImage: ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.TextBox JungleFlasher.Form1::logTextBox x2
+  JungleFlasher.Form1::sourceVerifyKeyMenuItem_Click: ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.TextBox JungleFlasher.Form1::logTextBox x2; ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.ToolTip JungleFlasher.Form1::mainToolTip ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.PictureBox JungleFlasher.Form1::keyVerifiedPictureBox x1; ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.ToolTip JungleFlasher.Form1::mainToolTip ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.PictureBox JungleFlasher.Form1::mtkVerifiedPictureBox x1
+  JungleFlasher.Form1::RepairSamsungKeySector: ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.TextBox JungleFlasher.Form1::logTextBox x2
+  JungleFlasher.Form1::targetVerifyKeyMenuItem_Click: ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.TextBox JungleFlasher.Form1::logTextBox x2; ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.ToolTip JungleFlasher.Form1::mainToolTip ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.PictureBox JungleFlasher.Form1::keyVerifiedPictureBox x1; ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.ToolTip JungleFlasher.Form1::mainToolTip ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.PictureBox JungleFlasher.Form1::mtkVerifiedPictureBox x1
+  JungleFlasher.Form1::ExtractSlimKey: ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.TextBox JungleFlasher.Form1::logTextBox x2
+  JungleFlasher.Form1::ScanKeyDbForDriveKey: ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.TextBox JungleFlasher.Form1::logTextBox x1; ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.ToolTip JungleFlasher.Form1::mainToolTip ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.PictureBox JungleFlasher.Form1::keyVerifiedPictureBox x1; ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.ToolTip JungleFlasher.Form1::mainToolTip ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.PictureBox JungleFlasher.Form1::mtkVerifiedPictureBox x1
+  JungleFlasher.Form1::IdentifySelectedDrive: ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.TextBox JungleFlasher.Form1::logTextBox x1; ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.ToolTip JungleFlasher.Form1::mainToolTip ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.PictureBox JungleFlasher.Form1::keyVerifiedPictureBox x1; ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.ToolTip JungleFlasher.Form1::mainToolTip ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.PictureBox JungleFlasher.Form1::mtkVerifiedPictureBox x1
+  JungleFlasher.Form1::IdentifyDriveForKeyDbDummy: ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.TextBox JungleFlasher.Form1::logTextBox x2; ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.ToolTip JungleFlasher.Form1::mainToolTip ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.PictureBox JungleFlasher.Form1::keyVerifiedPictureBox x2; ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.ToolTip JungleFlasher.Form1::mainToolTip ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.PictureBox JungleFlasher.Form1::mtkVerifiedPictureBox x2
+  JungleFlasher.Form1::ApplySelectedPort: ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.Label JungleFlasher.Form1::keyPortDeviceLabel x2; ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.Label JungleFlasher.Form1::mtkPortDeviceLabel x2
+  JungleFlasher.Form1::DetectHitachiAndCheckKeyDb: ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.TextBox JungleFlasher.Form1::logTextBox x2; ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.ToolTip JungleFlasher.Form1::mainToolTip ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.PictureBox JungleFlasher.Form1::keyVerifiedPictureBox x1; ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.ToolTip JungleFlasher.Form1::mainToolTip ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.PictureBox JungleFlasher.Form1::mtkVerifiedPictureBox x1
+  JungleFlasher.Form1::DetectSamsungAndCheckKeyDb: ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.TextBox JungleFlasher.Form1::logTextBox x2; ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.ToolTip JungleFlasher.Form1::mainToolTip ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.PictureBox JungleFlasher.Form1::keyVerifiedPictureBox x1; ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.ToolTip JungleFlasher.Form1::mainToolTip ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.PictureBox JungleFlasher.Form1::mtkVerifiedPictureBox x1
+  JungleFlasher.Form1::ReadFlashByStatus: ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.TextBox JungleFlasher.Form1::logTextBox x3
+  JungleFlasher.Form1::DumpSlimFlashBanks: ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.TextBox JungleFlasher.Form1::logTextBox x1
+  JungleFlasher.Form1::ListCdDvdDrives: ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.TextBox JungleFlasher.Form1::logTextBox x2
+  JungleFlasher.Form1::RunHitachiOperation: ldarg.0 ldfld class [System.Windows.Forms]System.Windows.Forms.TextBox JungleFlasher.Form1::logTextBox x3
+.maxstack (the stack depth a body needs, not compared) differs in 35 methods
+Flags +hidebysig on 647 methods, by class:
+  JungleFlasher.Common_Barcode: 5
+  JungleFlasher.DataBaseView: 18
+  JungleFlasher.DumpFile: 11
+  JungleFlasher.FixSerial: 21
+  JungleFlasher.Form1: 542
+  JungleFlasher.FreeKey: 24
+  JungleFlasher.Job_history: 2
+  JungleFlasher.KeyCR: 11
+  JungleFlasher.ProjectName: 2
+  JungleFlasher.SingleInstanceMutex: 2
+  JungleFlasher.Welcome: 6
+  JungleFlasher.WorkingFolder: 3
+
+Classes: 704 in old, 763 in new; declarations different: 0; only in old: 3; only in new: 62
+  only in old: '<CppImplementationDetails>'.$ArrayType$$$BY0BJ@$$CBD
+  only in old: '<CppImplementationDetails>'.$ArrayType$$$BY0FJ@$$CBD
+  only in old: '<CppImplementationDetails>'.$ArrayType$$$BY0CH@$$CBD
+  only in new: _PROC_THREAD_ATTRIBUTE_NUM
+  only in new: _FILE_INFO_BY_HANDLE_CLASS
+  only in new: _PRIORITY_HINT
+  only in new: _FILE_ID_TYPE
+  only in new: _NORM_FORM
+  only in new: RpcProxyPerfCounters
+  only in new: tagRpcLocalAddressFormat
+  only in new: tagRpcCallType
+  only in new: tagRpcCallClientLocality
+  only in new: _RPC_NOTIFICATIONS
+  only in new: ASSOCCLASS
+  only in new: SHSTOCKICONID
+  only in new: _STORAGE_MEDIA_TYPE
+  only in new: _STORAGE_BUS_TYPE
+  only in new: _STORAGE_QUERY_TYPE
+  only in new: _STORAGE_PROPERTY_ID
+  only in new: _STORAGE_PORT_CODE_SET
+  only in new: _STORAGE_IDENTIFIER_CODE_SET
+  only in new: _STORAGE_IDENTIFIER_TYPE
+  only in new: _STORAGE_ID_NAA_FORMAT
+  only in new: _STORAGE_ASSOCIATION_TYPE
+  only in new: _WRITE_CACHE_TYPE
+  only in new: _WRITE_CACHE_ENABLE
+  only in new: _WRITE_CACHE_CHANGE
+  only in new: _WRITE_THROUGH
+  only in new: _MEDIA_TYPE
+  only in new: _PARTITION_STYLE
+  only in new: _DETECTION_TYPE
+  only in new: _BIN_TYPES
+  only in new: _ELEMENT_TYPE
+  only in new: _CHANGER_DEVICE_PROBLEM_TYPE
+  only in new: _SHRINK_VOLUME_REQUEST_TYPES
+  only in new: _PRINTER_OPTION_FLAGS
+  only in new: tagRPCOPT_PROPERTIES
+  only in new: __MIDL_IUri_0001
+  only in new: __MIDL_IUri_0002
+  only in new: _SC_ACTION_TYPE
+  only in new: _SC_STATUS_TYPE
+  only in new: _SC_ENUM_TYPE
+  only in new: std._Uninitialized
+  only in new: std.errc.errc
+  only in new: std.io_errc.io_errc
+  only in new: std.ios_base/event
+  only in new: std.'_Iosb<int>'
+  only in new: std.'_Iosb<int>'/_Dummy_enum
+  only in new: std.'_Iosb<int>'/_Fmtflags
+  only in new: std.'_Iosb<int>'/_Iostate
+  only in new: std.'_Iosb<int>'/_Openmode
+  only in new: std.'_Iosb<int>'/_Seekdir
+  only in new: std.float_round_style
+  only in new: std.float_denorm_style
+  only in new: _TVITEMPART
+  only in new: _TASKDIALOG_FLAGS
+  only in new: _TASKDIALOG_MESSAGES
+  only in new: _TASKDIALOG_NOTIFICATIONS
+  only in new: _TASKDIALOG_ELEMENTS
+  only in new: _TASKDIALOG_ICON_ELEMENTS
+  only in new: _TASKDIALOG_COMMON_BUTTON_FLAGS
+  only in new: _LI_METRIC
+  only in new: _PNP_VETO_TYPE
+  only in new: _USB_CONNECTION_STATUS
+  only in new: _USB_HUB_NODE
+
+Fields: 1395 in old, 1410 in new; declarations different: 0; only in old: 46; only in new: 61; global data different: 36
+  only in old: <Module>::native literal "Created"
+  only in old: <Module>::native literal "Model"
+  only in old: <Module>::native literal "ID"
+  only in old: <Module>::native literal "Job_Name"
+  only in old: <Module>::native literal "Key"
+  only in old: <Module>::native literal "Vendor"
+  only in old: <Module>::native literal "Rev"
+  only in old: <Module>::native literal "JF_KeyDB\\"
+  only in old: <Module>::native literal "JF_KeyDB\\KeyList"
+  only in old: <Module>::native literal "JF_KeyDB\\SerList"
+  only in old: <Module>::native literal "Typed Key"
+  only in old: <Module>::native literal "47"
+  only in old: <Module>::native literal "notepad.exe"
+  only in old: <Module>::native literal "JungleFlasherEx log - "
+  only in old: <Module>::native literal "JF_KeyDB_Import\\"
+  only in old: <Module>::native literal "JF_KeyDB_Import\\KeyList"
+  only in old: <Module>::native literal "JF_KeyDB_Import\\SerList"
+  only in old: <Module>::native literal "0x"
+  only in old: <Module>::native literal "n/a"
+  only in old: <Module>::native literal "\n\n"
+  only in old: <Module>::native literal "USB"
+  only in old: <Module>::native literal "Standard"
+  only in old: <Module>::native literal "Maximus - USB Xtractor"
+  only in old: <Module>::native literal "Maximus - 360 Xtractor"
+  only in old: <Module>::native literal "Xecuter CK3 Pro"
+  only in old: <Module>::native literal "Xecuter CK3 Pro (Rev D)"
+  only in old: <Module>::native literal "Xecuter CK3CP (CK3)"
+  only in old: <Module>::native literal "Xecuter CK3CP (LCD)"
+  only in old: <Module>::native literal "Maximus - 360 Xtractor 2"
+  only in old: <Module>::native literal "Xecuter CK3i"
+  only in old: <Module>::native literal "SATA"
+  only in old: <Module>::native literal "USB "
+  only in old: <Module>::native literal "IDE "
+  only in old: <Module>::native literal "Secondary"
+  only in old: <Module>::native literal "Primary  "
+  only in old: <Module>::native literal "Master"
+  only in old: <Module>::native literal "Slave "
+  only in old: <Module>::native literal "."
+  only in old: <Module>::native literal "Failed to retrieve key"
+  only in old: <Module>::native literal "0x8C"
+  only in old: <Module>::native literal "0x00"
+  only in old: <Module>::native literal "0xBF"
+  only in old: <Module>::native literal "0x1F"
+  only in old: <Module>::native literal "\r\n"
+  only in old: <Module>::native literal "Key Sector shows differences, Do you want to sector 0x90004000 in the list for flashing?"
+  only in old: <Module>::native literal "{94374E65-3574-4fde-ABBD-4E943E70E8E8}"
+  only in new: _PROC_THREAD_ATTRIBUTE_NUM::value__
+  only in new: _FILE_INFO_BY_HANDLE_CLASS::value__
+  only in new: _PRIORITY_HINT::value__
+  only in new: _FILE_ID_TYPE::value__
+  only in new: _NORM_FORM::value__
+  only in new: RpcProxyPerfCounters::value__
+  only in new: tagRpcLocalAddressFormat::value__
+  only in new: tagRpcCallType::value__
+  only in new: tagRpcCallClientLocality::value__
+  only in new: _RPC_NOTIFICATIONS::value__
+  only in new: ASSOCCLASS::value__
+  only in new: SHSTOCKICONID::value__
+  only in new: _STORAGE_MEDIA_TYPE::value__
+  only in new: _STORAGE_BUS_TYPE::value__
+  only in new: _STORAGE_QUERY_TYPE::value__
+  only in new: _STORAGE_PROPERTY_ID::value__
+  only in new: _STORAGE_PORT_CODE_SET::value__
+  only in new: _STORAGE_IDENTIFIER_CODE_SET::value__
+  only in new: _STORAGE_IDENTIFIER_TYPE::value__
+  only in new: _STORAGE_ID_NAA_FORMAT::value__
+  only in new: _STORAGE_ASSOCIATION_TYPE::value__
+  only in new: _WRITE_CACHE_TYPE::value__
+  only in new: _WRITE_CACHE_ENABLE::value__
+  only in new: _WRITE_CACHE_CHANGE::value__
+  only in new: _WRITE_THROUGH::value__
+  only in new: _MEDIA_TYPE::value__
+  only in new: _PARTITION_STYLE::value__
+  only in new: _DETECTION_TYPE::value__
+  only in new: _BIN_TYPES::value__
+  only in new: _ELEMENT_TYPE::value__
+  only in new: _CHANGER_DEVICE_PROBLEM_TYPE::value__
+  only in new: _SHRINK_VOLUME_REQUEST_TYPES::value__
+  only in new: _PRINTER_OPTION_FLAGS::value__
+  only in new: tagRPCOPT_PROPERTIES::value__
+  only in new: __MIDL_IUri_0001::value__
+  only in new: __MIDL_IUri_0002::value__
+  only in new: _SC_ACTION_TYPE::value__
+  only in new: _SC_STATUS_TYPE::value__
+  only in new: _SC_ENUM_TYPE::value__
+  only in new: std._Uninitialized::value__
+  only in new: std.errc.errc::value__
+  only in new: std.io_errc.io_errc::value__
+  only in new: std.ios_base/event::value__
+  only in new: std.'_Iosb<int>'/_Dummy_enum::value__
+  only in new: std.'_Iosb<int>'/_Fmtflags::value__
+  only in new: std.'_Iosb<int>'/_Iostate::value__
+  only in new: std.'_Iosb<int>'/_Openmode::value__
+  only in new: std.'_Iosb<int>'/_Seekdir::value__
+  only in new: std.float_round_style::value__
+  only in new: std.float_denorm_style::value__
+  only in new: _TVITEMPART::value__
+  only in new: _TASKDIALOG_FLAGS::value__
+  only in new: _TASKDIALOG_MESSAGES::value__
+  only in new: _TASKDIALOG_NOTIFICATIONS::value__
+  only in new: _TASKDIALOG_ELEMENTS::value__
+  only in new: _TASKDIALOG_ICON_ELEMENTS::value__
+  only in new: _TASKDIALOG_COMMON_BUTTON_FLAGS::value__
+  only in new: _LI_METRIC::value__
+  only in new: _PNP_VETO_TYPE::value__
+  only in new: _USB_CONNECTION_STATUS::value__
+  only in new: _USB_HUB_NODE::value__
+  data different: <Module>::ataErrorMsg
+  data different: <Module>::'??_R0?AVsystem_error@std@@@8'
+  data different: <Module>::'??_7bad_alloc@std@@6B@'
+  data different: <Module>::'??_7runtime_error@std@@6B@'
+  data different: <Module>::'??_R3system_error@std@@8'
+  data different: <Module>::'??_R1A@?0A@EA@exception@std@@8'
+  data different: <Module>::'??_R2runtime_error@std@@8'
+  data different: <Module>::'??_7failure@ios_base@std@@6B@'
+  data different: <Module>::'??_R2failure@ios_base@std@@8'
+  data different: <Module>::'??_R0?AVexception@std@@@8'
+  data different: <Module>::'??_R2bad_alloc@std@@8'
+  data different: <Module>::'??_R1A@?0A@EA@bad_alloc@std@@8'
+  data different: <Module>::'??_R1A@?0A@EA@system_error@std@@8'
+  data different: <Module>::'??_R0?AVfailure@ios_base@std@@@8'
+  data different: <Module>::'??_R0?AVruntime_error@std@@@8'
+  data different: <Module>::'??_R3runtime_error@std@@8'
+  data different: <Module>::'??_R3bad_alloc@std@@8'
+  data different: <Module>::'??_R0?AVbad_alloc@std@@@8'
+  data different: <Module>::'??_R2exception@std@@8'
+  data different: <Module>::'??_R1A@?0A@EA@runtime_error@std@@8'
+  data different: <Module>::'??_R3exception@std@@8'
+  data different: <Module>::_CTA2?AVbad_alloc@std@@
+  data different: <Module>::'??_R1A@?0A@EA@failure@ios_base@std@@8'
+  data different: <Module>::_TI2?AVbad_alloc@std@@
+  data different: <Module>::'??_R3failure@ios_base@std@@8'
+  data different: <Module>::'??_R4bad_alloc@std@@6B@'
+  data different: <Module>::_CT??_R0?AVexception@std@@@8??0exception@std@@$$FQAE@ABV01@@Z12
+  data different: <Module>::'??_R2system_error@std@@8'
+  data different: <Module>::'??_R4failure@ios_base@std@@6B@'
+  data different: <Module>::'??_7system_error@std@@6B@'
+  data different: <Module>::_CT??_R0?AVbad_alloc@std@@@8??0bad_alloc@std@@$$FQAE@ABV01@@Z12
+  data different: <Module>::'??_R4runtime_error@std@@6B@'
+  data different: <Module>::'??_R4system_error@std@@6B@'
+  data different: <Module>::'__unep@?DoNothing@DefaultDomain@<CrtImplementationDetails>@@$$FCGJPAX@Z'
+  data different: <Module>::'__unep@?_UninitializeDefaultDomain@LanguageSupport@<CrtImplementationDetails>@@$$FCGJPAX@Z'
+  data different: <Module>::'??_7type_info@@6B@'
+
+Manifest (references, assembly attributes, resources, module): 4 statements different
+  -.ver 1:0:9840:21964
+  +.custom ([mscorlib]System.Runtime.CompilerServices.AssemblyAttributesGoHere) instance void [mscorlib]System.Runtime.Versioning.TargetFrameworkAttribute::.ctor(string) = ( 01 00 1A 2E 4E 45 54 46 72 61 6D 65 77 6F 72 6B 2C 56 65 72 73 69 6F 6E 3D 76 34 2E 30 01 00 54 0E 14 46 72 61 6D 65 77 6F 72 6B 44 69 73 70 6C 61 79 4E 61 6D 65 10 2E 4E 45 54 20 46 72 61 6D 65 77 6F 72 6B 20 34 )
+  +.custom instance void [mscorlib]System.Runtime.Versioning.TargetFrameworkAttribute::.ctor(string) = ( 01 00 1A 2E 4E 45 54 46 72 61 6D 65 77 6F 72 6B 2C 56 65 72 73 69 6F 6E 3D 76 34 2E 30 01 00 54 0E 14 46 72 61 6D 65 77 6F 72 6B 44 69 73 70 6C 61 79 4E 61 6D 65 10 2E 4E 45 54 20 46 72 61 6D 65 77 6F 72 6B 20 34 )
+  +.ver 1:0:9840:22859
+vtfixups (native entry points of managed functions): 310 in old, 310 in new

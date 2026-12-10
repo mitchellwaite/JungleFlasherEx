@@ -19,7 +19,7 @@ namespace JungleFlasher
 	using namespace System::Data;
 	using namespace System::Drawing;
 
-	public __gc class DumpFile : public System::Windows::Forms::Form
+	public ref class DumpFile : public System::Windows::Forms::Form
 	{
 	public:
 		DumpFile(void)
@@ -28,30 +28,29 @@ namespace JungleFlasher
 		}
 
 	protected:
-		void Dispose(Boolean disposing)
+		~DumpFile()
 		{
-			if (disposing && components)
+			if (components)
 			{
-				components->Dispose();
+				delete components;
 			}
-			__super::Dispose(disposing);
 		}
 
-	private: System::Windows::Forms::TextBox* inquiryFileTextBox;
-	private: System::Windows::Forms::Button* browseInquiryButton;
-	private: System::Windows::Forms::Button* browseKeyButton;
-	private: System::Windows::Forms::TextBox* keyFileTextBox;
-	private: System::Windows::Forms::Button* browseIdentifyButton;
-	private: System::Windows::Forms::TextBox* identifyFileTextBox;
-	private: System::Windows::Forms::Button* okButton;
-	private: System::Windows::Forms::Button* cancelDialogButton;
-	private: System::Windows::Forms::Label* keyFileCaptionLabel;
-	private: System::Windows::Forms::Label* inquiryFileCaptionLabel;
-	private: System::Windows::Forms::Label* identifyFileCaptionLabel;
-	private: System::Windows::Forms::Button* browseSerialButton;
-	private: System::Windows::Forms::TextBox* serialFileTextBox;
-	private: System::Windows::Forms::Label* serialFileCaptionLabel;
-	private: System::ComponentModel::Container* components;
+	private: System::Windows::Forms::TextBox^ inquiryFileTextBox;
+	private: System::Windows::Forms::Button^ browseInquiryButton;
+	private: System::Windows::Forms::Button^ browseKeyButton;
+	private: System::Windows::Forms::TextBox^ keyFileTextBox;
+	private: System::Windows::Forms::Button^ browseIdentifyButton;
+	private: System::Windows::Forms::TextBox^ identifyFileTextBox;
+	private: System::Windows::Forms::Button^ okButton;
+	private: System::Windows::Forms::Button^ cancelDialogButton;
+	private: System::Windows::Forms::Label^ keyFileCaptionLabel;
+	private: System::Windows::Forms::Label^ inquiryFileCaptionLabel;
+	private: System::Windows::Forms::Label^ identifyFileCaptionLabel;
+	private: System::Windows::Forms::Button^ browseSerialButton;
+	private: System::Windows::Forms::TextBox^ serialFileTextBox;
+	private: System::Windows::Forms::Label^ serialFileCaptionLabel;
+	private: System::ComponentModel::Container^ components;
 	private: unsigned char* identifyData;
 	private: unsigned char* inquiryData;
 	private: unsigned char* dvdKeyData;
@@ -61,89 +60,89 @@ namespace JungleFlasher
 	public: bool isInquiryLoaded;
 	public: bool isIdentifyLoaded;
 	public: bool isSerialLoaded;
-	public: System::String* unusedString;
+	public: System::String^ unusedString;
 	public: bool useWorkingFolder;
-	public: System::String* workingFolder;
+	public: System::String^ workingFolder;
 
 	private:
 		void InitializeComponent(void)
 		{
-			System::Resources::ResourceManager *  resources = new System::Resources::ResourceManager(__typeof(JungleFlasher::DumpFile));
-			this->inquiryFileTextBox = new System::Windows::Forms::TextBox();
-			this->browseInquiryButton = new System::Windows::Forms::Button();
-			this->browseKeyButton = new System::Windows::Forms::Button();
-			this->keyFileTextBox = new System::Windows::Forms::TextBox();
-			this->browseIdentifyButton = new System::Windows::Forms::Button();
-			this->identifyFileTextBox = new System::Windows::Forms::TextBox();
-			this->okButton = new System::Windows::Forms::Button();
-			this->cancelDialogButton = new System::Windows::Forms::Button();
-			this->keyFileCaptionLabel = new System::Windows::Forms::Label();
-			this->inquiryFileCaptionLabel = new System::Windows::Forms::Label();
-			this->identifyFileCaptionLabel = new System::Windows::Forms::Label();
-			this->browseSerialButton = new System::Windows::Forms::Button();
-			this->serialFileTextBox = new System::Windows::Forms::TextBox();
-			this->serialFileCaptionLabel = new System::Windows::Forms::Label();
+			System::Resources::ResourceManager^  resources = gcnew System::Resources::ResourceManager(JungleFlasher::DumpFile::typeid);
+			this->inquiryFileTextBox = gcnew System::Windows::Forms::TextBox();
+			this->browseInquiryButton = gcnew System::Windows::Forms::Button();
+			this->browseKeyButton = gcnew System::Windows::Forms::Button();
+			this->keyFileTextBox = gcnew System::Windows::Forms::TextBox();
+			this->browseIdentifyButton = gcnew System::Windows::Forms::Button();
+			this->identifyFileTextBox = gcnew System::Windows::Forms::TextBox();
+			this->okButton = gcnew System::Windows::Forms::Button();
+			this->cancelDialogButton = gcnew System::Windows::Forms::Button();
+			this->keyFileCaptionLabel = gcnew System::Windows::Forms::Label();
+			this->inquiryFileCaptionLabel = gcnew System::Windows::Forms::Label();
+			this->identifyFileCaptionLabel = gcnew System::Windows::Forms::Label();
+			this->browseSerialButton = gcnew System::Windows::Forms::Button();
+			this->serialFileTextBox = gcnew System::Windows::Forms::TextBox();
+			this->serialFileCaptionLabel = gcnew System::Windows::Forms::Label();
 			this->SuspendLayout();
 			// 
 			// inquiryFileTextBox
 			// 
 			this->inquiryFileTextBox->Location = System::Drawing::Point(64, 72);
-			this->inquiryFileTextBox->Name = S"inquiryFileTextBox";
+			this->inquiryFileTextBox->Name = "inquiryFileTextBox";
 			this->inquiryFileTextBox->ReadOnly = true;
 			this->inquiryFileTextBox->Size = System::Drawing::Size(424, 20);
 			this->inquiryFileTextBox->TabIndex = 23;
-			this->inquiryFileTextBox->Text = S"";
-			this->inquiryFileTextBox->TextChanged += new System::EventHandler(this, &DumpFile::inquiryFileTextBox_TextChanged);
+			this->inquiryFileTextBox->Text = "";
+			this->inquiryFileTextBox->TextChanged += gcnew System::EventHandler(this, &DumpFile::inquiryFileTextBox_TextChanged);
 			// 
 			// browseInquiryButton
 			// 
 			this->browseInquiryButton->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->browseInquiryButton->Location = System::Drawing::Point(16, 72);
-			this->browseInquiryButton->Name = S"browseInquiryButton";
+			this->browseInquiryButton->Name = "browseInquiryButton";
 			this->browseInquiryButton->Size = System::Drawing::Size(36, 20);
 			this->browseInquiryButton->TabIndex = 24;
-			this->browseInquiryButton->Text = S"...";
-			this->browseInquiryButton->Click += new System::EventHandler(this, &DumpFile::browseInquiryButton_Click);
+			this->browseInquiryButton->Text = "...";
+			this->browseInquiryButton->Click += gcnew System::EventHandler(this, &DumpFile::browseInquiryButton_Click);
 			// 
 			// browseKeyButton
 			// 
 			this->browseKeyButton->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->browseKeyButton->Location = System::Drawing::Point(16, 24);
-			this->browseKeyButton->Name = S"browseKeyButton";
+			this->browseKeyButton->Name = "browseKeyButton";
 			this->browseKeyButton->Size = System::Drawing::Size(36, 20);
 			this->browseKeyButton->TabIndex = 25;
-			this->browseKeyButton->Text = S"...";
-			this->browseKeyButton->Click += new System::EventHandler(this, &DumpFile::browseKeyButton_Click);
+			this->browseKeyButton->Text = "...";
+			this->browseKeyButton->Click += gcnew System::EventHandler(this, &DumpFile::browseKeyButton_Click);
 			// 
 			// keyFileTextBox
 			// 
 			this->keyFileTextBox->Location = System::Drawing::Point(64, 24);
-			this->keyFileTextBox->Name = S"keyFileTextBox";
+			this->keyFileTextBox->Name = "keyFileTextBox";
 			this->keyFileTextBox->ReadOnly = true;
 			this->keyFileTextBox->Size = System::Drawing::Size(424, 20);
 			this->keyFileTextBox->TabIndex = 26;
-			this->keyFileTextBox->Text = S"";
-			this->keyFileTextBox->TextChanged += new System::EventHandler(this, &DumpFile::keyFileTextBox_TextChanged);
+			this->keyFileTextBox->Text = "";
+			this->keyFileTextBox->TextChanged += gcnew System::EventHandler(this, &DumpFile::keyFileTextBox_TextChanged);
 			// 
 			// browseIdentifyButton
 			// 
 			this->browseIdentifyButton->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->browseIdentifyButton->Location = System::Drawing::Point(16, 120);
-			this->browseIdentifyButton->Name = S"browseIdentifyButton";
+			this->browseIdentifyButton->Name = "browseIdentifyButton";
 			this->browseIdentifyButton->Size = System::Drawing::Size(36, 20);
 			this->browseIdentifyButton->TabIndex = 27;
-			this->browseIdentifyButton->Text = S"...";
-			this->browseIdentifyButton->Click += new System::EventHandler(this, &DumpFile::browseIdentifyButton_Click);
+			this->browseIdentifyButton->Text = "...";
+			this->browseIdentifyButton->Click += gcnew System::EventHandler(this, &DumpFile::browseIdentifyButton_Click);
 			// 
 			// identifyFileTextBox
 			// 
 			this->identifyFileTextBox->Location = System::Drawing::Point(64, 120);
-			this->identifyFileTextBox->Name = S"identifyFileTextBox";
+			this->identifyFileTextBox->Name = "identifyFileTextBox";
 			this->identifyFileTextBox->ReadOnly = true;
 			this->identifyFileTextBox->Size = System::Drawing::Size(424, 20);
 			this->identifyFileTextBox->TabIndex = 28;
-			this->identifyFileTextBox->Text = S"";
-			this->identifyFileTextBox->TextChanged += new System::EventHandler(this, &DumpFile::identifyFileTextBox_TextChanged);
+			this->identifyFileTextBox->Text = "";
+			this->identifyFileTextBox->TextChanged += gcnew System::EventHandler(this, &DumpFile::identifyFileTextBox_TextChanged);
 			// 
 			// okButton
 			// 
@@ -151,72 +150,72 @@ namespace JungleFlasher
 			this->okButton->Enabled = false;
 			this->okButton->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->okButton->Location = System::Drawing::Point(288, 200);
-			this->okButton->Name = S"okButton";
+			this->okButton->Name = "okButton";
 			this->okButton->Size = System::Drawing::Size(80, 24);
 			this->okButton->TabIndex = 30;
-			this->okButton->Text = S"OK";
-			this->okButton->Click += new System::EventHandler(this, &DumpFile::okButton_Click);
+			this->okButton->Text = "OK";
+			this->okButton->Click += gcnew System::EventHandler(this, &DumpFile::okButton_Click);
 			// 
 			// cancelDialogButton
 			// 
 			this->cancelDialogButton->DialogResult = System::Windows::Forms::DialogResult::Cancel;
 			this->cancelDialogButton->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->cancelDialogButton->Location = System::Drawing::Point(136, 200);
-			this->cancelDialogButton->Name = S"cancelDialogButton";
+			this->cancelDialogButton->Name = "cancelDialogButton";
 			this->cancelDialogButton->Size = System::Drawing::Size(80, 24);
 			this->cancelDialogButton->TabIndex = 32;
-			this->cancelDialogButton->Text = S"Cancel";
+			this->cancelDialogButton->Text = "Cancel";
 			// 
 			// keyFileCaptionLabel
 			// 
 			this->keyFileCaptionLabel->Location = System::Drawing::Point(64, 8);
-			this->keyFileCaptionLabel->Name = S"keyFileCaptionLabel";
+			this->keyFileCaptionLabel->Name = "keyFileCaptionLabel";
 			this->keyFileCaptionLabel->Size = System::Drawing::Size(88, 16);
 			this->keyFileCaptionLabel->TabIndex = 33;
-			this->keyFileCaptionLabel->Text = S"Key.bin";
+			this->keyFileCaptionLabel->Text = "Key.bin";
 			// 
 			// inquiryFileCaptionLabel
 			// 
 			this->inquiryFileCaptionLabel->Location = System::Drawing::Point(64, 56);
-			this->inquiryFileCaptionLabel->Name = S"inquiryFileCaptionLabel";
+			this->inquiryFileCaptionLabel->Name = "inquiryFileCaptionLabel";
 			this->inquiryFileCaptionLabel->Size = System::Drawing::Size(88, 16);
 			this->inquiryFileCaptionLabel->TabIndex = 34;
-			this->inquiryFileCaptionLabel->Text = S"Inquiry.bin";
+			this->inquiryFileCaptionLabel->Text = "Inquiry.bin";
 			// 
 			// identifyFileCaptionLabel
 			// 
 			this->identifyFileCaptionLabel->Location = System::Drawing::Point(64, 104);
-			this->identifyFileCaptionLabel->Name = S"identifyFileCaptionLabel";
+			this->identifyFileCaptionLabel->Name = "identifyFileCaptionLabel";
 			this->identifyFileCaptionLabel->Size = System::Drawing::Size(88, 16);
 			this->identifyFileCaptionLabel->TabIndex = 35;
-			this->identifyFileCaptionLabel->Text = S"Identify.bin";
+			this->identifyFileCaptionLabel->Text = "Identify.bin";
 			// 
 			// browseSerialButton
 			// 
 			this->browseSerialButton->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->browseSerialButton->Location = System::Drawing::Point(16, 168);
-			this->browseSerialButton->Name = S"browseSerialButton";
+			this->browseSerialButton->Name = "browseSerialButton";
 			this->browseSerialButton->Size = System::Drawing::Size(36, 20);
 			this->browseSerialButton->TabIndex = 36;
-			this->browseSerialButton->Text = S"...";
-			this->browseSerialButton->Click += new System::EventHandler(this, &DumpFile::browseSerialButton_Click);
+			this->browseSerialButton->Text = "...";
+			this->browseSerialButton->Click += gcnew System::EventHandler(this, &DumpFile::browseSerialButton_Click);
 			// 
 			// serialFileTextBox
 			// 
 			this->serialFileTextBox->Location = System::Drawing::Point(64, 168);
-			this->serialFileTextBox->Name = S"serialFileTextBox";
+			this->serialFileTextBox->Name = "serialFileTextBox";
 			this->serialFileTextBox->ReadOnly = true;
 			this->serialFileTextBox->Size = System::Drawing::Size(424, 20);
 			this->serialFileTextBox->TabIndex = 37;
-			this->serialFileTextBox->Text = S"";
+			this->serialFileTextBox->Text = "";
 			// 
 			// serialFileCaptionLabel
 			// 
 			this->serialFileCaptionLabel->Location = System::Drawing::Point(64, 152);
-			this->serialFileCaptionLabel->Name = S"serialFileCaptionLabel";
+			this->serialFileCaptionLabel->Name = "serialFileCaptionLabel";
 			this->serialFileCaptionLabel->Size = System::Drawing::Size(88, 16);
 			this->serialFileCaptionLabel->TabIndex = 38;
-			this->serialFileCaptionLabel->Text = S"Serial.bin";
+			this->serialFileCaptionLabel->Text = "Serial.bin";
 			// 
 			// DumpFile
 			// 
@@ -238,65 +237,65 @@ namespace JungleFlasher
 			this->Controls->Add(this->browseKeyButton);
 			this->Controls->Add(this->browseInquiryButton);
 			this->FormBorderStyle = System::Windows::Forms::FormBorderStyle::FixedSingle;
-			this->Icon = (__try_cast<System::Drawing::Icon *  >(resources->GetObject(S"$this.Icon")));
+			this->Icon = (safe_cast<System::Drawing::Icon^  >(resources->GetObject("$this.Icon")));
 			this->Location = System::Drawing::Point(150, 150);
 			this->MaximizeBox = false;
 			this->MinimizeBox = false;
-			this->Name = S"DumpFile";
+			this->Name = "DumpFile";
 			this->ShowInTaskbar = false;
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterParent;
-			this->Text = S"Load DVDKey Extracts";
-			this->Load += new System::EventHandler(this, &DumpFile::DumpFile_Load);
-			this->Closed += new System::EventHandler(this, &DumpFile::DumpFile_Closed);
+			this->Text = "Load DVDKey Extracts";
+			this->Load += gcnew System::EventHandler(this, &DumpFile::DumpFile_Load);
+			this->Closed += gcnew System::EventHandler(this, &DumpFile::DumpFile_Closed);
 			this->ResumeLayout(false);
 
 		}
 
-	private: void DumpFile_Load(System::Object* sender, System::EventArgs* e)
+	private: void DumpFile_Load(System::Object^ sender, System::EventArgs^ e)
 	{
-		String* msg;
+		String^ msg;
 		int answer;
-		msg = String::Concat(S"You are about to generate a Dummy.bin from previously     ", S"\n");
-		msg = String::Concat(msg, S"dumped files. This is intended for Legacy support only ", S"\n");
-		msg = String::Concat(msg, S"and creating a Dummy.bin in this way will mean ", S"\n");
-		msg = String::Concat(msg, S"certain drive specific info will be missing!", S"\n");
-		msg = String::Concat(msg, S"Only use this method if the drive is no longer available.", S"\n\n");
-		msg = String::Concat(msg, S"If possible you should re-extract your drive info with the", S"\n");
-		msg = String::Concat(msg, S"latest tools..", "\n");
-		msg = String::Concat(msg, S"        1. JungleFlasher, this tool - DVDKey32 Tab", S"\n");
-		msg = String::Concat(msg, S"        2. Dosflash 1.7+", S"\n");
-		msg = String::Concat(msg, S"        3. DVDKey32 0.7+", S"\n");
-		msg = String::Concat(msg, S"Do you wish to proceed anyway ?", S"\n");
+		msg = String::Concat("You are about to generate a Dummy.bin from previously     ", "\n");
+		msg = String::Concat(msg, "dumped files. This is intended for Legacy support only ", "\n");
+		msg = String::Concat(msg, "and creating a Dummy.bin in this way will mean ", "\n");
+		msg = String::Concat(msg, "certain drive specific info will be missing!", "\n");
+		msg = String::Concat(msg, "Only use this method if the drive is no longer available.", "\n\n");
+		msg = String::Concat(msg, "If possible you should re-extract your drive info with the", "\n");
+		msg = String::Concat(msg, "latest tools..", "\n");
+		msg = String::Concat(msg, "        1. JungleFlasher, this tool - DVDKey32 Tab", "\n");
+		msg = String::Concat(msg, "        2. Dosflash 1.7+", "\n");
+		msg = String::Concat(msg, "        3. DVDKey32 0.7+", "\n");
+		msg = String::Concat(msg, "Do you wish to proceed anyway ?", "\n");
 		hDumpFileHook = SetWindowsHookExA(WH_CBT, &CBTProcDvdKey, 0, GetCurrentThreadId());
-		answer = MessageBox::Show(msg, S"Load from dump files", MessageBoxButtons::YesNo, MessageBoxIcon::Hand,
+		answer = (int)MessageBox::Show(msg, "Load from dump files", MessageBoxButtons::YesNo, MessageBoxIcon::Hand,
 			MessageBoxDefaultButton::Button2);
 		UnhookWindowsHookEx(hDumpFileHook);
-		if (answer == DialogResult::No)
+		if (answer == (int)System::Windows::Forms::DialogResult::No)
 			Close();
 		isKeyLoaded = false;
 		isInquiryLoaded = false;
 		isIdentifyLoaded = false;
 		isSerialLoaded = false;
 	}
-	private: void browseKeyButton_Click(System::Object* sender, System::EventArgs* e)
+	private: void browseKeyButton_Click(System::Object^ sender, System::EventArgs^ e)
 	{
-		OpenFileDialog* dlg;
+		OpenFileDialog^ dlg;
 		FILE* file;
-		String* path;
+		String^ path;
 		int size;
 		char* name;
 		unsigned char key[16];
 		isKeyLoaded = false;
-		dlg = new OpenFileDialog();
-		dlg->Filter = S"Key file (*.bin)|*.bin|All Files (*.*)|*.*";
-		dlg->FileName = S"Key.bin";
-		dlg->DefaultExt = S".bin";
+		dlg = gcnew OpenFileDialog();
+		dlg->Filter = "Key file (*.bin)|*.bin|All Files (*.*)|*.*";
+		dlg->FileName = "Key.bin";
+		dlg->DefaultExt = ".bin";
 		dlg->CheckFileExists = true;
 		dlg->CheckPathExists = true;
 		dlg->RestoreDirectory = false;
 		if (useWorkingFolder)
 			dlg->InitialDirectory = workingFolder;
-		if (dlg->ShowDialog() == DialogResult::OK)
+		if (dlg->ShowDialog() == System::Windows::Forms::DialogResult::OK)
 		{
 			path = System::IO::Path::GetFullPath(dlg->FileName);
 			name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
@@ -304,7 +303,7 @@ namespace JungleFlasher
 			if (!file)
 			{
 				hDumpFileHook = SetWindowsHookExA(WH_CBT, &CBTProcDvdKey, 0, GetCurrentThreadId());
-				MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
+				MessageBox::Show(dlg->FileName->ToString(), "Can't open file", MessageBoxButtons::OK);
 				UnhookWindowsHookEx(hDumpFileHook);
 				keyFileTextBox->Text = "";
 				isKeyLoaded = false;
@@ -316,7 +315,7 @@ namespace JungleFlasher
 			if (size != 16)
 			{
 				hDumpFileHook = SetWindowsHookExA(WH_CBT, &CBTProcDvdKey, 0, GetCurrentThreadId());
-				MessageBox::Show(S"Key file should be 16 bytes", S"Loading File", MessageBoxButtons::OK);
+				MessageBox::Show("Key file should be 16 bytes", "Loading File", MessageBoxButtons::OK);
 				UnhookWindowsHookEx(hDumpFileHook);
 				fclose(file);
 				keyFileTextBox->Text = "";
@@ -326,7 +325,7 @@ namespace JungleFlasher
 			if (fread(key, 16, 1, file) != 1)
 			{
 				hDumpFileHook = SetWindowsHookExA(WH_CBT, &CBTProcDvdKey, 0, GetCurrentThreadId());
-				MessageBox::Show(S"Key file should be 16 bytes", S"Loading File", MessageBoxButtons::OK);
+				MessageBox::Show("Key file should be 16 bytes", "Loading File", MessageBoxButtons::OK);
 				UnhookWindowsHookEx(hDumpFileHook);
 				fclose(file);
 				keyFileTextBox->Text = "";
@@ -341,25 +340,25 @@ namespace JungleFlasher
 			fclose(file);
 		}
 	}
-	private: void browseInquiryButton_Click(System::Object* sender, System::EventArgs* e)
+	private: void browseInquiryButton_Click(System::Object^ sender, System::EventArgs^ e)
 	{
-		OpenFileDialog* dlg;
+		OpenFileDialog^ dlg;
 		FILE* file;
-		String* path;
+		String^ path;
 		int size;
 		char* name;
 		unsigned char inquiry[96];
 		isInquiryLoaded = false;
-		dlg = new OpenFileDialog();
-		dlg->Filter = S"Inquiry file (*.bin)|*.bin|All Files (*.*)|*.*";
-		dlg->FileName = S"Inquiry.bin";
-		dlg->DefaultExt = S".bin";
+		dlg = gcnew OpenFileDialog();
+		dlg->Filter = "Inquiry file (*.bin)|*.bin|All Files (*.*)|*.*";
+		dlg->FileName = "Inquiry.bin";
+		dlg->DefaultExt = ".bin";
 		dlg->CheckFileExists = true;
 		dlg->CheckPathExists = true;
 		dlg->RestoreDirectory = false;
 		if (useWorkingFolder)
 			dlg->InitialDirectory = workingFolder;
-		if (dlg->ShowDialog() == DialogResult::OK)
+		if (dlg->ShowDialog() == System::Windows::Forms::DialogResult::OK)
 		{
 			path = System::IO::Path::GetFullPath(dlg->FileName);
 			name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
@@ -367,7 +366,7 @@ namespace JungleFlasher
 			if (!file)
 			{
 				hDumpFileHook = SetWindowsHookExA(WH_CBT, &CBTProcDvdKey, 0, GetCurrentThreadId());
-				MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
+				MessageBox::Show(dlg->FileName->ToString(), "Can't open file", MessageBoxButtons::OK);
 				UnhookWindowsHookEx(hDumpFileHook);
 				inquiryFileTextBox->Text = "";
 				isInquiryLoaded = false;
@@ -379,7 +378,7 @@ namespace JungleFlasher
 			if (size != 96)
 			{
 				hDumpFileHook = SetWindowsHookExA(WH_CBT, &CBTProcDvdKey, 0, GetCurrentThreadId());
-				MessageBox::Show(this, S"Inquiry file should be 96 bytes", S"Loading File", MessageBoxButtons::OK);
+				MessageBox::Show(this, "Inquiry file should be 96 bytes", "Loading File", MessageBoxButtons::OK);
 				UnhookWindowsHookEx(hDumpFileHook);
 				fclose(file);
 				inquiryFileTextBox->Text = "";
@@ -389,7 +388,7 @@ namespace JungleFlasher
 			if (fread(inquiry, 96, 1, file) != 1)
 			{
 				hDumpFileHook = SetWindowsHookExA(WH_CBT, &CBTProcDvdKey, 0, GetCurrentThreadId());
-				MessageBox::Show(S"Inquiry file should be 96 bytes", S"Loading File", MessageBoxButtons::OK);
+				MessageBox::Show("Inquiry file should be 96 bytes", "Loading File", MessageBoxButtons::OK);
 				UnhookWindowsHookEx(hDumpFileHook);
 				fclose(file);
 				inquiryFileTextBox->Text = "";
@@ -408,7 +407,7 @@ namespace JungleFlasher
 			else
 			{
 				hDumpFileHook = SetWindowsHookExA(WH_CBT, &CBTProcDvdKey, 0, GetCurrentThreadId());
-				MessageBox::Show(S"Inquiry file is invalid!", S"Loading File", MessageBoxButtons::OK);
+				MessageBox::Show("Inquiry file is invalid!", "Loading File", MessageBoxButtons::OK);
 				UnhookWindowsHookEx(hDumpFileHook);
 				fclose(file);
 				inquiryFileTextBox->Text = "";
@@ -416,25 +415,25 @@ namespace JungleFlasher
 			}
 		}
 	}
-	private: void browseIdentifyButton_Click(System::Object* sender, System::EventArgs* e)
+	private: void browseIdentifyButton_Click(System::Object^ sender, System::EventArgs^ e)
 	{
-		OpenFileDialog* dlg;
+		OpenFileDialog^ dlg;
 		FILE* file;
-		String* path;
+		String^ path;
 		int size;
 		char* name;
 		unsigned char identify[512];
 		isIdentifyLoaded = false;
-		dlg = new OpenFileDialog();
-		dlg->Filter = S"Identify file (*.bin)|*.bin|All Files (*.*)|*.*";
-		dlg->FileName = S"Identify.bin";
-		dlg->DefaultExt = S".bin";
+		dlg = gcnew OpenFileDialog();
+		dlg->Filter = "Identify file (*.bin)|*.bin|All Files (*.*)|*.*";
+		dlg->FileName = "Identify.bin";
+		dlg->DefaultExt = ".bin";
 		dlg->CheckFileExists = true;
 		dlg->CheckPathExists = true;
 		dlg->RestoreDirectory = false;
 		if (useWorkingFolder)
 			dlg->InitialDirectory = workingFolder;
-		if (dlg->ShowDialog() == DialogResult::OK)
+		if (dlg->ShowDialog() == System::Windows::Forms::DialogResult::OK)
 		{
 			path = System::IO::Path::GetFullPath(dlg->FileName);
 			name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
@@ -442,7 +441,7 @@ namespace JungleFlasher
 			if (!file)
 			{
 				hDumpFileHook = SetWindowsHookExA(WH_CBT, &CBTProcDvdKey, 0, GetCurrentThreadId());
-				MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
+				MessageBox::Show(dlg->FileName->ToString(), "Can't open file", MessageBoxButtons::OK);
 				UnhookWindowsHookEx(hDumpFileHook);
 				identifyFileTextBox->Text = "";
 				isIdentifyLoaded = false;
@@ -454,7 +453,7 @@ namespace JungleFlasher
 			if (size != 512)
 			{
 				hDumpFileHook = SetWindowsHookExA(WH_CBT, &CBTProcDvdKey, 0, GetCurrentThreadId());
-				MessageBox::Show(S"Identify file should be 512 bytes", S"Loading File", MessageBoxButtons::OK);
+				MessageBox::Show("Identify file should be 512 bytes", "Loading File", MessageBoxButtons::OK);
 				UnhookWindowsHookEx(hDumpFileHook);
 				fclose(file);
 				identifyFileTextBox->Text = "";
@@ -464,7 +463,7 @@ namespace JungleFlasher
 			if (fread(identify, 512, 1, file) != 1)
 			{
 				hDumpFileHook = SetWindowsHookExA(WH_CBT, &CBTProcDvdKey, 0, GetCurrentThreadId());
-				MessageBox::Show(S"Identify file should be 512 bytes", S"Loading File", MessageBoxButtons::OK);
+				MessageBox::Show("Identify file should be 512 bytes", "Loading File", MessageBoxButtons::OK);
 				UnhookWindowsHookEx(hDumpFileHook);
 				fclose(file);
 				identifyFileTextBox->Text = "";
@@ -483,7 +482,7 @@ namespace JungleFlasher
 			else
 			{
 				hDumpFileHook = SetWindowsHookExA(WH_CBT, &CBTProcDvdKey, 0, GetCurrentThreadId());
-				MessageBox::Show(S"Identify file is invalid!", S"Loading File", MessageBoxButtons::OK);
+				MessageBox::Show("Identify file is invalid!", "Loading File", MessageBoxButtons::OK);
 				UnhookWindowsHookEx(hDumpFileHook);
 				fclose(file);
 				identifyFileTextBox->Text = "";
@@ -491,25 +490,25 @@ namespace JungleFlasher
 			}
 		}
 	}
-	private: void browseSerialButton_Click(System::Object* sender, System::EventArgs* e)
+	private: void browseSerialButton_Click(System::Object^ sender, System::EventArgs^ e)
 	{
-		OpenFileDialog* dlg;
+		OpenFileDialog^ dlg;
 		FILE* file;
-		String* path;
+		String^ path;
 		int size;
 		char* name;
 		unsigned char serial[80];
 		isSerialLoaded = false;
-		dlg = new OpenFileDialog();
-		dlg->Filter = S"Serial file (*.bin)|*.bin|All Files (*.*)|*.*";
-		dlg->FileName = S"Serial.bin";
-		dlg->DefaultExt = S".bin";
+		dlg = gcnew OpenFileDialog();
+		dlg->Filter = "Serial file (*.bin)|*.bin|All Files (*.*)|*.*";
+		dlg->FileName = "Serial.bin";
+		dlg->DefaultExt = ".bin";
 		dlg->CheckFileExists = true;
 		dlg->CheckPathExists = true;
 		dlg->RestoreDirectory = false;
 		if (useWorkingFolder)
 			dlg->InitialDirectory = workingFolder;
-		if (dlg->ShowDialog() == DialogResult::OK)
+		if (dlg->ShowDialog() == System::Windows::Forms::DialogResult::OK)
 		{
 			path = System::IO::Path::GetFullPath(dlg->FileName);
 			name = (char*)(void*)System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(path);
@@ -517,7 +516,7 @@ namespace JungleFlasher
 			if (!file)
 			{
 				hDumpFileHook = SetWindowsHookExA(WH_CBT, &CBTProcDvdKey, 0, GetCurrentThreadId());
-				MessageBox::Show(dlg->FileName->ToString(), S"Can't open file", MessageBoxButtons::OK);
+				MessageBox::Show(dlg->FileName->ToString(), "Can't open file", MessageBoxButtons::OK);
 				UnhookWindowsHookEx(hDumpFileHook);
 				serialFileTextBox->Text = "";
 				isSerialLoaded = false;
@@ -529,7 +528,7 @@ namespace JungleFlasher
 			if (size != 80)
 			{
 				hDumpFileHook = SetWindowsHookExA(WH_CBT, &CBTProcDvdKey, 0, GetCurrentThreadId());
-				MessageBox::Show(this, S"Serial file should be 80 bytes", S"Loading File", MessageBoxButtons::OK);
+				MessageBox::Show(this, "Serial file should be 80 bytes", "Loading File", MessageBoxButtons::OK);
 				UnhookWindowsHookEx(hDumpFileHook);
 				fclose(file);
 				serialFileTextBox->Text = "";
@@ -539,7 +538,7 @@ namespace JungleFlasher
 			if (fread(serial, 80, 1, file) != 1)
 			{
 				hDumpFileHook = SetWindowsHookExA(WH_CBT, &CBTProcDvdKey, 0, GetCurrentThreadId());
-				MessageBox::Show(S"Serial file should be 80 bytes", S"Loading File", MessageBoxButtons::OK);
+				MessageBox::Show("Serial file should be 80 bytes", "Loading File", MessageBoxButtons::OK);
 				UnhookWindowsHookEx(hDumpFileHook);
 				fclose(file);
 				serialFileTextBox->Text = "";
@@ -554,28 +553,28 @@ namespace JungleFlasher
 			fclose(file);
 		}
 	}
-	private: void keyFileTextBox_TextChanged(System::Object* sender, System::EventArgs* e)
+	private: void keyFileTextBox_TextChanged(System::Object^ sender, System::EventArgs^ e)
 	{
 		if (isKeyLoaded && isInquiryLoaded && isIdentifyLoaded)
 			okButton->Enabled = true;
 		else
 			okButton->Enabled = false;
 	}
-	private: void inquiryFileTextBox_TextChanged(System::Object* sender, System::EventArgs* e)
+	private: void inquiryFileTextBox_TextChanged(System::Object^ sender, System::EventArgs^ e)
 	{
 		if (isKeyLoaded && isInquiryLoaded && isIdentifyLoaded)
 			okButton->Enabled = true;
 		else
 			okButton->Enabled = false;
 	}
-	private: void identifyFileTextBox_TextChanged(System::Object* sender, System::EventArgs* e)
+	private: void identifyFileTextBox_TextChanged(System::Object^ sender, System::EventArgs^ e)
 	{
 		if (isKeyLoaded && isInquiryLoaded && isIdentifyLoaded)
 			okButton->Enabled = true;
 		else
 			okButton->Enabled = false;
 	}
-	private: void okButton_Click(System::Object* sender, System::EventArgs* e)
+	private: void okButton_Click(System::Object^ sender, System::EventArgs^ e)
 	{
 		unsigned char* dst;
 		unsigned char* src;
@@ -642,7 +641,7 @@ namespace JungleFlasher
 			memcpy(dummyImage, image_a, 0x40000);
 		}
 	}
-	private: void DumpFile_Closed(System::Object* sender, System::EventArgs* e)
+	private: void DumpFile_Closed(System::Object^ sender, System::EventArgs^ e)
 	{
 		if (identifyData)
 			free(identifyData);

@@ -19,7 +19,7 @@ namespace JungleFlasher
 	using namespace System::Data;
 	using namespace System::Drawing;
 
-	public __gc class WorkingFolder : public System::Windows::Forms::Form
+	public ref class WorkingFolder : public System::Windows::Forms::Form
 	{
 	public:
 		WorkingFolder(void)
@@ -28,29 +28,28 @@ namespace JungleFlasher
 		}
 
 	protected:
-		void Dispose(Boolean disposing)
+		~WorkingFolder()
 		{
-			if (disposing && components)
+			if (components)
 			{
-				components->Dispose();
+				delete components;
 			}
-			__super::Dispose(disposing);
 		}
 
-	private: System::Windows::Forms::Button* cancelDialogButton;
-	private: System::Windows::Forms::Button* okButton;
-	public: System::Windows::Forms::TextBox* folderPathTextBox;
-	private: System::Windows::Forms::Button* browseFolderButton;
-	private: System::ComponentModel::Container* components;
+	private: System::Windows::Forms::Button^ cancelDialogButton;
+	private: System::Windows::Forms::Button^ okButton;
+	public: System::Windows::Forms::TextBox^ folderPathTextBox;
+	private: System::Windows::Forms::Button^ browseFolderButton;
+	private: System::ComponentModel::Container^ components;
 
 	private:
 		void InitializeComponent(void)
 		{
-			System::Resources::ResourceManager *  resources = new System::Resources::ResourceManager(__typeof(JungleFlasher::WorkingFolder));
-			this->cancelDialogButton = new System::Windows::Forms::Button();
-			this->okButton = new System::Windows::Forms::Button();
-			this->folderPathTextBox = new System::Windows::Forms::TextBox();
-			this->browseFolderButton = new System::Windows::Forms::Button();
+			System::Resources::ResourceManager^  resources = gcnew System::Resources::ResourceManager(JungleFlasher::WorkingFolder::typeid);
+			this->cancelDialogButton = gcnew System::Windows::Forms::Button();
+			this->okButton = gcnew System::Windows::Forms::Button();
+			this->folderPathTextBox = gcnew System::Windows::Forms::TextBox();
+			this->browseFolderButton = gcnew System::Windows::Forms::Button();
 			this->SuspendLayout();
 			// 
 			// cancelDialogButton
@@ -58,38 +57,38 @@ namespace JungleFlasher
 			this->cancelDialogButton->DialogResult = System::Windows::Forms::DialogResult::Cancel;
 			this->cancelDialogButton->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->cancelDialogButton->Location = System::Drawing::Point(101, 56);
-			this->cancelDialogButton->Name = S"cancelDialogButton";
+			this->cancelDialogButton->Name = "cancelDialogButton";
 			this->cancelDialogButton->Size = System::Drawing::Size(80, 24);
 			this->cancelDialogButton->TabIndex = 6;
-			this->cancelDialogButton->Text = S"Cancel";
+			this->cancelDialogButton->Text = "Cancel";
 			// 
 			// okButton
 			// 
 			this->okButton->DialogResult = System::Windows::Forms::DialogResult::OK;
 			this->okButton->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->okButton->Location = System::Drawing::Point(205, 56);
-			this->okButton->Name = S"okButton";
+			this->okButton->Name = "okButton";
 			this->okButton->Size = System::Drawing::Size(80, 24);
 			this->okButton->TabIndex = 5;
-			this->okButton->Text = S"OK";
+			this->okButton->Text = "OK";
 			// 
 			// folderPathTextBox
 			// 
 			this->folderPathTextBox->Location = System::Drawing::Point(64, 16);
-			this->folderPathTextBox->Name = S"folderPathTextBox";
+			this->folderPathTextBox->Name = "folderPathTextBox";
 			this->folderPathTextBox->Size = System::Drawing::Size(304, 20);
 			this->folderPathTextBox->TabIndex = 28;
-			this->folderPathTextBox->Text = S"";
+			this->folderPathTextBox->Text = "";
 			// 
 			// browseFolderButton
 			// 
 			this->browseFolderButton->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->browseFolderButton->Location = System::Drawing::Point(16, 16);
-			this->browseFolderButton->Name = S"browseFolderButton";
+			this->browseFolderButton->Name = "browseFolderButton";
 			this->browseFolderButton->Size = System::Drawing::Size(36, 20);
 			this->browseFolderButton->TabIndex = 27;
-			this->browseFolderButton->Text = S"...";
-			this->browseFolderButton->Click += new System::EventHandler(this, &WorkingFolder::browseFolderButton_Click);
+			this->browseFolderButton->Text = "...";
+			this->browseFolderButton->Click += gcnew System::EventHandler(this, &WorkingFolder::browseFolderButton_Click);
 			// 
 			// WorkingFolder
 			// 
@@ -101,28 +100,28 @@ namespace JungleFlasher
 			this->Controls->Add(this->cancelDialogButton);
 			this->Controls->Add(this->okButton);
 			this->FormBorderStyle = System::Windows::Forms::FormBorderStyle::FixedSingle;
-			this->Icon = (__try_cast<System::Drawing::Icon *  >(resources->GetObject(S"$this.Icon")));
-			this->Name = S"WorkingFolder";
+			this->Icon = (safe_cast<System::Drawing::Icon^  >(resources->GetObject("$this.Icon")));
+			this->Name = "WorkingFolder";
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterParent;
-			this->Text = S"Set Working Folder";
-			this->Load += new System::EventHandler(this, &WorkingFolder::WorkingFolder_Load);
+			this->Text = "Set Working Folder";
+			this->Load += gcnew System::EventHandler(this, &WorkingFolder::WorkingFolder_Load);
 			this->ResumeLayout(false);
 
 		}
 
-	private: void browseFolderButton_Click(System::Object* sender, System::EventArgs* e)
+	private: void browseFolderButton_Click(System::Object^ sender, System::EventArgs^ e)
 	{
-		FolderBrowserDialog* dlg;
-		String* path;
-		dlg = new FolderBrowserDialog();
+		FolderBrowserDialog^ dlg;
+		String^ path;
+		dlg = gcnew FolderBrowserDialog();
 		dlg->SelectedPath = folderPathTextBox->Text;
-		if (dlg->ShowDialog() == DialogResult::OK)
+		if (dlg->ShowDialog() == System::Windows::Forms::DialogResult::OK)
 		{
 			path = System::IO::Path::GetFullPath(dlg->SelectedPath);
-			folderPathTextBox->Text = String::Concat(path, S"\\");
+			folderPathTextBox->Text = String::Concat(path, "\\");
 		}
 	}
-	private: void WorkingFolder_Load(System::Object* sender, System::EventArgs* e)
+	private: void WorkingFolder_Load(System::Object^ sender, System::EventArgs^ e)
 	{
 	}
 	};

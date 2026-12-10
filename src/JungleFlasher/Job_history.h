@@ -28,7 +28,7 @@ namespace JungleFlasher
 	///          the designers will not be able to interact properly with localized
 	///          resources associated with this form.
 	/// </summary>
-	public __gc class Job_history : public System::Windows::Forms::Form
+	public ref class Job_history : public System::Windows::Forms::Form
 	{
 	public:
 		Job_history(void)
@@ -37,21 +37,20 @@ namespace JungleFlasher
 		}
 
 	protected:
-		void Dispose(Boolean disposing)
+		~Job_history()
 		{
-			if (disposing && components)
+			if (components)
 			{
-				components->Dispose();
+				delete components;
 			}
-			__super::Dispose(disposing);
 		}
-	private: System::Windows::Forms::ListBox *  historyListBox;
+	private: System::Windows::Forms::ListBox^  historyListBox;
 
 	private:
 		/// <summary>
 		/// Required designer variable.
 		/// </summary>
-		System::ComponentModel::Container* components;
+		System::ComponentModel::Container^ components;
 
 	public: int KeyNumber;
 
@@ -62,14 +61,14 @@ namespace JungleFlasher
 		/// </summary>
 		void InitializeComponent(void)
 		{
-			System::Resources::ResourceManager *  resources = new System::Resources::ResourceManager(__typeof(JungleFlasher::Job_history));
-			this->historyListBox = new System::Windows::Forms::ListBox();
+			System::Resources::ResourceManager^  resources = gcnew System::Resources::ResourceManager(JungleFlasher::Job_history::typeid);
+			this->historyListBox = gcnew System::Windows::Forms::ListBox();
 			this->SuspendLayout();
 			// 
 			// historyListBox
 			// 
 			this->historyListBox->Location = System::Drawing::Point(16, 16);
-			this->historyListBox->Name = S"historyListBox";
+			this->historyListBox->Name = "historyListBox";
 			this->historyListBox->Size = System::Drawing::Size(264, 173);
 			this->historyListBox->TabIndex = 0;
 			// 
@@ -79,47 +78,47 @@ namespace JungleFlasher
 			this->ClientSize = System::Drawing::Size(298, 216);
 			this->Controls->Add(this->historyListBox);
 			this->FormBorderStyle = System::Windows::Forms::FormBorderStyle::FixedSingle;
-			this->Icon = (__try_cast<System::Drawing::Icon *  >(resources->GetObject(S"$this.Icon")));
+			this->Icon = (safe_cast<System::Drawing::Icon^  >(resources->GetObject("$this.Icon")));
 			this->MaximizeBox = false;
 			this->MinimizeBox = false;
-			this->Name = S"Job_history";
+			this->Name = "Job_history";
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterParent;
-			this->Text = S"Job History";
-			this->Load += new System::EventHandler(this, &Job_history::Job_history_Load);
+			this->Text = "Job History";
+			this->Load += gcnew System::EventHandler(this, &Job_history::Job_history_Load);
 			this->ResumeLayout(false);
 
 		}
-	private: System::Void Job_history_Load(System::Object *  sender, System::EventArgs *  e)
+	private: System::Void Job_history_Load(System::Object^  sender, System::EventArgs^  e)
 			 {
-				 String* record;
-				 RegistryKey* key;
-				 String* lastDate;
-				 String* updated;
+				 String^ record;
+				 RegistryKey^ key;
+				 String^ lastDate;
+				 String^ updated;
 				 int i = 1;
 
 				 record = Convert::ToString(KeyNumber);
-				 key = Registry::CurrentUser->CreateSubKey(String::Concat(S"JF_KeyDB\\", record));
+				 key = Registry::CurrentUser->CreateSubKey(String::Concat("JF_KeyDB\\", record));
 				 if (key->GetValue("Created"))
-					 historyListBox->Items->Add(String::Concat(S"Created", S"\t\t", key->GetValue("Created")->ToString()));
+					 historyListBox->Items->Add(String::Concat("Created", "\t\t", key->GetValue("Created")->ToString()));
 				 while (1)
 				 {
-					 if (!key->GetValue(String::Concat(S"Date", Convert::ToString(i))))
+					 if (!key->GetValue(String::Concat("Date", Convert::ToString(i))))
 						 break;
-					 historyListBox->Items->Add(String::Concat(Convert::ToString(i), S"\t\t", key->GetValue(String::Concat(S"Date", Convert::ToString(i)))->ToString()));
+					 historyListBox->Items->Add(String::Concat(Convert::ToString(i), "\t\t", key->GetValue(String::Concat("Date", Convert::ToString(i)))->ToString()));
 					 i++;
 				 }
-				 if (key->GetValue(String::Concat(S"Date", Convert::ToString(i - 1))))
-					 lastDate = key->GetValue(String::Concat(S"Date", Convert::ToString(i - 1)))->ToString();
+				 if (key->GetValue(String::Concat("Date", Convert::ToString(i - 1))))
+					 lastDate = key->GetValue(String::Concat("Date", Convert::ToString(i - 1)))->ToString();
 				 else
-					 lastDate = S"";
-				 if (key->GetValue(S"Updated"))
-					 updated = key->GetValue(S"Updated")->ToString();
+					 lastDate = "";
+				 if (key->GetValue("Updated"))
+					 updated = key->GetValue("Updated")->ToString();
 				 else
-					 updated = S"x";
+					 updated = "x";
 				 if (String::Compare(lastDate, updated) == 0)
 					 historyListBox->Items->RemoveAt(i - 1);
-				 if (key->GetValue(S"Updated"))
-					 historyListBox->Items->Add(String::Concat(S"Last Update", S"\t", key->GetValue(S"Updated")->ToString()));
+				 if (key->GetValue("Updated"))
+					 historyListBox->Items->Add(String::Concat("Last Update", "\t", key->GetValue("Updated")->ToString()));
 			 }
 	};
 }

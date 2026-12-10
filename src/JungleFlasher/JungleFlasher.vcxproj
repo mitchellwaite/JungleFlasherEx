@@ -4,7 +4,9 @@
     The VS 2010 build, written by hand (not with VS 2010's converter) from the VS .NET 2003 project,
     JungleFlasher.vcproj on master. Each setting is the 2003 project's, apart from what VS 2010 can't do the
     2003 way:
-    - /clr:oldSyntax: the Managed Extensions syntax the sources are written in.
+    - /clr (2003: /clr, Managed Extensions): the sources are C++/CLI since phase 2 (until then /clr:oldSyntax).
+    - C4965 is an error: in C++/CLI a null handle is nullptr, and a 0 passed as an Object^ is boxed into an
+      Int32 (a typed handle refuses a 0 outright, C2440).
     - /EHa (2003: /EHsc): VS 2010 rejects /EHs with /clr (D8016).
     - /MDd (2003: /MTd): VS 2010 rejects the static CRT with /clr (D8016). The exe needs
       msvcr100d.dll and msvcp100d.dll.
@@ -36,7 +38,7 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <CharacterSet>MultiByte</CharacterSet>
-    <CLRSupport>OldSyntax</CLRSupport>
+    <CLRSupport>true</CLRSupport>
     <PlatformToolset>v100</PlatformToolset>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
@@ -64,6 +66,7 @@
       <BufferSecurityCheck>false</BufferSecurityCheck>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <WarningLevel>Level3</WarningLevel>
+      <TreatSpecificWarningsAsErrors>4965;%(TreatSpecificWarningsAsErrors)</TreatSpecificWarningsAsErrors>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
     </ClCompile>
     <Link>

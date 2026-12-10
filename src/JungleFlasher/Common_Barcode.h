@@ -19,7 +19,7 @@ namespace JungleFlasher
 	using namespace System::Data;
 	using namespace System::Drawing;
 
-	public __gc class Common_Barcode : public System::Windows::Forms::Form
+	public ref class Common_Barcode : public System::Windows::Forms::Form
 	{
 	public:
 		Common_Barcode(void)
@@ -28,36 +28,35 @@ namespace JungleFlasher
 		}
 
 	protected:
-		void Dispose(Boolean disposing)
+		~Common_Barcode()
 		{
-			if (disposing && components)
+			if (components)
 			{
-				components->Dispose();
+				delete components;
 			}
-			__super::Dispose(disposing);
 		}
 
-	private: System::Windows::Forms::GroupBox* coverGroupBox;
-	private: System::Windows::Forms::PictureBox* coverBarcodePictureBox;
-	public: System::Windows::Forms::TextBox* coverBarcodeTextBox;
-	private: System::Windows::Forms::Button* okButton;
-	private: System::Windows::Forms::Button* cancelDialogButton;
-	private: System::Windows::Forms::ToolTip* toolTip;
-	private: System::ComponentModel::IContainer* components;
+	private: System::Windows::Forms::GroupBox^ coverGroupBox;
+	private: System::Windows::Forms::PictureBox^ coverBarcodePictureBox;
+	public: System::Windows::Forms::TextBox^ coverBarcodeTextBox;
+	private: System::Windows::Forms::Button^ okButton;
+	private: System::Windows::Forms::Button^ cancelDialogButton;
+	private: System::Windows::Forms::ToolTip^ toolTip;
+	private: System::ComponentModel::IContainer^ components;
 	public: unsigned char* coverBarcode;
 	public: bool isBarcodeValid;
 
 	private:
 		void InitializeComponent(void)
 		{
-			this->components = new System::ComponentModel::Container();
-			System::Resources::ResourceManager *  resources = new System::Resources::ResourceManager(__typeof(JungleFlasher::Common_Barcode));
-			this->coverGroupBox = new System::Windows::Forms::GroupBox();
-			this->coverBarcodeTextBox = new System::Windows::Forms::TextBox();
-			this->coverBarcodePictureBox = new System::Windows::Forms::PictureBox();
-			this->okButton = new System::Windows::Forms::Button();
-			this->cancelDialogButton = new System::Windows::Forms::Button();
-			this->toolTip = new System::Windows::Forms::ToolTip(this->components);
+			this->components = gcnew System::ComponentModel::Container();
+			System::Resources::ResourceManager^  resources = gcnew System::Resources::ResourceManager(JungleFlasher::Common_Barcode::typeid);
+			this->coverGroupBox = gcnew System::Windows::Forms::GroupBox();
+			this->coverBarcodeTextBox = gcnew System::Windows::Forms::TextBox();
+			this->coverBarcodePictureBox = gcnew System::Windows::Forms::PictureBox();
+			this->okButton = gcnew System::Windows::Forms::Button();
+			this->cancelDialogButton = gcnew System::Windows::Forms::Button();
+			this->toolTip = gcnew System::Windows::Forms::ToolTip(this->components);
 			this->coverGroupBox->SuspendLayout();
 			this->SuspendLayout();
 			// 
@@ -67,28 +66,28 @@ namespace JungleFlasher
 			this->coverGroupBox->Controls->Add(this->coverBarcodePictureBox);
 			this->coverGroupBox->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->coverGroupBox->Location = System::Drawing::Point(16, 16);
-			this->coverGroupBox->Name = S"coverGroupBox";
+			this->coverGroupBox->Name = "coverGroupBox";
 			this->coverGroupBox->Size = System::Drawing::Size(288, 104);
 			this->coverGroupBox->TabIndex = 5;
 			this->coverGroupBox->TabStop = false;
-			this->coverGroupBox->Text = S"Cover";
+			this->coverGroupBox->Text = "Cover";
 			// 
 			// coverBarcodeTextBox
 			// 
-			this->coverBarcodeTextBox->Font = new System::Drawing::Font(S"Courier New", 12, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
+			this->coverBarcodeTextBox->Font = gcnew System::Drawing::Font("Courier New", 12, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point, (System::Byte)0);
 			this->coverBarcodeTextBox->Location = System::Drawing::Point(53, 24);
 			this->coverBarcodeTextBox->MaxLength = 17;
-			this->coverBarcodeTextBox->Name = S"coverBarcodeTextBox";
+			this->coverBarcodeTextBox->Name = "coverBarcodeTextBox";
 			this->coverBarcodeTextBox->Size = System::Drawing::Size(183, 26);
 			this->coverBarcodeTextBox->TabIndex = 1;
-			this->coverBarcodeTextBox->Text = S"D608CG73880800348   ";
-			this->toolTip->SetToolTip(this->coverBarcodeTextBox, S"Enter 17 digit barcode from drive lid");
+			this->coverBarcodeTextBox->Text = "D608CG73880800348   ";
+			this->toolTip->SetToolTip(this->coverBarcodeTextBox, "Enter 17 digit barcode from drive lid");
 			// 
 			// coverBarcodePictureBox
 			// 
-			this->coverBarcodePictureBox->Image = (__try_cast<System::Drawing::Image *  >(resources->GetObject(S"coverBarcodePictureBox.Image")));
+			this->coverBarcodePictureBox->Image = (safe_cast<System::Drawing::Image^  >(resources->GetObject("coverBarcodePictureBox.Image")));
 			this->coverBarcodePictureBox->Location = System::Drawing::Point(14, 56);
-			this->coverBarcodePictureBox->Name = S"coverBarcodePictureBox";
+			this->coverBarcodePictureBox->Name = "coverBarcodePictureBox";
 			this->coverBarcodePictureBox->Size = System::Drawing::Size(260, 40);
 			this->coverBarcodePictureBox->TabIndex = 0;
 			this->coverBarcodePictureBox->TabStop = false;
@@ -98,20 +97,20 @@ namespace JungleFlasher
 			this->okButton->DialogResult = System::Windows::Forms::DialogResult::OK;
 			this->okButton->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->okButton->Location = System::Drawing::Point(56, 136);
-			this->okButton->Name = S"okButton";
+			this->okButton->Name = "okButton";
 			this->okButton->Size = System::Drawing::Size(80, 32);
 			this->okButton->TabIndex = 2;
-			this->okButton->Text = S"OK";
+			this->okButton->Text = "OK";
 			// 
 			// cancelDialogButton
 			// 
 			this->cancelDialogButton->DialogResult = System::Windows::Forms::DialogResult::Cancel;
 			this->cancelDialogButton->FlatStyle = System::Windows::Forms::FlatStyle::System;
 			this->cancelDialogButton->Location = System::Drawing::Point(184, 136);
-			this->cancelDialogButton->Name = S"cancelDialogButton";
+			this->cancelDialogButton->Name = "cancelDialogButton";
 			this->cancelDialogButton->Size = System::Drawing::Size(80, 32);
 			this->cancelDialogButton->TabIndex = 3;
-			this->cancelDialogButton->Text = S"Cancel";
+			this->cancelDialogButton->Text = "Cancel";
 			// 
 			// Common_Barcode
 			// 
@@ -124,9 +123,9 @@ namespace JungleFlasher
 			this->Controls->Add(this->okButton);
 			this->Controls->Add(this->coverGroupBox);
 			this->FormBorderStyle = System::Windows::Forms::FormBorderStyle::FixedSingle;
-			this->Name = S"Common_Barcode";
+			this->Name = "Common_Barcode";
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterParent;
-			this->Text = S"Barcode Search";
+			this->Text = "Barcode Search";
 			this->coverGroupBox->ResumeLayout(false);
 			this->ResumeLayout(false);
 
@@ -135,14 +134,14 @@ namespace JungleFlasher
 	public: void ApplyCoverBarcode()
 	{
 		unsigned char* p;
-		String* input;
+		String^ input;
 		unsigned char barcode[17];
 		isBarcodeValid = false;
 		input = Convert::ToString(coverBarcodeTextBox->Text);
 		if (coverBarcodeTextBox->TextLength != 17)
 		{
 			hBarcodeHook = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
-			MessageBox::Show(String::Concat(S"Cover Barcode must be 17 chars", S"\n", S"e.g. [D608CG833907010F0]"), S"Case Barcode",
+			MessageBox::Show(String::Concat("Cover Barcode must be 17 chars", "\n", "e.g. [D608CG833907010F0]"), "Case Barcode",
 				MessageBoxButtons::OK, MessageBoxIcon::Hand);
 			UnhookWindowsHookEx(hBarcodeHook);
 			return;
@@ -152,7 +151,7 @@ namespace JungleFlasher
 		if (HasInvalidChars(p, 17))
 		{
 			hBarcodeHook = SetWindowsHookExA(WH_CBT, &CBTProc, 0, GetCurrentThreadId());
-			MessageBox::Show(String::Concat(S"Cover Barcode must be 17 chars", S"\n", S"e.g. [D608CG833907010F0]"), S"Case Barcode",
+			MessageBox::Show(String::Concat("Cover Barcode must be 17 chars", "\n", "e.g. [D608CG833907010F0]"), "Case Barcode",
 				MessageBoxButtons::OK, MessageBoxIcon::Hand);
 			UnhookWindowsHookEx(hBarcodeHook);
 			return;
@@ -171,10 +170,10 @@ namespace JungleFlasher
 		else
 			okButton->Enabled = false;
 	}
-	public: System::String* ConvertBytesToText(unsigned char* data, unsigned int length)
+	public: System::String^ ConvertBytesToText(unsigned char* data, unsigned int length)
 	{
-		String* hex;
-		String* text;
+		String^ hex;
+		String^ text;
 		char buf[1];
 		for (unsigned int i = 0; i < length; i++)
 		{
@@ -184,11 +183,11 @@ namespace JungleFlasher
 					data[i] = data[i] - 32;
 				sprintf(buf, "%c", data[i]);
 				hex = "";
-				hex = String::Concat(hex, new String(buf));
+				hex = String::Concat(hex, gcnew String(buf));
 				text = String::Concat(text, hex);
 			}
 			else
-				text = String::Concat(text, S"?");
+				text = String::Concat(text, "?");
 		}
 		return text;
 	}
