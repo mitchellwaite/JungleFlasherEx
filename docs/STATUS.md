@@ -106,5 +106,26 @@ Keep this file current when a phase ends or a modification is made.
 - **Branch `vs2010`** (2026-12-09, the user's request): a VS 2010 build (converted solution and project,
   the source changes VS 2010's compiler needs). Kept off `master` until the user takes it up; the
   branch's CLAUDE.md has the details.
+- **Known bug, not fixed in `src/`: the A8 sequence doesn't check the drive** (2026-12-12, the user's report,
+  from JungleFlasherWeb, the web port, which keeps the original's behaviour; fixed there, its `docs/PLAN.md`
+  bug 24). `ReadLo83InfoKeys` (LO83info) and `ReadDriveKeyViaComPort` (DVDKey32) send the exploit's 0x300 A8
+  commands whatever the drive's state and ignore each result. Measured through the X360USB Pro on a Lite-On
+  DG-16D2S (JungleFlasherWeb's `tests/hardware/drive-off.hw.test.ts`): with the drive on, the status reads 50
+  and an A8 takes about 1 ms; with the drive off the status reads 80 (BSY), and the adapter waits 617.5 ms over
+  each A8, then echoes it anyway, so `SendX360UsbCommand(9)` succeeds and the 768 take 8 minutes; starting up
+  (tray closed) the status reads D0 for over 3.5 s, and A8s sent then left the drive unable to be identified
+  for 90 s, until it was power-cycled. So with no kit, a user who clicks OK on "Power on drive with tray half
+  open." before powering the drive on waits minutes, and powering it on part way can leave the drive stuck.
+  The waits for BSY to clear have no limit (`while (ReadReg8(ctx.regs.status) & 0x80)`): `ReadLo83InfoKeys`'s
+  after its DEVICE RESET runs through the X360USB too, and on a drive that stays busy it never ends; the Port
+  I/O branches' are the same. The FD reads that follow are no better: each of `ReadLo83InfoKeys`'s 256 FD 0E
+  'BENQ' reads starts with `AtaCommand`'s wait for the drive, `InitAtaContext`'s 10 s, so a drive turned off at
+  "Move drive tray to the full open position." costs 43 minutes; `ReadDriveKeyViaComPort`'s FDs go through the
+  adapter like its A8s. JungleFlasherWeb's fix: after the half tray or the OK, wait up to 5 s for BSY to clear
+  ("Drive not ready after 5 seconds! Is the drive powered on?"), end the sequence at an A8 or FD (through the
+  adapter) that fails or takes over 500 ms ("A8 command N of 768 failed! Is the drive powered on?"), wait the
+  same 5 s before LO83info's FD reads and after one that failed slowly, and give the reset wait 10 s; each
+  returns 0 as for a failed read. Not changed here: a modification to `src/` is the user's call (phase E
+  step 5).
 - **Next, the user's call:** check the renamed forms in the designer; more modifications (phase E step
   5, on `master`), phase D, or fitting `.bss` (build path length, per-unit `typedef`s, global names by bucket).
