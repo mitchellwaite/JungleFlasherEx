@@ -28,11 +28,7 @@ of a session, and keep it current when a phase ends or a modification is made.
   changes uncommitted. No commits per function, per batch or per session.
 - **No new branches unless the user explicitly asks for one** (the user's rule, 2026-12-09). The user is
   the only one working here: make changes on `master`, not on a feature branch, whatever the task,
-  phase or modification. The one other branch, `vs2010` (the user's request, 2026-12-09), is the VS
-  2010 build and the move to C++/CLI: work on it only when the user asks for that work.
-- **CLAUDE.md is kept on both `master` and `vs2010`** (the user's request, 2026-12-10): a change to its
-  rules, or to anything else the two share, goes on both branches, one commit on each. The lines about
-  `vs2010`'s own build stay on `vs2010`.
+  phase or modification.
 - The repository is private and stays that way: `src/` is a reconstruction of JungleFlasher's source
   (designer code and field declarations included) and, since the user chose a self-contained project
   (2026-12-08), the data it builds from: the forms' `.resx`, the byte arrays and data tables and the

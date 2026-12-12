@@ -103,9 +103,6 @@ Keep this file current when a phase ends or a modification is made.
   the first port, as `COMPort`'s -1 already did; what is saved is unchanged. The VS 2003 build: 0 errors,
   the same 38 warnings. Against a build of the commit before it: only `Form1_Load` changed, the other
   847 bodies identical. Not yet run.
-- **Branch `vs2010`** (2026-12-09, the user's request): a VS 2010 build (converted solution and project,
-  the source changes VS 2010's compiler needs). Kept off `master` until the user takes it up; the
-  branch's CLAUDE.md has the details.
 - **Known bug, not fixed in `src/`: the A8 sequence doesn't check the drive** (2026-12-12, the user's report,
   from JungleFlasherWeb, the web port, which keeps the original's behaviour; fixed there, its `docs/PLAN.md`
   bug 24). `ReadLo83InfoKeys` (LO83info) and `ReadDriveKeyViaComPort` (DVDKey32) send the exploit's 0x300 A8
